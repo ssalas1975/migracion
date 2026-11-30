@@ -8,14 +8,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 // phpcs:ignoreFile WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 /**
- * @var array   $fields
- * @var boolean $fields_only
- * @var Pods    $pod
- * @var array   $params
- * @var string  $label
- * @var string  $thank_you
- * @var string  $output_type
+ * @var array       $fields
+ * @var boolean     $fields_only
+ * @var Pods        $pod
+ * @var array       $params
+ * @var string      $label
+ * @var string      $thank_you
+ * @var string      $output_type
+ * @var string|null $form_key
  */
+
 pods_form_enqueue_style( 'pods-form' );
 pods_form_enqueue_script( 'pods' );
 
@@ -40,17 +42,19 @@ foreach ( $fields as $k => $field ) {
 		unset( $fields[ $k ] );
 	} elseif ( ! pods_permission( $field ) ) {
 		if ( pods_v( 'hidden', $field, false ) ) {
-			$fields[ $k ]['type'] = 'hidden';
-		} elseif ( pods_v( 'read_only', $field, false ) ) {
-			$fields[ $k ]['readonly'] = true;
+			$fields[ $k ] = pods_form_field_make_hidden( $fields[ $k ] );
+		} elseif ( pods_v_bool( 'read_only_restricted', $field ) ) {
+			$fields[ $k ] = pods_form_field_make_readonly( $fields[ $k ] );
 		} else {
 			unset( $fields[ $k ] );
+
+			continue;
 		}
 	} elseif ( ! pods_has_permissions( $field ) ) {
-		if ( pods_v( 'hidden', $field, false ) ) {
-			$fields[ $k ]['type'] = 'hidden';
-		} elseif ( pods_v( 'read_only', $field, false ) ) {
-			$fields[ $k ]['readonly'] = true;
+		if ( pods_v_bool( 'hidden', $field ) ) {
+			$fields[ $k ] = pods_form_field_make_hidden( $fields[ $k ] );
+		} elseif ( pods_v_bool( 'read_only', $field ) ) {
+			$fields[ $k ] = pods_form_field_make_readonly( $fields[ $k ] );
 		}
 	}
 }
@@ -101,12 +105,12 @@ pods_static_cache_set( $pod->pod . '-counter', $counter, 'pods-forms' );
 	data-pods-form-counter="<?php echo esc_attr( $counter ); ?>"
 >
 	<div class="pods-submittable-fields">
-		<?php echo PodsForm::field( 'action', 'pods_admin', 'hidden' ); ?>
-		<?php echo PodsForm::field( 'method', 'process_form', 'hidden' ); ?>
-		<?php echo PodsForm::field( 'do', ( ! empty( $id ) ? 'save' : 'create' ), 'hidden' ); ?>
+		<?php PodsForm::output_field( 'action', 'pods_admin', 'hidden' ); ?>
+		<?php PodsForm::output_field( 'method', 'process_form', 'hidden' ); ?>
+		<?php PodsForm::output_field( 'do', ( ! empty( $id ) ? 'save' : 'create' ), 'hidden' ); ?>
 		<?php pods_access_output_form_nonce_fields( $pod_name, $id, $submittable_fields, pods_access_form_field_names( 'form' ), $uri_hash ); ?>
-		<?php echo PodsForm::field( '_pods_form_key', ! empty( $form_key ) ? $form_key : '', 'hidden' ); ?>
-		<?php echo PodsForm::field( '_pods_location', $_SERVER['REQUEST_URI'], 'hidden' ); ?>
+		<?php PodsForm::output_field( '_pods_form_key', ! empty( $form_key ) ? $form_key : '', 'hidden' ); ?>
+		<?php PodsForm::output_field( '_pods_location', $_SERVER['REQUEST_URI'], 'hidden' ); ?>
 		<?php endif; ?>
 
 		<?php

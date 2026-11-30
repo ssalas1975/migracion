@@ -1,5 +1,10 @@
 <?php
 
+// Don't load directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
 /**
  * Component managing class
  *
@@ -29,7 +34,16 @@ class PodsComponents {
 	 *
 	 * @since 2.0.0
 	 */
-	public $components = array();
+	public $components = [];
+
+	/**
+	 * Registered component menu items.
+	 *
+	 * @var array
+	 *
+	 * @since 2.9.8
+	 */
+	public $components_menu_items = [];
 
 	/**
 	 * Components settings
@@ -38,7 +52,7 @@ class PodsComponents {
 	 *
 	 * @since 2.0.0
 	 */
-	public $settings = array();
+	public $settings = [];
 
 	/**
 	 * Singleton handling for a basic pods_components() request
@@ -150,7 +164,7 @@ class PodsComponents {
 
 			$capability = 'pods_component_' . str_replace( '-', '_', sanitize_title( $component ) );
 
-			if ( 0 < strlen( $component_data['Capability'] ) ) {
+			if ( 0 < strlen( (string) $component_data['Capability'] ) ) {
 				$capability = $component_data['Capability'];
 			}
 
@@ -201,12 +215,20 @@ class PodsComponents {
 
 		ksort( $pods_component_menu_items );
 
+		$this->components_menu_items = $pods_component_menu_items;
+
 		foreach ( $pods_component_menu_items as $menu_title => $menu_data ) {
-			if ( ! is_callable( $menu_data['callback'] ) ) {
+			if (
+				(
+					'' !== $menu_data['callback']
+					|| false === strpos( (string) $menu_data['menu_page'], '.php' )
+				)
+				&& ! is_callable( $menu_data['callback'] )
+			) {
 				continue;
 			}
 
-			$page = add_submenu_page( $parent, strip_tags( $menu_data['page_title'] ), '- ' . strip_tags( $menu_title ), pods_v( 'capability', $menu_data, 'read', true ), $menu_data['menu_page'], $menu_data['callback'] );
+			$page = add_submenu_page( $parent, wp_strip_all_tags( $menu_data['page_title'] ), '- ' . wp_strip_all_tags( $menu_title ), pods_v( 'capability', $menu_data, 'read', true ), $menu_data['menu_page'], $menu_data['callback'] );
 
 			if ( isset( $menu_data['assets'] ) && is_callable( $menu_data['assets'] ) ) {
 				add_action( 'admin_print_styles-' . $page, $menu_data['assets'] );
@@ -384,31 +406,34 @@ class PodsComponents {
 				closedir( $component_dir );
 			}//end if
 
-			$default_headers = array(
-				'ID'               => 'ID',
-				'Name'             => 'Name',
-				'ShortName'        => 'Short Name',
-				'PluginName'       => 'Plugin Name',
-				'ComponentName'    => 'Component Name',
-				'URI'              => 'URI',
-				'MenuName'         => 'Menu Name',
-				'MenuPage'         => 'Menu Page',
-				'MenuAddPage'      => 'Menu Add Page',
-				'MustUse'          => 'Must Use',
-				'Description'      => 'Description',
-				'Version'          => 'Version',
-				'Category'         => 'Category',
-				'Author'           => 'Author',
-				'AuthorURI'        => 'Author URI',
-				'Class'            => 'Class',
-				'Hide'             => 'Hide',
-				'PluginDependency' => 'Plugin Dependency',
-				'ThemeDependency'  => 'Theme Dependency',
-				'DeveloperMode'    => 'Developer Mode',
-				'TablelessMode'    => 'Tableless Mode',
-				'Capability'       => 'Capability',
-				'Plugin'           => 'Plugin',
-			);
+			$default_headers = [
+				'ID'                       => 'ID',
+				'Name'                     => 'Name',
+				'ShortName'                => 'Short Name',
+				'PluginName'               => 'Plugin Name',
+				'ComponentName'            => 'Component Name',
+				'URI'                      => 'URI',
+				'MenuName'                 => 'Menu Name',
+				'MenuPage'                 => 'Menu Page',
+				'MenuAddPage'              => 'Menu Add Page',
+				'MustUse'                  => 'Must Use',
+				'Description'              => 'Description',
+				'Deprecated'               => 'Deprecated',
+				'DeprecatedInVersion'      => 'Deprecated In Version',
+				'DeprecatedRemovalVersion' => 'Deprecated Removal Version',
+				'Version'                  => 'Version',
+				'Category'                 => 'Category',
+				'Author'                   => 'Author',
+				'AuthorURI'                => 'Author URI',
+				'Class'                    => 'Class',
+				'Hide'                     => 'Hide',
+				'PluginDependency'         => 'Plugin Dependency',
+				'ThemeDependency'          => 'Theme Dependency',
+				'DeveloperMode'            => 'Developer Mode',
+				'TablelessMode'            => 'Tableless Mode',
+				'Capability'               => 'Capability',
+				'Plugin'                   => 'Plugin',
+			];
 
 			$component_files = apply_filters( 'pods_components_register', $component_files );
 
@@ -500,8 +525,13 @@ class PodsComponents {
 			pods_transient_set( 'pods_components', $components, WEEK_IN_SECONDS );
 		}//end if
 
-		if ( 1 === (int) pods_v( 'pods_debug_components', 'get', 0 ) && pods_is_admin( array( 'pods' ) ) ) {
-			pods_debug( $components );
+		if ( is_admin() ) {
+			if ( 1 === (int) pods_v( 'pods_debug_components', 'get', 0 ) && pods_is_admin( [ 'pods' ] ) ) {
+				pods_debug( __METHOD__ . ':' . __LINE__ );
+				pods_debug( $components );
+			}
+
+			pods_debug_log_data( $components, 'components', __METHOD__, __LINE__ );
 		}
 
 		$this->components = $components;
@@ -536,7 +566,6 @@ class PodsComponents {
 	 * @since 2.0.0
 	 */
 	public function admin_handler() {
-
 		$component = str_replace( 'pods-component-', '', pods_v_sanitized( 'page' ) );
 
 		if ( isset( $this->components[ $component ] ) && isset( $this->components[ $component ]['object'] ) && is_object( $this->components[ $component ]['object'] ) ) {
@@ -703,9 +732,9 @@ class PodsComponents {
 				continue;
 			}
 
-			$capability = 'pods_component_' . str_replace( '-', '_', sanitize_title( str_replace( ' and ', ' ', strip_tags( $component_data['Name'] ) ) ) );
+			$capability = 'pods_component_' . str_replace( '-', '_', sanitize_title( str_replace( ' and ', ' ', wp_strip_all_tags( $component_data['Name'] ) ) ) );
 
-			if ( 0 < strlen( $component_data['Capability'] ) ) {
+			if ( 0 < strlen( (string) $component_data['Capability'] ) ) {
 				$capability = $component_data['Capability'];
 			}
 
@@ -841,12 +870,7 @@ class PodsComponents {
 	 * @param array $settings Component settings.
 	 */
 	public function update_settings( $settings ) {
-
-		if ( version_compare( PHP_VERSION, '5.4.0', '>=' ) ) {
-			$settings = wp_json_encode( $settings, JSON_UNESCAPED_UNICODE );
-		} else {
-			$settings = wp_json_encode( $settings );
-		}
+		$settings = wp_json_encode( $settings, JSON_UNESCAPED_UNICODE );
 
 		update_option( 'pods_component_settings', $settings );
 

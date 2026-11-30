@@ -2,6 +2,15 @@
 /**
  * @package Pods\Global\Functions\Data
  */
+
+// Don't load directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
+use Pods\Whatsit;
+use Pods\Whatsit\Field;
+
 /**
  * Filter input and return sanitized output
  *
@@ -22,9 +31,10 @@ function pods_sanitize( $input, $params = array() ) {
 	$output = array();
 
 	$defaults = array(
-		'nested' => false,
-		'type'   => null,
+		'nested'             => false,
+		'type'               => null,
 		// %s %d %f etc
+		'allow_pods_objects' => false,
 	);
 
 	if ( ! is_array( $params ) ) {
@@ -36,6 +46,10 @@ function pods_sanitize( $input, $params = array() ) {
 	}
 
 	if ( is_object( $input ) ) {
+		if ( $params['allow_pods_objects'] && $input instanceof Whatsit ) {
+			return $input;
+		}
+
 		$input = get_object_vars( $input );
 
 		$n_params           = $params;
@@ -53,13 +67,13 @@ function pods_sanitize( $input, $params = array() ) {
 		foreach ( $input as $key => $val ) {
 			$output[ pods_sanitize( $key ) ] = pods_sanitize( $val, $n_params );
 		}
-	} elseif ( ! empty( $params['type'] ) && false !== strpos( $params['type'], '%' ) ) {
+	} elseif ( ! empty( $params['type'] ) && false !== strpos( (string) $params['type'], '%' ) ) {
 		/**
 		 * @var $wpdb wpdb
 		 */
 		global $wpdb;
 
-		$output = $wpdb->prepare( $params['type'], $output );
+		$output = $wpdb->prepare( $params['type'], $output ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 	} elseif ( function_exists( 'wp_slash' ) ) {
 		// @todo Switch this full over to esc_sql once we get sanitization sane again in PodsAPI so we *don't* have to unsanitize in various places
 		$output = wp_slash( $input );
@@ -156,13 +170,13 @@ function pods_slash( $input, $params = array() ) {
 		foreach ( $input as $key => $val ) {
 			$output[ $key ] = pods_slash( $val, $params );
 		}
-	} elseif ( ! empty( $params['type'] ) && false !== strpos( $params['type'], '%' ) ) {
+	} elseif ( ! empty( $params['type'] ) && false !== strpos( (string) $params['type'], '%' ) ) {
 		/**
 		 * @var $wpdb wpdb
 		 */
 		global $wpdb;
 
-		$output = $wpdb->prepare( $params['type'], $output );
+		$output = $wpdb->prepare( $params['type'], $output ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 	} elseif ( function_exists( 'wp_slash' ) ) {
 		$output = wp_slash( $input );
 	} else {
@@ -266,36 +280,49 @@ function pods_unslash( $input ) {
  * @since 1.2.0
  */
 function pods_trim( $input, $charlist = " \t\n\r\0\x0B", $lr = null ) {
-	$output = array();
-
 	if ( is_object( $input ) ) {
 		$input = get_object_vars( $input );
 
+		$output = [];
+
 		foreach ( $input as $key => $val ) {
-			$output[ pods_sanitize( $key ) ] = pods_trim( $val, $charlist, $lr );
+			$key = is_int( $key ) ? $key : pods_sanitize( $key );
+
+			$output[ $key ] = pods_trim( $val, $charlist, $lr );
 		}
 
-		$output = (object) $output;
-	} elseif ( is_array( $input ) ) {
+		return (object) $output;
+	}
+
+	if ( is_array( $input ) ) {
+		$output = [];
+
 		foreach ( $input as $key => $val ) {
-			$output[ pods_sanitize( $key ) ] = pods_trim( $val, $charlist, $lr );
+			$key = is_int( $key ) ? $key : pods_sanitize( $key );
+
+			$output[ $key ] = pods_trim( $val, $charlist, $lr );
 		}
+
+		return $output;
+	}
+
+	$args = [
+		(string) $input,
+	];
+
+	if ( null !== $charlist ) {
+		$args[] = $charlist;
+	}
+
+	if ( 'l' === $lr ) {
+		$function = 'ltrim';
+	} elseif ( 'r' === $lr ) {
+		$function = 'rtrim';
 	} else {
-		$args = array( $input );
-		if ( null !== $charlist ) {
-			$args[] = $charlist;
-		}
-		if ( 'l' === $lr ) {
-			$function = 'ltrim';
-		} elseif ( 'r' === $lr ) {
-			$function = 'rtrim';
-		} else {
-			$function = 'trim';
-		}
-		$output = call_user_func_array( $function, $args );
-	}//end if
+		$function = 'trim';
+	}
 
-	return $output;
+	return call_user_func_array( $function, $args );
 }
 
 /**
@@ -409,8 +436,9 @@ function pods_v( $var = null, $type = 'get', $default = null, $strict = false, $
 			 *
 			 * @param array  $disallowed_types The list of disallowed variable types for the source.
 			 * @param string $source           The source calling pods_v().
+			 * @param object $params           Additional arguments for pods_v().
 			 */
-			$disallowed_types = apply_filters( "pods_v_disallowed_types_for_source_{$params->source}", $disallowed_types, $params->source );
+			$disallowed_types = apply_filters( "pods_v_disallowed_types_for_source_{$params->source}", $disallowed_types, $params->source, $params );
 
 			if ( isset( $disallowed_types[ $type ] ) ) {
 				return $default;
@@ -438,7 +466,7 @@ function pods_v( $var = null, $type = 'get', $default = null, $strict = false, $
 				break;
 			case 'url':
 			case 'uri':
-				$url = parse_url( pods_current_url() );
+				$url = wp_parse_url( pods_current_url() );
 				$uri = trim( $url['path'], '/' );
 				$uri = array_filter( explode( '/', $uri ) );
 
@@ -460,7 +488,7 @@ function pods_v( $var = null, $type = 'get', $default = null, $strict = false, $
 					$url_raw = substr( $url_raw, strlen( $prefix ) + 1, strlen( $url_raw ) );
 				}
 
-				$url = parse_url( $url_raw );
+				$url = wp_parse_url( $url_raw );
 				$uri = trim( $url['path'], '/' );
 				$uri = array_filter( explode( '/', $uri ) );
 
@@ -863,25 +891,49 @@ function pods_v( $var = null, $type = 'get', $default = null, $strict = false, $
 					$post_id = $var;
 				}
 
-				// Add other translation plugin specific code here
 				/**
 				 * Filter to override post_id
 				 *
 				 * Generally used with language translation plugins in order to return the post id of a
 				 * translated post
 				 *
-				 * @param  int   $post_id The post ID of current post
-				 * @param  mixed $default The default value to set if variable doesn't exist
-				 * @param  mixed $var     The variable name, can also be a modifier for specific types
-				 * @param  bool  $strict  Only allow values (must not be empty)
-				 * @param  array $params  Set 'casting'=>true to cast value from $default, 'allowed'=>$allowed to restrict a value to what's allowed
-				 *
 				 * @since 2.6.6
+				 *
+				 * @param  int    $post_id The post ID of current post
+				 * @param  mixed  $default The default value to set if variable doesn't exist
+				 * @param  mixed  $var     The variable name, can also be a modifier for specific types
+				 * @param  bool   $strict  Only allow values (must not be empty)
+				 * @param  object $params  Additional arguments for pods_v().
 				 */
 				$output = apply_filters( 'pods_var_post_id', $post_id, $default, $var, $strict, $params );
 				break;
 			default:
-				$output = apply_filters( "pods_var_{$type}", $default, $var, $strict, $params );
+				/**
+				 * Filter to handle custom variable types.
+				 *
+				 * @since 2.6.6
+				 *
+				 * @param  mixed  $default The default value to set if variable doesn't exist.
+				 * @param  mixed  $var     The variable name, can also be a modifier for specific types.
+				 * @param  bool   $strict  Only allow values (must not be empty).
+				 * @param  object $params  Additional arguments for pods_v().
+				 * @param  string $type    The type of var given.
+				 */
+				$output = apply_filters( "pods_var_{$type}", $default, $var, $strict, $params, $type );
+
+				/**
+				 * Filter to handle custom variable types.
+				 *
+				 * @since 3.2.2
+				 *
+				 * @param  mixed  $output  The output for the custom variable type.
+				 * @param  mixed  $default The default value to set if variable doesn't exist.
+				 * @param  mixed  $var     The variable name, can also be a modifier for specific types.
+				 * @param  bool   $strict  Only allow values (must not be empty).
+				 * @param  object $params  Additional arguments for pods_v().
+				 * @param  string $type    The type of var given.
+				 */
+				$output = apply_filters( 'pods_v_custom', $output, $default, $var, $strict, $params, $type );
 		}//end switch
 	}//end if
 
@@ -945,6 +997,24 @@ function pods_v_sanitized( $var = null, $type = 'get', $default = null, $strict 
 }
 
 /**
+ * Return the boolean version of a variable.
+ *
+ * @since 3.3.5
+ *
+ * @param mixed               $var     The variable name, can also be a modifier for specific types
+ * @param string|array|object $type    (optional) Super globals, url/url-relative, constants, globals, options,
+ *                                     transients, cache, user data, Pod field values, dates
+ * @param bool                $default (optional) The default value to set if variable doesn't exist
+ *
+ * @return bool The variable (if exists), or default value.
+ */
+function pods_v_bool( $var = null, $type = 'get', bool $default = false ): bool {
+	$value = pods_v( $var, $type, $default );
+
+	return pods_is_truthy( $value );
+}
+
+/**
  * Set a variable
  *
  * @param mixed               $value The value to be set
@@ -988,7 +1058,7 @@ function pods_v_set( $value, $var, $type = 'get' ) {
 			$ret = $_REQUEST;
 		} elseif ( 'url' === $type ) {
 			if ( is_numeric( $var ) && function_exists( 'http_build_url' ) ) {
-				$url = parse_url( pods_current_url() );
+				$url = wp_parse_url( pods_current_url() );
 				$uri = trim( $url['path'], '/' );
 				$uri = array_filter( explode( '/', $uri ) );
 
@@ -1016,7 +1086,7 @@ function pods_v_set( $value, $var, $type = 'get' ) {
 
 			$ret = $_SERVER;
 		} elseif ( in_array( $type, array( 'global', 'globals' ), true ) ) {
-			$GLOBALS[ $var ] = $value;
+			$GLOBALS[ $var ] = $value; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound,PHPCompatibility.Variables.RemovedIndirectModificationOfGlobals.AssignmentOfGlobals
 
 			$ret = $GLOBALS;
 		} elseif ( 'session' === $type ) {
@@ -1031,7 +1101,7 @@ function pods_v_set( $value, $var, $type = 'get' ) {
 
 			$ret = $_COOKIE;
 		} elseif ( 'constant' === $type && ! defined( $var ) && ( is_scalar( $value ) || null === $value ) ) {
-			define( $var, $value );
+			define( $var, $value ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound
 
 			$ret = constant( $var );
 		} elseif ( 'user' === $type && is_user_logged_in() ) {
@@ -1196,7 +1266,7 @@ function pods_query_arg( $array = null, $allowed = null, $excluded = null, $url 
 			foreach ( $allowed as $allow ) {
 				if ( $allow === $key ) {
 					$allow_it = true;
-				} elseif ( false !== strpos( $allow, '*' ) && 0 === strpos( $key, trim( $allow, '*' ) ) ) {
+				} elseif ( false !== strpos( (string) $allow, '*' ) && 0 === strpos( (string) $key, trim( (string) $allow, '*' ) ) ) {
 					$allow_it = true;
 				}
 			}
@@ -1217,10 +1287,14 @@ function pods_query_arg( $array = null, $allowed = null, $excluded = null, $url 
 
 	if ( ! empty( $array ) ) {
 		foreach ( $array as $key => $val ) {
-			if ( null !== $val || false === strpos( $key, '*' ) ) {
-				if ( is_array( $val ) && ! empty( $val ) ) {
+			$is_value_null = null === $val;
+
+			if ( ! $is_value_null || false === strpos( (string) $key, '*' ) ) {
+				$is_value_array = is_array( $val );
+
+				if ( $is_value_array && ! empty( $val ) ) {
 					$query_args[ $key ] = $val;
-				} elseif ( ! is_array( $val ) && 0 < strlen( $val ) ) {
+				} elseif ( ! $is_value_null && ! $is_value_array && 0 < strlen( $val ) ) {
 					$query_args[ $key ] = $val;
 				} else {
 					$query_args[ $key ] = false;
@@ -1229,7 +1303,7 @@ function pods_query_arg( $array = null, $allowed = null, $excluded = null, $url 
 				$key = str_replace( '*', '', $key );
 
 				foreach ( $query_args as $k => $v ) {
-					if ( false !== strpos( $k, $key ) ) {
+					if ( false !== strpos( (string) $k, $key ) ) {
 						$query_args[ $k ] = false;
 					}
 				}
@@ -1290,18 +1364,18 @@ function pods_cast( $value, $cast_from = null ) {
 }
 
 /**
- * Create a slug from an input string
- *
- * @param string $orig   Original string.
- * @param bool   $strict Whether to only support 0-9, a-z, A-Z, and dash characters.
- *
- * @return string Sanitized slug
+ * Create a sanitized slug from a value.
  *
  * @since 1.8.9
+ *
+ * @param string $value  The value to create the slug from.
+ * @param bool   $strict Whether to only support 0-9, a-z, A-Z, and dash characters.
+ *
+ * @return string The sanitized slug.
  */
-function pods_create_slug( $orig, $strict = true ) {
-	$str = remove_accents( $orig );
-	$str = preg_replace( '/([_ \\/])/', '-', trim( $orig ) );
+function pods_create_slug( $value, $strict = true ) {
+	$str = remove_accents( $value );
+	$str = preg_replace( '/([_ \\/])/', '-', trim( $str ) );
 
 	if ( $strict ) {
 		$str = preg_replace( '/([^0-9a-z\-])/', '', strtolower( $str ) );
@@ -1311,9 +1385,17 @@ function pods_create_slug( $orig, $strict = true ) {
 
 	$str = preg_replace( '/(\-){2,}/', '-', $str );
 	$str = trim( $str, '-' );
-	$str = apply_filters( 'pods_create_slug', $str, $orig );
 
-	return $str;
+	/**
+	 * Allow filtering the sanitized slug.
+	 *
+	 * @since 1.8.9
+	 *
+	 * @param string $str    The sanitized slug.
+	 * @param string $value  The value to create the slug from.
+	 * @param bool   $strict Whether to only support 0-9, a-z, A-Z, and dash characters.
+	 */
+	return (string) apply_filters( 'pods_create_slug', $str, $value, $strict );
 }
 
 /**
@@ -1540,10 +1622,10 @@ function pods_str_replace( $find, $replace, $string, $occurrences = - 1 ) {
  */
 function pods_mb_strlen( $string ) {
 	if ( function_exists( 'mb_strlen' ) ) {
-		return mb_strlen( $string );
+		return mb_strlen( (string) $string );
 	}
 
-	return strlen( $string );
+	return strlen( (string) $string );
 }
 
 /**
@@ -1924,6 +2006,7 @@ function pods_serial_comma( $value, $field = null, $fields = null, $and = null, 
 		'field_index' => $field_index,
 		'separator'   => null,
 		'serial'      => true,
+		'force'       => false,
 	);
 
 	if ( is_array( $field ) ) {
@@ -1938,37 +2021,57 @@ function pods_serial_comma( $value, $field = null, $fields = null, $and = null, 
 
 	$simple = false;
 
-	if ( ! empty( $params->fields ) && is_array( $params->fields ) && isset( $params->fields[ $params->field ] ) ) {
+	if ( ! $params->force && ! empty( $params->fields ) && is_array( $params->fields ) && isset( $params->fields[ $params->field ] ) ) {
 		$params->field = $params->fields[ $params->field ];
 
-		$simple_tableless_objects = PodsForm::simple_tableless_objects();
+		if ( 1 === (int) pods_v( 'repeatable', $params->field, 0 ) ) {
+			$format = pods_v( 'repeatable_format', $params->field, 'default', true );
 
-		if ( ! empty( $params->field ) && ! is_string( $params->field ) && in_array( $params->field['type'], PodsForm::tableless_field_types(), true ) ) {
-			if ( in_array( $params->field['type'], PodsForm::file_field_types(), true ) ) {
+			if ( 'default' !== $format ) {
+				switch ( $format ) {
+					case 'ul':
+					case 'ol':
+						$value = '<' . $format . '><li>' . implode( '</li><li>', (array) $value ) . '</li></' . $format . '>';
+					break;
+					case 'br':
+						if ( is_array( $value ) ) {
+							$value = implode( '<br />', $value );
+						}
+					break;
+					case 'non_serial':
+						$params->serial = false;
+					break;
+					case 'custom':
+						$params->serial = false;
+
+						$separator = pods_v( 'repeatable_format_separator', $params->field );
+
+						// Default to comma separator.
+						if ( '' === $separator ) {
+							$separator = ', ';
+						}
+
+						$params->and       = $separator;
+						$params->separator = $separator;
+					break;
+				}
+			}
+		}
+
+		$params->field = pods_config_for_field( $params->field );
+
+		if ( ! empty( $params->field ) && $params->field->is_relationship() ) {
+			if ( $params->field->is_file() ) {
 				if ( null === $params->field_index ) {
 					$params->field_index = 'guid';
 				}
-			} elseif ( in_array( $params->field['pick_object'], $simple_tableless_objects, true ) ) {
+			} elseif ( $params->field->is_simple_relationship() ) {
 				$simple = true;
-			} else {
-				$pick_object = pods_v( 'pick_object', $params->field );
-				$pick_val    = pods_v( 'pick_val', $params->field );
-				$table       = null;
-
-				if ( ! empty( $pick_object ) && ( ! empty( $pick_val ) || in_array( $pick_object, array( 'user', 'media', 'comment' ), true ) ) ) {
-					$table = pods_api()->get_table_info(
-						$pick_object,
-						$pick_val,
-						null,
-						null,
-						$params->field
-					);
-				}
+			} elseif ( empty( $params->field_index ) ) {
+				$table = $params->field->get_table_info();
 
 				if ( ! empty( $table ) ) {
-					if ( null === $params->field_index ) {
-						$params->field_index = $table['field_index'];
-					}
+					$params->field_index = $table['field_index'];
 				}
 			}
 		}
@@ -1976,8 +2079,8 @@ function pods_serial_comma( $value, $field = null, $fields = null, $and = null, 
 		$params->field = null;
 	}//end if
 
-	if ( $simple && ! is_array( $value ) && '' !== $value && null !== $value ) {
-		$value = PodsForm::field_method( 'pick', 'simple_value', $params->field['name'], $value, $params->field );
+	if ( $simple && $params->field && ! is_array( $value ) && '' !== $value && null !== $value ) {
+		$value = PodsForm::field_method( 'pick', 'simple_value', $params->field->get_name(), $value, $params->field );
 	}
 
 	if ( ! is_array( $value ) ) {
@@ -1987,6 +2090,14 @@ function pods_serial_comma( $value, $field = null, $fields = null, $and = null, 
 	$value = pods_access_bleep_data( $value );
 
 	$original_value = $value;
+
+	$basic_separator = $params->field && $params->field->is_separator_excluded();
+
+	if ( $basic_separator ) {
+		$params->separator = ' ';
+		$params->and       = ' ';
+		$params->serial    = false;
+	}
 
 	if ( in_array( $params->separator, array( '', null ), true ) ) {
 		$params->separator = ', ';
@@ -2001,9 +2112,9 @@ function pods_serial_comma( $value, $field = null, $fields = null, $and = null, 
 	 *
 	 * @since 2.7.17
 	 *
-	 * @param string|null $and The "and" content used, return null to disable.
-	 * @param string $value    The value input into pods_serial_comma.
-	 * @param object $params   The list of the setup parameters for pods_serial_comma.
+	 * @param string|null $and    The "and" content used, return null to disable.
+	 * @param array       $value  The value input into pods_serial_comma.
+	 * @param object      $params The list of the setup parameters for pods_serial_comma.
 	 */
 	$params->and = apply_filters( 'pods_serial_comma_and', $params->and, $value, $params );
 
@@ -2013,7 +2124,7 @@ function pods_serial_comma( $value, $field = null, $fields = null, $and = null, 
 	 * @since 2.7.17
 	 *
 	 * @param string $separator The "separator" content used (default ", ").
-	 * @param string $value     The value input into pods_serial_comma.
+	 * @param array  $value     The value input into pods_serial_comma.
 	 * @param object $params    The list of the setup parameters for pods_serial_comma.
 	 */
 	$params->separator = apply_filters( 'pods_serial_comma_separator', $params->separator, $value, $params );
@@ -2080,10 +2191,10 @@ function pods_serial_comma( $value, $field = null, $fields = null, $and = null, 
 			 *
 			 * @since unknown
 			 *
-			 * @param string $serial_comma   The serial comma content used, return an empty string to disable (default ", ").
-			 * @param string $value          The formatted value.
-			 * @param string $original_value The original value input into pods_serial_comma.
-			 * @param object $params         The list of the setup parameters for pods_serial_comma.
+			 * @param string       $serial_comma   The serial comma content used, return an empty string to disable (default ", ").
+			 * @param string       $value          The formatted string value.
+			 * @param string|array $original_value The original value input into pods_serial_comma.
+			 * @param object       $params         The list of the setup parameters for pods_serial_comma.
 			 */
 			$serial_comma = apply_filters( 'pods_serial_comma', $params->separator, $value, $original_value, $params );
 
@@ -2106,11 +2217,18 @@ function pods_serial_comma( $value, $field = null, $fields = null, $and = null, 
 		$value = $last;
 	}//end if
 
-	$value = trim( $value, $params->separator . ' ' );
+	$value = trim( (string) $value, $params->separator . ' ' );
 
-	$value = apply_filters( 'pods_serial_comma_value', $value, $original_value, $params );
-
-	return (string) $value;
+	/**
+	 * Allow filtering the final serial comma value string.
+	 *
+	 * @since unknown
+	 *
+	 * @param string       $value          The formatted value.
+	 * @param string|array $original_value The original value input into pods_serial_comma.
+	 * @param object       $params         The list of the setup parameters for pods_serial_comma.
+	 */
+	return (string) apply_filters( 'pods_serial_comma_value', $value, $original_value, $params );
 }
 
 /**
@@ -2454,6 +2572,153 @@ function pods_bool_to_int( $value ) {
 }
 
 /**
+ * Check whether the value is truthy. Handles null, boolean, integer, float, and string validation.
+ *
+ * Strings will check for "1", "true", "on", "yes", and "y".
+ *
+ * @since 2.9.13
+ *
+ * @param null|bool|int|float|string $value The value to check.
+ *
+ * @return bool Whether the value is truthy.
+ */
+function pods_is_truthy( $value ) {
+	// Check for null.
+	if ( is_null( $value ) ) {
+		return false;
+	}
+
+	// Check boolean for true.
+	if ( is_bool( $value ) ) {
+		return true === $value;
+	}
+
+	// Check integer for 1.
+	if ( is_int( $value ) ) {
+		return 1 === $value;
+	}
+
+	// Check float for 1.
+	if ( is_float( $value ) ) {
+		return 1.0 === $value;
+	}
+
+	// We only support strings from this point forward.
+	if ( ! is_string( $value ) ) {
+		return false;
+	}
+
+	// Normalize the string to lowercase.
+	$value = strtolower( $value );
+
+	// This is the list of strings we will support as truthy.
+	$supported_strings = [
+		'1'       => true,
+		'true'    => true,
+		'on'      => true,
+		'yes'     => true,
+		'y'       => true,
+		'enabled' => true,
+	];
+
+	return isset( $supported_strings[ $value ] );
+}
+
+/**
+ * Check whether the value is falsey. Handles null, boolean, integer, float, and string validation.
+ *
+ * Strings will check for "0", "false", "off", "no", and "n".
+ *
+ * Note: If the variable type is not supported, this will always return false as it cannot be validated as falsey.
+ *
+ * @since 2.9.13
+ *
+ * @param null|bool|int|float|string $value The value to check.
+ *
+ * @return bool Whether the value is falsey.
+ */
+function pods_is_falsey( $value ) {
+	// Check for null.
+	if ( is_null( $value ) ) {
+		return true;
+	}
+
+	// Check boolean for false.
+	if ( is_bool( $value ) ) {
+		return false === $value;
+	}
+
+	// Check integer for 0.
+	if ( is_int( $value ) ) {
+		return 0 === $value;
+	}
+
+	// Check float for 0.
+	if ( is_float( $value ) ) {
+		return 0.0 === $value;
+	}
+
+	// We only support strings from this point forward.
+	if ( ! is_string( $value ) ) {
+		/*
+		 * This is a falsey check but it seems that if we are checking specifically for a falsey,
+		 * then this cannot be validated so it's not falsey.
+		 */
+		return false;
+	}
+
+	// Normalize the string to lowercase.
+	$value = strtolower( $value );
+
+	// This is the list of strings we will support as falsey.
+	$supported_strings = [
+		'0'     => true,
+		'false' => true,
+		'off'   => true,
+		'no'    => true,
+		'n'     => true,
+	];
+
+	return isset( $supported_strings[ $value ] );
+}
+
+/**
+ * Filter out the nulls from the array of data.
+ *
+ * @since 3.2.7
+ *
+ * @param array $data The array of data to filter.
+ *
+ * @return array The array with nulls filtered out.
+ */
+function pods_array_filter_null( array $data ): array {
+	return array_filter(
+		$data,
+		static function( $value ) {
+			return null !== $value;
+		}
+	);
+}
+
+/**
+ * Filter out the nulls and empty strings from the array of data.
+ *
+ * @since 3.2.7
+ *
+ * @param array $data The array of data to filter.
+ *
+ * @return array The array with nulls and empty strings filtered out.
+ */
+function pods_array_filter_null_and_empty_string( array $data ): array {
+	return array_filter(
+		$data,
+		static function( $value ) {
+			return null !== $value && '' !== $value;
+		}
+	);
+}
+
+/**
  * Make replacements to a string using key=>value pairs.
  *
  * @since 2.8.11
@@ -2551,7 +2816,7 @@ function pods_validate_safe_path( $path, $paths_to_check = null ) {
 		$path = str_replace( '..' . DIRECTORY_SEPARATOR, '', $path, $match_count );
 	}
 
-	$real_path = realpath( $path );
+	$real_path = (string) realpath( $path );
 
 	$path_match = false;
 
@@ -2663,16 +2928,238 @@ function pods_clean_memory( $sleep_time = 0 ) {
 }
 
 /**
+ * Get the host from a URL.
+ *
+ * @since 2.9.0
+ *
+ * @param string $url The URL to get the host from.
+ *
+ * @return string The host if found, otherwise the URL.
+ */
+function pods_host_from_url( $url ) {
+	$url_parsed = wp_parse_url( $url );
+
+	// Check if we have a valid URL.
+	if ( empty( $url_parsed ) || count( $url_parsed ) < 2 ) {
+		return esc_html( $url );
+	}
+
+	// Check if we should remove the www from the host.
+	if ( 0 === strpos( (string) $url_parsed['host'], 'www.' ) ) {
+		$url_parsed['host'] = substr( (string) $url_parsed['host'], 4 );
+	}
+
+	return esc_html( (string) $url_parsed['host'] );
+}
+
+/**
+ * Clone a list of objects.
+ *
+ * @since 2.9.12
+ *
+ * @param object[] $objects The list of objects to clone.
+ *
+ * @return object[] The cloned list of objects.
+ */
+function pods_clone_objects( $objects ) {
+	return array_map( 'pods_clone_object', $objects );
+}
+
+/**
+ * Clone an object.
+ *
+ * @since 2.9.12
+ *
+ * @param object $object The object to clone.
+ *
+ * @return object The cloned object.
+ */
+function pods_clone_object( $object ) {
+	return clone $object;
+}
+
+/**
+ * Get the item object based on object type.
+ *
+ * @param int    $item_id     The item ID.
+ * @param string $object_type The object type.
+ *
+ * @return WP_Post|WP_Term|WP_User|WP_Comment|null The item object or null if not found.
+ */
+function pods_get_item_object( $item_id, $object_type ) {
+	$object = null;
+
+	switch ( $object_type ) {
+		case 'post':
+		case 'post_type':
+		case 'media':
+			$object = get_post( $item_id );
+
+			break;
+		case 'term':
+		case 'taxonomy':
+			$object = get_term( $item_id );
+
+			break;
+		case 'user':
+			$object = get_userdata( $item_id );
+
+			break;
+		case 'comment':
+			$object = get_comment( $item_id );
+
+			break;
+	}
+
+	if ( is_object( $object ) && ! is_wp_error( $object ) ) {
+		return $object;
+	}
+
+	return null;
+}
+
+/**
+ * Filters text content and strips out disallowed HTML.
+ *
+ * This function makes sure that only the allowed HTML element names, attribute
+ * names, attribute values, and HTML entities will occur in the given text string.
+ *
+ * This function expects unslashed data.
+ *
+ * @see wp_kses() for the original code for this.
+ *
+ * @since 3.0
+ *
+ * @param string         $content              Text content to filter.
+ * @param string|array[] $context              The context for which to retrieve tags. Allowed values are 'post',
+ *                                             'strip', 'data', 'entities', or the name of a field filter such as
+ *                                             'pre_user_description', or an array of allowed HTML elements and attributes.
+ * @param array[]        $disallowed_html      An array of disallowed HTML elements and attributes,
+ *                                             or a context name such as 'post'. See wp_kses_allowed_html()
+ *                                             for the list of accepted context names.
+ * @param string[]       $disallowed_protocols Optional. Array of disllowed URL protocols.
+ *                                             Defaults allowing the result of wp_allowed_protocols().
+ *
+ * @return string Filtered content containing only the allowed HTML.
+ */
+function pods_kses_exclude_tags( $content, $context = 'post', $disallowed_html = [], $disallowed_protocols = [] ) {
+	$allowed_protocols = wp_allowed_protocols();
+	$allowed_html      = wp_kses_allowed_html( $context );
+
+	// Maybe disallow some HTML tags / attributes.
+	if ( ! empty( $disallowed_html ) ) {
+		foreach ( $disallowed_html as $tag => $attributes ) {
+			// Check if the tag is allowed.
+			if ( ! isset( $allowed_html[ $tag ] ) ) {
+				continue;
+			}
+
+			// Check if we need to handle attributes or not.
+			if ( is_array( $attributes ) ) {
+				$attributes = array_keys( $attributes );
+
+				foreach ( $attributes as $attribute ) {
+					if ( isset( $allowed_html[ $tag ][ $attribute ] ) ) {
+						unset( $allowed_html[ $tag ][ $attribute ] );
+					}
+				}
+			} else {
+				// Disallow the whole tag.
+				unset( $allowed_html[ $tag ] );
+			}
+		}
+	}
+
+	// Maybe disallow some protocols.
+	if ( ! empty( $disallowed_protocols ) ) {
+		$allowed_protocols = array_values( array_diff( $disallowed_protocols, $allowed_protocols ) );
+	}
+
+	return wp_kses( $content, $allowed_html, $allowed_protocols );
+}
+
+/**
+ * Filters text content and strips out disallowed HTML including the p tag.
+ *
+ * This function expects unslashed data.
+ *
+ * @since 3.0
+ *
+ * @param string $content Text content to filter.
+ *
+ * @return string Filtered content containing only the allowed HTML.
+ */
+function pods_kses_exclude_p( $content ) {
+	return pods_kses_exclude_tags(
+		$content,
+		'post',
+		[
+			'p' => true,
+		]
+	);
+}
+
+/**
+ * Filters text content and strips out disallowed HTML including the p tag.
+ *
+ * This function expects unslashed data.
+ *
+ * @since 3.3.5
+ *
+ * @param string $content Text content to filter.
+ */
+function pods_output_kses_exclude_p( $content ) {
+	echo pods_kses_exclude_p( $content ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+}
+
+/**
+ * Key the list of objects by name.
+ *
+ * @since 3.1.4
+ *
+ * @param array<int|string, Whatsit|stdClass|WP_Post> $objects The list of objects.
+ *
+ * @return array<string, Whatsit|stdClass|WP_Post> The list objects keyed by name.
+ */
+function pods_objects_keyed_by_name( $objects ) {
+	$new_list = [];
+
+	$objects = array_filter( $objects );
+
+	$names = wp_list_pluck( $objects, 'name' );
+
+	if ( count( $names ) === count( $objects ) ) {
+		$new_list = array_combine( $names, $objects );
+	} else {
+		foreach ( $objects as $object ) {
+			if ( $object instanceof Whatsit ) {
+				$name = $object->get_name();
+			} elseif ( $object instanceof WP_Post ) {
+				$name = $object->post_name;
+			} elseif ( is_object( $object ) && isset( $object->name ) ) {
+				$name = $object->name;
+			} else {
+				continue;
+			}
+
+			$new_list[ $name ] = $object;
+		}
+	}
+
+	return $new_list;
+}
+
+/**
  * Enforce a URL as safe and fallback to another URL if it is not safe.
  *
- * @since 2.8.23.3
+ * @since 3.2.1.1
  *
  * @param string      $url          The URL to enforce as safe.
  * @param string|null $fallback_url The fallback URL to use if the URL is not valid.
  *
  * @return string The safe URL or the fallback URL if that was not valid.
  */
-function pods_enforce_safe_url( $url, $fallback_url = null ) {
+function pods_enforce_safe_url( string $url, ?string $fallback_url = null ) {
 	$url = wp_sanitize_redirect( $url );
 
 	if ( null === $fallback_url ) {
@@ -2682,3 +3169,98 @@ function pods_enforce_safe_url( $url, $fallback_url = null ) {
 	return wp_validate_redirect( $url, $fallback_url );
 }
 
+/**
+ * Enforce safety and standards on a value for the HTML attribute "class" context.
+ *
+ * @since 3.2.8.1
+ *
+ * @param string|null $value The value to enforce standards for.
+ *
+ * @return string|null The safe value.
+ */
+function pods_enforce_safe_class( ?string $value ): ?string {
+	return pods_enforce_safe_value_via_regex( $value, '/[^a-zA-Z0-9\s_\-]/' );
+}
+
+/**
+ * Enforce safety and standards on a value for the HTML attribute "id" context.
+ *
+ * @since 3.2.8.1
+ *
+ * @param string|null $value The value to enforce standards for.
+ *
+ * @return string|null The safe value.
+ */
+function pods_enforce_safe_id( ?string $value ): ?string {
+	return pods_enforce_safe_value_via_regex( $value, '/[^a-zA-Z0-9_\-\[\]]/' );
+}
+
+/**
+ * Enforce safety and standards on a value via a disallowed pattern.
+ *
+ * @since 3.2.8.1
+ *
+ * @param string|null $value              The value to enforce standards for.
+ * @param string      $disallowed_pattern The disallowed pattern to remove matching characters.
+ *
+ * @return string|null The safe value.
+ */
+function pods_enforce_safe_value_via_regex( ?string $value, string $disallowed_pattern ): ?string {
+	if ( null === $value ) {
+		return $value;
+	}
+
+	// Strip tags and the script tag contents.
+	$value = wp_strip_all_tags( $value );
+
+	return (string) preg_replace( $disallowed_pattern, '', $value );
+}
+
+/**
+ * Replace greater than and less than placeholders in a string or array of strings with the actual characters.
+ *
+ * @since 3.3.5
+ *
+ * @param array|string $value The value to replace the greater than and less than placeholders in.
+ *
+ * @return array|string The value with the greater than and less than placeholders replaced with the actual characters.
+ */
+function pods_replace_gt_et_placeholders( $value ) {
+	if ( is_array( $value ) ) {
+		return array_map( 'pods_replace_gt_et_placeholders', $value );
+	}
+
+	if ( ! $value || ! is_string( $value ) ) {
+		return $value;
+	}
+
+	$gt_lt_find = [
+		// HTML entities.
+		'&lt;', // Entity: Less than.
+		'&le;', // Entity: Less than or equal.
+		'&gt;', // Entity: Greater than.
+		'&ge;', // Entity: Greater than or equal.
+		'&ne;', // Entity: Not equal.
+		// Placeholders.
+		'__LESS_THAN__',
+		'__LESS_THAN_OR_EQUAL__',
+		'__GREATER_THAN__',
+		'__GREATER_THAN_OR_EQUAL__',
+	];
+
+	$gt_lt_replace = [
+		// HTML entities.
+		'<',
+		'<=',
+		'>',
+		'>=',
+		'!=',
+		// Placeholders.
+		'<',
+		'<=',
+		'>',
+		'>=',
+	];
+
+	return str_replace( $gt_lt_find, $gt_lt_replace, $value );
+}

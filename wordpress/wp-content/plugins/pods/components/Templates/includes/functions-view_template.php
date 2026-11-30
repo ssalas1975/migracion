@@ -1,6 +1,12 @@
 <?php
+
+// Don't load directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
 /**
- * Utility function for processesing fromtier based templates
+ * Utility function for processesing frontier based templates
  *
  * @package Pods_Frontier_Template_Editor\view_template
  */
@@ -25,7 +31,7 @@ add_shortcode( 'pod_if_field', 'frontier_if_block' );
  */
 function frontier_get_shortcodes() {
 
-	$shortcodes = array(
+	$shortcodes = [
 		'each',
 		'pod_sub_template',
 		'once',
@@ -36,7 +42,7 @@ function frontier_get_shortcodes() {
 		'pod_after_template',
 		'if',
 		'pod_if_field',
-	);
+	];
 
 	return $shortcodes;
 }
@@ -76,7 +82,7 @@ function frontier_decode_template( $code, $atts ) {
 	$code = base64_decode( $code );
 
 	if ( isset( $atts['pod'] ) ) {
-		$code = str_replace( '@pod', $atts['pod'], $code );
+		$code = str_replace( '{@pod}', $atts['pod'], $code );
 	}
 	if ( isset( $atts['id'] ) ) {
 		$code = str_replace( '{@EntryID}', $atts['id'], $code );
@@ -92,7 +98,7 @@ function frontier_decode_template( $code, $atts ) {
  * processes if condition within a template
  *
  * @param array  $attributes attributes from template
- * @param string $code encoded template to be decoded
+ * @param string $code       encoded template to be decoded
  *
  * @return string
  * @since 2.4.0
@@ -170,16 +176,16 @@ function frontier_if_block( $attributes, $code ) {
 			return frontier_do_shortcode( $template );
 		}
 
-		$first_character = substr( $attributes['value'], 0, 1 );
+		$first_character = $attributes['value'] ? substr( (string) $attributes['value'], 0, 1 ) : null;
 
 		// check if + or - are present
 		if ( '+' === $first_character ) {
 			// is greater
-			$attributes['value']   = (float) substr( $attributes['value'], 1 ) + 1;
+			$attributes['value']   = (float) substr( (string) $attributes['value'], 1 ) + 1;
 			$attributes['compare'] = '>';
 		} elseif ( '-' === $first_character ) {
 			// is smaller
-			$attributes['value']   = (float) substr( $attributes['value'], 1 ) - 1;
+			$attributes['value']   = (float) substr( (string) $attributes['value'], 1 ) - 1;
 			$attributes['compare'] = '<';
 		}
 
@@ -187,7 +193,7 @@ function frontier_if_block( $attributes, $code ) {
 			$attributes['compare'] = '=';
 		}
 
-		$attributes['compare'] = html_entity_decode( $attributes['compare'] );
+		$attributes['compare'] = pods_replace_gt_et_placeholders( $attributes['compare'] );
 		$attributes['compare'] = strtoupper( $attributes['compare'] );
 
 		// Normalize the compare.
@@ -342,29 +348,29 @@ function frontier_if_block( $attributes, $code ) {
  */
 function frontier_template_blocks( $atts, $code, $slug ) {
 
-	global $template_post_blocks;
-	if ( ! isset( $template_post_blocks ) ) {
-		$template_post_blocks = array(
+	global $pods_template_post_blocks;
+	if ( ! isset( $pods_template_post_blocks ) ) {
+		$pods_template_post_blocks = [
 			'before' => null,
 			'after'  => null,
-		);
+		];
 	}
 	if ( $slug === 'pod_before_template' ) {
-		if ( ! isset( $template_post_blocks['before'][ $atts['pod'] ] ) ) {
-			$template_post_blocks['before'][ $atts['pod'] ] = pods_do_shortcode(
-				frontier_decode_template( $code, $atts ), array(
+		if ( ! isset( $pods_template_post_blocks['before'][ $atts['pod'] ] ) ) {
+			$pods_template_post_blocks['before'][ $atts['pod'] ] = pods_do_shortcode(
+				frontier_decode_template( $code, $atts ), [
 					'if',
 					'else',
-				)
+				]
 			);
 		}
 	} elseif ( $slug === 'pod_after_template' ) {
-		if ( ! isset( $template_post_blocks['after'][ $atts['pod'] ] ) ) {
-			$template_post_blocks['after'][ $atts['pod'] ] = pods_do_shortcode(
-				frontier_decode_template( $code, $atts ), array(
+		if ( ! isset( $pods_template_post_blocks['after'][ $atts['pod'] ] ) ) {
+			$pods_template_post_blocks['after'][ $atts['pod'] ] = pods_do_shortcode(
+				frontier_decode_template( $code, $atts ), [
 					'if',
 					'else',
-				)
+				]
 			);
 		}
 	}
@@ -386,7 +392,7 @@ function frontier_template_once_blocks( $atts, $code ) {
 	global $frontier_once_hashes;
 
 	if ( ! isset( $frontier_once_hashes ) ) {
-		$frontier_once_hashes = array();
+		$frontier_once_hashes = [];
 	}
 
 	$blockhash = md5( $code . $atts['id'] );
@@ -408,8 +414,7 @@ function frontier_template_once_blocks( $atts, $code ) {
  * @since 2.4.0
  */
 function frontier_do_subtemplate( $atts, $content ) {
-
-	$out        = null;
+	$out        = '';
 	$field_name = $atts['field'];
 
 	$pod = Pods_Templates::get_obj( $atts['pod'], $atts['id'] );
@@ -418,22 +423,49 @@ function frontier_do_subtemplate( $atts, $content ) {
 		return '';
 	}
 
-	$entries = $pod->field( $field_name );
-
 	$field = $pod->fields( $field_name );
 
-	if ( ! empty( $entries ) && $field ) {
+	$is_repeatable_field = $field && $field->is_repeatable();
+
+	$entries = $pod->field( [
+		'name'                         => $field_name,
+		'display'                      => $is_repeatable_field,
+		'display_process_individually' => $is_repeatable_field,
+	] );
+
+	if ( $field && ! empty( $entries ) ) {
 		$entries = (array) $entries;
 
 		// Force array even for single items since the logic below is using loops.
-		if ( 'single' === pods_v( $field['type'] . '_format_type', $field, 'single' ) && ! isset( $entries[0] ) ) {
-			$entries = array( $entries );
+		if (
+			(
+				$is_repeatable_field
+				|| 'single' === $field->get_single_multi()
+			)
+			&& ! isset( $entries[0] )
+		) {
+			$entries = [ $entries ];
 		}
 
 		// Object types that could be Pods
-		$object_types = array( 'post_type', 'pod' );
+		$object_types = [ 'post_type', 'pod' ];
 
-		/**
+		if ( $is_repeatable_field ) {
+			foreach ( $entries as $key => $entry ) {
+				$template = frontier_decode_template( $content, $atts );
+
+				$template = str_replace( '{_key}', '{@_index}', $template );
+				$template = str_replace( '{@_key}', '{@_index}', $template );
+				$template = str_replace( '{_index}', '{@_index}', $template );
+
+				$entry = [
+					'_index' => $key,
+					'_value' => $entry,
+				];
+
+				$out .= frontier_pseudo_magic_tags( $template, $entry, $pod, true );
+			}
+		} /**
 		 * Note on the change below for issue #3018:
 		 * ... || 'taxonomy' == $pod->fields[ $atts[ 'field' ] ][ 'type' ]
 		 *
@@ -444,21 +476,23 @@ function frontier_do_subtemplate( $atts, $content ) {
 		 * the $pod->fields array and is something to not expect to be there in
 		 * 3.0 as this was unintentional.
 		 */
-		if ( 'taxonomy' === $field['type'] || in_array( $field['pick_object'], $object_types, true ) ) {
+		elseif ( 'taxonomy' === $field['type'] || in_array( $field['pick_object'], $object_types, true ) ) {
 			// Match any Pod object or taxonomy
 			foreach ( $entries as $key => $entry ) {
-				$subpod = pods( $field['pick_val'] );
+				$subpod = pods_get_instance( $field['pick_val'] );
 
 				if ( ! $subpod || ! $subpod->valid() ) {
 					continue;
 				}
 
-				$subatts = array(
+				$subatts = [
 					'id'  => $entry[ $subpod->pod_data['field_id'] ],
 					'pod' => $field['pick_val'],
-				);
+				];
 
 				$template = frontier_decode_template( $content, array_merge( $atts, $subatts ) );
+				$template = str_replace( '{_key}', $key, $template );
+				$template = str_replace( '{@_key}', $key, $template );
 				$template = str_replace( '{_index}', $key, $template );
 				$template = str_replace( '{@' . $field_name . '.', '{@', $template );
 
@@ -474,11 +508,11 @@ function frontier_do_subtemplate( $atts, $content ) {
 				}
 
 				$out .= pods_shortcode_run_safely(
-					array(
+					[
 						'name'  => $field['pick_val'],
 						'slug'  => $target_id,
 						'index' => $key,
-					),
+					],
 					$template,
 					false
 				);
@@ -489,55 +523,72 @@ function frontier_do_subtemplate( $atts, $content ) {
 			$media_pod = pods( 'media' );
 
 			foreach ( $entries as $key => $entry ) {
-				$content = str_replace( '{_index}', $key, $template );
+				$template = str_replace( '{_key}', $key, $template );
+				$template = str_replace( '{@_key}', $key, $template );
+				$template = str_replace( '{_index}', $key, $template );
 
 				if ( $media_pod && $media_pod->valid() && $media_pod->fetch( $entry['ID'] ) ) {
-					$content   = str_replace( '{@' . $field_name . '.', '{@', $content );
+					$template = str_replace( '{@' . $field_name . '.', '{@', $template );
 
 					$entry_pod = $media_pod;
 				} else {
-					$content = str_replace( '{@_img', '{@image_attachment.' . $entry['ID'], $content );
-					$content = str_replace( '{@_src', '{@image_attachment_url.' . $entry['ID'], $content );
-					$content = str_replace( '{@' . $field_name . '}', '{@image_attachment.' . $entry['ID'] . '}', $content );
+					$template = str_replace( '{@_img', '{@image_attachment.' . $entry['ID'], $template );
+					$template = str_replace( '{@_src', '{@image_attachment_url.' . $entry['ID'], $template );
+					$template = str_replace( '{@' . $field_name . '}', '{@image_attachment.' . $entry['ID'] . '}', $template );
 
 					// Fix for lowercase ID's.
 					$entry['id'] = $entry['ID'];
 
 					// Allow array-like tags.
-					$content = frontier_pseudo_magic_tags( $content, $entry, $pod, true );
+					$template = frontier_pseudo_magic_tags( $template, $entry, $pod, true );
 
 					// Fallback to parent Pod so above tags still work.
 					$entry_pod = $pod;
 				}
 
-				$out .= pods_do_shortcode( $entry_pod->do_magic_tags( $content ), frontier_get_shortcodes() );
+				$out .= pods_do_shortcode( $entry_pod->do_magic_tags( $template ), frontier_get_shortcodes() );
 			}
 		} elseif ( isset( $field['table_info'], $field['table_info']['pod'] ) ) {
 			// Relationship to something that is extended by Pods
-			$entries = $pod->field( array( 'name' => $field_name, 'output' => 'pod' ) );
+			$entries = $pod->field( [ 'name' => $field_name, 'output' => 'pod' ] );
 			foreach ( $entries as $key => $entry ) {
-				$subatts = array(
-					'id' => $entry->id,
-					'pod' => $entry->pod,
-				);
+				if ( ! is_object( $entry ) ) {
+					continue;
+				}
+
+				$subatts = [
+					'id'    => $entry->id,
+					'pod'   => $entry->pod,
+					'index' => $key,
+				];
 
 				$template = frontier_decode_template( $content, array_merge( $atts, $subatts ) );
+
+				$template = str_replace( '{_key}', $key, $template );
+				$template = str_replace( '{@_key}', $key, $template );
 				$template = str_replace( '{_index}', $key, $template );
 				$template = str_replace( '{@' . $field_name . '.', '{@', $template );
 
 				$out .= pods_do_shortcode( $entry->do_magic_tags( $template ), frontier_get_shortcodes() );
 			}
 		} else {
+			$template = frontier_decode_template( $content, $atts );
+
 			// Relationship to something other than a Pod (ie: user)
 			foreach ( $entries as $key => $entry ) {
 				$template = frontier_decode_template( $content, $atts );
-				$template = str_replace( '{_index}', $key, $template );
+
+				$template = str_replace( '{_key}', '{@_index}', $template );
+				$template = str_replace( '{@_key}', '{@_index}', $template );
+				$template = str_replace( '{_index}', '{@_index}', $template );
+
 				if ( ! is_array( $entry ) ) {
-					$entry = array(
-						'_key'   => $key,
+					$entry = [
+						'_index' => $key,
 						'_value' => $entry,
-					);
+					];
 				}
+
 				$out .= pods_do_shortcode( frontier_pseudo_magic_tags( $template, $entry, $pod ), frontier_get_shortcodes() );
 			}
 		}//end if
@@ -558,10 +609,9 @@ function frontier_do_subtemplate( $atts, $content ) {
  * @since 2.7.0
  */
 function frontier_pseudo_magic_tags( $template, $data, $pod = null, $skip_unknown = false ) {
-
 	return preg_replace_callback(
-		'/({@(.*?)})/m', function ( $tag ) use ( $pod, $data, $skip_unknown ) {
-
+		'/({@(.*?)})/m',
+		function ( $tag ) use ( $pod, $data, $skip_unknown ) {
 			// This is essentially Pods->process_magic_tags() but with the Pods specific code ripped out
 			if ( is_array( $tag ) ) {
 				if ( ! isset( $tag[2] ) && strlen( trim( $tag[2] ) ) < 1 ) {
@@ -617,10 +667,10 @@ function frontier_pseudo_magic_tags( $template, $data, $pod = null, $skip_unknow
 
 			if ( is_array( $value ) ) {
 				$value = pods_serial_comma(
-					$value, array(
+					$value, [
 						'field'  => $field_name,
-						'fields' => $this->fields,
-					)
+						'fields' => $pod->fields,
+					]
 				);
 			}
 
@@ -629,37 +679,39 @@ function frontier_pseudo_magic_tags( $template, $data, $pod = null, $skip_unknow
 			}
 
 			return '';
-		}, $template
+		},
+		$template
 	);
 }
 
 /**
  * processes template code within an each command from the base template
  *
- * @param array  $code     The code to filter.
- * @param string $template The template to be processed.
- * @param Pods   $pod      The Pods object.
+ * @param string|null $code     The code to filter.
+ * @param string      $template The template to be processed.
+ * @param Pods        $pod      The Pods object.
  *
  * @return null
  * @since 2.4.0
  */
 function frontier_prefilter_template( $code, $template, $pod ) {
+	$code = (string) $code;
 
 	global $frontier_once_tags;
 
-	$commands = array(
+	$commands = [
 		'each'   => 'pod_sub_template',
 		'once'   => 'pod_once_template',
 		'before' => 'pod_before_template',
 		'after'  => 'pod_after_template',
 		'if'     => 'pod_if_field',
-	);
+	];
 
 	if ( ! shortcode_exists( 'pod_sub_template' ) ) {
 		add_shortcode( 'pod_sub_template', 'frontier_do_subtemplate' );
 	}
 
-	$commands = array_merge( $commands, get_option( 'pods_frontier_extra_commands', array() ) );
+	$commands = array_merge( $commands, get_option( 'pods_frontier_extra_commands', [] ) );
 
 	/**
 	 * Add additional control blocks to Pods templates
@@ -674,21 +726,21 @@ function frontier_prefilter_template( $code, $template, $pod ) {
 	 */
 	$commands = apply_filters( 'pods_frontier_template_commands', $commands );
 
-	$aliases = array();
+	$aliases = [];
 	foreach ( $commands as $command => $shortcode ) {
 		//preg_match_all( '/(\[' . $command . '(?<attributes>.*?)]|\[\/' . $command . '\])/m', $code, $matches );
 		preg_match_all( '/('
-            . '\[' . preg_quote( $command, '/' ) . '\s*'
-            . '(?<field_attr>field="(?<field>[^"]*)")*' . '\s*'
-            . '(?<value_attr>value="(?<value>[^"]*)")*' . '\s*'
-            . '(?<compare_attr>compare="(?<compare>[^"]*)")*' . '\s*'
-            . '(?<other_attributes>[^\]]*)'
-            . ']|\[\/' . preg_quote( $command, '/' ) . '\]'
-            . ')/m', $code, $matches );
+		                . '\[' . preg_quote( $command, '/' ) . '\s*'
+		                . '(?<field_attr>field="(?<field>[^"]*)")*' . '\s*'
+		                . '(?<value_attr>value="(?<value>[^"]*)")*' . '\s*'
+		                . '(?<compare_attr>compare="(?<compare>[^"]*)")*' . '\s*'
+		                . '(?<other_attributes>[^\]]*)'
+		                . ']|\[\/' . preg_quote( $command, '/' ) . '\]'
+		                . ')/m', $code, $matches );
 
 		if ( ! empty( $matches[0] ) ) {
 			// holder for found tags.
-			$tags       = array();
+			$tags       = [];
 			$indexCount = 0;
 			foreach ( $matches[0] as $key => $tag ) {
 				if ( false !== strpos( $tag, '[/' ) ) {
@@ -732,9 +784,9 @@ function frontier_prefilter_template( $code, $template, $pod ) {
 					}
 				}//end if
 
-				if ( $field && false !== strpos( $field, '.' ) ) {
+				if ( $field && false !== strpos( (string) $field, '.' ) ) {
 					// Take the last element off of the array and use the ID.
-					$field_path = explode( '.', $field );
+					$field_path = explode( '.', (string) $field );
 					$last_field = array_pop( $field_path );
 					$field_path = implode( '.', $field_path );
 
@@ -760,7 +812,7 @@ function frontier_prefilter_template( $code, $template, $pod ) {
 					}
 				}
 
-				$atts  = ' pod="' . esc_attr( $pod_name ) . '"';
+				$atts = ' pod="' . esc_attr( $pod_name ) . '"';
 				$atts .= ' id="' . esc_attr( $ID ) . '"';
 
 				if ( $field ) {
@@ -811,19 +863,46 @@ function frontier_backtrack_template( $code, $aliases ) {
 			$shortcodes = explode( '__', $alias );
 			$content    = $used[5][ $key ];
 			$atts       = shortcode_parse_atts( $used[3][ $key ] );
+
+			$new_shortcode_name = $shortcodes[0];
+
+			$new_shortcode_atts_data = [
+				'seq' => $shortcodes[1],
+			];
+
 			if ( ! empty( $atts ) ) {
 				if ( ! empty( $atts['field'] ) && false !== strpos( $atts['field'], '.' ) ) {
 					$content = str_replace( $atts['field'] . '.', '', $content );
 				}
+
 				preg_match_all( '/' . $regex . '/s', $content, $subused );
+
 				if ( ! empty( $subused[2] ) ) {
 					$content = frontier_backtrack_template( $content, $aliases );
 				}
-				$codecontent = '[' . $shortcodes[0] . ' ' . trim( $used[3][ $key ] ) . ' seq="' . $shortcodes[1] . '"]' . base64_encode( $content ) . '[/' . $shortcodes[0] . ']';
-			} else {
-				$codecontent = '[' . $shortcodes[0] . ' seq="' . $shortcodes[1] . '"]' . base64_encode( $content ) . '[/' . $shortcodes[0] . ']';
+
+				$new_shortcode_atts_data[] = trim( $used[3][ $key ] );
 			}
-			$code = str_replace( $used[0][ $key ], $codecontent, $code );
+
+			$new_shortcode_atts = '';
+
+			foreach ( $new_shortcode_atts_data as $new_shortcode_att_key => $new_shortcode_att_data ) {
+				if ( is_int( $new_shortcode_att_key ) ) {
+					$new_shortcode_atts .= ' ' . $new_shortcode_att_data;
+				} else {
+					$new_shortcode_atts .= ' ' . $new_shortcode_att_key . '="' . esc_attr( $new_shortcode_att_data ) . '"';
+				}
+			}
+
+			// Build the new shortcode.
+			$new_shortcode = sprintf(
+				'[%1$s %2$s]%3$s[/%1$s]',
+				$new_shortcode_name,
+				$new_shortcode_atts,
+				base64_encode( $content )
+			);
+
+			$code = str_replace( $used[0][ $key ], $new_shortcode, $code );
 		}
 	}//end if
 
@@ -841,7 +920,7 @@ function frontier_get_regex( $codes ) {
 	// this makes it easier to cycle through and get the used codes for inclusion
 	$validcodes = join( '|', array_map( 'preg_quote', $codes ) );
 
-	$regex_pieces = array(
+	$regex_pieces = [
 		// Opening bracket
 		'\\[',
 		// 1: Optional second opening bracket for escaping shortcodes: [[tag]]
@@ -876,7 +955,7 @@ function frontier_get_regex( $codes ) {
 		')*+' . ')' . '\\[\\/\\2\\]',
 		// 6: Optional second closing brocket for escaping shortcodes: [[tag]]
 		')?' . ')' . '(\\]?)',
-	);
+	];
 
 	return implode( '', $regex_pieces );
 }
@@ -891,18 +970,18 @@ function frontier_get_regex( $codes ) {
  */
 function frontier_end_template( $code, $base, $template, $pod ) {
 
-	global $template_post_blocks;
+	global $pods_template_post_blocks;
 
-	if ( ! empty( $template_post_blocks['before'][ $pod->pod ] ) ) {
-		$code = $template_post_blocks['before'][ $pod->pod ] . $code;
+	if ( ! empty( $pods_template_post_blocks['before'][ $pod->pod ] ) ) {
+		$code = $pods_template_post_blocks['before'][ $pod->pod ] . $code;
 
-		unset( $template_post_blocks['before'][ $pod->pod ] );
+		unset( $pods_template_post_blocks['before'][ $pod->pod ] );
 	}
 
-	if ( ! empty( $template_post_blocks['after'][ $pod->pod ] ) ) {
-		$code .= $template_post_blocks['after'][ $pod->pod ];
+	if ( ! empty( $pods_template_post_blocks['after'][ $pod->pod ] ) ) {
+		$code .= $pods_template_post_blocks['after'][ $pod->pod ];
 
-		unset( $template_post_blocks['after'][ $pod->pod ] );
+		unset( $pods_template_post_blocks['after'][ $pod->pod ] );
 	}
 
 	return pods_do_shortcode( $code, frontier_get_shortcodes() );
