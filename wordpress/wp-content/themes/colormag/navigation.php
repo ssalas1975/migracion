@@ -2,9 +2,9 @@
 /**
  * The template part for displaying navigation.
  *
- * @package    ThemeGrill
- * @subpackage ColorMag
- * @since      ColorMag 1.0
+ * @package    ColorMag
+ *
+ * @since      ColorMag 1.0.0
  */
 
 // Exit if accessed directly.
@@ -28,7 +28,7 @@ if ( is_archive() || is_home() || is_search() ) :
 		global $wp_query;
 		if ( $wp_query->max_num_pages > 1 ) :
 			?>
-			<ul class="default-wp-page clearfix">
+			<ul class="default-wp-page">
 				<li class="previous"><?php next_posts_link( esc_html__( '&larr; Previous', 'colormag' ) ); ?></li>
 				<li class="next"><?php previous_posts_link( esc_html__( 'Next &rarr;', 'colormag' ) ); ?></li>
 			</ul>
@@ -46,20 +46,20 @@ if ( is_single() ) :
 
 	if ( is_attachment() ) :
 		?>
-		<ul class="default-wp-page clearfix">
+		<ul class="default-wp-page">
 			<li class="previous"><?php previous_image_link( false, esc_html__( '&larr; Previous', 'colormag' ) ); ?></li>
 			<li class="next"><?php next_image_link( false, esc_html__( 'Next &rarr;', 'colormag' ) ); ?></li>
 		</ul>
-		<?php
+	<?php
 	else :
 		?>
 
-		<ul class="default-wp-page clearfix">
-			<li class="previous"><?php previous_post_link( '%link', '<span class="meta-nav">' . esc_html_x( '&larr;', 'Previous post link', 'colormag' ) . '</span> %title' ); ?></li>
-			<li class="next"><?php next_post_link( '%link', '%title <span class="meta-nav">' . esc_html_x( '&rarr;', 'Next post link', 'colormag' ) . '</span>' ); ?></li>
+		<ul class="default-wp-page">
+			<li class="previous"><?php previous_post_link( '%link', '<span class="meta-nav">' . colormag_get_icon( 'arrow-left-long', false ) . '</span> %title' ); ?></li>
+			<li class="next"><?php next_post_link( '%link', '%title <span class="meta-nav">' . colormag_get_icon( 'arrow-right-long', false ) . '</span>' ); ?></li>
 		</ul>
 
-		<?php
+	<?php
 	endif;
 
 endif;

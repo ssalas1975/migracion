@@ -229,14 +229,14 @@ if ( ! class_exists( 'Tribe__Support' ) ) {
 			 *
 			 * @param array $systeminfo The array of information turned into the "System Information" screen.
 			 *
-			 * @deprecated TBD Using a newer format of filter.
+			 * @deprecated 4.14.13 Using a newer format of filter.
 			 */
 			$systeminfo = apply_filters( 'tribe-events-pro-support', $systeminfo );
 
 			/**
 			 * Allow for customization of the array of information that's turned into the "System Information" screen in the "Help" admin page.
 			 *
-			 * @since TBD
+			 * @since 4.14.13
 			 *
 			 * @param array $systeminfo The array of information turned into the "System Information" screen.
 			 *
@@ -343,7 +343,7 @@ if ( ! class_exists( 'Tribe__Support' ) ) {
 		/**
 		 * Method to send back sysinfo
 		 *
-		 * @param $query
+		 * @param array $query The query parameters.
 		 *
 		 * @return string|void
 		 *
@@ -356,8 +356,8 @@ if ( ! class_exists( 'Tribe__Support' ) ) {
 				wp_send_json_error( __( 'Invalid Key', 'tribe-common' ) );
 			}
 
-			$key = $query['key'];
-			if ( $key != $optin_key ) {
+			$key = (string) ( $query['key'] ?? '' );
+			if ( $key !== $optin_key ) {
 				wp_send_json_error( __( 'Invalid Key', 'tribe-common' ) );
 			}
 
@@ -390,7 +390,7 @@ if ( ! class_exists( 'Tribe__Support' ) ) {
 		 */
 		public static function ajax_sysinfo_optin() {
 
-			if ( ! isset( $_POST['confirm'] ) || ! wp_verify_nonce( $_POST['confirm'], 'sysinfo_optin_nonce' ) ) {
+			if ( ! isset( $_POST['confirm'] ) || ! wp_verify_nonce( $_POST['confirm'], 'sysinfo_optin_nonce' ) || ! current_user_can( 'manage_options' ) ) {
 				wp_send_json_error( __( 'Permission Error', 'tribe-common' ) );
 			}
 

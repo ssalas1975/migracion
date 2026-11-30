@@ -1,24 +1,36 @@
+<?php
+/**
+ * Taxonomies fields
+ *
+ * @package XML Sitemap & Google News
+ */
+
+?>
 <fieldset id="xmlsf_taxonomies">
-  <legend class="screen-reader-text">
-    <?php _e( 'Taxonomies', 'xml-sitemap-feed' ); ?>
-  </legend>
-  <p>
-    <?php _e('Limit to these taxonomies:','xml-sitemap-feed'); ?>
-  </p>
-    <?php if ( !empty( $this->public_taxonomies() ) ) { ?>
-  <ul class="cat-checklist">
-    <?php foreach ( $this->public_taxonomies() as $name => $label ) { ?>
-    <li>
-      <label>
-        <input type="checkbox" name="xmlsf_taxonomies[]" id="xmlsf_taxonomies_'<?php echo $name; ?>" value="<?php echo $name; ?>" <?php checked( in_array( $name, (array) $taxonomies ) ); ?>/>
-        <?php echo $label; ?> (<?php echo wp_count_terms( $name ); ?>)
-      </label>
-    </li>
-    <?php } ?>
-  </ul>
-  <?php } else { ?>
-	<p class="description warning" style="color: red;">
-		<?php _e( 'No taxonomies available for the currently included post types.', 'xml-sitemap-feed' ); ?>
+	<legend class="screen-reader-text">
+		<?php esc_html_e( 'Taxonomies', 'xml-sitemap-feed' ); ?>
+	</legend>
+	<p>
+		<?php esc_html_e( 'Include these taxonomies, or select none to automaticly include all public taxonomies:', 'xml-sitemap-feed' ); ?>
 	</p>
-	<?php } ?>
+	<style>ul.cat-checklist{height:auto;max-height:48em}ul.children{padding-left:1em}</style>
+	<ul class="cat-checklist">
+	<?php
+	foreach ( $public_tax as $obj ) {
+		$count = wp_count_terms( $obj->name );
+		// Adjust the count for Post Formats (to exclude the Standard type).
+		if ( 'post_format' === $obj->name ) {
+			--$count;
+		}
+		?>
+		<li>
+			<label>
+				<input type="checkbox" name="xmlsf_taxonomies[]" id="xmlsf_taxonomies_<?php echo esc_attr( $obj->name ); ?>" value="<?php echo esc_attr( $obj->name ); ?>" <?php checked( in_array( $obj->name, (array) $taxonomies, true ) ); ?>/>
+				<?php echo esc_html( $obj->label ); ?> (<?php echo esc_html( $count ); ?>)
+			</label>
+		</li>
+		<?php
+	}
+	?>
+	</ul>
 </fieldset>

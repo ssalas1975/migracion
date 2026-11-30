@@ -16,10 +16,21 @@
 	include_once("wpFastestCache.php");
 
 	wpfastestcache_deactivate();
-	
+
+	// Remove Security tool data and rules when the plugin is uninstalled.
+	if (function_exists('wpfc_remove_htaccess_blocked_ips')) {
+		wpfc_remove_htaccess_blocked_ips();
+	}
+
+	$security_logs_table = $GLOBALS['wpdb']->prefix . 'wpfc_security_logs';
+	$GLOBALS['wpdb']->query("DROP TABLE IF EXISTS `{$security_logs_table}`");
+	delete_option('wpfc_fastest_security_enabled');
+	delete_option('wpfc_security_trial_started');
+
 	delete_option("WpFastestCache");
 	delete_option("WpFcDeleteCacheLogs");
 	delete_option("WpFastestCacheCDN");
+	delete_option("WpFastestCacheCSP");
 	delete_option("WpFastestCacheExclude");
 	delete_option("WpFastestCachePreLoad");
 	delete_option("WpFastestCacheCSS");
@@ -32,15 +43,22 @@
 	delete_option("WpFastestCacheSVGSIZE");
 	delete_option("WpFastestCacheJSON");
 	delete_option("WpFastestCacheJSONSIZE");
+	delete_option("WpFastestCacheVarnish");
 	delete_option("WpFastestCacheWOFF");
 	delete_option("WpFastestCacheWOFFSIZE");
 	delete_option("WpFastestCacheToolbarSettings");
-	delete_option("wpfc_server_location");
+	delete_option("wpfc_country_code");
+	delete_option("WpFcServerUrl");
+	delete_option("WpFcLastImageId");
+	delete_option("WpFcImgOptNonce");
 	delete_option("wpfc-group");
 	delete_option("WpFc_credit");
 	delete_option("WpFc_api_key");
 	delete_transient("wpfc_premium_update_info");
+	delete_option("wpfc_premium_update_info");
 
+	wp_clear_scheduled_hook("wpfc_db_auto_cleanup");
+	
 	foreach ((array)_get_cron_array() as $cron_key => $cron_value) {
 		foreach ( (array) $cron_value as $hook => $events ) {
 			if(preg_match("/^wp\_fastest\_cache/", $hook)){

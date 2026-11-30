@@ -3,9 +3,9 @@
 Plugin Name: WP Fastest Cache
 Plugin URI: http://wordpress.org/plugins/wp-fastest-cache/
 Description: The simplest and fastest WP Cache system
-Version: 0.9.8
+Version: 1.5.5
 Author: Emre Vona
-Author URI: http://tr.linkedin.com/in/emrevona
+Author URI: https://www.wpfastestcache.com/
 Text Domain: wp-fastest-cache
 Domain Path: /languages/
 
@@ -38,6 +38,28 @@ GNU General Public License for more details.
 	if (!defined('WPFC_MAIN_PATH')) {
 		define("WPFC_MAIN_PATH", plugin_dir_path( __FILE__ ));
 	}
+
+	if (!defined('WPFC_FACEBOOK_QUERY_PARAM_PATTERN')) {
+		define("WPFC_FACEBOOK_QUERY_PARAM_PATTERN", "fbclid");
+	}
+
+	if (!defined('WPFC_YANDEX_QUERY_PARAM_PATTERN')) {
+		define("WPFC_YANDEX_QUERY_PARAM_PATTERN", "yclid|yadclid|ymclid|ysclid|yzclid|yqrid|ybaip|etext");
+	}
+
+	if (!defined('WPFC_GOOGLE_ANALYTICS_QUERY_PARAM_PATTERN')) {
+		define("WPFC_GOOGLE_ANALYTICS_QUERY_PARAM_PATTERN", "utm_(?:source|medium|campaign|term|content)");
+	}
+
+	if (!defined('WPFC_GOOGLE_ADS_QUERY_PARAM_PATTERN')) {
+		define("WPFC_GOOGLE_ADS_QUERY_PARAM_PATTERN", "gclid|gbraid|wbraid|gclsrc");
+	}
+
+	if (!defined('WPFC_GOOGLE_MERCHANT_QUERY_PARAM_PATTERN')) {
+		define("WPFC_GOOGLE_MERCHANT_QUERY_PARAM_PATTERN", "srsltid");
+	}
+
+	include_once WPFC_MAIN_PATH . 'inc/security.php';
 
 	if(!isset($GLOBALS["wp_fastest_cache_options"])){
 		if($wp_fastest_cache_options = get_option("WpFastestCache")){
@@ -86,9 +108,11 @@ GNU General Public License for more details.
 		private $options = array();
 		public $noscript = "";
 		public $content_url = "";
+		public $deleted_before = false;
 
 		public function __construct(){
 			$this->set_content_url();
+			add_filter('plugin_locale', array($this, 'wpfc_plugin_locale_filter'), 10, 2);
 			
 			$optimize_image_ajax_requests = array("wpfc_revert_image_ajax_request", 
 												  "wpfc_statics_ajax_request",
@@ -120,9 +144,25 @@ GNU General Public License for more details.
 			add_action( 'wp_ajax_wpfc_db_statics', array($this, 'wpfc_db_statics_callback'));
 			add_action( 'wp_ajax_wpfc_db_fix', array($this, 'wpfc_db_fix_callback'));
 			add_action( 'rate_post', array($this, 'wp_postratings_clear_fastest_cache'), 10, 2);
-			add_action( 'user_register', array($this, 'modify_htaccess_for_new_user'), 10, 1);
-			add_action( 'profile_update', array($this, 'modify_htaccess_for_new_user'), 10, 1);
+            add_action( 'user_register', array( $this, 'modify_htaccess_for_new_user' ), 10, 1 );
+            add_action( 'profile_update', array( $this, 'modify_htaccess_for_new_user' ), 10, 1 );
+            add_action( 'set_user_role', array( $this, 'modify_htaccess_for_new_user' ), 10, 1 );
+            add_action( 'add_user_role', array( $this, 'modify_htaccess_for_new_user' ), 10, 1 );
+            add_action( 'remove_user_role', array( $this, 'modify_htaccess_for_new_user' ), 10, 2 );
+            add_action( 'deleted_user', array( $this, 'modify_htaccess_for_new_user' ), 10, 3 );
 			add_action( 'edit_terms', array($this, 'delete_cache_of_term'), 10, 1);
+
+			add_action( 'wp_ajax_wpfc_save_csp', array($this, 'wpfc_save_csp_callback'));
+			add_action( 'wp_ajax_wpfc_remove_csp', array($this, 'wpfc_remove_csp_callback'));
+			add_action( 'wp_ajax_wpfc_get_list_csp', array($this, 'wpfc_get_list_csp_callback'));
+
+
+			add_action( 'wp_ajax_wpfc_save_varnish', array($this, 'wpfc_save_varnish_callback'));
+			add_action( 'wp_ajax_wpfc_remove_varnish', array($this, 'wpfc_remove_varnish_callback'));
+			add_action( 'wp_ajax_wpfc_pause_varnish', array($this, 'wpfc_pause_varnish_callback'));
+			add_action( 'wp_ajax_wpfc_start_varnish', array($this, 'wpfc_start_varnish_callback'));
+			add_action( 'wp_ajax_wpfc_purgecache_varnish', array($this, 'wpfc_purgecache_varnish_callback'));
+
 
 			if(defined("WPFC_CLEAR_CACHE_AFTER_SWITCH_THEME") && WPFC_CLEAR_CACHE_AFTER_SWITCH_THEME){
 				add_action('after_switch_theme', array($this, 'clear_cache_after_switch_theme'));
@@ -157,6 +197,11 @@ GNU General Public License for more details.
 			add_action("wpfc_clear_all_site_cache", array($this, 'wpfc_clear_cache_of_allsites_callback'));
 			add_action("wpfc_clear_post_cache_by_id", array($this, 'singleDeleteCache'), 10, 2);
 
+            add_action("wpfc_clear_cache_by_url", array($this, 'clear_cache_by_url'), 10, 1);
+
+			// create cache by id hook
+			add_action("wpfc_create_post_cache_by_id", array($this, 'create_post_cache_by_id'), 10, 1);
+
 			// to enable Auto Cache Panel for the classic editor
 			add_action( 'admin_init', array($this, 'enable_auto_cache_settings_panel'));
 
@@ -165,20 +210,7 @@ GNU General Public License for more details.
 
 			// to clear cache after ajax request by other plugins
 			if(isset($_POST["action"])){
-				// All In One Schema.org Rich Snippets
-				if(preg_match("/bsf_(update|submit)_rating/i", $_POST["action"])){
-					if(isset($_POST["post_id"])){
-						$this->singleDeleteCache(false, $_POST["post_id"]);
-					}
-				}
 
-				// Yet Another Stars Rating
-				if($_POST["action"] == "yasr_send_visitor_rating"){
-					if(isset($_POST["post_id"])){
-						// to need call like that because get_permalink() does not work if we call singleDeleteCache() directly
-						add_action('init', array($this, "singleDeleteCache"));
-					}
-				}
 			}
 
 			// to clear /tmpWpfc folder
@@ -211,35 +243,7 @@ GNU General Public License for more details.
 					// /?action=wpfastestcache&type=clearcache&token=123
 					// /?action=wpfastestcache&type=clearcacheandminified&token=123
 
-					if(isset($_GET["token"]) && $_GET["token"]){
-						if(defined("WPFC_CLEAR_CACHE_URL_TOKEN") && WPFC_CLEAR_CACHE_URL_TOKEN){
-							if(WPFC_CLEAR_CACHE_URL_TOKEN == $_GET["token"]){
-								if($this->isPluginActive("wp-fastest-cache-premium/wpFastestCachePremium.php")){
-									include_once $this->get_premium_path("mobile-cache.php");
-								}
-
-								if($_GET["type"] == "clearcache"){
-									$this->deleteCache();
-								}
-
-								if($_GET["type"] == "clearcacheandminified"){
-									$this->deleteCache(true);
-								}
-
-								if($_GET["type"] == "clearcacheallsites"){
-									$this->wpfc_clear_cache_of_allsites_callback();
-								}
-
-								die("Done");
-							}else{
-								die("Wrong token");
-							}
-						}else{
-							die("WPFC_CLEAR_CACHE_URL_TOKEN must be defined");
-						}
-					}else{
-						die("Security token must be set.");
-					}
+					add_action('wp_loaded', array($this, "handle_custom_delete_cache_request"));
 				}
 			}else{
 				$this->setCustomInterval();
@@ -247,6 +251,9 @@ GNU General Public License for more details.
 				$this->options = $this->getOptions();
 
 				add_action('transition_post_status',  array($this, 'on_all_status_transitions'), 10, 3 );
+				
+				// when the regular price is updated, the "transition_post_status" action cannot catch it
+				add_action('woocommerce_product_object_updated_props',  array($this, 'clear_cache_after_woocommerce_update_product'), 10, 2);
 
 				$this->commentHooks();
 
@@ -295,20 +302,22 @@ GNU General Public License for more details.
 							die("May be Directory Traversal Attack");
 						}
 
-						if($sources = @scandir($this->getWpContentDir("/cache/wpfc-minified/").$path[1], 1)){
-							if(isset($sources[0])){
-								// $exist_url = str_replace($path[2], $sources[0], $this->current_url());
-								// header('Location: ' . $exist_url, true, 301);
-								// exit;
+						if(is_dir($this->getWpContentDir("/cache/wpfc-minified/").$path[1])){
+							if($sources = @scandir($this->getWpContentDir("/cache/wpfc-minified/").$path[1], 1)){
+								if(isset($sources[0])){
+									// $exist_url = str_replace($path[2], $sources[0], $this->current_url());
+									// header('Location: ' . $exist_url, true, 301);
+									// exit;
 
-								if(preg_match("/\.css/", $this->current_url())){
-									header('Content-type: text/css');
-								}else if(preg_match("/\.js/", $this->current_url())){
-									header('Content-type: text/js');
+									if(preg_match("/\.css/", $this->current_url())){
+										header('Content-type: text/css');
+									}else if(preg_match("/\.js/", $this->current_url())){
+										header('Content-type: text/javascript');
+									}
+
+									echo file_get_contents($this->getWpContentDir("/cache/wpfc-minified/").$path[1]."/".$sources[0]);
+									exit;
 								}
-
-								echo file_get_contents($this->getWpContentDir("/cache/wpfc-minified/").$path[1]."/".$sources[0]);
-								exit;
 							}
 						}
 
@@ -319,7 +328,7 @@ GNU General Public License for more details.
 								header('Content-type: text/css');
 								die("/* File not found */");
 							}else if(preg_match("/\.js/", $this->current_url())){
-								header('Content-type: text/js');
+								header('Content-type: text/javascript');
 								die("//File not found");
 							}
 						}
@@ -333,6 +342,82 @@ GNU General Public License for more details.
 					}
 				}
 			}
+		}
+
+        public function clear_cache_by_url($url = false){
+
+            if (!$url) {
+                return false;
+            }
+
+            $url = trim($url);
+            $path = parse_url($url, PHP_URL_PATH);
+            
+            if(!$path || $path == "/"){
+                $path = "index.html";
+            }else{
+                $path = trim($path, "/");
+
+                $path = $path . "/index.html";
+            }
+
+            $path = urldecode($path);
+
+			$this->delete_cache_variants($path);
+
+        }
+
+		public function handle_custom_delete_cache_request(){
+			$action = false;
+			$wpfc_token = false;
+			
+			if(defined("WPFC_CLEAR_CACHE_URL_TOKEN") && WPFC_CLEAR_CACHE_URL_TOKEN){
+				$wpfc_token = WPFC_CLEAR_CACHE_URL_TOKEN;
+			}else{
+				$wpfc_token = apply_filters( 'wpfc_clear_cache_url_token', false );
+			}
+
+			if(isset($_GET["token"]) && $_GET["token"]){
+				if($wpfc_token){
+					if($wpfc_token == $_GET["token"]){
+						$action = true;
+					}else{
+						die("Wrong token");
+					}
+				}else{
+					die("WPFC_CLEAR_CACHE_URL_TOKEN must be defined");
+				}
+			}else{
+				die("Security token must be set.");
+			}
+
+			if($action){
+				if($this->isPluginActive("wp-fastest-cache-premium/wpFastestCachePremium.php")){
+					include_once $this->get_premium_path("mobile-cache.php");
+				}
+
+				if($_GET["type"] == "clearcache"){
+
+					if(isset($_GET["post_id"])){
+						$this->singleDeleteCache(false, $_GET["post_id"]);
+					}else{
+						$this->deleteCache();
+					}
+					
+				}
+
+				if($_GET["type"] == "clearcacheandminified"){
+					$this->deleteCache(true);
+				}
+
+				if($_GET["type"] == "clearcacheallsites"){
+					$this->wpfc_clear_cache_of_allsites_callback();
+				}
+
+				die("Done");
+			}
+			
+			exit;
 		}
 
 		public function enable_auto_cache_settings_panel(){
@@ -357,30 +442,34 @@ GNU General Public License for more details.
 		}
 
 		public function clear_cache_after_update_plugin($upgrader_object, $options){
-			if($options['action'] == 'update'){
-				if($options['type'] == 'plugin' && (isset($options['plugins']) || isset($options['plugin']))){
+			if(isset($options['action']) && isset($options['type'])){
+				if($options['action'] == 'update'){
+					if($options['type'] == 'plugin' && (isset($options['plugins']) || isset($options['plugin']))){
 
-					$options_json = json_encode($options);
+						$options_json = json_encode($options);
 
-					if(preg_match("/elementor\\\\\/elementor\.php/i", $options_json)){
-						$this->deleteCache(true);
-					}
+						if(preg_match("/elementor\\\\\/elementor\.php/i", $options_json)){
+							$this->deleteCache(true);
+						}
 
-					if(defined("WPFC_CLEAR_CACHE_AFTER_PLUGIN_UPDATE") && WPFC_CLEAR_CACHE_AFTER_PLUGIN_UPDATE){
-						$this->deleteCache(true);
+						if(defined("WPFC_CLEAR_CACHE_AFTER_PLUGIN_UPDATE") && WPFC_CLEAR_CACHE_AFTER_PLUGIN_UPDATE){
+							$this->deleteCache(true);
+						}
 					}
 				}
 			}
 		}
 
 		public function clear_cache_after_update_theme($upgrader_object, $options){
-			if($options['action'] == 'update'){
-				if($options['type'] == 'theme' && isset($options['themes'])){
+			if(isset($options['action']) && isset($options['type'])){
+				if($options['action'] == 'update'){
+					if($options['type'] == 'theme' && isset($options['themes'])){
 
-					if(defined("WPFC_CLEAR_CACHE_AFTER_THEME_UPDATE") && WPFC_CLEAR_CACHE_AFTER_THEME_UPDATE){
-						$this->deleteCache(true);
+						if(defined("WPFC_CLEAR_CACHE_AFTER_THEME_UPDATE") && WPFC_CLEAR_CACHE_AFTER_THEME_UPDATE){
+							$this->deleteCache(true);
+						}
+
 					}
-
 				}
 			}
 		}
@@ -390,9 +479,25 @@ GNU General Public License for more details.
 			return array_reverse($actions);
 		}
 
-		public function wpfc_preload_single_callback(){
+        public function wpfc_preload_single_callback(){
+            if(!isset($_REQUEST["nonce"]) || !wp_verify_nonce($_REQUEST["nonce"], 'wpfc')){
+                die( 'Security check' );
+            }
+
+            if(!current_user_can('publish_posts')){
+                die('Must be Contributor');
+            }
+
 			include_once('inc/single-preload.php');
 			SinglePreloadWPFC::create_cache();
+		}
+
+		public function create_post_cache_by_id($id){
+			include_once('inc/single-preload.php');
+			SinglePreloadWPFC::init($id);
+			$res = SinglePreloadWPFC::create_cache_for_all_urls();
+
+			return $res;
 		}
 
 		public function single_preload_inline_js(){
@@ -406,6 +511,10 @@ GNU General Public License for more details.
 		}
 
 		public function wpfc_preload_single_save_settings_callback(){
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'wpfc')){
+				die( 'Security check' );
+			}
+
 			include_once('inc/single-preload.php');
 			SinglePreloadWPFC::save_settings();
 		}
@@ -431,15 +540,48 @@ GNU General Public License for more details.
 				}
 			}
 
-			// to change content url if a different url is used for other langs
-			if($this->isPluginActive('polylang/polylang.php')){
-				$url =  parse_url($content_url);
 
-				if($url["host"] != $_SERVER['HTTP_HOST']){
-					$protocol = ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off') || $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://";
-					$content_url = $protocol.$_SERVER['HTTP_HOST'].$url['path'];
-				}
-			}
+            // to change content url if a different url is used for other langs
+            if($this->isPluginActive('polylang/polylang.php') || $this->isPluginActive('polylang-pro/polylang.php')){
+
+                $url = parse_url($content_url);
+
+                if(isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST']){
+
+                    if($url["host"] != $_SERVER['HTTP_HOST']){
+
+                        $options = get_option('polylang');
+
+                        if (isset($options['domains']) && is_array($options['domains'])){
+
+                            $allowed_hosts = array();
+
+                            foreach ($options['domains'] as $domain) {
+
+                                $host = parse_url(
+                                    strpos($domain, '://') === false ? 'https://' . $domain : $domain,
+                                    PHP_URL_HOST
+                                );
+
+                                if ($host) {
+                                    $allowed_hosts[] = strtolower($host);
+                                }
+                            }
+
+                            if(in_array(strtolower(trim($_SERVER['HTTP_HOST'])), $allowed_hosts, true)){
+
+                                $protocol = ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off') || $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://";
+
+                                $content_url = $protocol . strtolower(trim($_SERVER['HTTP_HOST'])) . $url['path'];
+                            }
+
+                        }
+
+                    }
+
+                }
+            }
+
 
 			if (!defined('WPFC_WP_CONTENT_URL')) {
 				define("WPFC_WP_CONTENT_URL", $content_url);
@@ -469,21 +611,34 @@ GNU General Public License for more details.
 		}
 
 		public function wpfc_db_fix_callback(){
-			if($this->isPluginActive("wp-fastest-cache-premium/wpFastestCachePremium.php")){
-				include_once $this->get_premium_path("db.php");
-
-				if(class_exists("WpFastestCacheDatabaseCleanup")){
-					WpFastestCacheDatabaseCleanup::clean($_GET["type"]);
-				}else{
-					die(json_encode(array("success" => false, "showupdatewarning" => true, "message" => "Only available in Premium version")));
-				}
-
-			}else{
-				die(json_encode(array("success" => false, "message" => "Only available in Premium version")));
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'wpfc')){
+				die( 'Security check' );
 			}
+
+			if(current_user_can('manage_options')){
+				if($this->isPluginActive("wp-fastest-cache-premium/wpFastestCachePremium.php")){
+					include_once $this->get_premium_path("db.php");
+
+					if(class_exists("WpFastestCacheDatabaseCleanup")){
+						WpFastestCacheDatabaseCleanup::clean($_GET["type"]);
+					}else{
+						die(json_encode(array("success" => false, "showupdatewarning" => true, "message" => "Only available in Premium version")));
+					}
+
+				}else{
+					die(json_encode(array("success" => false, "message" => "Only available in Premium version")));
+				}
+			}else{
+				wp_die("Must be admin");
+			}
+
 		}
 
 		public function wpfc_db_statics_callback(){
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'wpfc')){
+				die( 'Security check' );
+			}
+			
 			global $wpdb;
 
             $statics = array("all_warnings" => 0,
@@ -491,7 +646,12 @@ GNU General Public License for more details.
                              "trashed_contents" => 0,
                              "trashed_spam_comments" => 0,
                              "trackback_pingback" => 0,
-                             "transient_options" => 0
+                             "transient_options" => 0,
+                             "orphaned_post_meta" => 0,
+                             "orphaned_comment_meta" => 0,
+                             "orphaned_user_meta" => 0,
+                             "orphaned_term_meta" => 0,
+                             "orphaned_term_relationships" => 0
                             );
 
 
@@ -508,8 +668,28 @@ GNU General Public License for more details.
             $statics["all_warnings"] = $statics["all_warnings"] + $statics["trackback_pingback"];
 
             $element = "SELECT COUNT(*) FROM `$wpdb->options` WHERE option_name LIKE '%\_transient\_%' ;";
-            $statics["transient_options"] = $wpdb->get_var( $element ) > 30 ? $wpdb->get_var( $element ) : 0;
+            $statics["transient_options"] = $wpdb->get_var( $element ) > 100 ? $wpdb->get_var( $element ) : 0;
             $statics["all_warnings"] = $statics["all_warnings"] + $statics["transient_options"];
+
+
+
+            $statics["orphaned_post_meta"] = $wpdb->get_var("SELECT COUNT(pm.meta_id) FROM {$wpdb->postmeta} pm LEFT JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE p.ID IS NULL");
+			$statics["all_warnings"] += $statics["orphaned_post_meta"];
+
+			$statics["orphaned_comment_meta"] = $wpdb->get_var("SELECT COUNT(cm.meta_id) FROM {$wpdb->commentmeta} cm LEFT JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id WHERE c.comment_ID IS NULL");
+			$statics["all_warnings"] += $statics["orphaned_comment_meta"];
+
+			$statics["orphaned_user_meta"] = $wpdb->get_var("SELECT COUNT(um.umeta_id) FROM {$wpdb->usermeta} um LEFT JOIN {$wpdb->users} u ON u.ID = um.user_id WHERE u.ID IS NULL");
+			$statics["all_warnings"] += $statics["orphaned_user_meta"];
+
+			$statics["orphaned_term_meta"] = $wpdb->get_var("SELECT COUNT(tm.meta_id) FROM {$wpdb->termmeta} tm LEFT JOIN {$wpdb->terms} t ON t.term_id = tm.term_id WHERE t.term_id IS NULL");
+			$statics["all_warnings"] += $statics["orphaned_term_meta"];
+
+			$statics["orphaned_term_relationships"] = $wpdb->get_var("SELECT COUNT(tr.object_id) FROM {$wpdb->term_relationships} tr LEFT JOIN {$wpdb->posts} p ON p.ID = tr.object_id LEFT JOIN {$wpdb->terms} t ON t.term_id = tr.object_id LEFT JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id WHERE tt.term_taxonomy_id IS NULL OR (p.ID IS NULL AND t.term_id IS NULL)");
+			$statics["all_warnings"] += $statics["orphaned_term_relationships"];
+
+
+
 
             die(json_encode($statics));
 		}
@@ -530,6 +710,10 @@ GNU General Public License for more details.
 		}
 
 		public function wpfc_cache_statics_get_callback(){
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'wpfc')){
+				die( 'Security check' );
+			}
+			
 			if($this->isPluginActive("wp-fastest-cache-premium/wpFastestCachePremium.php")){
 				if(file_exists(WPFC_WP_PLUGIN_DIR."/wp-fastest-cache-premium/pro/library/statics.php")){
 					include_once $this->get_premium_path("statics.php");
@@ -543,6 +727,10 @@ GNU General Public License for more details.
 		}
 
 		public function wpfc_check_url_ajax_request_callback(){
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'cdn-nonce')){
+				die( 'Security check' );
+			}
+			
 			include_once('inc/cdn.php');
 			CdnWPFC::check_url();
 		}
@@ -553,26 +741,46 @@ GNU General Public License for more details.
 		}
 
 		public function wpfc_save_cdn_integration_ajax_request_callback(){
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'cdn-nonce')){
+				die( 'Security check' );
+			}
+
 			include_once('inc/cdn.php');
 			CdnWPFC::save_cdn_integration();
 		}
 
 		public function wpfc_start_cdn_integration_ajax_request_callback(){
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'cdn-nonce')){
+				die( 'Security check' );
+			}
+
 			include_once('inc/cdn.php');
 			CdnWPFC::start_cdn_integration();
 		}
 
 		public function wpfc_pause_cdn_integration_ajax_request_callback(){
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'cdn-nonce')){
+				die( 'Security check' );
+			}
+
 			include_once('inc/cdn.php');
 			CdnWPFC::pause_cdn_integration();
 		}
 
 		public function wpfc_remove_cdn_integration_ajax_request_callback(){
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'cdn-nonce')){
+				die( 'Security check' );
+			}
+			
 			include_once('inc/cdn.php');
 			CdnWPFC::remove_cdn_integration();
 		}
 
 		public function wpfc_cdn_options_ajax_request_callback(){
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'cdn-nonce')){
+				die( 'Security check' );
+			}
+			
 			include_once('inc/cdn.php');
 			CdnWPFC::cdn_options();
 		}
@@ -589,11 +797,15 @@ GNU General Public License for more details.
 						$value["content"] = strip_tags($value["content"]);
 
 						$value["prefix"] = preg_replace("/\'|\"/", "", $value["prefix"]);
-						$value["content"] = preg_replace("/\'|\"/", "", $value["content"]);
 
-						//$value["content"] = trim($value["content"], "/");
+						if($value["prefix"] == "regex"){
+							$value["content"] = stripslashes($value["content"]);
 
-						$value["content"] = preg_replace("/(\#|\s|\(|\)|\*)/", "", $value["content"]);
+							$value["content"] = esc_attr($value["content"]);
+						}else{
+							$value["content"] = preg_replace("/\'|\"/", "", $value["content"]);
+							$value["content"] = preg_replace("/(\#|\s|\(|\)|\*)/", "", $value["content"]);
+						}
 
 						if($value["prefix"] == "homepage"){
 							$this->deleteHomePageCache(false);
@@ -638,6 +850,63 @@ GNU General Public License for more details.
 			@file_put_contents($path.".htaccess", $htaccess);
 		}
 
+        public function wpfc_purgecache_varnish_callback(){
+            if(!wp_verify_nonce($_REQUEST["security"], 'wpfc-varnish-ajax-nonce')){
+                die( 'Security check' );
+            }
+
+            if(!current_user_can('manage_options')){
+                wp_die('Must be admin');
+            }
+
+			if($varnish_datas = get_option("WpFastestCacheVarnish")){
+				include_once('inc/varnish.php');
+				$res_arr = VarnishWPFC::purge_cache($varnish_datas["server"]);
+				
+				wp_send_json($res_arr);
+			}
+		}
+
+		public function wpfc_save_varnish_callback(){
+			include_once('inc/varnish.php');
+			VarnishWPFC::save();
+		}
+
+		public function wpfc_remove_varnish_callback(){
+			include_once('inc/varnish.php');
+			VarnishWPFC::remove();
+		}
+
+		public function wpfc_start_varnish_callback(){
+			include_once('inc/varnish.php');
+			VarnishWPFC::start();
+		}
+
+		public function wpfc_pause_varnish_callback(){
+			include_once('inc/varnish.php');
+			VarnishWPFC::pause();
+		}
+
+		public function wpfc_status_varnish(){
+			include_once('inc/varnish.php');
+			VarnishWPFC::status();
+		}
+
+		public function wpfc_get_list_csp_callback(){
+			include_once('inc/clearing-specific-pages.php');
+			ClearingSpecificPagesWPFC::get_list();
+		}
+
+		public function wpfc_save_csp_callback(){
+			include_once('inc/clearing-specific-pages.php');
+			ClearingSpecificPagesWPFC::save();
+		}
+
+		public function wpfc_remove_csp_callback(){
+			include_once('inc/clearing-specific-pages.php');
+			ClearingSpecificPagesWPFC::remove();
+		}
+
 		public function wpfc_save_timeout_pages_callback(){
 			if(!wp_verify_nonce($_POST["security"], 'wpfc-save-timeout-ajax-nonce')){
 				die( 'Security check' );
@@ -668,6 +937,10 @@ GNU General Public License for more details.
 					$i = 0;
 
 					foreach ($_POST["rules"] as $key => $value) {
+
+                        $value["content"] = str_replace(array("..", "\\", "\0"), "", $value["content"]);
+                        $value["content"] = sanitize_text_field($value["content"]);
+
 						if(preg_match("/^(daily|onceaday)$/i", $value["schedule"]) && isset($value["hour"]) && isset($value["minute"]) && strlen($value["hour"]) > 0 && strlen($value["minute"]) > 0){
 							$args = array("prefix" => $value["prefix"], "content" => $value["content"], "hour" => $value["hour"], "minute" => $value["minute"]);
 
@@ -700,11 +973,11 @@ GNU General Public License for more details.
 
 				if(isset($url["path"])){
 					if($url["path"] == "/"){
-						$this->rm_folder_recursively($this->getWpContentDir("/cache/all/index.html"));
+						$this->delete_cache_variants("index.html");
 					}else{
 						// to prevent changing path with ../ or with another method
 						if($url["path"] == realpath(".".$url["path"])){
-							$this->rm_folder_recursively($this->getWpContentDir("/cache/all").$url["path"]);
+							$this->delete_cache_variants($url["path"]);
 						}
 					}
 				}
@@ -735,7 +1008,18 @@ GNU General Public License for more details.
 		}
 
 		public function load_admin_toolbar(){
-			if(!defined('WPFC_HIDE_TOOLBAR') || (defined('WPFC_HIDE_TOOLBAR') && !WPFC_HIDE_TOOLBAR)){
+			$display = true;
+			
+			if(apply_filters('wpfc_hide_toolbar', false )){
+				$display = "";
+			}
+
+			if(defined('WPFC_HIDE_TOOLBAR') && WPFC_HIDE_TOOLBAR){
+				$display = "";
+			}
+
+
+			if($display){
 				$user = wp_get_current_user();
 				$allowed_roles = array('administrator');
 
@@ -778,25 +1062,39 @@ GNU General Public License for more details.
 		}
 
 		public function register_my_custom_menu_page(){
-			if(function_exists('add_menu_page')){ 
-				add_menu_page("WP Fastest Cache Settings", "WP Fastest Cache", 'manage_options', "wpfastestcacheoptions", array($this, 'optionsPage'), plugins_url("wp-fastest-cache/images/icon.svg"));
+			if(function_exists('add_menu_page')){
+
+				if(defined("WPFC_MOVE_MENU_ITEM_UNDER_SETTINGS") && WPFC_MOVE_MENU_ITEM_UNDER_SETTINGS){
+					add_options_page("WP Fastest Cache Settings", "WP Fastest Cache", 'manage_options', 'wpfastestcacheoptions', array($this, 'optionsPage'));
+				}else{
+					add_menu_page("WP Fastest Cache Settings", "WP Fastest Cache", 'manage_options', "wpfastestcacheoptions", array($this, 'optionsPage'), plugins_url("wp-fastest-cache/images/icon.svg"));
+				}
+
 				add_action('admin_init', array($this, 'register_mysettings'));
 
 				wp_enqueue_style("wp-fastest-cache", plugins_url("wp-fastest-cache/css/style.css"), array(), time(), "all");
 			}
 						
 			if(isset($_GET["page"]) && $_GET["page"] == "wpfastestcacheoptions"){
-				wp_enqueue_style("wp-fastest-cache-buycredit", plugins_url("wp-fastest-cache/css/buycredit.css"), array(), time(), "all");
+
 				wp_enqueue_style("wp-fastest-cache-flaticon", plugins_url("wp-fastest-cache/css/flaticon.css"), array(), time(), "all");
 				wp_enqueue_style("wp-fastest-cache-dialog", plugins_url("wp-fastest-cache/css/dialog.css"), array(), time(), "all");
 			}
 		}
 
 		public function deleteCacheToolbar(){
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'wpfc')){
+				die( 'Security check' );
+			}
+
 			$this->deleteCache();
 		}
 
 		public function deleteCssAndJsCacheToolbar(){
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'wpfc')){
+				die( 'Security check' );
+			}
+			
 			$this->deleteCache(true);
 		}
 
@@ -839,8 +1137,12 @@ GNU General Public License for more details.
 		}
 
 		public function wpfc_toolbar_save_settings_callback(){
+			if(!wp_verify_nonce($_REQUEST["nonce"], 'wpfc')){
+				die( 'Security check' );
+			}
+
 			if(current_user_can('manage_options')){
-				if(is_array($_GET["roles"]) && !empty($_GET["roles"])){
+				if(isset($_GET["roles"]) && is_array($_GET["roles"]) && !empty($_GET["roles"])){
 					$roles_arr = array();
 
 					foreach($_GET["roles"] as $key => $value){
@@ -867,6 +1169,13 @@ GNU General Public License for more details.
 		}
 
 		public function wpfc_clear_cache_of_allsites_callback(){
+
+			if(defined('DOING_AJAX') && DOING_AJAX){
+				if(!wp_verify_nonce($_REQUEST["nonce"], 'wpfc')){
+					die( 'Security check' );
+				}
+			}
+
 			include_once('inc/cdn.php');
 			CdnWPFC::cloudflare_clear_cache();
 
@@ -894,43 +1203,22 @@ GNU General Public License for more details.
 				die(json_encode(array("Security Error!", "error", "alert")));
 			}
 
-			include_once('inc/cdn.php');
-			CdnWPFC::cloudflare_clear_cache();
+			$this->purge_external_cache();
 
 			if(isset($_GET["path"])){
-				if($_GET["path"]){
-					if($_GET["path"] == "/"){
-						$_GET["path"] = $_GET["path"]."index.html";
+				$cache_path = $_GET["path"];
+
+				if($cache_path){
+					if($cache_path == "/"){
+						$cache_path .= "index.html";
 					}
 				}else{
-					$_GET["path"] = "/index.html";
+					$cache_path = "/index.html";
 				}
 
-				$_GET["path"] = urldecode(esc_url_raw($_GET["path"]));
+				$cache_path = urldecode(esc_url_raw($cache_path));
 
-				// for security
-				if(preg_match("/\.{2,}/", $_GET["path"])){
-					die("May be Directory Traversal Attack");
-				}
-
-				$paths = array();
-
-				array_push($paths, $this->getWpContentDir("/cache/all").$_GET["path"]);
-
-				if(class_exists("WpFcMobileCache")){
-					$wpfc_mobile = new WpFcMobileCache();
-					array_push($paths, $this->getWpContentDir("/cache/wpfc-mobile-cache").$_GET["path"]);
-				}
-
-				foreach ($paths as $key => $value){
-					if(file_exists($value)){
-						if(preg_match("/\/(all|wpfc-mobile-cache)\/index\.html$/i", $value)){
-							@unlink($value);
-						}else{
-							$this->rm_folder_recursively($value);
-						}
-					}
-				}
+				$this->delete_cache_variants($cache_path);
 
 				$this->delete_multiple_domain_mapping_cache();
 
@@ -1012,8 +1300,16 @@ GNU General Public License for more details.
 						$path = preg_replace("/\/cache\/(all|wpfc-minified|wpfc-widget-cache|wpfc-mobile-cache)/", "/cache/".$_SERVER['HTTP_HOST']."/$1", $path);
 					}
 
-					if($this->isPluginActive('polylang/polylang.php')){
-						$path = preg_replace("/\/cache\/(all|wpfc-minified|wpfc-widget-cache|wpfc-mobile-cache)/", "/cache/".$_SERVER['HTTP_HOST']."/$1", $path);
+					if($this->isPluginActive('polylang/polylang.php') || $this->isPluginActive('polylang-pro/polylang.php')){
+						$polylang_settings = get_option("polylang");
+
+						if(isset($polylang_settings["force_lang"])){
+							if($polylang_settings["force_lang"] == 2 || $polylang_settings["force_lang"] == 3){
+								// The language is set from the subdomain name in pretty permalinks
+								// The language is set from different domains
+								$path = preg_replace("/\/cache\/(all|wpfc-minified|wpfc-widget-cache|wpfc-mobile-cache)/", "/cache/".$_SERVER['HTTP_HOST']."/$1", $path);
+							}
+						}
 					}
 
 					if($this->isPluginActive('multiple-domain/multiple-domain.php')){
@@ -1065,16 +1361,70 @@ GNU General Public License for more details.
 			}
 		}
 
+		public function clear_cache_after_woocommerce_update_product($product, $updated_props) {
+
+            $product_ids = array();
+            $product_id = $product->get_id();
+
+            if(!$this->deleted_before){
+                // The product cache is already cleared when updated via wp-admin, so we have to check it
+                $product_ids = array($product_id);
+            }
+
+            if ( array_intersect( array('regular_price', 'sale_price'), (array) $updated_props) ) {
+
+                // WPML stores each translated product as a separate post. Clear the
+                // cache for every translation when the product price changes.
+                if($product_id && $this->isPluginActive('sitepress-multilingual-cms/sitepress.php')){
+                    $active_languages = apply_filters('wpml_active_languages', null, array('skip_missing' => 0));
+
+                    if(is_array($active_languages)){
+
+                        foreach($active_languages as $language_code => $language){
+                            $translated_product_id = apply_filters(
+                                'wpml_object_id',
+                                $product_id,
+                                'product',
+                                false,
+                                $language_code
+                            );
+
+                            if($translated_product_id && $translated_product_id != $product_id){
+                                $product_ids[] = (int) $translated_product_id;
+                            }
+                        }
+
+                    }
+                }
+
+            }
+
+            foreach(array_unique($product_ids) as $translated_product_id){
+                $this->singleDeleteCache(false, $translated_product_id);
+            }
+
+		}
+
+
 		public function on_all_status_transitions($new_status, $old_status, $post){
+			$this->deleted_before = true;
+
 			if(!wp_is_post_revision($post->ID)){
 				if(isset($post->post_type)){
-					if($post->post_type == "nf_sub"){
+					if(in_array($post->post_type, array(
+						"nf_sub",             // Ninja Forms submissions
+						"flamingo_inbound",  // Flamingo messages
+						"flamingo_contact"   // Flamingo contacts
+					), true)){
 						return 0;
 					}
 				}
 
-				if(isset($this->options->wpFastestCacheNewPost) && isset($this->options->wpFastestCacheStatus)){
-					if($new_status == "publish" && $old_status != "publish"){
+				if($new_status == "publish" && $old_status != "publish"){
+					
+					$this->specificDeleteCache();
+					
+					if(isset($this->options->wpFastestCacheNewPost) && isset($this->options->wpFastestCacheStatus)){
 						if(isset($this->options->wpFastestCacheNewPost_type) && $this->options->wpFastestCacheNewPost_type){
 							if($this->options->wpFastestCacheNewPost_type == "all"){
 								$this->deleteCache();
@@ -1093,12 +1443,21 @@ GNU General Public License for more details.
 					}
 				}
 
-				if($new_status == "publish" && $old_status == "publish"){
+				if(isset($this->options->wpFastestCacheStatus) && $new_status == "publish" && $old_status == "publish"){
 
+					// if(isset($this->options->wpFastestCacheUpdatePost) && isset($this->options->wpFastestCacheStatus)){
 
+					// 	if($this->options->wpFastestCacheUpdatePost_type == "post"){
+					// 		$this->singleDeleteCache(false, $post->ID);
+					// 	}else if($this->options->wpFastestCacheUpdatePost_type == "all"){
+					// 		$this->deleteCache();
+					// 	}
+						
+					// }
 
+					$this->specificDeleteCache();
 
-					if(isset($this->options->wpFastestCacheUpdatePost) && isset($this->options->wpFastestCacheStatus)){
+					if(isset($this->options->wpFastestCacheUpdatePost)){
 
 						if($this->options->wpFastestCacheUpdatePost_type == "post"){
 							$this->singleDeleteCache(false, $post->ID);
@@ -1106,10 +1465,19 @@ GNU General Public License for more details.
 							$this->deleteCache();
 						}
 						
+					}else{
+						// to clear only cache of content even though the "update post" option is disabled
+						$this->singleDeleteCache(false, $post->ID, false);
 					}
 				}
 
 				if($new_status == "trash" && $old_status == "publish"){
+
+					if($post->post_type == "shop_coupon"){
+						// YITH WooCommerce Coupon Email System Premium
+						return;
+					}
+
 					$this->singleDeleteCache(false, $post->ID);
 				}else if(($new_status == "draft" || $new_status == "pending" || $new_status == "private") && $old_status == "publish"){
 					$this->deleteCache();
@@ -1119,13 +1487,33 @@ GNU General Public License for more details.
 
 		protected function commentHooks(){
 			//it works when the status of a comment changes
-			add_action('wp_set_comment_status', array($this, 'singleDeleteCache'), 10, 1);
+			add_action('wp_set_comment_status', array($this, 'detect_comment_status_change'), 10, 2);
 
 			//it works when a comment is saved in the database
 			add_action('comment_post', array($this, 'detectNewComment'), 10, 2);
 
 			// it work when a commens is updated
 			add_action('edit_comment', array($this, 'detectEditComment'), 10, 2);
+		}
+
+		public function detect_comment_status_change($comment_id, $new_status) {
+		    $comment = get_comment($comment_id);
+		    
+		    if (!$comment) {
+		        return; // Exit if the comment doesn't exist
+		    }
+
+		    // Check if the comment was pending and is now marked as spam
+		    if($comment->comment_status == 'open' && $new_status === 'spam'){
+		    	return;
+		    }
+
+		    // Check if the comment was pending and is now marked as trash
+		    if($comment->comment_status == 'open' && $new_status === 'trash'){
+		    	return;
+		    }
+
+		    $this->singleDeleteCache($comment_id);
 		}
 
 		public function detectEditComment($comment_id, $comment_data){
@@ -1141,12 +1529,34 @@ GNU General Public License for more details.
 			}
 		}
 
-		public function singleDeleteCache($comment_id = false, $post_id = false){
-			include_once('inc/cdn.php');
+		public function specificDeleteCache(){
+			$urls = get_option("WpFastestCacheCSP");
+			$files = array();
 
-			CdnWPFC::cloudflare_clear_cache();
+			if(!empty($urls)){
+				foreach ($urls as $key => $value) {
 
-			$to_clear_parents = true;
+					if(preg_match("/https?:\/\/[^\/]+\/(.+)/", $value->url, $out)){
+
+						if(preg_match("/\/\(\.\*\)/", $out[1])){
+							$out[1] = str_replace("(.*)", "", $out[1]);
+
+							$this->delete_cache_variants($out[1]);
+						}else{
+							$out[1] = $out[1]."index.html";
+
+							$this->delete_cache_variants($out[1]);
+						}
+						
+					}
+
+				}
+			}
+		}
+
+		public function singleDeleteCache($comment_id = false, $post_id = false, $to_clear_parents = true){
+			$this->purge_external_cache();
+
 			$to_clear_feed = true;
 
 			// not to clear cache of homepage/cats/tags after ajax request by other plugins
@@ -1190,10 +1600,8 @@ GNU General Public License for more details.
 
 				$permalink = urldecode(get_permalink($post_id));
 
-
-
 				//for trash contents
-				if(preg_match("/\/\?p\=\d+/i", $permalink)){
+				if(preg_match("/\/\?(p|page_id)\=\d+/i", $permalink)){
 					$post = get_post($post_id);
 
 					$clone_post = clone $post;
@@ -1207,11 +1615,7 @@ GNU General Public License for more details.
 					$permalink = preg_replace("/__trashed\/(\d+)$/", "/$1", $permalink);
 				}
 
-
-
 				if(preg_match("/https?:\/\/[^\/]+\/(.+)/", $permalink, $out)){
-					$path = $this->getWpContentDir("/cache/all/").$out[1];
-					$mobile_path = $this->getWpContentDir("/cache/wpfc-mobile-cache/").$out[1];
 
 					if($this->isPluginActive("wp-fastest-cache-premium/wpFastestCachePremium.php")){
 						include_once $this->get_premium_path("logs.php");
@@ -1219,43 +1623,18 @@ GNU General Public License for more details.
 						$log->action();
 					}
 
-					$files = array();
-
-					if(is_dir($path)){
-						array_push($files, $path);
-					}
-
-					if(is_dir($mobile_path)){
-						array_push($files, $mobile_path);
-					}
-
-					if(defined('WPFC_CACHE_QUERYSTRING') && WPFC_CACHE_QUERYSTRING){
-						$files_with_query_string = glob($path."\?*");
-						$mobile_files_with_query_string = glob($mobile_path."\?*");
-
-						if(is_array($files_with_query_string) && (count($files_with_query_string) > 0)){
-							$files = array_merge($files, $files_with_query_string);
-						}
-
-						if(is_array($mobile_files_with_query_string) && (count($mobile_files_with_query_string) > 0)){
-							$files = array_merge($files, $mobile_files_with_query_string);
-						}
-					}
+                    $this->delete_cache_variants($out[1]);
 
 					if($to_clear_feed){
 						// to clear cache of /feed
 						if(preg_match("/https?:\/\/[^\/]+\/(.+)/", get_feed_link(), $feed_out)){
-							array_push($files, $this->getWpContentDir("/cache/all/").$feed_out[1]);
+							$this->delete_cache_variants($feed_out[1]);
 						}
 
 						// to clear cache of /comments/feed/
 						if(preg_match("/https?:\/\/[^\/]+\/(.+)/", get_feed_link("comments_"), $comment_feed_out)){
-							array_push($files, $this->getWpContentDir("/cache/all/").$comment_feed_out[1]);
+							$this->delete_cache_variants($comment_feed_out[1]);
 						}
-					}
-
-					foreach((array)$files as $file){
-						$this->rm_folder_recursively($file);
 					}
 				}
 
@@ -1269,6 +1648,9 @@ GNU General Public License for more details.
 					// to clear sitemap cache
 					$this->delete_sitemap_cache();
 
+					// to clear cache of next post and cache of prev post
+					$this->delete_next_prev_cache($post_id);
+
 					// to clear cache of cats and  tags which contains the post (only first page)
 					global $wpdb;
 					$terms = $wpdb->get_results("SELECT * FROM `".$wpdb->prefix."term_relationships` WHERE `object_id`=".$post_id, ARRAY_A);
@@ -1280,6 +1662,31 @@ GNU General Public License for more details.
 
 				$this->delete_multiple_domain_mapping_cache();
 			}
+		}
+
+		public function delete_next_prev_cache($post_id){
+			global $wpdb;
+			
+			$post = get_post($post_id);
+
+			$next_post_query = "SELECT * FROM `".$wpdb->prefix."posts` WHERE ID = (SELECT min(ID) FROM `".$wpdb->prefix."posts` where ID > ".$post_id." AND `post_type` = '".$post->post_type."' AND `post_status` = 'publish')";
+			$prev_post_query = "SELECT * FROM `".$wpdb->prefix."posts` WHERE ID = (SELECT max(ID) FROM `".$wpdb->prefix."posts` where ID < ".$post_id." AND `post_type` = '".$post->post_type."' AND `post_status` = 'publish')";
+
+			$res = $wpdb->get_results($next_post_query." UNION ".$prev_post_query);
+
+			if(isset($res[0])){
+
+				foreach ($res as $key => $value) {
+					$permalink = urldecode(get_permalink($value->ID));
+
+					if(preg_match("/https?:\/\/[^\/]+\/(.+)/", $permalink, $out)){
+						$this->delete_cache_variants($out[1]);
+					}
+				}
+
+			}
+
+
 		}
 
 		public function delete_sitemap_cache(){
@@ -1307,9 +1714,11 @@ GNU General Public License for more details.
 								}
 							}
 						}else{
-							$mapping_domain_path = preg_replace("/(\/cache\/[^\/]+\/all)/", "/cache/".$mapping_value["domain"]."/all", $this->getWpContentDir("/cache/all/index.html"));
+							$cache_file = $this->getWpContentDir("/cache/".$mapping_value["domain"]."/all/index.html");
 
-							@unlink($mapping_domain_path);
+							if(file_exists($cache_file)){
+								unlink($cache_file);
+							}
 						}
 					}
 				}
@@ -1321,11 +1730,7 @@ GNU General Public License for more details.
 			$permalink = get_author_posts_url($author_id);
 
 			if(preg_match("/https?:\/\/[^\/]+\/(.+)/", $permalink, $out)){
-				$path = $this->getWpContentDir("/cache/all/").$out[1];
-				$mobile_path = $this->getWpContentDir("/cache/wpfc-mobile-cache/").$out[1];
-					
-				$this->rm_folder_recursively($path);
-				$this->rm_folder_recursively($mobile_path);
+				$this->delete_cache_variants($out[1]);
 			}
 		}
 
@@ -1346,36 +1751,67 @@ GNU General Public License for more details.
 				$path = urldecode($path);
 
 				// to remove the cache of tag/cat
-				if(file_exists($this->getWpContentDir("/cache/all/").$path."/index.html")){
-					@unlink($this->getWpContentDir("/cache/all/").$path."/index.html");
-				}
-
-				if(file_exists($this->getWpContentDir("/cache/wpfc-mobile-cache/").$path."/index.html")){
-					@unlink($this->getWpContentDir("/cache/wpfc-mobile-cache/").$path."/index.html");
-				}
-
+				$this->delete_cache_variants($path."/index.html");
 
 				// to remove the cache of the pages
-				$this->rm_folder_recursively($this->getWpContentDir("/cache/all/").$path."/page");
-				$this->rm_folder_recursively($this->getWpContentDir("/cache/wpfc-mobile-cache/").$path."/page");
+				$this->delete_cache_variants($path."/page");
 
 				// to remove the cache of the feeds
-				$this->rm_folder_recursively($this->getWpContentDir("/cache/all/").$path."/feed");
-				$this->rm_folder_recursively($this->getWpContentDir("/cache/wpfc-mobile-cache/").$path."/feed");
+				$this->delete_cache_variants($path."/feed");
 			}
 
 			if($term->parent > 0){
 				$parent = get_term_by("id", $term->parent, $term->taxonomy);
-				$this->delete_cache_of_term($parent->term_taxonomy_id);
+
+				if(isset($parent->term_taxonomy_id)){
+					$this->delete_cache_of_term($parent->term_taxonomy_id);
+				}
+			}
+		}
+
+		/**
+		 * Purges cache layers outside WP Fastest Cache before local cache files
+		 * are removed.
+		 */
+		private function purge_external_cache(){
+			if($varnish_datas = get_option("WpFastestCacheVarnish")){
+				include_once('inc/varnish.php');
+				VarnishWPFC::purge_cache($varnish_datas);
 			}
 
+			include_once('inc/cdn.php');
+			CdnWPFC::cloudflare_clear_cache();
+		}
 
+		private function delete_cache_variants($relative_path){
+            
+            // for security
+            if(preg_match("/\.{2,}/", $relative_path)){
+                die("May be Directory Traversal Attack");
+            }
 
+			$relative_path = ltrim($relative_path, "/");
+			$paths = array(
+				$this->getWpContentDir("/cache/all/").$relative_path,
+				$this->getWpContentDir("/cache/wpfc-mobile-cache/").$relative_path
+			);
+			$tmp_path = $this->getWpContentDir("/cache/tmpWpfc");
+
+			if(!is_dir($tmp_path)){
+				@mkdir($tmp_path, 0755, true);
+			}
+
+			foreach($paths as $path){
+				if(file_exists($path)){
+					$tmp_file = $tmp_path."/".basename($path)."-".str_replace(".", "", (string)microtime(true));
+
+					@rename($path, $tmp_file);
+				}
+			}
 		}
 
 		public function deleteHomePageCache($log = true){
-			include_once('inc/cdn.php');
-			CdnWPFC::cloudflare_clear_cache();
+			$this->purge_external_cache();
 
 			$site_url_path = preg_replace("/https?\:\/\/[^\/]+/i", "", site_url());
 			$home_url_path = preg_replace("/https?\:\/\/[^\/]+/i", "", home_url());
@@ -1384,12 +1820,9 @@ GNU General Public License for more details.
 				$site_url_path = trim($site_url_path, "/");
 
 				if($site_url_path){
-					@unlink($this->getWpContentDir("/cache/all/").$site_url_path."/index.html");
-					@unlink($this->getWpContentDir("/cache/wpfc-mobile-cache/").$site_url_path."/index.html");
-
+						$this->delete_cache_variants($site_url_path."/index.html");
 					//to clear pagination of homepage cache
-					$this->rm_folder_recursively($this->getWpContentDir("/cache/all/").$site_url_path."/page");
-					$this->rm_folder_recursively($this->getWpContentDir("/cache/wpfc-mobile-cache/").$site_url_path."/page");
+					$this->delete_cache_variants($site_url_path."/page");
 				}
 			}
 
@@ -1397,12 +1830,9 @@ GNU General Public License for more details.
 				$home_url_path = trim($home_url_path, "/");
 
 				if($home_url_path){
-					@unlink($this->getWpContentDir("/cache/all/").$home_url_path."/index.html");
-					@unlink($this->getWpContentDir("/cache/wpfc-mobile-cache/").$home_url_path."/index.html");
-
+						$this->delete_cache_variants($home_url_path."/index.html");
 					//to clear pagination of homepage cache
-					$this->rm_folder_recursively($this->getWpContentDir("/cache/all/").$home_url_path."/page");
-					$this->rm_folder_recursively($this->getWpContentDir("/cache/wpfc-mobile-cache/").$home_url_path."/page");
+					$this->delete_cache_variants($home_url_path."/page");
 				}
 			}
 
@@ -1414,28 +1844,17 @@ GNU General Public License for more details.
 						$store_url_path = trim($store_url_path, "/");
 
 						if($store_url_path){
-							@unlink($this->getWpContentDir("/cache/all/").$store_url_path."/index.html");
-							@unlink($this->getWpContentDir("/cache/wpfc-mobile-cache/").$store_url_path."/index.html");
-
+								$this->delete_cache_variants($store_url_path."/index.html");
 							//to clear pagination of store homepage cache
-							$this->rm_folder_recursively($this->getWpContentDir("/cache/all/").$store_url_path."/page");
-							$this->rm_folder_recursively($this->getWpContentDir("/cache/wpfc-mobile-cache/").$store_url_path."/page");
+							$this->delete_cache_variants($store_url_path."/page");
 						}
 					}
 				}
 			}
 
-			if(file_exists($this->getWpContentDir("/cache/all/index.html"))){
-				@unlink($this->getWpContentDir("/cache/all/index.html"));
-			}
-
-			if(file_exists($this->getWpContentDir("/cache/wpfc-mobile-cache/index.html"))){
-				@unlink($this->getWpContentDir("/cache/wpfc-mobile-cache/index.html"));
-			}
-
+			$this->delete_cache_variants("index.html");
 			//to clear pagination of homepage cache
-			$this->rm_folder_recursively($this->getWpContentDir("/cache/all/page"));
-			$this->rm_folder_recursively($this->getWpContentDir("/cache/wpfc-mobile-cache/page"));
+			$this->delete_cache_variants("page");
 
 			// options-reading.php - static posts page
 			if($page_for_posts_id = get_option('page_for_posts')){
@@ -1447,11 +1866,7 @@ GNU General Public License for more details.
 				$page_for_posts_permalink = preg_replace("/__trashed\/(\d+)$/", "/$1", $page_for_posts_permalink);
 
 				if(preg_match("/https?:\/\/[^\/]+\/(.+)/", $page_for_posts_permalink, $out)){
-					$page_for_posts_path = $this->getWpContentDir("/cache/all/").$out[1];
-					$page_for_posts_mobile_path = $this->getWpContentDir("/cache/wpfc-mobile-cache/").$out[1];
-					
-					$this->rm_folder_recursively($page_for_posts_path);
-					$this->rm_folder_recursively($page_for_posts_mobile_path);
+					$this->delete_cache_variants($out[1]);
 				}
 			}
 
@@ -1467,8 +1882,7 @@ GNU General Public License for more details.
 		}
 
 		public function deleteCache($minified = false){
-			include_once('inc/cdn.php');
-			CdnWPFC::cloudflare_clear_cache();
+			$this->purge_external_cache();
 
 			$this->set_preload();
 
@@ -1592,7 +2006,7 @@ GNU General Public License for more details.
 			PreloadWPFC::create_preload_cache($this->options);
 		}
 
-		public function wpfc_remote_get($url, $user_agent){
+		public function wpfc_remote_get($url, $user_agent, $return_content = false){
 			//$response = wp_remote_get($url, array('timeout' => 10, 'sslverify' => false, 'headers' => array("cache-control" => array("no-store, no-cache, must-revalidate", "post-check=0, pre-check=0"),'user-agent' => $user_agent)));
 			$response = wp_remote_get($url, array('user-agent' => $user_agent, 'timeout' => 10, 'sslverify' => false, 'headers' => array("cache-control" => "no-store, no-cache, must-revalidate, post-check=0, pre-check=0")));
 
@@ -1603,6 +2017,14 @@ GNU General Public License for more details.
 			}else{
 				if(wp_remote_retrieve_response_code($response) != 200){
 					return false;
+				}
+
+				if($return_content){
+					if(wp_remote_retrieve_response_code($response) == 200){
+						$data = wp_remote_retrieve_body($response);
+
+						return $data;
+					}
 				}
 			}
 
@@ -1616,8 +2038,7 @@ GNU General Public License for more details.
 				if($rule->prefix == "all"){
 					$this->deleteCache();
 				}else if($rule->prefix == "homepage"){
-					@unlink($this->getWpContentDir("/cache/all/index.html"));
-					@unlink($this->getWpContentDir("/cache/wpfc-mobile-cache/index.html"));
+					$this->deleteHomePageCache();
 
 					if(isset($this->options->wpFastestCachePreload_homepage) && $this->options->wpFastestCachePreload_homepage){
 						$this->wpfc_remote_get(get_option("home"), "WP Fastest Cache Preload Bot - After Cache Timeout");
@@ -1641,8 +2062,7 @@ GNU General Public License for more details.
 				}else if($rule->prefix == "exact"){
 					$rule->content = trim($rule->content, "/");
 
-					@unlink($this->getWpContentDir("/cache/all/").$rule->content."/index.html");
-					@unlink($this->getWpContentDir("/cache/wpfc-mobile-cache/").$rule->content."/index.html");
+					$this->delete_cache_variants($rule->content."/index.html");
 				}
 
 				if($rule->prefix != "all"){
@@ -1658,143 +2078,300 @@ GNU General Public License for more details.
 			}
 		}
 
-		public function modify_htaccess_for_new_user($user_id){
+		public function modify_htaccess_for_new_user($user_id, $role = null, $deleted_user = null){
+			if(current_filter() == "deleted_user"){
+				if($deleted_user && !in_array("administrator", (array)$deleted_user->roles, true)){
+					return;
+				}
+			}else if(current_filter() == "remove_user_role"){
+				if($role != "administrator"){
+					return;
+				}
+			}else{
+				$user = get_userdata($user_id);
+				if(!$user || !in_array("administrator", (array)$user->roles, true)){
+					return;
+				}
+			}
+
 			$path = ABSPATH;
 
 			if($this->is_subdirectory_install()){
 				$path = $this->getABSPATH();
 			}
 
-			$htaccess = @file_get_contents($path.".htaccess");
+			$htaccess_file = $path.".htaccess";
+			$lock_file = $htaccess_file.".wpfc.lock";
+			$lock = @fopen($lock_file, "c");
 
-			if(preg_match("/\#\s?Start_WPFC_Exclude_Admin_Cookie/", $htaccess)){
-				$rules = $this->excludeAdminCookie();
-
-				$htaccess = preg_replace("/\#\s?Start_WPFC_Exclude_Admin_Cookie[^\#]*\#\s?End_WPFC_Exclude_Admin_Cookie\s+/", $rules, $htaccess);
+			if(!$lock || !@flock($lock, LOCK_EX)){
+				if($lock){
+					@fclose($lock);
+				}
+				return;
 			}
 
-			@file_put_contents($path.".htaccess", $htaccess);
+			$htaccess = @file_get_contents($htaccess_file);
+			if($htaccess === false || !preg_match("/\#\s?Start_WPFC_Exclude_Admin_Cookie/", $htaccess)){
+				@flock($lock, LOCK_UN);
+				@fclose($lock);
+				return;
+			}
+
+			$rules = $this->excludeAdminCookie();
+			$updated_htaccess = preg_replace("/\#\s?Start_WPFC_Exclude_Admin_Cookie[^\#]*\#\s?End_WPFC_Exclude_Admin_Cookie\s+/", $rules, $htaccess);
+
+			if($updated_htaccess === null || $updated_htaccess === $htaccess){
+				@flock($lock, LOCK_UN);
+				@fclose($lock);
+				return;
+			}
+
+			$temp_file = @tempnam($path, ".wpfc-htaccess-");
+			if($temp_file){
+				$permissions = @fileperms($htaccess_file);
+				$written = @file_put_contents($temp_file, $updated_htaccess, LOCK_EX);
+				if($written === strlen($updated_htaccess)){
+					if($permissions !== false){
+						@chmod($temp_file, $permissions & 0777);
+					}
+					@rename($temp_file, $htaccess_file);
+				}else{
+					@unlink($temp_file);
+				}
+			}
+
+			@flock($lock, LOCK_UN);
+			@fclose($lock);
 		}
 
 		public function excludeAdminCookie(){
-			$rules = "";
+			$usernames = array();
 			$users_groups = array_chunk(get_users(array("role" => "administrator", "fields" => array("user_login"))), 5);
 
 			foreach ($users_groups as $group_key => $group) {
-				$tmp_users = "";
+				$tmp_user = "";
 				$tmp_rule = "";
 
 				foreach ($group as $key => $value) {
-					if($tmp_users){
-						$tmp_users = $tmp_users."|".sanitize_user(wp_unslash($value->user_login), true);
-					}else{
-						$tmp_users = sanitize_user(wp_unslash($value->user_login), true);
-					}
+					$tmp_user = sanitize_user(wp_unslash($value->user_login), true);
 
-					// to replace spaces with \s
-					$tmp_users = preg_replace("/\s/", "\s", $tmp_users);
+					/*
+						to replace spaces with %20
 
-					if(!next($group)){
-						$tmp_rule = "RewriteCond %{HTTP:Cookie} !wordpress_logged_in_[^\=]+\=".$tmp_users;
-					}
-				}
+						1. Empty space character causes 500 internal server error
+						2. "\s" is not detected by htaccess so we added "%20"
+					*/
 
-				if($rules){
-					$rules = $rules."\n".$tmp_rule;
-				}else{
-					$rules = $tmp_rule;
+					$tmp_user = preg_replace("/\s/", "%20", $tmp_user);
+					
+					array_push($usernames, $tmp_user);
 				}
 			}
 
-			return "# Start_WPFC_Exclude_Admin_Cookie\n".$rules."\n# End_WPFC_Exclude_Admin_Cookie\n";
+			$rule = "# Start_WPFC_Exclude_Admin_Cookie\n"; 
+			$rule = $rule."RewriteCond %{HTTP:Cookie} !wordpress_logged_in_[^\=]+\=".implode("|", $usernames);
+			$rule = $rule."\n# End_WPFC_Exclude_Admin_Cookie\n";
+
+			return $rule;
 		}
 
-		public function excludeRules(){
-			$htaccess_page_rules = "";
-			$htaccess_page_useragent = "";
-			$htaccess_page_cookie = "";
 
-			if($rules_json = get_option("WpFastestCacheExclude")){
-				if($rules_json != "null"){
-					$rules_std = json_decode($rules_json);
 
-					foreach ($rules_std as $key => $value) {
-						$value->type = isset($value->type) ? $value->type : "page";
 
-						// escape the chars
-						$value->content = str_replace("?", "\?", $value->content);
 
-						if($value->type == "page"){
-							if($value->prefix == "startwith"){
-								$value->content = ltrim($value->content, "/");
+        public function excludeRules(){
+            $htaccess_page_rules = "";
+            $htaccess_page_useragent = "";
+            $htaccess_page_cookie = "";
 
-								$htaccess_page_rules = $htaccess_page_rules."RewriteCond %{REQUEST_URI} !^/".$value->content." [NC]\n";
-							}
+            $rules_json = get_option("WpFastestCacheExclude");
 
-							if($value->prefix == "contain"){
-								$htaccess_page_rules = $htaccess_page_rules."RewriteCond %{REQUEST_URI} !".$value->content." [NC]\n";
-							}
+            if(!empty($rules_json) && $rules_json !== "null"){
+                $rules_std = json_decode($rules_json);
 
-							if($value->prefix == "exact"){
-								$value->content = trim($value->content, "/");
-								
-								$htaccess_page_rules = $htaccess_page_rules."RewriteCond %{REQUEST_URI} !\/".$value->content." [NC]\n";
-							}
-						}else if($value->type == "useragent"){
-							$htaccess_page_useragent = $htaccess_page_useragent."RewriteCond %{HTTP_USER_AGENT} !".$value->content." [NC]\n";
-						}else if($value->type == "cookie"){
-							$htaccess_page_cookie = $htaccess_page_cookie."RewriteCond %{HTTP:Cookie} !".$value->content." [NC]\n";
+                // JSON hatalıysa çık
+                if (json_last_error() !== JSON_ERROR_NONE || !is_array($rules_std)) {
+                    return "";
+                }
+
+                foreach ($rules_std as $value) {
+
+                    // default type
+                    $value->type = isset($value->type) ? $value->type : "page";
+
+                    // content yoksa skip
+                    if(empty($value->content)){
+                        continue;
+                    }
+
+                    // HTML entity decode (örn: &lt; &gt;)
+                    $content = html_entity_decode($value->content, ENT_QUOTES, 'UTF-8');
+
+                    // ---------- PAGE RULES ----------
+                    if($value->type == "page"){
+
+						if(isset($value->prefix) && $value->prefix == "facebookclickid"){
+							$htaccess_page_rules .= "RewriteCond %{QUERY_STRING} !(?:^|&)".WPFC_FACEBOOK_QUERY_PARAM_PATTERN."= [NC]\n";
 						}
-					}
-				}
-			}
 
-			return "# Start WPFC Exclude\n".$htaccess_page_rules.$htaccess_page_useragent.$htaccess_page_cookie."# End WPFC Exclude\n";
-		}
+						if(isset($value->prefix) && $value->prefix == "yandexclickid"){
+							$htaccess_page_rules .= "RewriteCond %{QUERY_STRING} !(?:^|&)(?:".WPFC_YANDEX_QUERY_PARAM_PATTERN.")= [NC]\n";
+						}
+
+						if(isset($value->prefix) && $value->prefix == "googleanalytics"){
+							$htaccess_page_rules .= "RewriteCond %{QUERY_STRING} !(?:^|&)".WPFC_GOOGLE_ANALYTICS_QUERY_PARAM_PATTERN."= [NC]\n";
+						}
+
+						if(isset($value->prefix) && $value->prefix == "googleads"){
+							$htaccess_page_rules .= "RewriteCond %{QUERY_STRING} !(?:^|&)".WPFC_GOOGLE_ADS_QUERY_PARAM_PATTERN."= [NC]\n";
+						}
+
+                        // REGEX (escape yok!)
+                        if(isset($value->prefix) && $value->prefix == "regex"){
+
+                            // basit regex validation (çok kırılmayı önler)
+                            if(@preg_match("/".$content."/", null) === false){
+                                continue; // hatalı regex skip
+                            }
+
+                            $htaccess_page_rules .= "RewriteCond %{REQUEST_URI} !".$content." [NC]\n";
+                        }
+
+                        // NORMAL RULES (escape var)
+                        else{
+
+                            // regex injection önleme
+                            $safe_content = preg_quote($content, "/");
+
+                            if($value->prefix == "startwith"){
+                                $safe_content = ltrim($safe_content, "/");
+                                $htaccess_page_rules .= "RewriteCond %{REQUEST_URI} !^/".$safe_content." [NC]\n";
+                            }
+
+                            if($value->prefix == "contain"){
+                                $htaccess_page_rules .= "RewriteCond %{REQUEST_URI} !".$safe_content." [NC]\n";
+                                // Apache's REQUEST_URI does not include the query string.
+                                // Check it separately so Contains also matches URL parameters.
+                                $htaccess_page_rules .= "RewriteCond %{QUERY_STRING} !".$safe_content." [NC]\n";
+                            }
+
+                            if($value->prefix == "exact"){
+                                $safe_content = trim($safe_content, "/");
+                                $htaccess_page_rules .= "RewriteCond %{REQUEST_URI} !^/".$safe_content."$ [NC]\n";
+                            }
+                        }
+                    }
+
+                    // ---------- USER AGENT ----------
+                    else if($value->type == "useragent"){
+                        $safe_content = preg_quote($content, "/");
+                        $htaccess_page_useragent .= "RewriteCond %{HTTP_USER_AGENT} !".$safe_content." [NC]\n";
+                    }
+
+                    // ---------- COOKIE ----------
+                    else if($value->type == "cookie"){
+
+
+                    	if($value->prefix == "contain"){
+
+	                        $safe_content = preg_quote($content, "/");
+	                        $htaccess_page_cookie .= "RewriteCond %{HTTP:Cookie} !".$safe_content." [NC]\n";
+
+                    	}else if($value->prefix == "regex"){
+
+                    		// basit regex validation (çok kırılmayı önler)
+                            if(@preg_match("/".$content."/", null) === false){
+                                continue; // hatalı regex skip
+                            }
+
+                            $htaccess_page_cookie .= "RewriteCond %{HTTP:Cookie} !".$content." [NC]\n";
+
+                    	}
+
+
+                    }
+                }
+            }
+
+            return "# Start WPFC Exclude\n"
+                .$htaccess_page_rules
+                .$htaccess_page_useragent
+                .$htaccess_page_cookie
+                ."# End WPFC Exclude\n";
+        }
+
+
+
+
+
 
 		public function getABSPATH(){
-			$path = ABSPATH;
-			$siteUrl = site_url();
-			$homeUrl = home_url();
-			$diff = str_replace($homeUrl, "", $siteUrl);
-			$diff = trim($diff,"/");
 
-		    $pos = strrpos($path, $diff);
+			if(function_exists("get_home_path")){
+				return get_home_path();
+			}else{
 
-		    if($pos !== false){
-		    	$path = substr_replace($path, "", $pos, strlen($diff));
-		    	$path = trim($path,"/");
-		    	$path = "/".$path."/";
-		    }
-		    return $path;
+				$path = ABSPATH;
+				$siteUrl = site_url();
+				$homeUrl = home_url();
+				$diff = str_replace($homeUrl, "", $siteUrl);
+				$diff = trim($diff,"/");
+
+			    $pos = strrpos($path, $diff);
+
+			    if($pos !== false){
+			    	$path = substr_replace($path, "", $pos, strlen($diff));
+			    	$path = trim($path,"/");
+			    	$path = "/".$path."/";
+			    }
+			    return $path;
+
+			}
+			
 		}
 
-		public function rm_folder_recursively($dir, $i = 1) {
-			if(is_dir($dir)){
-				$files = @scandir($dir);
-			    foreach((array)$files as $file) {
-			    	if($i > 50 && !preg_match("/wp-fastest-cache-premium/i", $dir)){
-			    		return true;
-			    	}else{
-			    		$i++;
-			    	}
-			        if ('.' === $file || '..' === $file) continue;
-			        if (is_dir("$dir/$file")){
-			        	$this->rm_folder_recursively("$dir/$file", $i);
-			        }else{
-			        	if(file_exists("$dir/$file")){
-			        		@unlink("$dir/$file");
-			        	}
-			        }
-			    }
-			}
-	
-		    if(is_dir($dir)){
-			    $files_tmp = @scandir($dir);
-			    
-			    if(!isset($files_tmp[2])){
-			    	@rmdir($dir);
-			    }
+		public function rm_folder_recursively($dir, &$i = 1) {
+
+		    if (!is_dir($dir)) {
+		        return true;
+		    }
+
+		    $files = @scandir($dir);
+		    
+		    if ($files === false) {
+		        return true;
+		    }
+
+		    foreach ($files as $file) {
+
+		        if ($file === '.' || $file === '..') {
+		            continue;
+		        }
+
+		        if ($i > 100 && !preg_match("/wp-fastest-cache-premium/i", $dir)) {
+		            return true;
+		        }
+
+		        $path = $dir . '/' . $file;
+
+		        if (is_dir($path)) {
+		            $this->rm_folder_recursively($path, $i);
+		        } else {
+		            if (file_exists($path)) {
+		                @unlink($path);
+
+		                $i++;
+		            }
+		        }
+		    }
+
+		    if (is_dir($dir)) {
+		        $files_tmp = @scandir($dir);
+
+		        if ($files_tmp !== false && count($files_tmp) <= 2) {
+		            @rmdir($dir);
+		        }
 		    }
 
 		    return true;
@@ -1994,7 +2571,63 @@ GNU General Public License for more details.
 		}
 
 		public function wpfc_load_plugin_textdomain(){
+			$options = isset($GLOBALS['wp_fastest_cache_options']) ? $GLOBALS['wp_fastest_cache_options'] : array();
+			$selected_locale = null;
+
+			if(is_object($options) && isset($options->wpFastestCacheLanguage)){
+				$selected_locale = $options->wpFastestCacheLanguage;
+			}else if(is_array($options) && isset($options['wpFastestCacheLanguage'])){
+				$selected_locale = $options['wpFastestCacheLanguage'];
+			}
+
+			// Load the user's plugin language directly; it can differ from the
+			// WordPress site locale. English is the source language and has no MO.
+			if(is_string($selected_locale) && preg_match('/^[a-z]{2,3}(?:_[A-Z]{2})?$/', $selected_locale)){
+				if($selected_locale === 'en_US'){
+					// Mark the domain as loaded with no translations. This keeps
+					// WordPress from applying the site's non-English catalog.
+					unload_textdomain('wp-fastest-cache');
+					if(class_exists('NOOP_Translations')){
+						$GLOBALS['l10n']['wp-fastest-cache'] = new NOOP_Translations();
+					}
+					return;
+				}
+
+				$mofile = WPFC_MAIN_PATH."languages/wp-fastest-cache-".$selected_locale.".mo";
+				if(file_exists($mofile) && load_textdomain('wp-fastest-cache', $mofile)){
+					return;
+				}
+			}
+
 			load_plugin_textdomain('wp-fastest-cache', FALSE, basename( dirname( __FILE__ ) ) . '/languages/' );
+		}
+
+		public function wpfc_plugin_locale_filter($locale, $domain){
+			if($domain !== 'wp-fastest-cache'){
+				return $locale;
+			}
+
+			$options = isset($GLOBALS['wp_fastest_cache_options']) ? $GLOBALS['wp_fastest_cache_options'] : array();
+			$selected_locale = null;
+			if(is_object($options) && isset($options->wpFastestCacheLanguage)){
+				$selected_locale = $options->wpFastestCacheLanguage;
+			}else if(is_array($options) && isset($options['wpFastestCacheLanguage'])){
+				$selected_locale = $options['wpFastestCacheLanguage'];
+			}
+
+			if(!is_string($selected_locale) || !preg_match('/^[a-z]{2,3}(?:_[A-Z]{2})?$/', $selected_locale)){
+				return $locale;
+			}
+
+			if(file_exists(WPFC_MAIN_PATH."languages/wp-fastest-cache-".$selected_locale.".mo")){
+				return $selected_locale;
+			}
+
+			if($selected_locale === 'en_US'){
+				return $selected_locale;
+			}
+
+			return $locale;
 		}
 
 		public function cdn_replace_urls($matches){
@@ -2022,27 +2655,13 @@ GNU General Public License for more details.
 						return $matches[0];
 					}
 
-					//https://i0.wp.com/i0.wp.com/wpfc.com/stories.png
-					if(preg_match("/i\d\.wp\.com/i", $matches[0])){
-						return $matches[0];
-					}
-
 
 					if(preg_match("/^\/\/random/", $cdn->cdnurl) || preg_match("/\/\/i\d\.wp\.com/", $cdn->cdnurl)){
-						if(preg_match("/^\/\/random/", $cdn->cdnurl)){
-							$cdnurl = "//i".rand(0,3).".wp.com/".str_replace("www.", "", $_SERVER["HTTP_HOST"]);
-							$cdnurl = preg_replace("/\/\/i\d\.wp\.com/", "//i".rand(0,3).".wp.com", $cdnurl);
-						}else{
-							$cdnurl = $cdn->cdnurl;
-						}
-
-						//to add www. if exists
-						if(preg_match("/\/\/www\./", $matches[0])){
-							$cdnurl = preg_replace("/(\/\/i\d\.wp\.com\/)(www\.)?/", "$1www.", $cdnurl);
-						}
-					}else{
-						$cdnurl = $cdn->cdnurl;
+						// Photon will no longer be supported
+						continue;
 					}
+
+					$cdnurl = $cdn->cdnurl;
 
 					$cdn->file_types = str_replace(",", "|", $cdn->file_types);
 
@@ -2125,19 +2744,23 @@ GNU General Public License for more details.
 					$path = preg_replace("/.+\/wp-includes\/(.+)/", ABSPATH."wp-includes/"."$1", $url);
 				}
 
-				if(@file_exists($path)){
-					$filesize = filesize($path);
+				if(isset($path)){
+					if(@file_exists($path)){
+						$filesize = filesize($path);
 
-					if($filesize > 0){
-						$myfile = fopen($path, "r") or die("Unable to open file!");
-						$data = fread($myfile, $filesize);
-						fclose($myfile);
+						if($filesize > 0){
+							$myfile = fopen($path, "r") or die("Unable to open file!");
+							$data = fread($myfile, $filesize);
+							fclose($myfile);
 
-						return $data;
-					}else{
-						return false;
+							return $data;
+						}else{
+							return false;
+						}
 					}
 				}
+
+
 			}
 
 			return false;
@@ -2200,10 +2823,18 @@ GNU General Public License for more details.
 	}
 
 	function wpfc_clear_all_site_cache(){
+		if(defined('WPFC_DISABLE_HOOK_CLEAR_ALL_CACHE') && WPFC_DISABLE_HOOK_CLEAR_ALL_CACHE){
+			return array("success" => false, "message" => "Clearing Cache Hook system has been disabled");
+		}
+
 		do_action("wpfc_clear_all_cache");
 	}
 
 	function wpfc_clear_all_cache($minified = false){
+		if(defined('WPFC_DISABLE_HOOK_CLEAR_ALL_CACHE') && WPFC_DISABLE_HOOK_CLEAR_ALL_CACHE){
+			return array("success" => false, "message" => "Clearing Cache Hook system has been disabled");
+		}
+
 		do_action("wpfc_clear_all_cache", $minified);
 	}
 
@@ -2217,5 +2848,22 @@ GNU General Public License for more details.
 		}
 	}
 
+    function wpfc_clear_cache_by_url($url = false){
+        if($url){
+            do_action("wpfc_clear_cache_by_url", $url);
+        }
+    }
+
+	function wpfc_create_post_cache_by_id($post_id = false){
+		if($post_id){
+			do_action("wpfc_create_post_cache_by_id", $post_id);
+		}
+	}
+
+
+
 	$GLOBALS["wp_fastest_cache"] = new WpFastestCache();
+
+
+
 ?>

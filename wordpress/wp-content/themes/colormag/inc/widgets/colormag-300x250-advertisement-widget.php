@@ -51,7 +51,6 @@ class colormag_300x250_advertisement_widget extends ColorMag_Widget {
 		);
 
 		parent::__construct();
-
 	}
 
 	/**
@@ -73,8 +72,8 @@ class colormag_300x250_advertisement_widget extends ColorMag_Widget {
 
 		<div class="advertisement_300x250">
 			<?php if ( ! empty( $title ) ) { ?>
-				<div class="advertisement-title">
-					<?php echo $args['before_title'] . esc_html( $title ) . $args['after_title']; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped ?>
+				<div class="cm-advertisement-title">
+					<?php echo wp_kses_post( $args['before_title'] ) . esc_html( $title ) . wp_kses_post( $args['after_title'] ); ?>
 				</div>
 				<?php
 			}
@@ -85,8 +84,9 @@ class colormag_300x250_advertisement_widget extends ColorMag_Widget {
 				$image_id  = attachment_url_to_postid( $image_url );
 				$image_alt = get_post_meta( $image_id, '_wp_attachment_image_alt', true );
 
-				$output .= '<div class="advertisement-content">';
+				$output .= '<div class="cm-advertisement-content">';
 				if ( ! empty( $image_link ) ) {
+
 					$output .= '<a href="' . $image_link . '" class="single_ad_300x250" target="_blank" rel="nofollow">';
 					$output .= '<img src="' . $image_url . '" width="300" height="250" alt="' . $image_alt . '">';
 					$output .= '</a>';
@@ -95,14 +95,13 @@ class colormag_300x250_advertisement_widget extends ColorMag_Widget {
 				}
 				$output .= '</div>';
 
-				echo $output; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
+				echo wp_kses_post( $output );
 			}
 			?>
 		</div>
 
 		<?php
 		$this->widget_end( $args );
-
 	}
-
 }
+

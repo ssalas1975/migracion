@@ -24,7 +24,7 @@ class colormag_highlighted_posts_widget extends ColorMag_Widget {
 	 */
 	public function __construct() {
 
-		$this->widget_cssclass    = 'widget_highlighted_posts widget_featured_meta';
+		$this->widget_cssclass    = 'cm-highlighted-posts';
 		$this->widget_description = esc_html__( 'Display latest posts or posts of specific category. Suitable for the Area Beside Slider Sidebar.', 'colormag' );
 		$this->widget_name        = esc_html__( 'TG: Highlighted Posts', 'colormag' );
 		$this->settings           = array(
@@ -40,6 +40,8 @@ class colormag_highlighted_posts_widget extends ColorMag_Widget {
 				'choices' => array(
 					'latest'   => esc_html__( 'Show latest Posts', 'colormag' ),
 					'category' => esc_html__( 'Show posts from a category', 'colormag' ),
+					'tag'      => esc_html__( 'Show posts from a tag', 'colormag' ),
+					'author'   => esc_html__( 'Show posts from an author', 'colormag' ),
 				),
 			),
 			'category' => array(
@@ -47,10 +49,19 @@ class colormag_highlighted_posts_widget extends ColorMag_Widget {
 				'default' => '',
 				'label'   => esc_html__( 'Select category', 'colormag' ),
 			),
+			'tag'      => array(
+				'type'    => 'dropdown_tags',
+				'default' => '',
+				'label'   => esc_html__( 'Select tag', 'colormag' ),
+			),
+			'author'   => array(
+				'type'    => 'dropdown_users',
+				'default' => '',
+				'label'   => esc_html__( 'Select author', 'colormag' ),
+			),
 		);
 
 		parent::__construct();
-
 	}
 
 	/**
@@ -67,35 +78,42 @@ class colormag_highlighted_posts_widget extends ColorMag_Widget {
 		$number   = empty( $instance['number'] ) ? 4 : $instance['number'];
 		$type     = isset( $instance['type'] ) ? $instance['type'] : 'latest';
 		$category = isset( $instance['category'] ) ? $instance['category'] : '';
+		$tag      = isset( $instance['tag'] ) ? $instance['tag'] : '';
+		$author   = isset( $instance['author'] ) ? $instance['author'] : '';
 
 		// Create the posts query.
-		$get_featured_posts = $this->query_posts( $number, $type, $category );
+		$get_featured_posts = $this->query_posts( $number, $type, $category, $tag, $author );
 
 		$this->widget_start( $args );
+
+		/*
+		 * This widget exposes no title setting, so the entry titles within it would
+		 * otherwise skip a heading level. Render a screen reader only heading for
+		 * them to nest under.
+		 */
+		$this->widget_title( '', $type, $category, esc_html__( 'Highlighted posts', 'colormag' ) );
 		?>
 
-		<div class="widget_highlighted_post_area">
+		<div class="cm-posts">
 			<?php
 			$featured = 'colormag-highlighted-post';
 			while ( $get_featured_posts->have_posts() ) :
 				$get_featured_posts->the_post();
 				?>
 
-				<div class="single-article">
+				<div class="cm-post">
 					<?php
 					if ( has_post_thumbnail() ) {
-						$this->the_post_thumbnail( $post->ID, $featured, 'highlights-featured-image' );
+						$this->the_post_thumbnail( $post->ID, $featured, 'cm-featured-image' );
 					} else {
 						?>
-						<a href="<?php the_permalink(); ?>" title="<?php the_title(); ?>">
-							<img
-								src="<?php echo esc_url( get_template_directory_uri() . '/img/highlights-featured-image.png' ); ?>"
-								alt=""
-							/>
-						</a>
+						<img
+							src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/highlights-featured-image.png' ); ?>"
+							alt=""
+						/>
 					<?php } ?>
 
-					<div class="article-content">
+					<div class="cm-post-content">
 						<?php
 						colormag_colored_category();
 
@@ -106,9 +124,9 @@ class colormag_highlighted_posts_widget extends ColorMag_Widget {
 						$this->entry_meta();
 						?>
 					</div>
-
 				</div>
-			<?php
+
+				<?php
 			endwhile;
 			// Reset Post Data.
 			wp_reset_postdata();
@@ -118,5 +136,4 @@ class colormag_highlighted_posts_widget extends ColorMag_Widget {
 		<?php
 		$this->widget_end( $args );
 	}
-
 }

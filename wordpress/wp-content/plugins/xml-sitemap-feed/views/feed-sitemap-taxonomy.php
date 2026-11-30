@@ -5,37 +5,51 @@
  * @package XML Sitemap Feed plugin for WordPress
  */
 
-if ( ! defined( 'WPINC' ) ) die;
+defined( 'WPINC' ) || die;
 
-// do xml prolog via echo or plugin repository SVN parser is going to freak out
-echo '<?xml version="1.0" encoding="' . get_bloginfo('charset') . '"?>
-'; ?>
-<?php xmlsf_xml_stylesheet( 'taxonomy' ); ?>
-<?php xmlsf_generator(); ?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-<?php do_action( 'xmlsf_urlset', 'taxonomy' ); ?>
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-		http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-<?php
-$terms = get_terms( array('taxonomy'=>get_query_var('taxonomy')) );
-
-if ( is_array($terms) ) :
-    foreach ( $terms as $term ) :
-	?>
-	<url>
-		<loc><?php echo get_term_link( $term ); ?></loc>
-	 	<priority><?php echo xmlsf_get_term_priority( $term ); ?></priority>
-<?php if ( $lastmod = xmlsf_get_term_modified( $term ) ) { ?>
-		<lastmod><?php echo $lastmod; ?></lastmod>
-<?php }
- 		do_action( 'xmlsf_tags_after', 'taxonomy' );
+// Do xml prolog via echo or plugin repository SVN parser is going to freak out.
+echo '<?xml version="1.0" encoding="' . esc_xml( esc_attr( get_bloginfo( 'charset' ) ) ) . '"?>' . PHP_EOL;
+echo '<?xml-stylesheet type="text/xsl" href="' . esc_url( wp_make_link_relative( XMLSF\get_stylesheet_url( 'taxonomy' ) ) ) . '?ver=' . esc_xml( XMLSF_VERSION ) . '"?>' . PHP_EOL;
 ?>
-	</url>
+<?php do_action( 'xmlsf_generator' ); ?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" <?php do_action( 'xmlsf_urlset', 'taxonomy' ); ?>>
 <?php
-  do_action( 'xmlsf_url_after', 'taxonomy' );
+$the_taxonomy = get_query_var( 'taxonomy' );
+$args         = apply_filters(
+	'xmlsf_taxonomies_query_args',
+	array(
+		'taxonomy' => $the_taxonomy,
+	),
+	$the_taxonomy
+);
+$terms        = get_terms( $args );
+
+if ( is_array( $terms ) ) :
+	foreach ( $terms as $tax_term ) :
+		$url = apply_filters( 'xmlsf_entry_url', get_term_link( $tax_term ), 'taxonomy', $tax_term );
+
+		// Use xmlsf_entry_url filter to return falsy value to exclude a specific URL.
+		if ( empty( $url ) ) {
+			continue;
+		}
+
+		do_action( 'xmlsf_url', 'taxonomy', $tax_term );
+
+		echo '<url><loc>' . esc_xml( $url ) . '</loc>';
+
+		$lastmod = xmlsf()->sitemap->get_term_modified( $tax_term );
+		if ( $lastmod ) {
+			echo '<lastmod>' . esc_xml( get_date_from_gmt( $lastmod, DATE_W3C ) ) . '</lastmod>';
+		}
+
+		do_action( 'xmlsf_tags_after', 'taxonomy', $tax_term );
+
+		echo '</url>';
+
+		do_action( 'xmlsf_url_after', 'taxonomy', $tax_term );
+
+		echo PHP_EOL;
 	endforeach;
 endif;
-
-?></urlset>
-<?php xmlsf_usage(); ?>
+?>
+</urlset>

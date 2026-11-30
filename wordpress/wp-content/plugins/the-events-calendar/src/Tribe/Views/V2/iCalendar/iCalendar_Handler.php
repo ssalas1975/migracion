@@ -13,7 +13,12 @@ use Tribe\Events\Views\V2\iCalendar\Links\Google_Calendar;
 use Tribe\Events\Views\V2\iCalendar\Links\iCal;
 use Tribe\Events\Views\V2\iCalendar\Links\iCalendar_Export;
 use Tribe\Events\Views\V2\iCalendar\Links\Link_Abstract;
+use Tribe\Events\Views\V2\iCalendar\Links\Outlook_365;
+use Tribe\Events\Views\V2\iCalendar\Links\Outlook_Export;
+use Tribe\Events\Views\V2\iCalendar\Links\Outlook_Live;
 use Tribe\Events\Views\V2\View;
+use TEC\Common\Contracts\Service_Provider;
+
 
 /**
  * Class iCalendar_Handler
@@ -22,7 +27,8 @@ use Tribe\Events\Views\V2\View;
  *
  * @package Tribe\Events\Views\V2\iCalendar
  */
-class iCalendar_Handler extends \tad_DI52_ServiceProvider {
+class iCalendar_Handler extends Service_Provider {
+
 	/**
 	 * Which classes we will load for links by default.
 	 *
@@ -33,7 +39,10 @@ class iCalendar_Handler extends \tad_DI52_ServiceProvider {
 	protected $default_feeds = [
 		Google_Calendar::class,
 		iCal::class,
+		Outlook_365::class,
+		Outlook_Live::class,
 		iCalendar_Export::class,
+		Outlook_Export::class,
 	];
 
 	/**
@@ -44,23 +53,6 @@ class iCalendar_Handler extends \tad_DI52_ServiceProvider {
 	 * @var Link_Abstract[]
 	 */
 	protected $feeds = [];
-
-	/**
-	 * Initializes, sets the internal feeds array and returns it.
-	 *
-	 * @since 5.12.3
-	 *
-	 * @return array
-	 */
-	public function get_feeds() {
-		if ( empty( $this->feeds ) ) {
-			$this->feeds = array_map( static function ( $feed_class ) {
-				return tribe( $feed_class );
-			}, $this->default_feeds );
-		}
-
-		return $this->feeds;
-	}
 
 	/**
 	 * Register singletons and main hook.
@@ -74,12 +66,29 @@ class iCalendar_Handler extends \tad_DI52_ServiceProvider {
 
 		foreach ( $this->default_feeds as $feed_class ) {
 			// Register as a singleton for internal ease of use.
-			$this->container->singleton( $feed_class, $feed_class, [ 'hook' ] );
+			$this->container->singleton( $feed_class, $feed_class );
+			// Ensure all $feed_class hooks are set up now.
+			tribe( $feed_class )->hook();
 		}
 
 		$this->container->singleton( static::class, $this );
 
 		$this->register_hooks();
+	}
+
+	/**
+	 * Register all our hooks here.
+	 *
+	 * @since 5.12.0
+	 */
+	public function register_hooks() {
+		add_action( 'tribe_events_views_v2_before_make_view', [ $this, 'get_feeds' ] );
+		add_action( 'send_headers', [ $this, 'ical_header_properties' ] );
+
+		add_filter( 'tribe_events_views_v2_view_template_vars', [ $this, 'filter_template_vars' ], 10, 2 );
+		add_filter( 'tribe_events_ical_single_event_links', [ $this, 'single_event_links' ], 20 );
+		add_filter( 'tribe_ical_properties', [ $this, 'ical_properties' ] );
+		add_filter( 'tribe_template_context:events/blocks/event-links', [ $this, 'filter_template_context' ], 10, 4 );
 	}
 
 	/**
@@ -101,17 +110,20 @@ class iCalendar_Handler extends \tad_DI52_ServiceProvider {
 	}
 
 	/**
-	 * Register all our hooks here.
+	 * Initializes, sets the internal feeds array and returns it.
 	 *
-	 * @since 5.12.0
+	 * @since 5.12.3
+	 *
+	 * @return array
 	 */
-	public function register_hooks() {
-		add_action( 'tribe_events_views_v2_before_make_view', [ $this, 'get_feeds' ] );
+	public function get_feeds() {
+		if ( empty( $this->feeds ) ) {
+			$this->feeds = array_map( static function ( $feed_class ) {
+				return tribe( $feed_class );
+			}, $this->default_feeds );
+		}
 
-		add_filter( 'tribe_events_views_v2_view_template_vars', [ $this, 'filter_template_vars' ], 10, 2 );
-		add_filter( 'tribe_events_ical_single_event_links', [ $this, 'single_event_links' ], 20 );
-		add_filter( 'tribe_ical_properties', [ $this, 'ical_properties' ] );
-		add_filter( 'tribe_template_context:events/blocks/event-links', [ $this, 'filter_template_context' ], 10, 4 );
+		return $this->feeds;
 	}
 
 	public function filter_template_context( $context, $file, $name, $template ) {
@@ -128,13 +140,14 @@ class iCalendar_Handler extends \tad_DI52_ServiceProvider {
 	 * @see   `tribe_events_views_v2_view_template_vars` filter.
 	 *
 	 * @since 5.12.0
+	 * @since 6.17.0 Made $view explicitly nullable.
 	 *
 	 * @param array<string,mixed> $template_vars The View template variables.
 	 * @param View|null           $view          The View implementation.
 	 *
 	 * @return array The filtered template variables.
 	 */
-	public function filter_template_vars( array $template_vars, View $view = null ) {
+	public function filter_template_vars( array $template_vars, ?View $view = null ) {
 		// Set up the section of the $template vars for the links.
 		$template_vars['subscribe_links'] = $this->get_subscribe_links( $view );
 
@@ -145,12 +158,14 @@ class iCalendar_Handler extends \tad_DI52_ServiceProvider {
 	 * Builds the subscribe links in a separate process.
 	 *
 	 * @since 5.12.0
+	 * @since 6.17.0 Made $view explicitly nullable.
+	 * @since 6.17.5 Normalize the filtered value so a non-array return cannot reach consumers.
 	 *
 	 * @param View|null $view
 	 *
 	 * @return array
 	 */
-	public function get_subscribe_links( View $view = null ) {
+	public function get_subscribe_links( ?View $view = null ) {
 		// Set up the list of links.
 		$subscribe_links = [];
 
@@ -162,41 +177,33 @@ class iCalendar_Handler extends \tad_DI52_ServiceProvider {
 		 * @param array<string|object> $subscribe_links The array of links.
 		 * @param View|null            $view            The View implementation.
 		 */
-		return apply_filters( 'tec_views_v2_subscribe_links', $subscribe_links, $view );
+		$subscribe_links = apply_filters( 'tec_views_v2_subscribe_links', $subscribe_links, $view );
+
+		// Consumers are documented an array; a snippet hiding the links can return anything.
+		return is_array( $subscribe_links ) ? $subscribe_links : [];
 	}
 
 	/**
-	 * Replace the default single event links with subscription links.
+	 * Replace (overwrite) the default single event links with subscription links.
 	 *
 	 * @see   `tribe_events_ical_single_event_links` filter.
 	 *
 	 * @since 5.12.0
+	 * @since 5.16.0 - Move to Single_Events class to handle Outlook.
 	 *
 	 * @param string $calendar_links The link content.
 	 *
 	 * @return string The altered link content.
 	 */
 	public function single_event_links( $calendar_links ) {
-		$calendar_links = '<div class="tribe-events-cal-links">';
-
-		$links = [];
-		/**
-		 * Allows each link type to add itself to the links on the Event Single views.
-		 *
-		 * @since 5.12.0
-		 *
-		 * @param array<string|object> $subscribe_links The array of link objects.
-		 * @param View|null            $view            The current View implementation.
-		 */
-		$links = apply_filters( 'tec_views_v2_single_subscribe_links', $links, null );
-
-		foreach ( $links as $link ) {
-			$calendar_links .= $link;
+		// If someone has opted out of the new subscribe links - don't change anything!
+		if ( ! $this->use_subscribe_links() ) {
+			return $calendar_links;
 		}
 
-		$calendar_links .= '</div><!-- .tribe-events-cal-links -->';
+		$subscribe_links = $this->get_subscribe_links();
 
-		return $calendar_links;
+		return $this->container->make( Single_Events::class )->single_event_links( $calendar_links, $subscribe_links );
 	}
 
 	/**
@@ -227,7 +234,32 @@ class iCalendar_Handler extends \tad_DI52_ServiceProvider {
 	public function ical_properties( $content ) {
 		$content .= "REFRESH-INTERVAL;VALUE=DURATION:PT1H\r\n";
 		$content .= "X-Robots-Tag:noindex\r\n";
+		$content .= "X-PUBLISHED-TTL:PT1H\r\n";
 
-		return $content . "X-PUBLISHED-TTL:PT1H\r\n";
+		return $content;
+	}
+
+	/**
+	 * Add x-robots tag to response headers for ical download links.
+	 *
+	 * @since 6.2.6
+	 */
+	public function ical_header_properties() {
+		/**
+		 * Allows short-circuiting the logic to prevent the x-robots tag from being added to the response headers.
+		 *
+		 * @param bool $add If the x-robots tag should be added to the response headers.
+		 */
+		$add = (bool) apply_filters( 'tec_events_ical_header_noindex', true );
+
+		if ( ! $add ) {
+			return;
+		}
+
+		if ( ! tribe_get_request_var( 'ical' ) && ! tribe_get_request_var( 'outlook-ical' ) ) {
+			return;
+		}
+
+		header( 'X-Robots-Tag:noindex, nofollow' );
 	}
 }

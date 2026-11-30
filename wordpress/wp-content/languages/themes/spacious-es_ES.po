@@ -2,24 +2,36 @@
 # This file is distributed under the same license as the Themes - Spacious package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2022-01-08 14:59:49+0000\n"
+"PO-Revision-Date: 2026-09-29 15:17:48+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: GlotPress/3.0.0-alpha.2\n"
+"X-Generator: GlotPress/4.1.0\n"
 "Language: es\n"
 "Project-Id-Version: Themes - Spacious\n"
 
 #. Description of the theme
-msgid "Spacious is an incredibly spacious multipurpose responsive theme coded & designed with a lot of care and love. You can use it for your business, portfolio, blogging or any type of site. It has 4 page layouts, 2 page templates, 4 blog display types, 13 widgets areas, 5 custom widgets focusing on business template, awesome slider, primary color option to match your logo & website, boxed & wide layout, light & dark color skin, translation ready and many more. You can get free support in https://themegrill.com/contact/ and check the demo at https://themegrilldemos.com/spacious/."
-msgstr "Spacious es un tema increíblemente espacioso, multipropósito y adaptable, desarrollado y diseñado con mucho cariño. Puedes usarlo para tu negocio, portfolio, blog o cualquier tipo de web. Tiene 4 diseños de página, 2 plantillas de página, 4 tipos de visualización, 13 áreas para widgets, 5 widgets a medida para la plantilla de negocio, un carrusel impresionante, elección del color primario para combinar con tu logo y web, plantilla de caja y ancho completo, tonalidades claras y oscuras, preparado para ser traducido y mucho más. Puedes encontrar soporte gratuito en https://themegrill.com/contact/ y ver la demo en https://themegrilldemos.com/spacious/."
+#: style.css
+#, gp-priority: high
+msgid "Spacious is an incredible free business WordPress theme that fits small to medium businesses. This responsive theme is optimized for speed. So, you end up with a business website that loads within 1 second. Since Spacious is compatible with WooCommerce, you can easily set up an online store for your business. It's amazing collection of 16 free starter demos makes building a complete website very beginner-friendly. Spacious theme supports Gutenberg and page builder plugins like Elementor, Brizy, Beaver Builder, SiteOrigin, etc. So, import a demo with just one click and start customizing it using a page builder of your choice. Here are the key Spacious features you get with this theme: >> Well-coded >> Translation & RTL Ready >> Sticky Menu >> Complete Documentation >> Multiple Widget Areas >> Optimized for SEO >> Compatible with Major Browsers. Try this free theme yourself to establish and grow your business’ online presence without having to rely on developers or designers. You can always reach out at https://themegrill.com/contact/ if you encounter any issues. Also, explore all the available free starter sites at https://themegrilldemos.com/spacious-demos."
+msgstr "Spacious es un increíble tema gratuito para WordPress para negocios que se adapta a las pequeñas y medianas empresas. Este tema adaptable está optimizado para la velocidad. Por tanto, terminas con una web de negocios que se carga en 1 segundo. Dado que Spacious es compatible con WooCommerce, puedes configurar fácilmente una tienda online para tu negocio. Su increíble colección de 16 demostraciones de inicio gratuitas hace que la creación de una web completa sea muy fácil para los principiantes. El tema Spacious es compatible con Gutenberg y con plugins de maquetación de páginas como Elementor, Brizy, Beaver Builder, SiteOrigin, etc. Por tanto, importa una demostración con un solo clic y empieza a personalizarla usando un maquetador de páginas de tu elección. Estas son las principales características de Spacious que obtienes con este tema: >> Bien codificado >> Preparador para traducción y RTL >> Menú fijo >> Documentación completa >> Múltiples áreas de widgets >> Optimizado para SEO >> Compatible con los principales navegadores. Prueba tú mismo este tema gratuito para establecer y hacer crecer la presencia online de tu negocio sin tener que depender de desarrolladores o diseñadores. Siempre puedes contactar con https://themegrill.com/contact/ si tiene algún problema. Además, explora todos los sitios de inicio gratuitos disponibles en https://themegrilldemos.com/spacious-demos."
 
 #. Theme Name of the theme
-#: inc/admin/class-spacious-theme-review-notice.php:93
-#: inc/admin/class-spacious-welcome-notice.php:46 inc/functions.php:556
+#: style.css inc/admin/class-spacious-theme-review-notice.php:93
+#: inc/admin/class-spacious-welcome-notice.php:51 inc/functions.php:660
+#, gp-priority: high
 msgid "Spacious"
 msgstr "Spacious"
+
+#: inc/admin/class-spacious-welcome-notice.php:110
+#: inc/demo-import-migration.php:68 inc/demo-import-migration.php:90
+msgid "You do not have permission to perform this action."
+msgstr "No tienes permiso para realizar esta acción."
+
+#: inc/widgets/class-spacious-service-widget.php:51
+msgid "Read More Text:"
+msgstr "Texto «Leer más»:"
 
 #: inc/admin/class-spacious-theme-review-notice.php:144
 msgid "I have a query"
@@ -77,11 +89,12 @@ msgstr "Base"
 msgid "Primary Colors"
 msgstr "Colores principales"
 
-#: inc/customizer/core/extend-customizer/class-spacious-wp-customize-section.php:72
+#: inc/customizer/core/extend-customizer/class-spacious-wp-customize-section.php:73
 msgid "Customizing"
 msgstr "Personalizando"
 
-#: inc/customizer/core/extend-customizer/class-spacious-wp-customize-section.php:68
+#. Translators: 1: Panel Title.
+#: inc/customizer/core/extend-customizer/class-spacious-wp-customize-section.php:69
 msgid "Customizing &#9656; %s"
 msgstr "Personalizando &#9656; %s"
 
@@ -269,91 +282,91 @@ msgstr "Thin 100 Italic"
 msgid "Thin 100"
 msgstr "Thin 100"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:207
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:205
 msgid "Fixed"
 msgstr "Fijo"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:204
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:202
 msgid "Scroll"
 msgstr "Desplazar"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:200
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:198
 msgid "Background Attachment"
 msgstr "Fijación del fondo"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:195
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:193
 msgid "Auto"
 msgstr "Auto"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:192
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:190
 msgid "Contain"
 msgstr "Contenido"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:189
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:187
 msgid "Cover"
 msgstr "Cubrir"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:185
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:183
 msgid "Background Size"
 msgstr "Tamaño del fondo"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:180
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:178
 msgid "Center Bottom"
 msgstr "Centro abajo"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:177
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:175
 msgid "Center Center"
 msgstr "Centro centro"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:174
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:172
 msgid "Center Top"
 msgstr "Centro arriba"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:171
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:169
 msgid "Right Bottom"
 msgstr "Derecha abajo"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:168
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:166
 msgid "Right Center"
 msgstr "Derecha centro"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:165
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:163
 msgid "Right Top"
 msgstr "Derecha arriba"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:162
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:160
 msgid "Left Bottom"
 msgstr "Izquierda abajo"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:159
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:157
 msgid "Left Center"
 msgstr "Izquierda centro"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:156
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:154
 msgid "Left Top"
 msgstr "Izquierda arriba"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:152
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:150
 msgid "Background Position"
 msgstr "Posición del fondo"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:134
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:132
 msgid "Background Repeat"
 msgstr "Repetición del fondo"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:127
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:125
 msgid "Select Image"
 msgstr "Seleccionar imagen"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:113
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:111
 msgid "No Image Selected"
 msgstr "Ninguna imagen seleccionada"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:107
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:105
 msgid "Background Image"
 msgstr "Imagen de fondo"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:96
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:94
 msgid "Background Color"
 msgstr "Color de fondo"
 
@@ -361,84 +374,84 @@ msgstr "Color de fondo"
 msgid "No file selected"
 msgstr "Ningún archivo seleccionado"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:653
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:649
 msgid "Line Through"
 msgstr "Línea a través"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:650
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:646
 msgid "Overline"
 msgstr "Raya superior"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:647
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:643
 msgid "Underline"
 msgstr "Subrayado"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:639
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:635
 msgid "Decoration"
 msgstr "Decoración"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:625
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:621
 msgid "Lowercase"
 msgstr "Minúsculas"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:622
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:618
 msgid "Uppercase"
 msgstr "Mayúsculas"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:619
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:615
 msgid "Capitalize"
 msgstr "Capitalizar"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:616
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:644
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:612
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:640
 msgid "None"
 msgstr "Ninguno"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:611
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:607
 msgid "Transform"
 msgstr "Transformar"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:603
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:631
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:659
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:599
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:627
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:655
 msgid "Inherit"
 msgstr "Heredado"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:600
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:628
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:656
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:596
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:624
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:652
 msgid "Initial"
 msgstr "Inicial"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:597
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:593
 msgid "Oblique"
 msgstr "Oblique"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:586
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:582
 msgid "Style"
 msgstr "Estilo"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:494
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:490
 msgid "Letter Spacing"
 msgstr "Espaciado de letra"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:402
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:398
 msgid "Line Height"
 msgstr "Alto de línea"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:310
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:306
 msgid "Size"
 msgstr "Tamaño"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:295
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:291
 msgid "Subset(s)"
 msgstr "Subconjunto(s)"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:286
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:282
 msgid "Weight"
 msgstr "Grosor"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:278
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:274
 msgid "Family"
 msgstr "Familia"
 
@@ -446,7 +459,7 @@ msgstr "Familia"
 msgid "Custom Fonts"
 msgstr "Fuentes personalizadas"
 
-#: inc/customizer/core/custom-controls/slider/class-spacious-slider-control.php:112
+#: inc/customizer/core/custom-controls/slider/class-spacious-slider-control.php:110
 msgid "Back to default"
 msgstr "Volver a los valores predeterminados"
 
@@ -476,7 +489,7 @@ msgstr "Vaciar"
 
 #. Translators: %1$s: Anchor tag open, %2$s: Customizer section name %3$s:
 #. Anchor tag close
-#: inc/customizer/core/custom-controls/navigate/class-spacious-navigate-control.php:64
+#: inc/customizer/core/custom-controls/navigate/class-spacious-navigate-control.php:62
 msgid "%1$s Click here to edit %2$s features %3$s"
 msgstr "%1$s Haz clic aquí para editar las características %2$s %3$s"
 
@@ -488,27 +501,27 @@ msgstr "Posición de la imagen de la cabecera"
 msgid "Choose the layout option for the blog, archive and search results pages."
 msgstr "Elige la opción de disposicón para el blog, el archivo y las páginas de resultados de búsqueda."
 
-#: inc/demo-import-migration.php:44
+#: inc/demo-import-migration.php:48
 msgid "Any confusion?"
 msgstr "¿Alguna confusión?"
 
-#: inc/demo-import-migration.php:40
+#: inc/demo-import-migration.php:44
 msgid "Fix Imported Demo"
 msgstr "Arreglar la demo importada"
 
-#: inc/demo-import-migration.php:29
+#: inc/demo-import-migration.php:33
 msgid "It looks like you have imported one of the demos recently. Please check your site, if fonts and background are not the same as in the demo. Please click the 'Fix Imported Demo' button below."
 msgstr "Parece que has importado una de las demos recientemente. Por favor, comprueba tu sitio, si las fuentes y el fondo no son los mismos que en la demo, haz clic en el botón «Arreglar la demo importada»."
 
-#: inc/functions.php:558
-msgid "by ThemeGrill. Powered by: %2$s."
-msgstr "de ThemeGrill. Funciona con: %2$s."
+#: inc/functions.php:662
+msgid "by ThemeGrill. Powered by: %2$s"
+msgstr "de ThemeGrill. Funciona con: %2$s"
 
-#: inc/functions.php:558
-msgid " Theme %1$s"
-msgstr " Tema %1$s"
+#: inc/functions.php:662
+msgid " Theme: %1$s"
+msgstr " Tema: %1$s"
 
-#: inc/functions.php:558
+#: inc/functions.php:662
 msgid "All rights reserved."
 msgstr "Todos los derechos reservados."
 
@@ -723,7 +736,7 @@ msgstr "Título de la cabecera"
 msgid "Skip to content"
 msgstr "Saltar al contenido"
 
-#: inc/admin/class-spacious-welcome-notice.php:63
+#: inc/admin/class-spacious-welcome-notice.php:68
 msgid "Clicking the button will install and activate the ThemeGrill demo importer plugin."
 msgstr "Haciendo clic en el botón se instalará y activará el plugin importador de demostraciones de ThemeGrill."
 
@@ -857,15 +870,15 @@ msgstr "Márcalo para mostrar la barra superior de la cabecera. La barra superio
 msgid "Activate Header Top Bar"
 msgstr "Activar la barra superior de la cabecera"
 
-#: inc/header-functions.php:96
+#: inc/header-functions.php:121
 msgid "Total"
 msgstr "Total"
 
-#: functions.php:105
+#: functions.php:99
 msgid "Header Menu"
 msgstr "Menú de la cabecera"
 
-#: inc/admin/class-spacious-admin.php:37
+#: inc/admin/class-spacious-admin.php:38
 msgid "Processing..."
 msgstr "Procesando…"
 
@@ -937,7 +950,7 @@ msgstr "Cambiar al nuevo menú adaptable."
 msgid "Responsive Menu Style"
 msgstr "Estilo de menú adaptable"
 
-#: functions.php:275
+#: functions.php:269
 msgid "Import Demo"
 msgstr "Importar Demo"
 
@@ -963,13 +976,13 @@ msgstr "Comenzar a usar Spacious"
 
 #. translators: 1: welcome page link starting html tag, 2: welcome page link
 #. ending html tag.
-#: inc/admin/class-spacious-welcome-notice.php:54
+#: inc/admin/class-spacious-welcome-notice.php:59
 msgid "Welcome! Thank you for choosing Spacious! To fully take advantage of the best our theme can offer please make sure you visit our %1$swelcome page%2$s."
 msgstr "¡Bienvenido! ¡Gracias por escoger Spacious! Para asegurarte de que te beneficias de todo lo mejor que nuestro tema puede ofrecerte, asegúrate de visitar nuestra %1$spágina de bienvenida%2$s."
 
 #: inc/admin/class-spacious-notice.php:63
 #: inc/admin/class-spacious-notice.php:82
-#: inc/admin/class-spacious-welcome-notice.php:81
+#: inc/admin/class-spacious-welcome-notice.php:86
 msgid "Cheatin&#8217; huh?"
 msgstr "¿Haciendo trampas?"
 
@@ -977,24 +990,24 @@ msgstr "¿Haciendo trampas?"
 #: inc/admin/class-spacious-notice.php:78
 #: inc/admin/class-spacious-theme-review-notice.php:164
 #: inc/admin/class-spacious-theme-review-notice.php:182
-#: inc/admin/class-spacious-welcome-notice.php:77
-#: inc/demo-import-migration.php:64 inc/demo-import-migration.php:82
+#: inc/admin/class-spacious-welcome-notice.php:82
+#: inc/demo-import-migration.php:72 inc/demo-import-migration.php:94
 msgid "Action failed. Please refresh the page and retry."
 msgstr "Acción faliida. Por favor refresca la página y vuelve a intentarlo."
 
-#: functions.php:271
+#: functions.php:265
 msgid "Spacious Important Links"
 msgstr "Enlaces Importantes de Spacious"
 
-#: functions.php:277
+#: functions.php:271
 msgid "Support Forum"
 msgstr "Foro de Soporte técnico"
 
-#: functions.php:196 functions.php:273
+#: functions.php:190 functions.php:267
 msgid "Theme Info"
 msgstr "Información del tema"
 
-#: inc/functions.php:640 inc/related-posts.php:64
+#: inc/functions.php:744 inc/related-posts.php:64
 msgid "<span class=\"date\"><a href=\"%1$s\" title=\"%2$s\" rel=\"bookmark\">%3$s</a></span>"
 msgstr "<span class=\"date\"><a href=\"%1$s\" title=\"%2$s\" rel=\"bookmark\">%3$s</a></span>"
 
@@ -1014,11 +1027,11 @@ msgstr "Meta"
 msgid "Search"
 msgstr "Buscar"
 
-#: functions.php:274
+#: functions.php:268
 msgid "View Demo"
 msgstr "Ver demo"
 
-#: functions.php:276 inc/admin/class-spacious-dashboard.php:93
+#: functions.php:270 inc/admin/class-spacious-dashboard.php:93
 msgid "Documentation"
 msgstr "Documentación"
 
@@ -1038,7 +1051,7 @@ msgstr "Introduce le texto del botón. Por defecto es \"Read more\""
 msgid "Enter your slider description."
 msgstr "Introduce la descripción de tu slider."
 
-#: functions.php:328 functions.php:333
+#: functions.php:322 functions.php:327
 #: inc/customizer/options/slider/class-spacious-customize-slider-options.php:131
 msgid "Enter title for your slider."
 msgstr "Introduce el titulo de tu slider."
@@ -1200,12 +1213,12 @@ msgstr "&laquo; Anterior"
 msgid "Description"
 msgstr "Descripción"
 
-#: functions.php:187 functions.php:249
+#: functions.php:181 functions.php:243
 #: inc/widgets/class-spacious-recent-work-widget.php:14
 msgid "TG: Featured Widget"
 msgstr "TG: Destacado"
 
-#: functions.php:187 functions.php:249
+#: functions.php:181 functions.php:243
 #: inc/widgets/class-spacious-recent-work-widget.php:10
 msgid "Show your some pages as recent work. Best for Business Top or Bottom sidebar."
 msgstr "Muestra tus páginas, como algunos de sus trabajos recientes. Ideal para la plantilla de negocios, áreas superior o central."
@@ -1222,7 +1235,7 @@ msgstr "Nombre:"
 msgid "Testimonial Description"
 msgstr "Texto de la valoración"
 
-#: functions.php:231 inc/widgets/class-spacious-testimonial-widget.php:15
+#: functions.php:225 inc/widgets/class-spacious-testimonial-widget.php:15
 msgid "TG: Testimonial"
 msgstr "TG: Valoraciones"
 
@@ -1238,30 +1251,30 @@ msgstr "Enlace del botón:"
 msgid "Button Text:"
 msgstr "Texto del botón:"
 
-#: functions.php:195 inc/widgets/class-spacious-call-to-action-widget.php:32
+#: functions.php:189 inc/widgets/class-spacious-call-to-action-widget.php:32
 msgid "Call to Action Additional Text"
 msgstr "Texto adicional de la llamada a la acción"
 
-#: functions.php:194 inc/widgets/class-spacious-call-to-action-widget.php:30
+#: functions.php:188 inc/widgets/class-spacious-call-to-action-widget.php:30
 msgid "Call to Action Main Text"
 msgstr "Texto principal de la llamada la acción"
 
-#: functions.php:186 functions.php:248
+#: functions.php:180 functions.php:242
 #: inc/widgets/class-spacious-call-to-action-widget.php:14
 msgid "TG: Call To Action Widget"
 msgstr "TG: Llama a la acción"
 
-#: functions.php:186 functions.php:248
+#: functions.php:180 functions.php:242
 #: inc/widgets/class-spacious-call-to-action-widget.php:10
 msgid "Use this widget to show the call to action section."
 msgstr "Usa este widget para mostrar la llamada a la acción."
 
-#: functions.php:185 functions.php:247
-#: inc/widgets/class-spacious-service-widget.php:14
+#: functions.php:179 functions.php:241
+#: inc/widgets/class-spacious-service-widget.php:17
 msgid "TG: Services"
 msgstr "TG: Servicios"
 
-#: functions.php:185 functions.php:247
+#: functions.php:179 functions.php:241
 #: inc/widgets/class-spacious-service-widget.php:10
 msgid "Display some pages as services. Best for Business Top or Bottom sidebar."
 msgstr "Muestra algunas páginas como los servicios. Ideal para el área de negocios, superior o central."
@@ -1283,7 +1296,7 @@ msgstr "Quitar la imagen destacada"
 #: inc/customizer/class-spacious-customizer-register-sections-panels.php:269
 #: inc/widgets/class-spacious-featured-single-page-widget.php:33
 #: inc/widgets/class-spacious-recent-work-widget.php:44
-#: inc/widgets/class-spacious-service-widget.php:30
+#: inc/widgets/class-spacious-service-widget.php:33
 msgid "Page"
 msgstr "Página"
 
@@ -1353,45 +1366,45 @@ msgstr "Estos widgets se mostrarán dentro de la página que tenga asignada la p
 msgid "Contact Page Sidebar"
 msgstr "Página de contacto"
 
-#: functions.php:245 inc/widgets/widgets.php:87
+#: functions.php:239 inc/widgets/widgets.php:87
 msgid "Shows widgets on Business Page Template Bottom Section."
 msgstr "Muestra widgets en la parte inferior de la plantilla de página de empresa."
 
-#: functions.php:244 inc/widgets/widgets.php:85
+#: functions.php:238 inc/widgets/widgets.php:85
 msgid "Business Bottom Sidebar"
 msgstr "Negocios - Área inferior"
 
-#: functions.php:225 inc/widgets/widgets.php:75
+#: functions.php:219 inc/widgets/widgets.php:75
 msgid "Shows widgets on Business Page Template Middle Section Right Half."
 msgstr "Estos widgets se mostrarán en la mitad derecha de la parte media en la plantilla de página Business. "
 
-#: functions.php:224 inc/widgets/widgets.php:73
+#: functions.php:218 inc/widgets/widgets.php:73
 msgid "Business Middle Right Sidebar"
 msgstr "Negocios - Área central derecha"
 
-#: functions.php:208 functions.php:225 inc/widgets/widgets.php:64
+#: functions.php:202 functions.php:219 inc/widgets/widgets.php:64
 #: inc/widgets/widgets.php:75
 msgid "Suitable widget: TG: Testimonial, TG: Featured Single Page"
 msgstr "Widgets compatibles: TG: Testimonial, TG: Featured Single Page"
 
-#: functions.php:208 inc/widgets/widgets.php:64
+#: functions.php:202 inc/widgets/widgets.php:64
 msgid "Shows widgets on Business Page Template Middle Section Left Half."
 msgstr "Estos widgets se mostrarán en la mitad izquierda de la parte media en la plantilla de página Business."
 
-#: functions.php:207 inc/widgets/widgets.php:62
+#: functions.php:201 inc/widgets/widgets.php:62
 msgid "Business Middle Left Sidebar"
 msgstr "Negocios - Área central izquierda"
 
-#: functions.php:183 functions.php:245 inc/widgets/widgets.php:53
+#: functions.php:177 functions.php:239 inc/widgets/widgets.php:53
 #: inc/widgets/widgets.php:87
 msgid "Suitable widget: TG: Services, TG: Call To Action Widget, TG: Featured Widget"
 msgstr "Widgets compatibles: TG: Services, TG: Call to Action Widget, TG: Featured Widget"
 
-#: functions.php:183 inc/widgets/widgets.php:53
+#: functions.php:177 inc/widgets/widgets.php:53
 msgid "Shows widgets on Business Page Template Top Section."
 msgstr "Muestra widgets en la parte superior de la plantilla de página de empresa. "
 
-#: functions.php:182 inc/widgets/widgets.php:51
+#: functions.php:176 inc/widgets/widgets.php:51
 msgid "Business Top Sidebar"
 msgstr "Negocios - Área superior"
 
@@ -1413,141 +1426,141 @@ msgstr "Muestra widgets a derecha"
 
 #: inc/customizer/class-spacious-customizer-partials.php:49
 #: inc/customizer/class-spacious-customizer-partials.php:56
-#: inc/header-functions.php:314 inc/header-functions.php:320
+#: inc/header-functions.php:407 inc/header-functions.php:413
 msgid "You are here: "
 msgstr "Estás aquí:"
 
-#: inc/header-functions.php:285
+#: inc/header-functions.php:378
 msgid "Search Results"
 msgstr "Resultados de la búsqueda"
 
-#: inc/header-functions.php:283
+#: inc/header-functions.php:376
 msgid "Page NOT Found"
 msgstr "No se encontró la página"
 
-#: inc/header-functions.php:279 sidebar-left.php:29 sidebar.php:32
+#: inc/header-functions.php:372 sidebar-left.php:29 sidebar.php:32
 msgid "Archives"
 msgstr "Archivo"
 
-#: inc/header-functions.php:273
+#: inc/header-functions.php:366
 msgid "Links"
 msgstr "Enlaces"
 
-#: inc/header-functions.php:270
+#: inc/header-functions.php:363
 msgid "Quotes"
 msgstr "Citas"
 
-#: inc/header-functions.php:267
+#: inc/header-functions.php:360
 msgid "Videos"
 msgstr "Vídeos"
 
-#: inc/header-functions.php:264
+#: inc/header-functions.php:357
 msgid "Images"
 msgstr "Imágenes"
 
-#: inc/header-functions.php:261
+#: inc/header-functions.php:354
 msgid "Asides"
 msgstr "Minientradas"
 
-#: inc/header-functions.php:258
+#: inc/header-functions.php:351
 msgid "Year: %s"
 msgstr "Año: %s"
 
-#: inc/header-functions.php:255
+#: inc/header-functions.php:348
 msgid "Month: %s"
 msgstr "Mes: %s"
 
-#: inc/header-functions.php:252
+#: inc/header-functions.php:345
 msgid "Day: %s"
 msgstr "Día: %s"
 
-#: inc/header-functions.php:244
+#: inc/header-functions.php:337
 msgid "Author: %s"
 msgstr "Autor: %s"
 
-#: inc/functions.php:558
+#: inc/functions.php:662
 msgid "Copyright &copy; %1$s %2$s."
 msgstr "Copyright &copy; %1$s %2$s."
 
-#: inc/functions.php:554
+#: inc/functions.php:658
 msgid "WordPress"
 msgstr "WordPress"
 
-#: inc/functions.php:531
+#: inc/functions.php:635
 msgid "Reply"
 msgstr "Responder"
 
-#: inc/functions.php:525
+#: inc/functions.php:629
 msgid "Your comment is awaiting moderation."
 msgstr "Tu comentario está pendiente de moderación."
 
-#: inc/functions.php:519
+#: inc/functions.php:623
 msgid "<a class=\"comment-permalink\" href=\"%1$s\">Permalink</a>"
 msgstr "<a class=\"comment-permalink\" href=\"%1$s\">Enlace permanente</a>"
 
-#: inc/functions.php:517
+#: inc/functions.php:621
 msgid "%1$s at %2$s"
 msgstr "%1$s a las %2$s"
 
-#: inc/functions.php:514
+#: inc/functions.php:618
 msgid "Post author"
 msgstr "Autor"
 
-#: inc/functions.php:499
+#: inc/functions.php:603
 msgid "(Edit)"
 msgstr "(Editar)"
 
-#: inc/functions.php:499
+#: inc/functions.php:603
 msgid "Pingback:"
 msgstr "Pingback: "
 
-#: inc/functions.php:473
+#: inc/functions.php:577
 msgid "Newer posts <span class=\"meta-nav\">&rarr;</span>"
 msgstr "Entradas más nuevas <span class=\"meta-nav\">&rarr;</span>"
 
-#: inc/functions.php:469
+#: inc/functions.php:573
 msgid "<span class=\"meta-nav\">&larr;</span> Older posts"
 msgstr "<span class=\"meta-nav\">&larr;</span> Entradas más antiguas"
 
-#: inc/functions.php:464 navigation.php:40
+#: inc/functions.php:568 navigation.php:40
 msgctxt "Next post link"
 msgid "&rarr;"
 msgstr "&rarr;"
 
-#: inc/functions.php:463 navigation.php:39
+#: inc/functions.php:567 navigation.php:39
 msgctxt "Previous post link"
 msgid "&larr;"
 msgstr "&larr;"
 
-#: inc/functions.php:459
+#: inc/functions.php:563
 msgid "Post navigation"
 msgstr "Navegación de entradas"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:594
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:590
 msgid "Italic"
 msgstr "Cursiva"
 
-#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:591
+#: inc/customizer/core/custom-controls/typography/class-spacious-typography-control.php:587
 msgid "Normal"
 msgstr "Normal"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:141
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:139
 msgid "Repeat All"
 msgstr "Repetir todo"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:147
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:145
 msgid "Repeat Vertically"
 msgstr "Repetir verticalmente"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:144
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:142
 msgid "Repeat Horizontally"
 msgstr "Repetir horizontalmente"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:138
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:136
 msgid "No Repeat"
 msgstr "Sin repetición"
 
-#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:120
+#: inc/customizer/core/custom-controls/background/class-spacious-background-control.php:118
 msgid "Remove"
 msgstr "Eliminar"
 
@@ -1575,15 +1588,15 @@ msgstr "Diseño por defecto"
 msgid "Select Layout"
 msgstr "Selecciona distribución"
 
-#: inc/header-functions.php:341
+#: inc/header-functions.php:434
 msgid "Menu"
 msgstr "Menú"
 
-#: functions.php:107 functions.php:355
+#: functions.php:101 functions.php:349
 msgid "Footer Menu"
 msgstr "Menú del pie de página"
 
-#: functions.php:106 functions.php:343
+#: functions.php:100 functions.php:337
 #: inc/customizer/class-spacious-customizer-register-sections-panels.php:216
 msgid "Primary Menu"
 msgstr "Menú principal"
@@ -1592,31 +1605,32 @@ msgstr "Menú principal"
 msgid "Tagged on: "
 msgstr "Etiquetado en:"
 
-#: functions.php:330 functions.php:335
+#: functions.php:324 functions.php:329
 #: inc/customizer/class-spacious-customizer-partials.php:30
-#: inc/functions.php:663 inc/header-functions.php:166
+#: inc/functions.php:767 inc/header-functions.php:259
 #: inc/widgets/class-spacious-featured-single-page-widget.php:104
-#: inc/widgets/class-spacious-service-widget.php:96
+#: inc/widgets/class-spacious-service-widget.php:48
+#: inc/widgets/class-spacious-service-widget.php:74
 msgid "Read more"
 msgstr "Leer más"
 
-#: content-page.php:39 inc/functions.php:657
+#: content-page.php:39 inc/functions.php:761
 msgid "Edit"
 msgstr "Editar"
 
-#: inc/functions.php:654
+#: inc/functions.php:758
 msgid "Comments Off"
 msgstr "Comentarios desactivados"
 
-#: inc/functions.php:654
+#: inc/functions.php:758
 msgid "% Comments"
 msgstr "% comentarios"
 
-#: inc/functions.php:654
+#: inc/functions.php:758
 msgid "1 Comment"
 msgstr "1 comentario"
 
-#: inc/functions.php:654
+#: inc/functions.php:758
 msgid "No Comments"
 msgstr "No hay comentarios"
 
@@ -1655,13 +1669,19 @@ msgid "Oops! That page can&rsquo;t be found."
 msgstr "¡Vaya! Está página no se encuentra."
 
 #. Author URI of the theme
+#: style.css
+#, gp-priority: low
 msgid "https://themegrill.com"
 msgstr "https://themegrill.com"
 
 #. Theme URI of the theme
+#: style.css
+#, gp-priority: low
 msgid "https://themegrill.com/themes/spacious"
 msgstr "https://themegrill.com/themes/spacious"
 
 #. Author of the theme
+#: style.css
+#, gp-priority: low
 msgid "ThemeGrill"
 msgstr "ThemeGrill"

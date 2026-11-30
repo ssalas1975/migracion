@@ -4,7 +4,7 @@
  *
  * @package    ThemeGrill
  * @subpackage ColorMag
- * @since      ColorMag 2.0.0
+ * @since      ColorMag 3.0.0
  */
 
 // Exit if accessed directly.
@@ -26,14 +26,14 @@ abstract class ColorMag_Widget extends WP_Widget {
 	 *
 	 * @var string
 	 */
-	public $widget_cssclass;
+	public $widget_cssclass = '';
 
 	/**
 	 * Widget description.
 	 *
 	 * @var string
 	 */
-	public $widget_description;
+	public $widget_description = '';
 
 	/**
 	 * Widget ID.
@@ -47,7 +47,7 @@ abstract class ColorMag_Widget extends WP_Widget {
 	 *
 	 * @var string
 	 */
-	public $widget_name;
+	public $widget_name = '';
 
 	/**
 	 * Settings.
@@ -79,10 +79,10 @@ abstract class ColorMag_Widget extends WP_Widget {
 			'classname'                   => $this->widget_cssclass,
 			'description'                 => $this->widget_description,
 			'customize_selective_refresh' => $this->customize_selective_refresh,
+			'show_instance_in_rest'       => true,
 		);
 
 		parent::__construct( $this->widget_id, $this->widget_name, $widget_options, $this->control_options );
-
 	}
 
 	/**
@@ -108,45 +108,34 @@ abstract class ColorMag_Widget extends WP_Widget {
 				continue;
 			}
 
+			// $new_instance can be partial (REST encode, Customizer), and a notice here would break the REST JSON.
+			$has_value = isset( $new_instance[ $key ] );
+			$raw_value = $has_value ? $new_instance[ $key ] : null;
+			$default   = isset( $setting['default'] ) ? $setting['default'] : '';
+
 			// Format the value based on settings type.
 			switch ( $setting['type'] ) {
 
 				case 'url':
-					$instance[ $key ] = isset( $new_instance[ $key ] ) ? esc_url_raw( $new_instance[ $key ] ) : $setting['default'];
+					$instance[ $key ] = $has_value ? esc_url_raw( $raw_value ) : $default;
 					break;
 
 				case 'textarea':
-					$instance[ $key ] = wp_kses( trim( wp_unslash( $new_instance[ $key ] ) ), wp_kses_allowed_html( 'post' ) );
+					$instance[ $key ] = $has_value ? wp_kses( trim( wp_unslash( $raw_value ) ), wp_kses_allowed_html( 'post' ) ) : $default;
 					break;
 
 				case 'image':
-					/**
-					 * Array of valid image file types.
-					 *
-					 * The array includes image mime types that are included in wp_get_mime_types()
-					 */
-					$mimes = array(
-						'jpg|jpeg|jpe' => 'image/jpeg',
-						'gif'          => 'image/gif',
-						'png'          => 'image/png',
-						'bmp'          => 'image/bmp',
-						'tiff|tif'     => 'image/tiff',
-						'ico'          => 'image/x-icon',
-					);
-
-					// Return an array with file extension and mime_type.
-					$file = wp_check_filetype( $new_instance[ $key ], $mimes );
-
-					// If $new_instance[ $key ] has a valid mime_type, assign it to $instance[ $key ], otherwise, assign empty value to $instance[ $key ].
-					$instance[ $key ] = $file['ext'] ? $new_instance[ $key ] : $setting['default'];
+					$instance[ $key ] = $has_value ? $this->sanitize_image_value( $raw_value, $default ) : $default;
 					break;
 
 				case 'checkbox':
-					$instance[ $key ] = isset( $new_instance[ $key ] ) ? 1 : 0;
+					$instance[ $key ] = (
+						$has_value && ( '1' == $raw_value || 'on' == $raw_value )
+						) ? '1' : '0';
 					break;
 
 				case 'number':
-					$instance[ $key ] = is_numeric( $new_instance[ $key ] ) ? intval( $new_instance[ $key ] ) : $setting['default'];
+					$instance[ $key ] = ( $has_value && is_numeric( $raw_value ) ) ? intval( $raw_value ) : $default;
 
 					if ( isset( $setting['input_attrs']['min'] ) && '' !== $setting['input_attrs']['min'] ) {
 						$instance[ $key ] = max( $instance[ $key ], $setting['input_attrs']['min'] );
@@ -159,30 +148,42 @@ abstract class ColorMag_Widget extends WP_Widget {
 
 				case 'radio':
 				case 'select':
-					$new_instance[ $key ] = sanitize_key( $new_instance[ $key ] );
-					$available_choices    = $setting['choices'];
+					$new_instance[ $key ] = $has_value ? sanitize_key( $raw_value ) : '';
+					$available_choices    = isset( $setting['choices'] ) ? $setting['choices'] : array();
 
-					$instance[ $key ] = array_key_exists( $new_instance[ $key ], $available_choices ) ? $new_instance[ $key ] : $setting['default'];
+					$instance[ $key ] = array_key_exists( $new_instance[ $key ], $available_choices ) ? $new_instance[ $key ] : $default;
 					break;
 
 				case 'dropdown_categories':
-					$new_instance[ $key ] = ( '-1' == $new_instance[ $key ] ) ? '0' : absint( $new_instance[ $key ] );
+					$new_instance[ $key ] = ( ! $has_value || '-1' == $raw_value ) ? '0' : absint( $raw_value );
 
-					$instance[ $key ] = term_exists( $new_instance[ $key ], 'category' ) ? $new_instance[ $key ] : $setting['default'];
+					$instance[ $key ] = term_exists( $new_instance[ $key ], 'category' ) ? $new_instance[ $key ] : $default;
 					break;
 
 				case 'dropdown_tags':
-					$new_instance[ $key ] = absint( $new_instance[ $key ] );
+					if ( ! empty( $new_instance[ $key . '_by_name' ] ) ) {
+						$tag_name             = $has_value ? sanitize_text_field( $raw_value ) : '';
+						$tag                  = '' !== $tag_name ? get_term_by( 'name', $tag_name, 'post_tag' ) : false;
+						if ( $tag ) {
+							$new_instance[ $key ] = $tag->term_id;
+						} elseif ( '' !== $tag_name && isset( $old_instance[ $key ] ) ) {
+							$new_instance[ $key ] = absint( $old_instance[ $key ] );
+						} else {
+							$new_instance[ $key ] = 0;
+						}
+					} else {
+						$new_instance[ $key ] = ( ! $has_value || '-1' == $raw_value ) ? '0' : absint( $raw_value );
+					}
 
-					$instance[ $key ] = term_exists( $new_instance[ $key ], 'post_tag' ) ? $new_instance[ $key ] : $setting['default'];
+					$instance[ $key ] = term_exists( $new_instance[ $key ], 'post_tag' ) ? $new_instance[ $key ] : $default;
 					break;
 
 				case 'dropdown_users':
-					$new_instance[ $key ] = absint( $new_instance[ $key ] );
+					$new_instance[ $key ] = ( ! $has_value || '-1' == $raw_value ) ? '0' : absint( $raw_value );
 					$available_users      = array();
 					$all_author_users     = get_users(
 						array(
-							'who' => 'authors',
+							'capability' => 'authors',
 						)
 					);
 
@@ -190,12 +191,18 @@ abstract class ColorMag_Widget extends WP_Widget {
 						$available_users[ $author_user->ID ] = $author_user->display_name;
 					}
 
-					$instance[ $key ] = array_key_exists( $new_instance[ $key ], $available_users ) ? $new_instance[ $key ] : $setting['default'];
+					$instance[ $key ] = array_key_exists( $new_instance[ $key ], $available_users ) ? $new_instance[ $key ] : $default;
 					break;
 
 				case 'checkboxes':
+					// Browsers send nothing when every box is unchecked, so a missing value means none selected.
+					if ( ! $has_value || ! is_array( $raw_value ) ) {
+						$instance[ $key ] = array();
+						break;
+					}
+
 					$saved_data       = array();
-					$instance[ $key ] = $new_instance[ $key ];
+					$instance[ $key ] = $raw_value;
 
 					foreach ( $instance[ $key ] as $item => $value ) {
 						$saved_data[ $item ] = isset( $item ) ? 1 : 0;
@@ -205,11 +212,16 @@ abstract class ColorMag_Widget extends WP_Widget {
 					break;
 
 				case 'numbers':
+					if ( ! $has_value || ! is_array( $raw_value ) ) {
+						$instance[ $key ] = $default;
+						break;
+					}
+
 					$saved_data       = array();
-					$instance[ $key ] = $new_instance[ $key ];
+					$instance[ $key ] = $raw_value;
 
 					foreach ( $instance[ $key ] as $item => $value ) {
-						$temp_data = is_numeric( $value ) ? intval( $value ) : $setting['default'][ $item ];
+						$temp_data = is_numeric( $value ) ? intval( $value ) : ( isset( $default[ $item ] ) ? $default[ $item ] : 0 );
 
 						if ( isset( $setting['input_attrs']['min'] ) && '' !== $setting['input_attrs']['min'] && ( $value < $setting['input_attrs']['min'] && ! $temp_data ) ) {
 							$temp_data = max( $value, $setting['input_attrs']['min'] );
@@ -227,8 +239,8 @@ abstract class ColorMag_Widget extends WP_Widget {
 
 				case 'multiselect':
 					$selected_choices     = array();
-					$available_choices    = $setting['choices'];
-					$new_instance[ $key ] = isset( $new_instance[ $key ] ) ? $new_instance[ $key ] : array();
+					$available_choices    = isset( $setting['choices'] ) ? $setting['choices'] : array();
+					$new_instance[ $key ] = ( $has_value && is_array( $raw_value ) ) ? $raw_value : array();
 
 					foreach ( $new_instance[ $key ] as $selected_key => $selected_value ) {
 
@@ -241,7 +253,7 @@ abstract class ColorMag_Widget extends WP_Widget {
 					break;
 
 				default:
-					$instance[ $key ] = isset( $new_instance[ $key ] ) ? sanitize_text_field( $new_instance[ $key ] ) : $setting['default'];
+					$instance[ $key ] = $has_value ? sanitize_text_field( $raw_value ) : $default;
 					break;
 
 			}
@@ -253,7 +265,105 @@ abstract class ColorMag_Widget extends WP_Widget {
 		}
 
 		return $instance;
+	}
 
+	/**
+	 * Whether the tag setting should be a text field instead of a dropdown.
+	 *
+	 * @since ColorMag 4.2.6
+	 *
+	 * @return bool True when there are too many tags for a dropdown.
+	 */
+	protected static function use_tag_text_field() {
+
+		static $use_text_field = null;
+
+		if ( null === $use_text_field ) {
+			$tag_count      = wp_count_terms(
+				'post_tag',
+				array( 'hide_empty' => true )
+			);
+			$use_text_field = ! is_wp_error( $tag_count ) && (int) $tag_count > 100;
+		}
+
+		return $use_text_field;
+	}
+
+	/**
+	 * Image mime types accepted by the `image` control, taken from the site's allowed upload types.
+	 *
+	 * @since ColorMag 4.2.6
+	 *
+	 * @return array Map of extension patterns to mime types, as wp_check_filetype() expects.
+	 */
+	protected function get_allowed_image_mime_types() {
+
+		$mimes = array();
+
+		foreach ( get_allowed_mime_types() as $ext_pattern => $mime_type ) {
+			if ( 0 === strpos( $mime_type, 'image/' ) ) {
+				$mimes[ $ext_pattern ] = $mime_type;
+			}
+		}
+
+		/**
+		 * Filters the image mime types a ColorMag widget `image` control accepts.
+		 *
+		 * @since ColorMag 4.2.6
+		 *
+		 * @param array $mimes Map of extension patterns to mime types.
+		 */
+		return apply_filters( 'colormag_widget_image_mime_types', $mimes );
+	}
+
+	/**
+	 * Sanitize the value of an `image` control.
+	 *
+	 * Accepts an image attachment URL, or any URL whose path has an allowed image extension.
+	 *
+	 * @since ColorMag 4.2.6
+	 *
+	 * @param mixed  $value          Raw value submitted for the control.
+	 * @param string $default_value  Value to fall back to when $value is not a usable image.
+	 *
+	 * @return string
+	 */
+	protected function sanitize_image_value( $value, $default_value = '' ) {
+
+		if ( ! is_scalar( $value ) ) {
+			return $default_value;
+		}
+
+		$value = trim( (string) $value );
+
+		// An empty control is a deliberate "no image", not a rejected value.
+		if ( '' === $value ) {
+			return '';
+		}
+
+		$url = esc_url_raw( $value );
+
+		if ( '' === $url ) {
+			return $default_value;
+		}
+
+		// Media library images pass whatever their URL looks like, but only if the attachment is an image.
+		$attachment_id = attachment_url_to_postid( $url );
+
+		if ( $attachment_id && 0 === strpos( (string) get_post_mime_type( $attachment_id ), 'image/' ) ) {
+			return $url;
+		}
+
+		// Otherwise check the extension only, ignoring any query string or fragment.
+		$path = wp_parse_url( $url, PHP_URL_PATH );
+
+		if ( empty( $path ) ) {
+			return $default_value;
+		}
+
+		$file = wp_check_filetype( $path, $this->get_allowed_image_mime_types() );
+
+		return $file['ext'] ? $url : $default_value;
 	}
 
 	/**
@@ -268,6 +378,7 @@ abstract class ColorMag_Widget extends WP_Widget {
 		if ( empty( $this->settings ) ) {
 			return;
 		}
+
 
 		foreach ( $this->settings as $key => $setting ) {
 
@@ -284,10 +395,10 @@ abstract class ColorMag_Widget extends WP_Widget {
 						</label>
 
 						<input type="text"
-						       class="widefat <?php echo esc_attr( $class ); ?>"
-						       id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
-						       name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
-						       value="<?php echo esc_attr( $value ); ?>"
+								class="widefat <?php echo esc_attr( $class ); ?>"
+								id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
+								name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
+								value="<?php echo esc_attr( $value ); ?>"
 						/>
 					</p>
 					<?php
@@ -301,10 +412,10 @@ abstract class ColorMag_Widget extends WP_Widget {
 						</label>
 
 						<input type="url"
-						       class="widefat <?php echo esc_attr( $class ); ?>"
-						       id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
-						       name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
-						       value="<?php echo esc_attr( $value ); ?>"
+								class="widefat <?php echo esc_attr( $class ); ?>"
+								id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
+								name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
+								value="<?php echo esc_attr( $value ); ?>"
 						/>
 					</p>
 					<?php
@@ -318,47 +429,52 @@ abstract class ColorMag_Widget extends WP_Widget {
 						</label>
 
 						<textarea class="widefat <?php echo esc_attr( $class ); ?>"
-						          rows="5"
-						          cols="20"
-						          id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
-						          name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
+									rows="5"
+									cols="20"
+									id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
+									name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
 						><?php echo esc_textarea( $value ); ?></textarea>
 					</p>
 					<?php
 					break;
 
 				case 'image':
+					// The label points at the input, so only the input keeps the field id.
+					$field_id   = $this->get_field_id( $key );
+					$wrapper_id = $field_id . '-wrapper';
+					$button_id  = $field_id . '-button';
 					?>
 					<div class="media-uploader">
 						<p>
-							<label for="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>">
+							<label for="<?php echo esc_attr( $field_id ); ?>">
 								<?php echo esc_html( $setting['label'] ); ?>
 							</label>
 						</p>
 
-						<div class="media-uploader" id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>">
+						<div class="media-uploader" id="<?php echo esc_attr( $wrapper_id ); ?>">
 							<div class="custom_media_preview">
 								<?php if ( $value != '' ) : ?>
 									<img class="custom_media_preview_default"
-									     src="<?php echo esc_url( $value ); ?>"
-									     style="max-width:100%;"
+										src="<?php echo esc_url( $value ); ?>"
+										style="max-width:100%;"
 									/>
 								<?php endif; ?>
 							</div>
 
 							<input type="text"
-							       class="widefat custom_media_input"
-							       id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
-							       name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
-							       value="<?php echo esc_attr( $value ); ?>"
-							       style="margin-top:5px;"
+									class="widefat custom_media_input"
+									id="<?php echo esc_attr( $field_id ); ?>"
+									name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
+									value="<?php echo esc_attr( $value ); ?>"
+									style="margin-top:5px;"
 							/>
 
-							<button class="custom_media_upload button button-secondary button-large"
-							        id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
-							        data-choose="<?php esc_attr_e( 'Choose an image', 'colormag' ); ?>"
-							        data-update="<?php esc_attr_e( 'Use image', 'colormag' ); ?>"
-							        style="width:100%;margin-top:6px;margin-right:30px;"
+							<button type="button"
+									class="custom_media_upload button button-secondary button-large"
+									id="<?php echo esc_attr( $button_id ); ?>"
+									data-choose="<?php esc_attr_e( 'Choose an image', 'colormag' ); ?>"
+									data-update="<?php esc_attr_e( 'Use image', 'colormag' ); ?>"
+									style="width:100%;margin-top:6px;margin-right:30px;"
 							>
 								<?php esc_html_e( 'Select an Image', 'colormag' ); ?>
 							</button>
@@ -371,9 +487,9 @@ abstract class ColorMag_Widget extends WP_Widget {
 					?>
 					<p>
 						<input class="checkbox"
-						       id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
-						       name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
-						       type="checkbox"
+								id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
+								name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
+								type="checkbox"
 							<?php echo esc_attr( ( $value == 1 ) ? 'checked' : '' ); ?>
 						/>
 
@@ -392,10 +508,10 @@ abstract class ColorMag_Widget extends WP_Widget {
 						</label>
 
 						<input class="widefat <?php echo esc_attr( $class ); ?>"
-						       id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
-						       name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
-						       type="number"
-						       value="<?php echo esc_attr( $value ); ?>"
+								id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
+								name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
+								type="number"
+								value="<?php echo esc_attr( $value ); ?>"
 							<?php if ( isset( $setting['input_attrs']['step'] ) ) { ?>
 								step="<?php echo esc_attr( $setting['input_attrs']['step'] ); ?>"
 							<?php } ?>
@@ -426,9 +542,9 @@ abstract class ColorMag_Widget extends WP_Widget {
 							?>
 
 							<input type="radio"
-							       id="<?php echo esc_attr( $this->get_field_id( $choices_key ) ); ?>"
-							       name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
-							       value="<?php echo esc_attr( $choices_key ); ?>"
+									id="<?php echo esc_attr( $this->get_field_id( $choices_key ) ); ?>"
+									name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
+									value="<?php echo esc_attr( $choices_key ); ?>"
 								<?php echo esc_attr( ( $choices_key == $value ) ? 'checked' : '' ); ?>
 							/>
 
@@ -436,7 +552,7 @@ abstract class ColorMag_Widget extends WP_Widget {
 								<?php echo esc_html( $choices_value ); ?>
 							</label>
 							<?php
-							$count ++;
+							++$count;
 						}
 						?>
 					</p>
@@ -451,8 +567,8 @@ abstract class ColorMag_Widget extends WP_Widget {
 						</label>
 
 						<select class="widefat <?php echo esc_attr( $class ); ?>"
-						        id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
-						        name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
+								id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"
+								name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>"
 						>
 							<?php foreach ( $setting['choices'] as $choices_key => $choices_value ) { ?>
 								<option value="<?php echo esc_attr( $choices_key ); ?>"
@@ -513,15 +629,23 @@ abstract class ColorMag_Widget extends WP_Widget {
 						</label>
 
 						<?php
-						wp_dropdown_categories(
-							array(
-								'show_option_none' => ' ',
-								'name'             => $this->get_field_name( $key ),
-								'selected'         => $value,
-								'taxonomy'         => 'post_tag',
-								'class'            => 'widefat postform',
-							)
-						);
+						if ( self::use_tag_text_field() ) {
+							$tag = $value ? get_term( (int) $value, 'post_tag' ) : null;
+							?>
+							<input class="widefat colormag-tag-suggest" id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>" type="text" value="<?php echo esc_attr( $tag && ! is_wp_error( $tag ) ? $tag->name : '' ); ?>" placeholder="<?php esc_attr_e( 'Start typing a tag name', 'colormag' ); ?>" />
+							<input name="<?php echo esc_attr( $this->get_field_name( $key . '_by_name' ) ); ?>" type="hidden" value="1" />
+							<?php
+						} else {
+							wp_dropdown_categories(
+								array(
+									'show_option_none' => ' ',
+									'name'             => $this->get_field_name( $key ),
+									'selected'         => $value,
+									'taxonomy'         => 'post_tag',
+									'class'            => 'widefat postform',
+								)
+							);
+						}
 						?>
 					</p>
 					<?php
@@ -542,7 +666,7 @@ abstract class ColorMag_Widget extends WP_Widget {
 								'selected'         => $value,
 								'orderby'          => 'name',
 								'order'            => 'ASC',
-								'who'              => 'authors',
+								'capability'       => 'edit_posts',
 								'class'            => 'widefat postform',
 							)
 						);
@@ -564,14 +688,14 @@ abstract class ColorMag_Widget extends WP_Widget {
 					<p>
 						<?php foreach ( $setting['choices'] as $choices_key => $choices_value ) { ?>
 							<label class="alignleft"
-							       style="width:50%;display:block;margin-bottom:5px"
-							       for="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>_<?php echo esc_attr( $choices_key ); ?>"
+									style="width:50%;display:block;margin-bottom:5px"
+									for="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>_<?php echo esc_attr( $choices_key ); ?>"
 							>
 
 								<input type="checkbox"
-								       id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>_<?php echo esc_attr( $choices_key ); ?>"
-								       name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>[<?php echo esc_attr( $choices_key ); ?>]"
-								       value="1"
+										id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>_<?php echo esc_attr( $choices_key ); ?>"
+										name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>[<?php echo esc_attr( $choices_key ); ?>]"
+										value="1"
 									<?php
 									if ( isset( $value[ $choices_key ] ) ) {
 										checked( 1, $value[ $choices_key ], true );
@@ -595,14 +719,14 @@ abstract class ColorMag_Widget extends WP_Widget {
 					<p>
 						<?php foreach ( $setting['choices'] as $choices_key => $choices_value ) { ?>
 							<label class="alignleft"
-							       style="width:50%;display:block;margin-bottom:5px"
-							       for="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>_<?php echo esc_attr( $choices_key ); ?>"
+									style="width:50%;display:block;margin-bottom:5px"
+									for="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>_<?php echo esc_attr( $choices_key ); ?>"
 							>
 
 								<input type="number"
-								       id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>_<?php echo esc_attr( $choices_key ); ?>"
-								       name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>[<?php echo esc_attr( $choices_key ); ?>]"
-								       value="<?php echo esc_attr( $value[ $choices_key ] ); ?>"
+										id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>_<?php echo esc_attr( $choices_key ); ?>"
+										name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>[<?php echo esc_attr( $choices_key ); ?>]"
+										value="<?php echo esc_attr( $value[ $choices_key ] ); ?>"
 									<?php if ( isset( $setting['input_attrs']['step'] ) ) { ?>
 										step="<?php echo esc_attr( $setting['input_attrs']['step'] ); ?>"
 									<?php } ?>
@@ -650,7 +774,7 @@ abstract class ColorMag_Widget extends WP_Widget {
 
 						<?php
 						printf(
-						/* Translators: 1. Field name, 2. Field id, 3. Custom style declaration */
+							/* Translators: 1. Field name, 2. Field id, 3. Custom style declaration */
 							'<select multiple="multiple" name="%s[]" id="%s" %s>',
 							esc_attr( $this->get_field_name( $key ) ),
 							esc_attr( $this->get_field_id( $key ) ),
@@ -680,14 +804,12 @@ abstract class ColorMag_Widget extends WP_Widget {
 					<?php
 					break;
 
-
 				// Default: run an action.
 				default:
 					do_action( 'colormag_widget_field_' . $setting['type'], $key, $value, $setting, $instance );
 					break;
 			}
 		}
-
 	}
 
 	/**
@@ -711,15 +833,29 @@ abstract class ColorMag_Widget extends WP_Widget {
 	/**
 	 * Displays the widget title within the widgets.
 	 *
-	 * @param string $title    The widget title.
-	 * @param string $type     The display posts from the widget setting.
-	 * @param int    $category The category id of the widget setting.
+	 * The entry titles rendered by `the_title()` sit one level below this
+	 * heading, so a widget that renders no heading at all would leave those
+	 * entry titles skipping a heading level. Widgets without a title setting,
+	 * or with the title left empty, therefore pass a fallback that is rendered
+	 * for screen readers only.
+	 *
+	 * @param string $title           The widget title.
+	 * @param string $type            The display posts from the widget setting.
+	 * @param int    $category        The category id of the widget setting.
+	 * @param string $screen_reader   Fallback heading used when $title is empty.
 	 */
-	public function widget_title( $title, $type, $category ) {
+	public function widget_title( $title, $type, $category, $screen_reader = '' ) {
 
-		// Return if $title is empty.
+		$classes = 'cm-widget-title';
+
+		// Fall back to a screen reader only heading, or bail out when there is none.
 		if ( ! $title ) {
-			return;
+			if ( ! $screen_reader ) {
+				return;
+			}
+
+			$title    = $screen_reader;
+			$classes .= ' screen-reader-text';
 		}
 
 		$border_color   = '';
@@ -730,11 +866,16 @@ abstract class ColorMag_Widget extends WP_Widget {
 			$title_color  = 'style="background-color:' . $category_color . ';"';
 		}
 
-		// Display the title.
-		if ( ! empty( $title ) ) {
-			echo '<h3 class="widget-title" ' . $border_color . '><span ' . $title_color . '>' . esc_html( $title ) . '</span></h3>'; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
-		}
+		//      // Assign the view all link to be displayed in the widget title.
+		//      $category_link = '';
+		//      if ( ( ! empty( $category ) && 'latest' != $type ) ) {
+		//          $category_link = '<a href="' . esc_url( get_category_link( $category ) ) . '" class="cm-view-all-link">' . esc_html( get_theme_mod( 'colormag_view_all_text', __( 'View All', 'colormag' ) ) ) . '</a>';
+		//      }
 
+		$tag = colormag_widget_title_tag();
+
+		// Display the title.
+		echo '<' . esc_attr( $tag ) . ' class="' . esc_attr( $classes ) . '" ' . $border_color . '><span ' . $title_color . '>' . esc_html( $title ) . '</span>' . '</' . esc_attr( $tag ) . '>'; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
 	}
 
 	/**
@@ -750,26 +891,25 @@ abstract class ColorMag_Widget extends WP_Widget {
 		}
 
 		echo '<p>' . wp_kses_post( $text ) . '</p>';
-
 	}
 
 	/**
 	 * Query of the posts within the widgets.
 	 *
-	 * @param int    $number   The number of posts to display.
-	 * @param string $type     The display posts from the widget setting.
-	 * @param int    $category The category id of the widget setting.
+	 * @param int    $number                 The number of posts to display.
+	 * @param string $type                   The display posts from the widget setting.
+	 * @param int    $category               The category id of the widget setting.
 	 *
 	 * @return \WP_Query
 	 */
-	public function query_posts( $number, $type, $category ) {
+	public function query_posts( $number, $type, $category, $tag ='', $author='' ) {
 
 		$post_status = 'publish';
 		if ( 1 == get_option( 'fresh_site' ) ) {
 			$post_status = array( 'auto-draft', 'publish' );
 		}
 
-		$query_args = array(
+		$args = array(
 			'posts_per_page'      => $number,
 			'post_type'           => 'post',
 			'ignore_sticky_posts' => true,
@@ -777,28 +917,40 @@ abstract class ColorMag_Widget extends WP_Widget {
 			'post_status'         => $post_status,
 		);
 
-		// Display posts from category.
-		if ( 'category' == $type ) {
-			$query_args['category__in'] = $category;
+		// Displays from tag chosen.
+		if ( 'tag' == $type ) {
+			$args['tag__in'] = $tag;
 		}
 
-		$get_featured_posts = new WP_Query( $query_args );
+		// Displays from author chosen.
+		if ( 'author' == $type ) {
+			$args['author__in'] = $author;
+		}
+
+		// Display posts from category.
+		if ( 'category' == $type ) {
+			$args['category__in'] = $category;
+		}
+
+		$get_featured_posts = new WP_Query( $args );
 
 		return $get_featured_posts;
-
 	}
 
 	/**
 	 * Displays the post title within the widgets.
+	 *
+	 * Rendered one level below the widget's own heading, see `widget_title()`.
 	 */
 	public function the_title() {
+		$tag = colormag_widget_entry_title_tag();
+		echo '<' . esc_attr( $tag ) . ' class="cm-entry-title">';
 		?>
-		<h3 class="entry-title">
-			<a href="<?php the_permalink(); ?>" title="<?php the_title_attribute(); ?>">
-				<?php the_title(); ?>
-			</a>
-		</h3>
+		<a href="<?php the_permalink(); ?>" title="<?php the_title_attribute(); ?>">
+			<?php the_title(); ?>
+		</a>
 		<?php
+		echo '</' . esc_attr( $tag ) . '>';
 	}
 
 	/**
@@ -809,16 +961,13 @@ abstract class ColorMag_Widget extends WP_Widget {
 	 * @param string $figure_class The class for featured image display.
 	 * @param bool   $link_enable  The option to link the featured image to post link.
 	 */
-	public function the_post_thumbnail( $post_id, $size = '', $figure_class = '', $link_enable = true ) {
+	public function the_post_thumbnail( $post_id, $size = '', $link_enable = true ) {
 
 		$image           = '';
 		$thumbnail_id    = get_post_thumbnail_id( $post_id );
 		$image_alt_text  = get_post_meta( $thumbnail_id, '_wp_attachment_image_alt', true );
 		$title_attribute = get_the_title( $post_id );
 		$image_alt_text  = empty( $image_alt_text ) ? $title_attribute : $image_alt_text;
-		$figure_class    = ! empty( $figure_class ) ? ' class="' . $figure_class . '"' : '';
-
-		$image .= '<figure' . $figure_class . '>';
 
 		if ( $link_enable ) {
 			$image .= '<a href="' . esc_url( get_permalink() ) . '" title="' . the_title_attribute( 'echo=0' ) . '">';
@@ -834,13 +983,18 @@ abstract class ColorMag_Widget extends WP_Widget {
 		);
 
 		if ( $link_enable ) {
+			if ( has_post_format( 'video' ) ) {
+				$image .= '<span class="play-button-wrapper">
+								<i class="fa fa-play" aria-hidden="true"></i>
+							</span>';
+			}
+
 			$image .= '</a>';
 		}
 
 		$image .= '</figure>';
 
 		echo $image; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
-
 	}
 
 	/**
@@ -848,54 +1002,32 @@ abstract class ColorMag_Widget extends WP_Widget {
 	 */
 	public function entry_meta() {
 
-		echo '<div class="below-entry-meta">';
+		$meta_orders =
+			array(
+				'categories',
+				'date',
+				'author',
+				'tags',
+			);
 
-		// Displays the same published and updated date if the post is never updated.
-		$time_string = '<time class="entry-date published updated" datetime="%1$s">%2$s</time>';
-
-		// Displays the different published and updated date if the post is updated.
-		if ( get_the_time( 'U' ) !== get_the_modified_time( 'U' ) ) {
-			$time_string = '<time class="entry-date published" datetime="%1$s">%2$s</time><time class="updated" datetime="%3$s">%4$s</time>';
+		$human_diff_time = '';
+		if ( 'style-2' == get_theme_mod( 'colormag_post_meta_date_style', 'style-1' ) ) {
+			$human_diff_time = 'human-diff-time';
 		}
 
-		$time_string = sprintf(
-			$time_string,
-			esc_attr( get_the_date( 'c' ) ),
-			esc_html( get_the_date() ),
-			esc_attr( get_the_modified_date( 'c' ) ),
-			esc_html( get_the_modified_date() )
-		);
+		echo '<div class="cm-below-entry-meta ' . esc_attr( $human_diff_time ) . '">';
 
-		printf(
-			/* Translators: 1. Post link, 2. Post time, 3. Post date */
-			__( '<span class="posted-on"><a href="%1$s" title="%2$s" rel="bookmark"><i class="fa fa-calendar-o"></i> %3$s</a></span>', 'colormag' ),
-			esc_url( get_permalink() ),
-			esc_attr( get_the_time() ),
-			$time_string
-		); // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
-		?>
+		foreach ( $meta_orders as $key => $meta_order ) {
 
-		<span class="byline">
-			<span class="author vcard">
-				<i class="fa fa-user"></i>
-				<a class="url fn n"
-				   href="<?php echo esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ); ?>"
-				   title="<?php echo get_the_author(); ?>"
-				>
-					<?php echo esc_html( get_the_author() ); ?>
-				</a>
-			</span>
-		</span>
+			if ( 'date' === $meta_order ) {
+				colormag_date_meta_markup();
+			}
 
-		<?php if ( ! post_password_required() && comments_open() ) { ?>
-			<span class="comments">
-				<i class="fa fa-comment"></i><?php comments_popup_link( '0', '1', '%' ); ?>
-			</span>
-		<?php } ?>
+			if ( 'author' === $meta_order ) {
+				colormag_author_meta_markup();
+			}
+		}
 
-		<?php
 		echo '</div>';
-
 	}
-
 }

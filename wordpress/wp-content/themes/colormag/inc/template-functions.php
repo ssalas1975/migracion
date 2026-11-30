@@ -4,7 +4,7 @@
  *
  * @package    ThemeGrill
  * @subpackage ColorMag
- * @since      ColorMag 2.0.0
+ * @since      ColorMag 3.0.0
  */
 
 // Exit if accessed directly.
@@ -23,34 +23,6 @@ function colormag_pingback_header() {
 }
 
 add_action( 'wp_head', 'colormag_pingback_header' );
-
-
-/**
- * Sets the post excerpt length to 20 words.
- *
- * Function tied to the excerpt_length filter hook.
- *
- * @param int $length The excerpt length.
- *
- * @return int The filtered excerpt length.
- * @uses filter excerpt_length
- */
-function colormag_excerpt_length( $length ) {
-	return 20;
-}
-
-add_filter( 'excerpt_length', 'colormag_excerpt_length' );
-
-
-/**
- * Returns a "Continue Reading" link for excerpts.
- */
-function colormag_continue_reading() {
-	return '';
-}
-
-add_filter( 'excerpt_more', 'colormag_continue_reading' );
-
 
 /**
  * Removing the default style of WordPress gallery.
@@ -105,7 +77,6 @@ function colormag_remove_more_jump_link( $link ) {
 
 add_filter( 'the_content_more_link', 'colormag_remove_more_jump_link' );
 
-
 /**
  * Creating responsive video for posts/pages.
  *
@@ -123,7 +94,6 @@ function colormag_responsive_video( $html, $url, $attr, $post_ID ) {
 	}
 
 	return $html;
-
 }
 
 add_filter( 'embed_oembed_html', 'colormag_responsive_video', 10, 4 );
@@ -143,13 +113,12 @@ function colormag_colored_category_title( $title ) {
 	$color_border_value = colormag_category_color( get_cat_id( $title ) );
 
 	if ( ! empty( $color_value ) ) {
-		$output = '<h1 class="page-title" style="border-bottom-color: ' . esc_attr( $color_border_value ) . '"><span style="background-color: ' . esc_attr( $color_value ) . '">' . esc_html( $title ) . '</span></h1>';
+		$output = '<h1 class="cm-page-title" style="border-bottom-color: ' . esc_attr( $color_border_value ) . '"><span style="background-color: ' . esc_attr( $color_value ) . '">' . esc_html( $title ) . '</span></h1>';
 	} else {
-		$output = '<h1 class="page-title"><span>' . $title . '</span></h1>';
+		$output = '<h1 class="cm-page-title"><span>' . esc_html( $title ) . '</span></h1>';
 	}
 
 	return $output;
-
 }
 
 /**
@@ -181,13 +150,13 @@ function colormag_header_image_markup( $html, $header, $attr ) {
 	if ( ! empty( $header_image ) ) {
 		$output .= '<div class="header-image-wrap">';
 
-		if ( 1 == get_theme_mod( 'colormag_header_image_link', 0 ) ) {
+		if ( 1 == get_theme_mod( 'colormag_enable_header_image_link_home', 0 ) ) {
 			$output .= '<a href="' . esc_url( home_url( '/' ) ) . '" title="' . esc_attr( get_bloginfo( 'name', 'display' ) ) . '" rel="home">';
 		}
 
 		$output .= '<img src="' . esc_url( $header_image ) . '" class="header-image" width="' . absint( get_custom_header()->width ) . '" height="' . absint( get_custom_header()->height ) . '" alt="' . esc_attr( get_bloginfo( 'name', 'display' ) ) . '">';
 
-		if ( 1 == get_theme_mod( 'colormag_header_image_link', 0 ) ) {
+		if ( 1 == get_theme_mod( 'colormag_enable_header_image_link_home', 0 ) ) {
 			$output .= '</a>';
 		}
 
@@ -195,7 +164,6 @@ function colormag_header_image_markup( $html, $header, $attr ) {
 	}
 
 	return $output;
-
 }
 
 add_filter( 'get_header_image_tag', 'colormag_header_image_markup', 10, 3 );
@@ -214,42 +182,234 @@ function colormag_body_class( $classes ) {
 
 	global $post;
 
+	$container_meta = '';
 	if ( $post ) {
-		$layout_meta = get_post_meta( $post->ID, 'colormag_page_layout', true );
+		$container_meta = get_post_meta( $post->ID, 'colormag_page_container_layout', true );
+		$layout_meta = get_post_meta( $post->ID, 'colormag_page_sidebar_layout', true );
 	}
 
 	if ( is_home() ) {
 		$queried_id  = get_option( 'page_for_posts' );
-		$layout_meta = get_post_meta( $queried_id, 'colormag_page_layout', true );
+		$layout_meta = get_post_meta( $queried_id, 'colormag_page_sidebar_layout', true );
 	}
 
 	if ( empty( $layout_meta ) || is_archive() || is_search() ) {
 		$layout_meta = 'default_layout';
 	}
 
-	$colormag_default_layout      = get_theme_mod( 'colormag_default_layout', 'right_sidebar' );
-	$colormag_default_page_layout = get_theme_mod( 'colormag_default_page_layout', 'right_sidebar' );
-	$colormag_default_post_layout = get_theme_mod( 'colormag_default_single_posts_layout', 'right_sidebar' );
+	// Unsaved per-type container settings resolve through colormag_unsaved_container_layout(), as the Customizer does.
+	$woocommerce_widgets_enabled           = get_theme_mod( 'colormag_woocommerce_sidebar_register_setting', 0 );
+	$colormag_global_container_layout      = get_theme_mod( 'colormag_global_container_layout', 'no_sidebar_full_width' );
+	$colormag_blog_container_layout        = get_theme_mod( 'colormag_blog_container_layout', colormag_unsaved_container_layout() );
+	$colormag_global_sidebar_layout        = get_theme_mod( 'colormag_global_sidebar_layout', 'no_sidebar' );
+	$colormag_search_sidebar_layout        = get_theme_mod( 'colormag_search_sidebar_layout', 'default' );
+	$colormag_blog_sidebar_layout          = get_theme_mod( 'colormag_blog_sidebar_layout', 'default' );
+	$colormag_single_post_sidebar_layout   = get_theme_mod( 'colormag_single_post_sidebar_layout', 'default' );
+	$colormag_single_page_sidebar_layout   = get_theme_mod( 'colormag_single_page_sidebar_layout', 'default' );
+	$colormag_single_post_container_layout = get_theme_mod( 'colormag_single_post_container_layout', colormag_unsaved_container_layout() );
+	$colormag_single_page_container_layout = get_theme_mod( 'colormag_single_page_container_layout', colormag_unsaved_container_layout() );
+	$colormag_search_page_container_layout = get_theme_mod( 'colormag_search_container_layout', colormag_unsaved_container_layout() );
 
-	if ( 'default_layout' === $layout_meta ) {
-		if ( is_page() ) {
-			$classes[] = colormag_get_sidebar_layout_class( $colormag_default_page_layout );
-		} elseif ( is_single() ) {
-			$classes[] = colormag_get_sidebar_layout_class( $colormag_default_post_layout );
-		} else {
-			$classes[] = colormag_get_sidebar_layout_class( $colormag_default_layout );
-		}
-	} else {
-		$classes[] = colormag_get_sidebar_layout_class( $layout_meta );
+	/**
+	 * Header styles.
+	 */
+	$header_layout_class = get_theme_mod( 'colormag_main_header_layout', 'layout-1' );
+
+	if ( 'layout-1' === $header_layout_class ) {
+		$classes[] = 'cm-header-layout-1 adv-style-1';
+	} elseif ( 'layout-2' === $header_layout_class ) {
+		$classes[] = 'cm-header-layout-2 adv-style-1';
+	} elseif ( 'layout-3' === $header_layout_class ) {
+		$classes[] = 'cm-header-layout-3 adv-style-1';
+	} elseif ( 'layout-4' === $header_layout_class ) {
+		$classes[] = 'cm-header-layout-4 adv-style-1';
 	}
 
-	// For site layout option.
-	$site_layout = get_theme_mod( 'colormag_site_layout', 'wide_layout' );
-	$classes[]   = ( 'wide_layout' === $site_layout ) ? 'wide' : 'box-layout';
+	// Proceed only if WooCommerce extra widget option is not enabled as well as
+	// Proceed only if WooCommerce is enabled and not in WooCommerce pages.
+	if ( 0 == $woocommerce_widgets_enabled || ( 1 == $woocommerce_widgets_enabled && ( function_exists( 'is_woocommerce' ) && ( ! is_woocommerce() ) ) ) ) :
+		if ( 'default_layout' === $layout_meta ) {
+			if ( is_page() ) {
+				if ( 'no_sidebar_full_width' === $colormag_single_page_container_layout ) {
+					$classes[] = 'cm-normal-container';
+				} elseif ( 'no_sidebar_content_stretched' === $colormag_single_page_container_layout ) {
+					$classes[] = 'cm-full-width-container';
+				} elseif ( 'no_sidebar_content_centered' === $colormag_single_page_container_layout ) {
+					$classes[] = 'cm-narrow-container';
+				} elseif ( 'default' === $colormag_single_page_container_layout ) {
+					if ( 'no_sidebar_full_width' === $colormag_global_container_layout ) {
+						$classes[] = 'cm-normal-container';
+					} elseif ( 'no_sidebar_content_stretched' === $colormag_global_container_layout ) {
+						$classes[] = 'cm-full-width-container';
+					} elseif ( 'no_sidebar_content_centered' === $colormag_global_container_layout ) {
+						$classes[] = 'cm-narrow-container';
+					}
+				}
 
-	// For responsive menu display.
-	if ( 1 === get_theme_mod( 'colormag_responsive_menu', 0 ) ) {
-		$classes[] = 'better-responsive-menu';
+				if ( 'no_sidebar' === $colormag_single_page_sidebar_layout ) {
+					$classes[] = 'cm-no-sidebar';
+				} elseif ( 'right_sidebar' === $colormag_single_page_sidebar_layout ) {
+					$classes[] = 'cm-right-sidebar right-sidebar';
+				} elseif ( 'left_sidebar' === $colormag_single_page_sidebar_layout ) {
+					$classes[] = 'cm-left-sidebar left-sidebar';
+				} elseif ( 'two_sidebars' === $colormag_single_page_sidebar_layout ) {
+					$classes[] = 'cm-two-sidebars tg-site-layout--2-sidebars';
+				} elseif ( 'default' === $colormag_single_page_sidebar_layout ) {
+					if ( 'no_sidebar' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-no-sidebar';
+					} elseif ( 'right_sidebar' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-right-sidebar right-sidebar';
+					} elseif ( 'left_sidebar' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-left-sidebar left-sidebar';
+					} elseif ( 'two_sidebars' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-two-sidebars tg-site-layout--2-sidebars';
+					}
+				}
+			} elseif ( is_single() ) {
+				if ( 'no_sidebar_full_width' === $colormag_single_post_container_layout ) {
+					$classes[] = 'cm-normal-container';
+				} elseif ( 'no_sidebar_content_stretched' === $colormag_single_post_container_layout ) {
+					$classes[] = 'cm-full-width-container';
+				} elseif ( 'no_sidebar_content_centered' === $colormag_single_post_container_layout ) {
+					$classes[] = 'cm-narrow-container';
+				} elseif ( 'default' === $colormag_single_post_container_layout ) {
+					if ( 'no_sidebar_full_width' === $colormag_global_container_layout ) {
+						$classes[] = 'cm-normal-container';
+					} elseif ( 'no_sidebar_content_stretched' === $colormag_global_container_layout ) {
+						$classes[] = 'cm-full-width-container';
+					} elseif ( 'no_sidebar_content_centered' === $colormag_global_container_layout ) {
+						$classes[] = 'cm-narrow-container';
+					}
+				}
+
+				if ( 'no_sidebar' === $colormag_single_post_sidebar_layout ) {
+					$classes[] = 'cm-no-sidebar';
+				} elseif ( 'right_sidebar' === $colormag_single_post_sidebar_layout ) {
+					$classes[] = 'cm-right-sidebar right-sidebar';
+				} elseif ( 'left_sidebar' === $colormag_single_post_sidebar_layout ) {
+					$classes[] = 'cm-left-sidebar left-sidebar';
+				} elseif ( 'two_sidebars' === $colormag_single_post_sidebar_layout ) {
+					$classes[] = 'cm-two-sidebars tg-site-layout--2-sidebars';
+				} elseif ( 'default' === $colormag_single_post_sidebar_layout ) {
+					if ( 'no_sidebar' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-no-sidebar';
+					} elseif ( 'right_sidebar' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-right-sidebar right-sidebar';
+					} elseif ( 'left_sidebar' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-left-sidebar left-sidebar';
+					} elseif ( 'two_sidebars' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-two-sidebars tg-site-layout--2-sidebars';
+					}
+				}
+			} elseif ( is_search() ) {
+				if ( 'no_sidebar_full_width' === $colormag_search_page_container_layout ) {
+					$classes[] = 'cm-normal-container';
+				} elseif ( 'no_sidebar_content_stretched' === $colormag_search_page_container_layout ) {
+					$classes[] = 'cm-full-width-container';
+				} elseif ( 'no_sidebar_content_centered' === $colormag_search_page_container_layout ) {
+					$classes[] = 'cm-narrow-container';
+				} elseif ( 'default' === $colormag_search_page_container_layout ) {
+					if ( 'no_sidebar_full_width' === $colormag_global_container_layout ) {
+						$classes[] = 'cm-normal-container';
+					} elseif ( 'no_sidebar_content_stretched' === $colormag_global_container_layout ) {
+						$classes[] = 'cm-full-width-container';
+					} elseif ( 'no_sidebar_content_centered' === $colormag_global_container_layout ) {
+						$classes[] = 'cm-narrow-container';
+					}
+				}
+
+				if ( 'no_sidebar' === $colormag_search_sidebar_layout ) {
+					$classes[] = 'cm-no-sidebar';
+				} elseif ( 'right_sidebar' === $colormag_search_sidebar_layout ) {
+					$classes[] = 'cm-right-sidebar right-sidebar';
+				} elseif ( 'left_sidebar' === $colormag_search_sidebar_layout ) {
+					$classes[] = 'cm-left-sidebar left-sidebar';
+				} elseif ( 'two_sidebars' === $colormag_search_sidebar_layout ) {
+					$classes[] = 'cm-two-sidebars tg-site-layout--2-sidebars';
+				} elseif ( 'default' === $colormag_search_sidebar_layout ) {
+					if ( 'no_sidebar' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-no-sidebar';
+					} elseif ( 'right_sidebar' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-right-sidebar right-sidebar';
+					} elseif ( 'left_sidebar' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-left-sidebar left-sidebar';
+					} elseif ( 'two_sidebars' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-two-sidebars tg-site-layout--2-sidebars';
+					}
+				}
+			} else {
+				if ( 'no_sidebar_full_width' === $colormag_blog_container_layout ) {
+					$classes[] = 'cm-normal-container';
+				} elseif ( 'no_sidebar_content_stretched' === $colormag_blog_container_layout ) {
+					$classes[] = 'cm-full-width-container';
+				} elseif ( 'no_sidebar_content_centered' === $colormag_blog_container_layout ) {
+					$classes[] = 'cm-narrow-container';
+				} elseif ( 'default' === $colormag_blog_container_layout ) {
+					if ( 'no_sidebar_full_width' === $colormag_global_container_layout ) {
+						$classes[] = 'cm-normal-container';
+					} elseif ( 'no_sidebar_content_stretched' === $colormag_global_container_layout ) {
+						$classes[] = 'cm-full-width-container';
+					} elseif ( 'no_sidebar_content_centered' === $colormag_global_container_layout ) {
+						$classes[] = 'cm-narrow-container';
+					}
+				}
+				if ( 'no_sidebar' === $colormag_blog_sidebar_layout ) {
+					$classes[] = 'cm-no-sidebar';
+				} elseif ( 'right_sidebar' === $colormag_blog_sidebar_layout ) {
+					$classes[] = 'cm-right-sidebar right-sidebar';
+				} elseif ( 'left_sidebar' === $colormag_blog_sidebar_layout ) {
+					$classes[] = 'cm-left-sidebar left-sidebar';
+				} elseif ( 'two_sidebars' === $colormag_blog_sidebar_layout ) {
+					$classes[] = 'cm-two-sidebars tg-site-layout--2-sidebars';
+				} elseif ( 'default' === $colormag_blog_sidebar_layout ) {
+					if ( 'no_sidebar' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-no-sidebar';
+					} elseif ( 'right_sidebar' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-right-sidebar right-sidebar';
+					} elseif ( 'left_sidebar' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-left-sidebar left-sidebar';
+					} elseif ( 'two_sidebars' === $colormag_global_sidebar_layout ) {
+						$classes[] = 'cm-two-sidebars tg-site-layout--2-sidebars';
+					}
+				}
+			}
+		} else {
+			if ( 'right_sidebar' === $layout_meta ) {
+				$classes[] = 'cm-right-sidebar right-sidebar';
+			} elseif ( 'left_sidebar' === $layout_meta ) {
+				$classes[] = 'cm-left-sidebar left-sidebar';
+			} elseif ( 'two_sidebars' === $layout_meta ) {
+				$classes[] = 'cm-two-sidebars tg-site-layout--2-sidebars';
+			} elseif ( 'no_sidebar' === $layout_meta ) {
+				$classes[] = 'cm-no-sidebar';
+			}
+
+			if ( 'no_sidebar_full_width' === $container_meta ) {
+				$classes[] = 'cm-normal-container';
+			} elseif ( 'no_sidebar_content_stretched' === $container_meta ) {
+				$classes[] = 'cm-full-width-container';
+			} elseif ( 'no_sidebar_content_centered' === $container_meta ) {
+				$classes[] = 'cm-narrow-container';
+			}
+		}
+
+	endif;
+
+	// For site layout option.
+	$site_layout = get_theme_mod( 'colormag_container_layout', 'wide' );
+	$classes[]   = ( 'wide' == $site_layout ) ? 'wide' : 'boxed';
+
+	// Add body class for header display type.
+	$header_display_type = get_theme_mod( 'colormag_header_display_type', 'type_one' );
+
+	// For header display type 2.
+	if ( 'type_two' === $header_display_type ) {
+		$classes[] = 'header_display_type_one';
+	}
+
+	// For header display type 3.
+	if ( 'type_three' === $header_display_type ) {
+		$classes[] = 'header_display_type_two';
 	}
 
 	// Add body class for body skin type.
@@ -257,8 +417,327 @@ function colormag_body_class( $classes ) {
 		$classes[] = 'dark-skin';
 	}
 
-	return $classes;
+	// For background image clickable.
+	$background_image_url_link = get_theme_mod( 'colormag_background_image_link' );
+	if ( $background_image_url_link ) {
+		$classes[] = 'clickable-background-image';
+	}
 
+	// Narrow (formerly "Content Centered") never narrowed the front page slider area.
+	if ( in_array( 'cm-narrow-container', $classes, true ) && colormag_has_front_page_top_section() ) {
+		$classes[] = 'cm-narrow-front-page';
+	}
+
+	return $classes;
 }
 
 add_filter( 'body_class', 'colormag_body_class' );
+
+if ( ! function_exists( 'colormag_unsaved_container_layout' ) ) {
+
+	/**
+	 * Container layout of a Post, Page, Blog or Search setting that was never saved.
+	 *
+	 * Normal on sites that were updated while Global Container was not Normal, which is what they
+	 * rendered before; Inherit everywhere else.
+	 *
+	 * @since ColorMag 4.2.6
+	 *
+	 * @return string
+	 */
+	function colormag_unsaved_container_layout() {
+		return 'yes' === get_option( 'colormag_legacy_container_fallback_' . get_stylesheet() ) ? 'no_sidebar_full_width' : 'default';
+	}
+}
+
+if ( ! function_exists( 'colormag_has_front_page_top_section' ) ) {
+
+	/**
+	 * Whether the current page renders the front page slider area.
+	 *
+	 * @since ColorMag 4.2.6
+	 *
+	 * @return bool
+	 */
+	function colormag_has_front_page_top_section() {
+
+		global $template;
+
+		$template_file = $template ? basename( $template ) : '';
+
+		if ( 'magazine.php' === $template_file && is_page_template( 'page-templates/magazine.php' ) ) {
+			return true;
+		}
+
+		return 'front-page.php' === $template_file
+			&& is_front_page()
+			&& ! is_page_template( 'page-templates/page-builder.php' )
+			&& is_active_sidebar( 'colormag_front_page_area_beside_slider' )
+			&& is_active_sidebar( 'colormag_front_page_slider_area' );
+	}
+}
+
+/**
+ * List of allowed social protocols in HTML attributes.
+ *
+ * @param array $protocols Array of allowed protocols.
+ *
+ * @return array
+ */
+function colormag_allowed_social_protocols( $protocols ) {
+	$social_protocols = array(
+		'skype',
+	);
+
+	return array_merge( $protocols, $social_protocols );
+}
+
+add_filter( 'kses_allowed_protocols', 'colormag_allowed_social_protocols' );
+
+/**
+ * Filters the columns displayed in the Posts list table.
+ *
+ * @param string[] $columns An associative array of column headings.
+ *
+ * @return mixed
+ */
+function colormag_posts_column_views( $columns ) {
+
+	$columns['post_views'] = esc_html__( 'Total Views', 'colormag' );
+
+	return $columns;
+}
+
+add_filter( 'manage_posts_columns', 'colormag_posts_column_views' );
+
+/**
+ * Fires in each custom column in the Posts list table.
+ *
+ * @param string $column_name The name of the column to display.
+ * @param int    $post_id     The current post ID.
+ */
+function colormag_posts_custom_column_views( $column_name, $post_id ) {
+	if ( 'post_views' === $column_name ) {
+		echo wp_kses_post( colormag_post_view_display( get_the_ID(), false ) );
+	}
+}
+
+add_action( 'manage_posts_custom_column', 'colormag_posts_custom_column_views', 5, 2 );
+
+/**
+ * Adding the custom generated user field.
+ *
+ * @param int $user User id.
+ */
+function colormag_extra_user_field( $user ) {
+	?>
+	<h3><?php esc_html_e( 'User Social Links', 'colormag' ); ?></h3>
+
+	<table class="form-table">
+		<tr>
+			<th><label for="colormag_twitter"><?php esc_html_e( 'Twitter', 'colormag' ); ?></label></th>
+			<td>
+				<input type="text" name="colormag_twitter" id="colormag_twitter"
+						value="<?php echo esc_attr( get_the_author_meta( 'colormag_twitter', $user->ID ) ); ?>"
+						class="regular-text"
+				/>
+			</td>
+		</tr>
+
+		<tr>
+			<th><label for="colormag_facebook"><?php esc_html_e( 'Facebook', 'colormag' ); ?></label></th>
+			<td>
+				<input type="text" name="colormag_facebook" id="colormag_facebook"
+						value="<?php echo esc_attr( get_the_author_meta( 'colormag_facebook', $user->ID ) ); ?>"
+						class="regular-text"
+				/>
+			</td>
+		</tr>
+
+		<tr>
+			<th><label for="colormag_google_plus"><?php esc_html_e( 'Google Plus', 'colormag' ); ?></label></th>
+			<td>
+				<input type="text" name="colormag_google_plus" id="colormag_google_plus"
+						value="<?php echo esc_attr( get_the_author_meta( 'colormag_google_plus', $user->ID ) ); ?>"
+						class="regular-text"
+				/>
+			</td>
+		</tr>
+
+		<tr>
+			<th><label for="colormag_flickr"><?php esc_html_e( 'Flickr', 'colormag' ); ?></label></th>
+			<td>
+				<input type="text" name="colormag_flickr" id="colormag_flickr"
+						value="<?php echo esc_attr( get_the_author_meta( 'colormag_flickr', $user->ID ) ); ?>"
+						class="regular-text"
+				/>
+			</td>
+		</tr>
+
+		<tr>
+			<th><label for="colormag_linkedin"><?php esc_html_e( 'LinkedIn', 'colormag' ); ?></label></th>
+			<td>
+				<input type="text" name="colormag_linkedin" id="colormag_linkedin"
+						value="<?php echo esc_attr( get_the_author_meta( 'colormag_linkedin', $user->ID ) ); ?>"
+						class="regular-text"
+				/>
+			</td>
+		</tr>
+
+		<tr>
+			<th><label for="colormag_instagram"><?php esc_html_e( 'Instagram', 'colormag' ); ?></label></th>
+			<td>
+				<input type="text" name="colormag_instagram" id="colormag_instagram"
+						value="<?php echo esc_attr( get_the_author_meta( 'colormag_instagram', $user->ID ) ); ?>"
+						class="regular-text"
+				/>
+			</td>
+		</tr>
+
+		<tr>
+			<th><label for="colormag_tumblr"><?php esc_html_e( 'Tumblr', 'colormag' ); ?></label></th>
+			<td>
+				<input type="text" name="colormag_tumblr" id="colormag_tumblr"
+						value="<?php echo esc_attr( get_the_author_meta( 'colormag_tumblr', $user->ID ) ); ?>"
+						class="regular-text"
+				/>
+			</td>
+		</tr>
+
+		<tr>
+			<th><label for="colormag_youtube"><?php esc_html_e( 'Youtube', 'colormag' ); ?></label></th>
+			<td>
+				<input type="text" name="colormag_youtube" id="colormag_youtube"
+						value="<?php echo esc_attr( get_the_author_meta( 'colormag_youtube', $user->ID ) ); ?>"
+						class="regular-text"
+				/>
+			</td>
+		</tr>
+	</table>
+	<?php
+}
+
+add_action( 'show_user_profile', 'colormag_extra_user_field' );
+add_action( 'edit_user_profile', 'colormag_extra_user_field' );
+
+/**
+ * Saving the user field used above for social sites.
+ *
+ * @param int $user_id User id.
+ *
+ * @return bool
+ */
+function colormag_extra_user_field_save_option( $user_id ) {
+
+	if ( ! current_user_can( 'edit_user', $user_id ) ) {
+		return false;
+	}
+
+	// Update user meta for Twitter.
+	if ( isset( $_POST['colormag_twitter'] ) && wp_unslash( $_POST['colormag_twitter'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		update_user_meta( $user_id, 'colormag_twitter', wp_filter_nohtml_kses( wp_unslash( $_POST['colormag_twitter'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	} else {
+		delete_user_meta( $user_id, 'colormag_twitter' );
+	}
+
+	// Update user meta for Facebook.
+	if ( isset( $_POST['colormag_facebook'] ) && wp_unslash( $_POST['colormag_facebook'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		update_user_meta( $user_id, 'colormag_facebook', wp_filter_nohtml_kses( wp_unslash( $_POST['colormag_facebook'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	} else {
+		delete_user_meta( $user_id, 'colormag_facebook' );
+	}
+
+	// Update user meta for Google Plus.
+	if ( isset( $_POST['colormag_google_plus'] ) && wp_unslash( $_POST['colormag_google_plus'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		update_user_meta( $user_id, 'colormag_google_plus', wp_filter_nohtml_kses( wp_unslash( $_POST['colormag_google_plus'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	} else {
+		delete_user_meta( $user_id, 'colormag_google_plus' );
+	}
+
+	// Update user meta for Flickr.
+	if ( isset( $_POST['colormag_flickr'] ) && wp_unslash( $_POST['colormag_flickr'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		update_user_meta( $user_id, 'colormag_flickr', wp_filter_nohtml_kses( wp_unslash( $_POST['colormag_flickr'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	} else {
+		delete_user_meta( $user_id, 'colormag_flickr' );
+	}
+
+	// Update user meta for LinkedIn.
+	if ( isset( $_POST['colormag_linkedin'] ) && wp_unslash( $_POST['colormag_linkedin'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		update_user_meta( $user_id, 'colormag_linkedin', wp_filter_nohtml_kses( wp_unslash( $_POST['colormag_linkedin'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	} else {
+		delete_user_meta( $user_id, 'colormag_linkedin' );
+	}
+
+	// Update user meta for Instagram.
+	if ( isset( $_POST['colormag_instagram'] ) && wp_unslash( $_POST['colormag_instagram'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		update_user_meta( $user_id, 'colormag_instagram', wp_filter_nohtml_kses( wp_unslash( $_POST['colormag_instagram'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	} else {
+		delete_user_meta( $user_id, 'colormag_instagram' );
+	}
+
+	// Update user meta for Tumblr.
+	if ( isset( $_POST['colormag_tumblr'] ) && wp_unslash( $_POST['colormag_tumblr'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		update_user_meta( $user_id, 'colormag_tumblr', wp_filter_nohtml_kses( wp_unslash( $_POST['colormag_tumblr'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	} else {
+		delete_user_meta( $user_id, 'colormag_tumblr' );
+	}
+
+	// Update user meta for YouTube.
+	if ( isset( $_POST['colormag_youtube'] ) && wp_unslash( $_POST['colormag_youtube'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		update_user_meta( $user_id, 'colormag_youtube', wp_filter_nohtml_kses( wp_unslash( $_POST['colormag_youtube'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	} else {
+		delete_user_meta( $user_id, 'colormag_youtube' );
+	}
+}
+
+add_action( 'personal_options_update', 'colormag_extra_user_field_save_option' );
+add_action( 'edit_user_profile_update', 'colormag_extra_user_field_save_option' );
+
+if ( ! function_exists( 'colormag_get_icon' ) ) :
+
+	/**
+	 * Get SVG icon.
+	 *
+	 * @param string $icon Default is empty.
+	 * @param bool $echo Default is true.
+	 * @param array $args Default is empty.
+	 *
+	 * @return string|null
+	 */
+	function colormag_get_icon( $icon = '', $echo = true, $args = array() ) {
+		return ColorMag_SVG_Icons::get_svg( $icon, $echo, $args );
+	}
+endif;
+
+if ( ! function_exists( 'colormag_css_class' ) ) :
+
+	/**
+	 * Adds css classes to elements dynamically.
+	 *
+	 * @param string $tag Filter tag name.
+	 *
+	 * TODO: deprecate this function to ColorMag_Dynamic_Filter
+	 *
+	 * @return string CSS classes.
+	 */
+	function colormag_css_class( $tag, $echo = true ) {
+
+		// Get list of css classes in array for the `$tag` aka element.
+		$classes = ColorMag_Dynamic_Filter::filter_via_tag( $tag );
+
+		// Filter for the element classes.
+		$classes = apply_filters( $tag, $classes );
+
+		// Remove duplicate classes if any.
+		$classes = array_unique( $classes );
+
+		// Output in string format.
+		if ( true === $echo ) {
+
+			echo esc_attr( join( ' ', $classes ) );
+		} else {
+
+			return join( ' ', $classes );
+		}
+	}
+endif;

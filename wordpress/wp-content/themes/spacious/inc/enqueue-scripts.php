@@ -21,21 +21,61 @@ function spacious_scripts_styles_method() {
 
 	$suffix = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
 
+	// Font Awesome 6.7.2.
+	$font_awesome_styles = array(
+		array(
+			'handle'  => 'font-awesome-4',
+			'file'    => '/library/font-awesome/css/v4-shims',
+			'version' => '4.7.0',
+		),
+		array(
+			'handle'  => 'font-awesome-all',
+			'file'    => '/library/font-awesome/css/all',
+			'version' => '6.7.2',
+		),
+		array(
+			'handle'  => 'font-awesome-solid',
+			'file'    => '/library/font-awesome/css/solid',
+			'version' => '6.7.2',
+		),
+		array(
+			'handle'  => 'font-awesome-regular',
+			'file'    => '/library/font-awesome/css/regular',
+			'version' => '6.7.2',
+		),
+		array(
+			'handle'  => 'font-awesome-brands',
+			'file'    => '/library/font-awesome/css/brands',
+			'version' => '6.7.2',
+		),
+	);
+
+	foreach ( $font_awesome_styles as $style ) {
+		wp_register_style(
+			$style['handle'],
+			get_template_directory_uri() . '/font-awesome' . $style['file'] . $suffix . '.css',
+			false,
+			$style['version']
+		);
+		wp_enqueue_style( $style['handle'] );
+	}
+
 	/**
 	 * Loads our main stylesheet.
 	 */
-	wp_enqueue_style( 'spacious_style', get_stylesheet_uri() );
+	// A child theme's own style.css keeps WordPress' default version; only Spacious' stylesheet uses the theme version.
+	wp_enqueue_style( 'spacious_style', get_stylesheet_uri(), array(), is_child_theme() ? false : SPACIOUS_THEME_VERSION );
 	wp_style_add_data( 'spacious_style', 'rtl', 'replace' );
 
 	if ( get_theme_mod( 'spacious_color_skin', 'light' ) == 'dark' ) {
-		wp_enqueue_style( 'spacious_dark_style', SPACIOUS_CSS_URL . '/dark.css' );
+		wp_enqueue_style( 'spacious_dark_style', SPACIOUS_CSS_URL . '/dark.css', array(), SPACIOUS_THEME_VERSION );
 	}
 
 	// Add Genericons, used in the main stylesheet.
 	wp_enqueue_style( 'spacious-genericons', get_template_directory_uri() . '/genericons/genericons.css', array(), '3.3.1' );
 
 	// Enqueue font-awesome style.
-	wp_enqueue_style( 'spacious-font-awesome', get_template_directory_uri() . '/font-awesome/css/font-awesome.min.css', array(), '4.7.0' );
+	wp_enqueue_style( 'spacious-font-awesome', get_template_directory_uri() . '/font-awesome/css/font-awesome.min.css', array(), '4.7.1' );
 
 	/**
 	 * Inline CSS for this theme.
@@ -65,28 +105,25 @@ function spacious_scripts_styles_method() {
 	 * Register JQuery cycle2 js file for slider.
 	 */
 	wp_register_script( 'jquery_cycle', SPACIOUS_JS_URL . '/jquery.cycle2.min.js', array( 'jquery' ), '2.1.6', true );
-	wp_register_script( 'jquery-swipe', SPACIOUS_JS_URL . '/jquery.cycle2.swipe.min.js', array( 'jquery' ), false, true );
-
-	wp_register_style( 'google_fonts', '//fonts.googleapis.com/css?family=Lato' );
+	wp_register_script( 'jquery-swipe', SPACIOUS_JS_URL . '/jquery.cycle2.swipe.min.js', array( 'jquery' ), SPACIOUS_THEME_VERSION, true );
 
 	/**
 	 * Enqueue Slider setup js file.
 	 */
-	if ( is_home() || is_front_page() && get_theme_mod( 'spacious_activate_slider', '0' ) == '1' ) {
+	if ( ( is_home() || is_front_page() ) && get_theme_mod( 'spacious_activate_slider', '0' ) == '1' ) {
 		wp_enqueue_script( 'jquery-swipe' );
 		wp_enqueue_script( 'jquery_cycle' );
 	}
 
-	wp_enqueue_script( 'spacious-navigation', SPACIOUS_JS_URL . '/navigation.js', array( 'jquery' ), false, true );
+	wp_enqueue_script( 'spacious-navigation', SPACIOUS_JS_URL . '/navigation.js', array( 'jquery' ), SPACIOUS_THEME_VERSION, true );
 
 	// Skip link focus fix JS enqueue.
-	wp_enqueue_script( 'spacious-skip-link-focus-fix', SPACIOUS_JS_URL . '/skip-link-focus-fix.js', array(), false, true );
+	wp_enqueue_script( 'spacious-skip-link-focus-fix', SPACIOUS_JS_URL . '/skip-link-focus-fix.js', array(), SPACIOUS_THEME_VERSION, true );
 
-	wp_enqueue_script( 'spacious-custom', SPACIOUS_JS_URL . '/spacious-custom.js', array( 'jquery' ) );
+	wp_enqueue_script( 'spacious-custom', SPACIOUS_JS_URL . '/spacious-custom.js', array( 'jquery' ), SPACIOUS_THEME_VERSION );
 
-	wp_enqueue_script( 'html5', SPACIOUS_JS_URL . '/html5shiv.min.js', true );
-	wp_script_add_data( 'html5', 'conditional', 'lte IE 8' );
-
+	// Empty handle kept so scripts that list 'html5' as a dependency still load.
+	wp_register_script( 'html5', false, array(), SPACIOUS_THEME_VERSION, false );
 }
 
 add_action( 'wp_enqueue_scripts', 'spacious_scripts_styles_method' );
@@ -99,13 +136,13 @@ function spacious_get_fonts() {
 	/*
 	 * Global
 	 */
-	$spacious_content_font_typography_default    = array(
+	$spacious_content_font_typography_default      = array(
 		'font-family' => 'Lato',
 	);
-	$spacious_titles_font_typography_default     = array(
+	$spacious_titles_font_typography_default       = array(
 		'font-family' => 'Lato',
 	);
-	$spacious_site_title_font_typography_default = array(
+	$spacious_site_title_font_typography_default   = array(
 		'font-family' => 'Lato',
 	);
 	$spacious_site_tagline_font_typography_default = array(
@@ -114,8 +151,8 @@ function spacious_get_fonts() {
 	$spacious_primary_menu_font_typography_default = array(
 		'font-family' => 'Lato',
 	);
-	$spacious_content_font_typography            = get_theme_mod( 'spacious_content_font_typography', $spacious_content_font_typography_default );
-	$spacious_titles_font_typography             = get_theme_mod( 'spacious_titles_font_typography', $spacious_titles_font_typography_default );
+	$spacious_content_font_typography              = get_theme_mod( 'spacious_content_font_typography', $spacious_content_font_typography_default );
+	$spacious_titles_font_typography               = get_theme_mod( 'spacious_titles_font_typography', $spacious_titles_font_typography_default );
 
 	Spacious_Generate_Fonts::add_font( $spacious_content_font_typography['font-family'] );
 	Spacious_Generate_Fonts::add_font( $spacious_titles_font_typography['font-family'] );
@@ -166,7 +203,7 @@ if ( ! function_exists( 'spacious_parse_css' ) ) :
 						continue;
 					}
 
-					$properties_added++;
+					++$properties_added;
 					$temp_parse_css .= $property . ':' . $value . ';';
 				}
 
@@ -204,7 +241,6 @@ if ( ! function_exists( 'spacious_parse_css' ) ) :
 		}
 
 		return $parse_css;
-
 	}
 
 endif;
@@ -226,7 +262,7 @@ if ( ! function_exists( 'spacious_parse_background_css' ) ) :
 			return;
 		}
 
-		$parse_css = '';
+		$parse_css  = '';
 		$parse_css .= $selector . '{';
 
 		// For background color.
@@ -262,7 +298,6 @@ if ( ! function_exists( 'spacious_parse_background_css' ) ) :
 		$parse_css .= '}';
 
 		return $parse_css;
-
 	}
 
 endif;
@@ -285,7 +320,7 @@ if ( ! function_exists( 'spacious_parse_typography_css' ) ) :
 			return;
 		}
 
-		$parse_css = '';
+		$parse_css  = '';
 		$parse_css .= $selector . '{';
 
 		// For font family.
@@ -396,7 +431,6 @@ if ( ! function_exists( 'spacious_parse_typography_css' ) ) :
 		}
 
 		return $parse_css;
-
 	}
 
 endif;

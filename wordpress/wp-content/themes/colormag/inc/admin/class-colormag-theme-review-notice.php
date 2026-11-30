@@ -36,6 +36,7 @@ class ColorMag_Theme_Review_Notice {
 	public function review_notice() {
 		// Set the installed time in `colormag_theme_installed_time` option table.
 		if ( ! get_option( 'colormag_theme_installed_time' ) ) {
+			do_action( 'colormag_theme_review_notice_set_time' );
 			update_option( 'colormag_theme_installed_time', time() );
 		}
 	}
@@ -74,68 +75,44 @@ class ColorMag_Theme_Review_Notice {
 		}
 		?>
 		<div class="notice notice-success colormag-notice theme-review-notice" style="position:relative;">
-		<div class="colormag-message__content">
+			<div class="cm-review-notice-content">
+		<div class="colormag-review-message__content">
 			<div class="colormag-message__image">
 				<img class="colormag-logo--png" src="<?php echo esc_url( get_template_directory_uri() . '/inc/admin/images/colormag-logo-square.png' ); ?>" alt="<?php esc_attr_e( 'Colormag', 'colormag' ); ?>" />
 			</div>
 			<div class="colormag-message-review__text">
-			<h3><?php echo esc_html( 'HAKUNA MATATA!' ); ?></h3>
-					<p>(
+			<h3><?php echo esc_html( 'Loving ColorMag? Help Others Discover It!' ); ?></h3>
+					<p class="cm-review-content">
 						<?php
 						printf(
-							/* translators: %s: Smile icon */
-							esc_html__( 'The above word is just to draw your attention. %s', 'colormag' ),
-							'<span class="dashicons dashicons-smiley smile-icon"></span>'
+						/* translators: %1$s: Opening of strong tag, %2$s: Theme's Name, %3$s: Closing of strong tag  */
+							esc_html__( "If you're enjoying the theme, would you mind taking 2 minutes to leave a review? %1\$sYour input helps other users find quality themes & motivates us to keep improving.%2\$s", 'colormag' ),
+							'<br>',
+							''
 						);
 						?>
-					)</p>
-					<p>
-						<?php
-							printf(
-								/* translators: %1$s: Opening of strong tag, %2$s: Theme's Name, %3$s: Closing of strong tag  */
-								esc_html__( 'Hope you are having a nice experience with %1$s %2$s %3$s theme. Please provide this theme a nice review.', 'colormag' ),
-								'<strong>',
-								esc_html( wp_get_theme( get_template() ) ),
-								'</strong>'
-							);
-						?>
 					</p>
-					<strong>
-						<?php esc_html_e( 'What benefit would you have?', 'colormag' ); ?>
-					</strong>
-					<p>
-						<?php
-							printf(
-								/* translators: %s: Smiley icon */
-								esc_html__( 'Basically, it would encourage us to release updates regularly with new features & bug fixes so that you can keep on using the theme without any issues and also to provide free support like we have been doing. %s', 'colormag' ),
-								'<span class="dashicons dashicons-smiley smile-icon"></span>'
-							);
-						?>
-					</p>
+				<div class="colormag-five-start-review">
+					<img class="" src="<?php echo esc_url( get_template_directory_uri() . '/inc/admin/images/cm-five-start.png' ); ?>" alt="<?php esc_attr_e( 'Colormag', 'colormag' ); ?>" />
+					<p><?php esc_html_e( 'Rated 4.9/5 by 1,400+ users', 'colormag' ); ?></p>
+				</div>
 
 			<div class="links">
 				<a href="https://wordpress.org/support/theme/colormag/reviews/?filter=5#new-post" class="btn button-primary" target="_blank">
-					<span class="dashicons dashicons-external"></span>
-					<span><?php esc_html_e( 'Sure, I\'d love to!', 'colormag' ); ?></span>
+					<span><?php esc_html_e( 'Leave a 5-Star Review', 'colormag' ); ?></span>
 				</a>
 
-				<a href="<?php echo esc_url( $dismiss_url ); ?>" class="btn button-secondary">
-					<span class="dashicons dashicons-smiley"></span>
-					<span><?php esc_html_e( 'I already did!', 'colormag' ); ?></span>
-				</a>
-
-				<a href="<?php echo esc_url( $temporary_dismiss_url ); ?>" class="btn button-secondary">
-					<span class="dashicons dashicons-calendar"></span>
+				<a href="<?php echo esc_url( $temporary_dismiss_url ); ?>" class="cm-maybe-button btn button-secondary">
 					<span><?php esc_html_e( 'Maybe later', 'colormag' ); ?></span>
 				</a>
 
-				<a href="<?php echo esc_url( 'https://wordpress.org/support/theme/colormag/' ); ?>" class="btn button-secondary" target="_blank">
-					<span class="dashicons dashicons-testimonial"></span>
-					<span><?php esc_html_e( 'I have a query', 'colormag' ); ?></span>
-				</a>
 			</div> <!-- /.links -->
 			</div>
 		</div>
+				<div class="colormag-global_review_image">
+					<img class="colormag-review-logo--png" src="<?php echo esc_url( get_template_directory_uri() . '/inc/admin/images/global-review.png' ); ?>" alt="<?php esc_attr_e( 'Colormag', 'colormag' ); ?>" />
+				</div>
+			</div>
 
 			<a class="notice-dismiss" href="<?php echo esc_url( $dismiss_url ); ?>"></a>
 		</div> <!-- /.theme-review-notice -->
@@ -182,28 +159,31 @@ class ColorMag_Theme_Review_Notice {
 	 * Remove the data set after the theme has been switched to other theme.
 	 */
 	public function review_notice_data_remove() {
-		$get_all_users        = get_users();
-		$theme_installed_time = get_option( 'colormag_theme_installed_time' );
+		// Delete only users who actually have the meta key, in batches of 200
+		// to avoid a full table scan on large user tables.
+		$meta_keys = array(
+			'colormag_ignore_theme_review_notice',
+			'nag_colormag_ignore_theme_review_notice_partially',
+		);
 
-		// Delete options data.
-		if ( $theme_installed_time ) {
-			delete_option( 'colormag_theme_installed_time' );
-		}
+		foreach ( $meta_keys as $meta_key ) {
+			do {
+				// Always fetch the first 200 matching users; deleting their meta
+				// removes them from the next query, so no pagination offset is needed.
+				$user_ids = get_users(
+					array(
+						'meta_key' => $meta_key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+						'fields'   => 'ids',
+						'number'   => 200,
+					)
+				);
 
-		// Delete user meta data for theme review notice.
-		foreach ( $get_all_users as $user ) {
-			$ignored_notice           = get_user_meta( $user->ID, 'colormag_ignore_theme_review_notice', true );
-			$ignored_notice_partially = get_user_meta( $user->ID, 'nag_colormag_ignore_theme_review_notice_partially', true );
+				$found = count( $user_ids );
 
-			// Delete permanent notice remove data.
-			if ( $ignored_notice ) {
-				delete_user_meta( $user->ID, 'colormag_ignore_theme_review_notice' );
-			}
-
-			// Delete partial notice remove data.
-			if ( $ignored_notice_partially ) {
-				delete_user_meta( $user->ID, 'nag_colormag_ignore_theme_review_notice_partially' );
-			}
+				foreach ( $user_ids as $user_id ) {
+					delete_user_meta( $user_id, $meta_key );
+				}
+			} while ( 200 === $found );
 		}
 	}
 }

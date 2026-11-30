@@ -6,7 +6,7 @@
  *
  * @package    ThemeGrill
  * @subpackage ColorMag
- * @since      ColorMag 2.0.0
+ * @since      ColorMag 3.0.0
  */
 
 // Exit if accessed directly.
@@ -14,10 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Include the customizer framework files.
-require( dirname( __FILE__ ) . '/core/class-colormag-customizer-framework.php' );
-require( dirname( __FILE__ ) . '/core/class-colormag-customize-base-option.php' );
-
+require_once __DIR__ . '/functions.php';
 /**
  * ColorMag customizer class.
  *
@@ -25,21 +22,94 @@ require( dirname( __FILE__ ) . '/core/class-colormag-customize-base-option.php' 
  */
 class ColorMag_Customizer {
 
-
-	/**
-	 * Customizer setup constructor.
-	 *
-	 * ColorMag_Customizer constructor.
-	 */
 	public function __construct() {
 
-		// Include the customize options.
+		// Include the required files for Customize option.
 		add_action( 'customize_register', array( $this, 'customize_register' ) );
 
-		// Include the required files for Customize option.
-		add_action( 'customize_register', array( $this, 'customize_options_file_include' ) , 9 );
+		add_action( 'customize_register', array( $this, 'on_customizer_register' ) );
 
+		// Include the required files for Customize option.
+		add_action( 'customize_register', array( $this, 'customize_options_file_include' ), 1 );
+
+		// Priority 20 so the style handle is already registered by colormag_block_editor_styles().
+		add_action( 'enqueue_block_assets', array( $this, 'editor_dynamic_css' ), 20 );
+
+		if ( get_theme_mod( 'colormag_enable_builder', false ) || colormag_maybe_enable_builder() ) {
+			add_filter( 'customizer_widgets_section_args', [ $this, 'modify_widgets_panel' ], 10, 3 );
+			add_filter( 'customize_section_active', [ $this, 'modify_widgets_section_state' ], 100, 2 );
+		}
 	}
+
+	public function on_customizer_register( $wp_customize ) {
+		$this->includes();
+		do_action( 'colormag_customize_register', $wp_customize );
+	}
+
+	protected function includes() {
+		require_once __DIR__ . '/panels-sections/panels-sections.php';
+		require_once __DIR__ . '/options/options.php';
+	}
+
+	/**
+	 * Filters response of WP_Customize_Section::active().
+	 *
+	 * @param bool  $active Whether the Customizer section is active.
+	 * @param mixed $section WP_Customize_Section instance.
+	 * @return bool
+	 */
+	public function modify_widgets_section_state( bool $active, $section ): bool {
+		if (
+			str_contains( $section->id, 'header-sidebar-' ) ||
+			str_contains( $section->id, 'footer-sidebar-' ) ||
+			str_contains( $section->id, 'colormag_header_sidebar' ) ||
+			str_contains( $section->id, 'colormag_footer_sidebar_one_upper' ) ||
+			str_contains( $section->id, 'colormag_footer_sidebar_two_upper' ) ||
+			str_contains( $section->id, 'colormag_footer_sidebar_three_upper' ) ||
+			str_contains( $section->id, 'colormag_footer_sidebar_one' ) ||
+			str_contains( $section->id, 'colormag_footer_sidebar_two' ) ||
+			str_contains( $section->id, 'colormag_footer_sidebar_three' ) ||
+			str_contains( $section->id, 'colormag_footer_sidebar_four' )
+		) {
+			$active = true;
+		}
+		return $active;
+	}
+
+	/**
+	 * Modify widgets panel.
+	 *
+	 * @param array      $section_args Array of Customizer widget section arguments.
+	 * @param string     $section_id   Customizer section ID.
+	 * @param int|string $sidebar_id   Sidebar ID.
+	 */
+	public function modify_widgets_panel( array $section_args, string $section_id, $sidebar_id ): array {
+		$footer_widgets = [
+			'colormag_footer_sidebar_one_upper',
+			'colormag_footer_sidebar_two_upper',
+			'colormag_footer_sidebar_three_upper',
+			'colormag_footer_sidebar_one',
+			'colormag_footer_sidebar_two',
+			'colormag_footer_sidebar_three',
+			'colormag_footer_sidebar_four',
+		];
+		$header_widgets = [
+			'header-sidebar-1',
+			'header-sidebar-2',
+			'colormag_header_sidebar',
+		];
+
+		if ( in_array( $sidebar_id, $footer_widgets, true ) ) {
+			$section_args['panel'] = 'colormag_footer_builder';
+		}
+
+		if ( in_array( $sidebar_id, $header_widgets, true ) ) {
+			$section_args['panel'] = 'colormag_header_builder';
+		}
+
+		return $section_args;
+	}
+
 
 	/**
 	 * Include the required files for extending the custom Customize controls.
@@ -50,7 +120,6 @@ class ColorMag_Customizer {
 
 		// Override default.
 		require COLORMAG_CUSTOMIZER_DIR . '/override-defaults.php';
-
 	}
 
 	/**
@@ -58,43 +127,61 @@ class ColorMag_Customizer {
 	 */
 	public function customize_options_file_include() {
 
-		// Include the required customize section and panels register file.
-		require COLORMAG_CUSTOMIZER_DIR . '/class-colormag-customizer-register-sections-panels.php';
+		// Include the required customize partials file.
+		require COLORMAG_CUSTOMIZER_DIR . '/class-colormag-customizer-partials.php';
 
-		// Include the required customize upsell button file.
-		require COLORMAG_CUSTOMIZER_DIR . '/class-colormag-customizer-upsell-button.php';
+		// Include the required customize section and panels register file.
+		//      require COLORMAG_CUSTOMIZER_DIR . '/class-colormag-customizer-register-sections-panels.php';
 
 		/**
 		 * Include the required customize options file.
 		 */
-		// Global.
-		require COLORMAG_CUSTOMIZER_DIR . '/options/global/class-colormag-customize-colors-options.php';
-		require COLORMAG_CUSTOMIZER_DIR . '/options/global/class-colormag-customize-background-options.php';
-		require COLORMAG_CUSTOMIZER_DIR . '/options/global/class-colormag-customize-layout-options.php';
-
-		// Front Page.
-		require COLORMAG_CUSTOMIZER_DIR . '/options/front-page/class-colormag-customize-front-page-options.php';
-
-		// Header customize options.
-		require COLORMAG_CUSTOMIZER_DIR . '/options/header/class-colormag-customize-site-identity-options.php';
-		require COLORMAG_CUSTOMIZER_DIR . '/options/header/class-colormag-customize-primary-header-options.php';
-		require COLORMAG_CUSTOMIZER_DIR . '/options/header/class-colormag-customize-header-top-bar-options.php';
-		require COLORMAG_CUSTOMIZER_DIR . '/options/header/class-colormag-customize-header-media-options.php';
-		require COLORMAG_CUSTOMIZER_DIR . '/options/header/class-colormag-customize-primary-menu-options.php';
-		require COLORMAG_CUSTOMIZER_DIR . '/options/header/class-colormag-customize-sticky-header-options.php';
-
-		// Content options.
-		require COLORMAG_CUSTOMIZER_DIR . '/options/content/class-colormag-customize-single-post-options.php';
-		require COLORMAG_CUSTOMIZER_DIR . '/options/content/class-colormag-customize-page-options.php';
-
-		// Footer customize options.
-		require COLORMAG_CUSTOMIZER_DIR . '/options/footer/class-colormag-customize-footer-general-options.php';
-
-		// Additional customize options.
-		require COLORMAG_CUSTOMIZER_DIR . '/options/additional/class-colormag-customize-social-options.php';
-
+		//      // Front Page.
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/front-page/class-colormag-customize-front-page-general-options.php';
+		//
+		//      // Header.
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/header-and-navigation/class-colormag-customize-header-media-options.php';
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/header-and-navigation/class-colormag-customize-header-top-bar-options.php';
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/header-and-navigation/class-colormag-customize-main-header-options.php';
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/header-and-navigation/class-colormag-customize-primary-menu-options.php';
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/header-and-navigation/class-colormag-customize-sticky-header-options.php';
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/header-and-navigation/class-colormag-customize-news-ticker-options.php';
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/header-and-navigation/class-colormag-customize-header-action-options.php';
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/header-and-navigation/class-colormag-customize-breadcrumb-options.php';
+		//
+		//      // Content.
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/content/class-colormag-customize-blog-options.php';
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/content/class-colormag-customize-single-post-options.php';
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/content/class-colormag-customize-page-options.php';
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/content/class-colormag-customize-post-meta-options.php';
+		//
+		//      // Additional.
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/additional/class-colormag-customize-social-icons-options.php';
+		//
+		//      // Footer.
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/footer/class-colormag-customize-footer-column-options.php';
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/footer/class-colormag-customize-footer-bar-options.php';
+		//
+		//      // WooCommerce.
+		//      require COLORMAG_CUSTOMIZER_DIR . '/options/woocommerce/class-colormag-customize-woocommerce-sidebar-options.php';
 	}
 
+	/**
+	 * Adds inline styles.
+	 *
+	 * @return void
+	 */
+	public function customizer_dynamic_css() {
+		wp_add_inline_style( 'colormag-style', ColorMag_Dynamic_CSS::get_css() );
+	}
+
+	public function editor_dynamic_css() {
+		if ( ! is_admin() ) {
+			return;
+		}
+
+		wp_add_inline_style( 'colormag-block-editor-styles', ColorMag_Dynamic_CSS::colormag_editor_block_css() );
+	}
 }
 
 return new ColorMag_Customizer();

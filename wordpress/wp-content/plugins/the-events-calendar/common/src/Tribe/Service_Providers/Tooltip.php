@@ -2,6 +2,8 @@
 
 namespace Tribe\Service_Providers;
 
+use TEC\Common\Contracts\Service_Provider;
+
 /**
  * Class Tribe__Service_Providers__Tooltip
  *
@@ -9,7 +11,8 @@ namespace Tribe\Service_Providers;
  *
  * Handles the registration and creation of our async process handlers.
  */
-class Tooltip extends \tad_DI52_ServiceProvider {
+class Tooltip extends Service_Provider {
+
 
 	/**
 	 * Binds and sets up implementations.
@@ -17,7 +20,7 @@ class Tooltip extends \tad_DI52_ServiceProvider {
 	 * @since 4.9.8
 	 */
 	public function register() {
-		tribe_singleton( 'tooltip.view', '\Tribe\Tooltip\View' );
+		tribe_singleton( 'tooltip.view', \Tribe\Tooltip\View::class );
 
 		$this->hook();
 	}
@@ -37,24 +40,35 @@ class Tooltip extends \tad_DI52_ServiceProvider {
 	 * @since 4.9.8
 	 */
 	public function add_tooltip_assets() {
-		$main = \Tribe__Main::instance();
+		$main    = \Tribe__Main::instance();
+		$helpers = \Tribe__Admin__Helpers::instance();
 
-		tribe_asset(
+		tec_asset(
 			$main,
 			'tribe-tooltip',
 			'tooltip.css',
 			[ 'tribe-common-skeleton-style' ],
-			[ 'wp_register_style', 'admin_enqueue_scripts' ],
-			[ 'groups' => 'tribe-tooltip' ]
+			'admin_enqueue_scripts',
+			[
+				'groups'       => 'tribe-tooltip',
+				'conditionals' => [
+					[ $helpers, 'is_screen' ],
+				],
+			]
 		);
 
-		tribe_asset(
+		tec_asset(
 			$main,
 			'tribe-tooltip-js',
 			'tooltip.js',
 			[ 'jquery', 'tribe-common' ],
-			[ 'wp_register_script', 'admin_enqueue_scripts' ],
-			[ 'groups' => 'tribe-tooltip' ]
+			'admin_enqueue_scripts',
+			[
+				'groups'       => 'tribe-tooltip',
+				'conditionals' => [
+					[ $helpers, 'is_screen' ],
+				],
+			]
 		);
 	}
 }

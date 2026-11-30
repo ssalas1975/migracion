@@ -16,36 +16,36 @@ use Pods\Whatsit\Pod;
  *
  * @since 3.1.0
  *
- * @param array $args {
- *      The arguments to use.
+ * @param array          $args        {
+ *                                    The arguments to use.
  *
- *      @type string|null     $object_type The object type.
- *      @type string|null     $object_name The object name.
- *      @type int|string|null $item_id     The item ID.
- *      @type Pods|null       $pods        The Pods object.
- *      @type Pod|null        $pod         The Pod object.
- *      @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
- *      @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
- * }
+ * @type string|null     $object_type The object type.
+ * @type string|null     $object_name The object name.
+ * @type int|string|null $item_id     The item ID.
+ * @type Pods|null       $pods        The Pods object.
+ * @type Pod|null        $pod         The Pod object.
+ * @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
+ * @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
+ *                                    }
  *
  * @return array {
  *      The arguments to use.
  *
- *      @type string|null     $object_type The object type (if set).
- *      @type string|null     $object_name The object name (if set).
- *      @type int|string|null $item_id     The item ID (if set).
- *      @type Pods|null       $pods        The Pods object (if built or provided).
- *      @type Pod|null        $pod         The Pod object (if built or provided).
- *  }
+ * @type string|null     $object_type The object type (if set).
+ * @type string|null     $object_name The object name (if set).
+ * @type int|string|null $item_id     The item ID (if set).
+ * @type Pods|null       $pods        The Pods object (if built or provided).
+ * @type Pod|null        $pod         The Pod object (if built or provided).
+ *                                    }
  */
-function pods_info_from_args( $args ) {
-	$info = array(
+function pods_info_from_args( array $args ): array {
+	$info = [
 		'object_type' => null,
 		'object_name' => null,
 		'item_id'     => null,
 		'pods'        => null,
 		'pod'         => null,
-	);
+	];
 
 	$build_pods = false;
 	$build_pod  = false;
@@ -72,7 +72,7 @@ function pods_info_from_args( $args ) {
 	if (
 		$object_type_set
 		&& ! $object_name_set
-		&& in_array( $info['object_type'], array( 'comment', 'media', 'user' ), true )
+		&& in_array( $info['object_type'], [ 'comment', 'media', 'user' ], true )
 	) {
 		$info['object_name'] = $info['object_type'];
 
@@ -93,7 +93,7 @@ function pods_info_from_args( $args ) {
 		&& $object_name_set
 		&& ! $info['pods'] instanceof Pods
 	) {
-		$pods = pods( $info['object_name'], $info['item_id'], true );
+		$pods = pods_get_instance( $info['object_name'], $info['item_id'], true );
 
 		if (
 			$pods instanceof Pods
@@ -124,9 +124,9 @@ function pods_info_from_args( $args ) {
 		&& ! $info['pod'] instanceof Pod
 	) {
 		try {
-			$pod = pods_api()->load_pod( array(
+			$pod = pods_api()->load_pod( [
 				'name' => $info['object_name'],
-			) );
+			] );
 		} catch ( Exception $e ) {
 			$pod = null;
 		}
@@ -155,24 +155,25 @@ function pods_info_from_args( $args ) {
  *
  * @since 3.1.0
  *
- * @param array       $args {
- *      The arguments to use.
+ * @param array          $args        {
+ *                                    The arguments to use.
  *
- *      @type string|null     $object_type The object type.
- *      @type string|null     $object_name The object name.
- *      @type int|string|null $item_id     The item ID.
- *      @type Pods|null       $pods        The Pods object.
- *      @type Pod|null        $pod         The Pod object.
- *      @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
- *      @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
- * }
- * @param int|null    $user_id     The user ID to check against, set to 0 or null for anonymous access check.
- * @param string      $access_type The type of access to check for (read, add, edit, delete).
- * @param string|null $context     The unique slug that can be referenced by hooks for context.
+ * @type string|null     $object_type The object type.
+ * @type string|null     $object_name The object name.
+ * @type int|string|null $item_id     The item ID.
+ * @type Pods|null       $pods        The Pods object.
+ * @type Pod|null        $pod         The Pod object.
+ * @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
+ * @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
+ *                                    }
+ *
+ * @param int|null       $user_id     The user ID to check against, set to 0 or null for anonymous access check.
+ * @param string         $access_type The type of access to check for (read, add, edit, delete).
+ * @param string|null    $context     The unique slug that can be referenced by hooks for context.
  *
  * @return bool Whether the current user has access to an object.
  */
-function pods_user_can_access_object( $args, $user_id, $access_type = 'edit', $context = null ) {
+function pods_user_can_access_object( array $args, ?int $user_id, string $access_type = 'edit', ?string $context = null ): bool {
 	$info = pods_info_from_args( $args );
 
 	if ( null === $user_id ) {
@@ -193,7 +194,7 @@ function pods_user_can_access_object( $args, $user_id, $access_type = 'edit', $c
 	}
 
 	// Determine if this is a user in WP that has full access.
-	if ( $user_id && pods_is_admin() ) {
+	if ( $user_id && pods_is_user_admin( $user_id ) ) {
 		return true;
 	}
 
@@ -221,19 +222,20 @@ function pods_user_can_access_object( $args, $user_id, $access_type = 'edit', $c
 	 *
 	 * @since 3.1.0
 	 *
-	 * @param array           $capabilities The list of capabilities used for checking access against an object.
-	 * @param int             $user_id      The user ID to check against.
-	 * @param array           $info {
-	 *      The normalized Pod information referenced.
+	 * @param array          $capabilities The list of capabilities used for checking access against an object.
+	 * @param int            $user_id      The user ID to check against.
+	 * @param array          $info         {
+	 *                                     The normalized Pod information referenced.
 	 *
-	 *      @type string|null     $object_type The object type (if set).
-	 *      @type string|null     $object_name The object name (if set).
-	 *      @type int|string|null $item_id     The item ID (if set).
-	 *      @type Pods|null       $pods        The Pods object (if built or provided).
-	 *      @type Pod|null        $pod         The Pod object (if built or provided).
-	 * }
-	 * @param string          $access_type  The type of access to check for (read, add, edit, delete).
-	 * @param string|null     $context      The unique slug that can be referenced by hooks for context.
+	 * @type string|null     $object_type  The object type (if set).
+	 * @type string|null     $object_name  The object name (if set).
+	 * @type int|string|null $item_id      The item ID (if set).
+	 * @type Pods|null       $pods         The Pods object (if built or provided).
+	 * @type Pod|null        $pod          The Pod object (if built or provided).
+	 *                                     }
+	 *
+	 * @param string         $access_type  The type of access to check for (read, add, edit, delete).
+	 * @param string|null    $context      The unique slug that can be referenced by hooks for context.
 	 */
 	$capabilities = (array) apply_filters(
 		'pods_user_can_access_object_get_capabilities',
@@ -254,20 +256,21 @@ function pods_user_can_access_object( $args, $user_id, $access_type = 'edit', $c
 	 *
 	 * @since 3.1.0
 	 *
-	 * @param null|bool       $can_access   Whether a user has access to an object (return null to run normal check).
-	 * @param int             $user_id      The user ID to check against.
-	 * @param array           $info {
-	 *      The normalized Pod information referenced.
+	 * @param null|bool      $can_access   Whether a user has access to an object (return null to run normal check).
+	 * @param int            $user_id      The user ID to check against.
+	 * @param array          $info         {
+	 *                                     The normalized Pod information referenced.
 	 *
-	 *      @type string|null     $object_type The object type (if set).
-	 *      @type string|null     $object_name The object name (if set).
-	 *      @type int|string|null $item_id     The item ID (if set).
-	 *      @type Pods|null       $pods        The Pods object (if built or provided).
-	 *      @type Pod|null        $pod         The Pod object (if built or provided).
-	 * }
-	 * @param string          $access_type  The type of access to check for (read, add, edit, delete).
-	 * @param string|null     $context      The unique slug that can be referenced by hooks for context.
-	 * @param array           $capabilities The list of capabilities used for checking access against an object.
+	 * @type string|null     $object_type  The object type (if set).
+	 * @type string|null     $object_name  The object name (if set).
+	 * @type int|string|null $item_id      The item ID (if set).
+	 * @type Pods|null       $pods         The Pods object (if built or provided).
+	 * @type Pod|null        $pod          The Pod object (if built or provided).
+	 *                                     }
+	 *
+	 * @param string         $access_type  The type of access to check for (read, add, edit, delete).
+	 * @param string|null    $context      The unique slug that can be referenced by hooks for context.
+	 * @param array          $capabilities The list of capabilities used for checking access against an object.
 	 */
 	$can_access = apply_filters(
 		'pods_user_can_access_object_pre_check',
@@ -332,20 +335,21 @@ function pods_user_can_access_object( $args, $user_id, $access_type = 'edit', $c
 	 *
 	 * @since 3.1.0
 	 *
-	 * @param bool            $can_access   Whether a user has access to an object.
-	 * @param int             $user_id      The user ID to check against.
-	 * @param array           $info {
-	 *      The normalized Pod information referenced.
+	 * @param bool           $can_access   Whether a user has access to an object.
+	 * @param int            $user_id      The user ID to check against.
+	 * @param array          $info         {
+	 *                                     The normalized Pod information referenced.
 	 *
-	 *      @type string|null     $object_type The object type (if set).
-	 *      @type string|null     $object_name The object name (if set).
-	 *      @type int|string|null $item_id     The item ID (if set).
-	 *      @type Pods|null       $pods        The Pods object (if built or provided).
-	 *      @type Pod|null        $pod         The Pod object (if built or provided).
-	 * }
-	 * @param string          $access_type  The type of access to check for (read, add, edit, delete).
-	 * @param string|null     $context      The unique slug that can be referenced by hooks for context.
-	 * @param array           $capabilities The list of capabilities used for checking access against an object.
+	 * @type string|null     $object_type  The object type (if set).
+	 * @type string|null     $object_name  The object name (if set).
+	 * @type int|string|null $item_id      The item ID (if set).
+	 * @type Pods|null       $pods         The Pods object (if built or provided).
+	 * @type Pod|null        $pod          The Pod object (if built or provided).
+	 *                                     }
+	 *
+	 * @param string         $access_type  The type of access to check for (read, add, edit, delete).
+	 * @param string|null    $context      The unique slug that can be referenced by hooks for context.
+	 * @param array          $capabilities The list of capabilities used for checking access against an object.
 	 */
 	return (bool) apply_filters(
 		'pods_user_can_access_object',
@@ -363,23 +367,24 @@ function pods_user_can_access_object( $args, $user_id, $access_type = 'edit', $c
  *
  * @since 3.1.0
  *
- * @param array       $args {
- *      The arguments to use.
+ * @param array          $args        {
+ *                                    The arguments to use.
  *
- *      @type string|null     $object_type The object type.
- *      @type string|null     $object_name The object name.
- *      @type int|string|null $item_id     The item ID.
- *      @type Pods|null       $pods        The Pods object.
- *      @type Pod|null        $pod         The Pod object.
- *      @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
- *      @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
- * }
- * @param string      $access_type The type of access to check for (read, add, edit, delete).
- * @param string|null $context     The unique slug that can be referenced by hooks for context.
+ * @type string|null     $object_type The object type.
+ * @type string|null     $object_name The object name.
+ * @type int|string|null $item_id     The item ID.
+ * @type Pods|null       $pods        The Pods object.
+ * @type Pod|null        $pod         The Pod object.
+ * @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
+ * @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
+ *                                    }
+ *
+ * @param string         $access_type The type of access to check for (read, add, edit, delete).
+ * @param string|null    $context     The unique slug that can be referenced by hooks for context.
  *
  * @return bool Whether the current user has access to an object.
  */
-function pods_current_user_can_access_object( $args, $access_type = 'edit', $context = null ) {
+function pods_current_user_can_access_object( array $args, string $access_type = 'edit', ?string $context = null ): bool {
 	$user_id = null;
 
 	if ( is_user_logged_in() ) {
@@ -394,23 +399,24 @@ function pods_current_user_can_access_object( $args, $access_type = 'edit', $con
  *
  * @since 3.1.0
  *
- * @param array    $args {
- *      The arguments to use.
+ * @param array          $args        {
+ *                                    The arguments to use.
  *
- *      @type string|null     $object_type The object type.
- *      @type string|null     $object_name The object name.
- *      @type int|string|null $item_id     The item ID.
- *      @type Pods|null       $pods        The Pods object.
- *      @type Pod|null        $pod         The Pod object.
- *      @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
- *      @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
- * }
- * @param int|null $user_id The user ID accessing the object.
- * @param bool     $strict  Whether to strictly get the capabilities or have the 'read' capability evaluate to null if it's public (defaults to false).
+ * @type string|null     $object_type The object type.
+ * @type string|null     $object_name The object name.
+ * @type int|string|null $item_id     The item ID.
+ * @type Pods|null       $pods        The Pods object.
+ * @type Pod|null        $pod         The Pod object.
+ * @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
+ * @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
+ *                                    }
+ *
+ * @param int|null       $user_id     The user ID accessing the object.
+ * @param bool           $strict      Whether to strictly get the capabilities or have the 'read' capability evaluate to null if it's public (defaults to false).
  *
  * @return array|null The capabilities that a specific object type/name/ID have in relation to a user ID, or null if invalid.
  */
-function pods_access_map_capabilities( $args, $user_id = null, $strict = false ) {
+function pods_access_map_capabilities( array $args, ?int $user_id = null, bool $strict = false ): ?array {
 	$args['build_pods'] = true;
 	$args['build_pod']  = true;
 
@@ -423,7 +429,7 @@ function pods_access_map_capabilities( $args, $user_id = null, $strict = false )
 
 	$wp_object = null;
 
-	$capabilities = array();
+	$capabilities = [];
 
 	if ( 'post_type' === $info['object_type'] ) {
 		$info['item_id'] = (int) $info['item_id'];
@@ -497,10 +503,10 @@ function pods_access_map_capabilities( $args, $user_id = null, $strict = false )
 		}
 
 		// Fake the WP object for the logic below.
-		$wp_object = (object) array(
+		$wp_object = (object) [
 			'public' => false,
-			'cap'    => (object) array(),
-		);
+			'cap'    => (object) [],
+		];
 	} elseif ( 'media' === $info['object_type'] ) {
 		$info['item_id'] = (int) $info['item_id'];
 
@@ -510,10 +516,10 @@ function pods_access_map_capabilities( $args, $user_id = null, $strict = false )
 		$capabilities['delete'] = 'upload_files';
 
 		// Fake the WP object for the logic below.
-		$wp_object = (object) array(
+		$wp_object = (object) [
 			'public' => false,
-			'cap'    => (object) array(),
-		);
+			'cap'    => (object) [],
+		];
 	} elseif ( 'comment' === $info['object_type'] ) {
 		$info['item_id'] = (int) $info['item_id'];
 
@@ -528,20 +534,20 @@ function pods_access_map_capabilities( $args, $user_id = null, $strict = false )
 		}
 
 		// Fake the WP object for the logic below.
-		$wp_object = (object) array(
+		$wp_object = (object) [
 			'public' => true,
-			'cap'    => (object) array(),
-		);
+			'cap'    => (object) [],
+		];
 	} elseif ( 'settings' === $info['object_type'] ) {
 		$capabilities['read']   = 'manage_options';
-		$capabilities['edit']   = 'manage_options';
+		$capabilities['edit']   = 'pods_edit_' . $info['object_name'];
 		$capabilities['delete'] = 'manage_options';
 
 		// Fake the WP object for the logic below.
-		$wp_object = (object) array(
+		$wp_object = (object) [
 			'public' => false,
-			'cap'    => (object) array(),
-		);
+			'cap'    => (object) [],
+		];
 	} elseif ( 'pod' === $info['object_type'] || 'table' === $info['object_type'] ) {
 		$info['item_id'] = (int) $info['item_id'];
 
@@ -566,10 +572,10 @@ function pods_access_map_capabilities( $args, $user_id = null, $strict = false )
 				if ( $author_field ) {
 					if ( $user_id && $author_user_id === $user_id ) {
 						// This is their own post, they can also have access if have edit access.
-						$capabilities['read'] = array(
+						$capabilities['read'] = [
 							$capabilities['read'],
 							'pods_edit_' . $info['object_name'],
-						);
+						];
 					} else {
 						// This is not their post, check if they have access to others.
 						$capabilities['edit']   = 'pods_edit_others_' . $info['object_name'];
@@ -582,10 +588,10 @@ function pods_access_map_capabilities( $args, $user_id = null, $strict = false )
 			$is_public = filter_var( $is_public, FILTER_VALIDATE_BOOLEAN );
 
 			// Fake the WP object for the logic below.
-			$wp_object = (object) array(
+			$wp_object = (object) [
 				'public' => $is_public,
-				'cap'    => (object) array(),
-			);
+				'cap'    => (object) [],
+			];
 		}
 
 		if ( $is_public ) {
@@ -623,17 +629,17 @@ function pods_access_map_capabilities( $args, $user_id = null, $strict = false )
 	 *
 	 * @since 3.1.0
 	 *
-	 * @param array           $capabilities The list of capabilities used for checking access against an object type or singular object.
-	 * @param int             $user_id      The user ID to check against.
-	 * @param array           $info {
-	 *      The normalized Pod information referenced.
+	 * @param array          $capabilities The list of capabilities used for checking access against an object type or singular object.
+	 * @param int            $user_id      The user ID to check against.
+	 * @param array          $info         {
+	 *                                     The normalized Pod information referenced.
 	 *
-	 *      @type string|null     $object_type The object type (if set).
-	 *      @type string|null     $object_name The object name (if set).
-	 *      @type int|string|null $item_id     The item ID (if set).
-	 *      @type Pods|null       $pods        The Pods object (if built or provided).
-	 *      @type Pod|null        $pod         The Pod object (if built or provided).
-	 * }
+	 * @type string|null     $object_type  The object type (if set).
+	 * @type string|null     $object_name  The object name (if set).
+	 * @type int|string|null $item_id      The item ID (if set).
+	 * @type Pods|null       $pods         The Pods object (if built or provided).
+	 * @type Pod|null        $pod          The Pod object (if built or provided).
+	 *                                     }
 	 */
 	return (array) apply_filters(
 		'pods_access_map_capabilities',
@@ -648,22 +654,23 @@ function pods_access_map_capabilities( $args, $user_id = null, $strict = false )
  *
  * @since 3.1.0
  *
- * @param array       $args {
- *      The arguments to use.
+ * @param array          $args        {
+ *                                    The arguments to use.
  *
- *      @type string|null     $object_type The object type.
- *      @type string|null     $object_name The object name.
- *      @type int|string|null $item_id     The item ID.
- *      @type Pods|null       $pods        The Pods object.
- *      @type Pod|null        $pod         The Pod object.
- *      @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
- *      @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
- * }
- * @param string $context The context we are checking from (defaults to shortcode).
+ * @type string|null     $object_type The object type.
+ * @type string|null     $object_name The object name.
+ * @type int|string|null $item_id     The item ID.
+ * @type Pods|null       $pods        The Pods object.
+ * @type Pod|null        $pod         The Pod object.
+ * @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
+ * @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
+ *                                    }
+ *
+ * @param string         $context     The context we are checking from (defaults to shortcode).
  *
  * @return bool Whether the object type/name is public.
  */
-function pods_is_type_public( $args, $context = 'shortcode' ) {
+function pods_is_type_public( array $args, string $context = 'shortcode' ): bool {
 	$args['build_pod'] = true;
 
 	$info = pods_info_from_args( $args );
@@ -756,17 +763,18 @@ function pods_is_type_public( $args, $context = 'shortcode' ) {
 	 *
 	 * @since 3.1.0
 	 *
-	 * @param bool        $is_public   Whether the object type/name is public.
-	 * @param array       $info {
-	 *      The normalized Pod information referenced.
+	 * @param bool           $is_public   Whether the object type/name is public.
+	 * @param array          $info        {
+	 *                                    The normalized Pod information referenced.
 	 *
-	 *      @type string|null     $object_type The object type (if set).
-	 *      @type string|null     $object_name The object name (if set).
-	 *      @type int|string|null $item_id     The item ID (if set).
-	 *      @type Pods|null       $pods        The Pods object (if built or provided).
-	 *      @type Pod|null        $pod         The Pod object (if built or provided).
-	 * }
-	 * @param string|null $context     The context we are checking from (shortcode or null).
+	 * @type string|null     $object_type The object type (if set).
+	 * @type string|null     $object_name The object name (if set).
+	 * @type int|string|null $item_id     The item ID (if set).
+	 * @type Pods|null       $pods        The Pods object (if built or provided).
+	 * @type Pod|null        $pod         The Pod object (if built or provided).
+	 *                                    }
+	 *
+	 * @param string|null    $context     The context we are checking from (shortcode or null).
 	 */
 	return (bool) apply_filters(
 		'pods_is_type_public',
@@ -781,21 +789,21 @@ function pods_is_type_public( $args, $context = 'shortcode' ) {
  *
  * @since 3.1.0
  *
- * @param array $args {
- *      The arguments to use.
+ * @param array          $args        {
+ *                                    The arguments to use.
  *
- *      @type string|null     $object_type The object type.
- *      @type string|null     $object_name The object name.
- *      @type int|string|null $item_id     The item ID.
- *      @type Pods|null       $pods        The Pods object.
- *      @type Pod|null        $pod         The Pod object.
- *      @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
- *      @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
- * }
+ * @type string|null     $object_type The object type.
+ * @type string|null     $object_name The object name.
+ * @type int|string|null $item_id     The item ID.
+ * @type Pods|null       $pods        The Pods object.
+ * @type Pod|null        $pod         The Pod object.
+ * @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
+ * @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
+ *                                    }
  *
  * @return bool Whether a post should be bypassed because it it has a password.
  */
-function pods_access_bypass_post_with_password( $args ) {
+function pods_access_bypass_post_with_password( array $args ): bool {
 	$info = pods_info_from_args( $args );
 
 	if ( 'post_type' !== $info['object_type'] || ! $info['item_id'] ) {
@@ -816,16 +824,16 @@ function pods_access_bypass_post_with_password( $args ) {
 	 *
 	 * @since 3.1.0
 	 *
-	 * @param bool  $bypass_post_with_password Whether a post should be bypassed because it it has a password.
-	 * @param array $info {
-	 *      The normalized Pod information referenced.
+	 * @param bool           $bypass_post_with_password Whether a post should be bypassed because it it has a password.
+	 * @param array          $info                      {
+	 *                                                  The normalized Pod information referenced.
 	 *
-	 *      @type string|null     $object_type The object type (if set).
-	 *      @type string|null     $object_name The object name (if set).
-	 *      @type int|string|null $item_id     The item ID (if set).
-	 *      @type Pods|null       $pods        The Pods object (if built or provided).
-	 *      @type Pod|null        $pod         The Pod object (if built or provided).
-	 * }
+	 * @type string|null     $object_type               The object type (if set).
+	 * @type string|null     $object_name               The object name (if set).
+	 * @type int|string|null $item_id                   The item ID (if set).
+	 * @type Pods|null       $pods                      The Pods object (if built or provided).
+	 * @type Pod|null        $pod                       The Pod object (if built or provided).
+	 *                                                  }
 	 */
 	return (bool) apply_filters(
 		'pods_access_bypass_post_with_password',
@@ -839,21 +847,21 @@ function pods_access_bypass_post_with_password( $args ) {
  *
  * @since 3.1.0
  *
- * @param array $args {
- *      The arguments to use.
+ * @param array          $args        {
+ *                                    The arguments to use.
  *
- *      @type string|null     $object_type The object type.
- *      @type string|null     $object_name The object name.
- *      @type int|string|null $item_id     The item ID.
- *      @type Pods|null       $pods        The Pods object.
- *      @type Pod|null        $pod         The Pod object.
- *      @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
- *      @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
- * }
+ * @type string|null     $object_type The object type.
+ * @type string|null     $object_name The object name.
+ * @type int|string|null $item_id     The item ID.
+ * @type Pods|null       $pods        The Pods object.
+ * @type Pod|null        $pod         The Pod object.
+ * @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
+ * @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
+ *                                    }
  *
  * @return bool Whether a post should be bypassed because it is private and capabilities are not met.
  */
-function pods_access_bypass_private_post( $args ) {
+function pods_access_bypass_private_post( array $args ): bool {
 	$info = pods_info_from_args( $args );
 
 	if ( 'post_type' !== $info['object_type'] || ! $info['item_id'] ) {
@@ -866,22 +874,21 @@ function pods_access_bypass_private_post( $args ) {
 		return false;
 	}
 
-	$status_obj = get_post_status_object( $post->post_status );
-
 	$bypass_private_post = false;
 
-	if (
-		! is_object( $status_obj ) ||
-		! empty( $status_obj->internal ) ||
-		! empty( $status_obj->protected )
-	) {
-		$is_public = false;
-	} else {
-		$is_public = ! empty( $status_obj->publicly_queryable ) || ( ! empty( $status_obj->_builtin ) && ! empty( $status_obj->public ) );
-	}
+	if ( ! is_post_publicly_viewable( $post ) ) {
+		$can_use_unrestricted = false;
 
-	if ( ! $is_public ) {
-		$bypass_private_post = ! pods_current_user_can_access_object( $info, 'read' );
+		// Check Pod dynamic features if the status is public.
+		if ( is_post_status_viewable( $post->post_status ) ) {
+			$can_use_unrestricted = pods_can_use_dynamic_feature_unrestricted( $info, 'display', 'read' );
+		}
+
+		if ( $can_use_unrestricted ) {
+			$bypass_private_post = false;
+		} else {
+			$bypass_private_post = ! pods_current_user_can_access_object( $info, 'read' );
+		}
 	}
 
 	/**
@@ -889,16 +896,16 @@ function pods_access_bypass_private_post( $args ) {
 	 *
 	 * @since 3.1.0
 	 *
-	 * @param bool  $bypass_private_post Whether a post should be bypassed because it is private.
-	 * @param array $info {
-	 *      The normalized Pod information referenced.
+	 * @param bool           $bypass_private_post Whether a post should be bypassed because it is private.
+	 * @param array          $info                {
+	 *                                            The normalized Pod information referenced.
 	 *
-	 *      @type string|null     $object_type The object type (if set).
-	 *      @type string|null     $object_name The object name (if set).
-	 *      @type int|string|null $item_id     The item ID (if set).
-	 *      @type Pods|null       $pods        The Pods object (if built or provided).
-	 *      @type Pod|null        $pod         The Pod object (if built or provided).
-	 * }
+	 * @type string|null     $object_type         The object type (if set).
+	 * @type string|null     $object_name         The object name (if set).
+	 * @type int|string|null $item_id             The item ID (if set).
+	 * @type Pods|null       $pods                The Pods object (if built or provided).
+	 * @type Pod|null        $pod                 The Pod object (if built or provided).
+	 *                                            }
 	 */
 	return (bool) apply_filters(
 		'pods_access_bypass_private_post',
@@ -914,7 +921,7 @@ function pods_access_bypass_private_post( $args ) {
  *
  * @return bool Whether dynamic features can be used.
  */
-function pods_can_use_dynamic_features( $pod = null ) {
+function pods_can_use_dynamic_features( ?Pod $pod = null ): bool {
 	// Check if the constant is defined and only override if no $pod is set or dynamic features are totally disabled.
 	if (
 		defined( 'PODS_DYNAMIC_FEATURES_ALLOW' )
@@ -932,14 +939,23 @@ function pods_can_use_dynamic_features( $pod = null ) {
 		return $can_use_dynamic_features;
 	}
 
-	$dynamic_features_allow = true;
+	// Check if all dynamic features are disabled.
+	$dynamic_features_allow = pods_get_setting( 'dynamic_features_allow', '1' );
+	$dynamic_features_allow = filter_var( $dynamic_features_allow, FILTER_VALIDATE_BOOLEAN );
 
-	if ( $pod instanceof Pod ) {
-		$dynamic_features_allow = pods_is_type_public(
-			[
-				'pod' => $pod,
-			]
-		);
+	if ( $dynamic_features_allow && $pod instanceof Pod ) {
+		// Check if all dynamic features are disabled for the Pod.
+		$dynamic_features_allow = $pod->get_arg( 'dynamic_features_allow', 'inherit' );
+
+		if ( 'inherit' === $dynamic_features_allow ) {
+			$dynamic_features_allow = pods_is_type_public(
+				[
+					'pod' => $pod,
+				]
+			);
+		} else {
+			$dynamic_features_allow = filter_var( $dynamic_features_allow, FILTER_VALIDATE_BOOLEAN );
+		}
 	}
 
 	return $dynamic_features_allow;
@@ -954,7 +970,7 @@ function pods_can_use_dynamic_features( $pod = null ) {
  *
  * @return bool Whether any or a specific dynamic feature can be used.
  */
-function pods_can_use_dynamic_feature( $type ) {
+function pods_can_use_dynamic_feature( string $type ): bool {
 	if ( ! pods_can_use_dynamic_features() ) {
 		return false;
 	}
@@ -974,10 +990,11 @@ function pods_can_use_dynamic_feature( $type ) {
 		return $can_use_dynamic_feature;
 	}
 
-	$dynamic_features_enabled = array(
+	$dynamic_features_enabled = (array) pods_get_setting( 'dynamic_features_enabled', [
 		'display',
 		'form',
-	);
+	] );
+	$dynamic_features_enabled = array_filter( $dynamic_features_enabled );
 
 	$constant_dynamic_features_enabled = defined( 'PODS_DYNAMIC_FEATURES_ENABLED' ) ? PODS_DYNAMIC_FEATURES_ENABLED : false;
 
@@ -1000,23 +1017,24 @@ function pods_can_use_dynamic_feature( $type ) {
  *
  * @since 3.1.0
  *
- * @param array  $args {
- *      The arguments to use.
+ * @param array          $args        {
+ *                                    The arguments to use.
  *
- *      @type string|null     $object_type The object type.
- *      @type string|null     $object_name The object name.
- *      @type int|string|null $item_id     The item ID.
- *      @type Pods|null       $pods        The Pods object.
- *      @type Pod|null        $pod         The Pod object.
- *      @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
- *      @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
- * }
- * @param string $type The dynamic feature type.
- * @param string $mode The dynamic feature mode (like "add" or "edit" for the form feature).
+ * @type string|null     $object_type The object type.
+ * @type string|null     $object_name The object name.
+ * @type int|string|null $item_id     The item ID.
+ * @type Pods|null       $pods        The Pods object.
+ * @type Pod|null        $pod         The Pod object.
+ * @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
+ * @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
+ *                                    }
+ *
+ * @param string         $type        The dynamic feature type.
+ * @param string         $mode        The dynamic feature mode (like "add" or "edit" for the form feature).
  *
  * @return bool Whether specific dynamic feature is unrestricted.
  */
-function pods_can_use_dynamic_feature_unrestricted( $args, $type, $mode = null ) {
+function pods_can_use_dynamic_feature_unrestricted( array $args, string $type, ?string $mode = null ): bool {
 	if ( ! pods_can_use_dynamic_feature( $type ) ) {
 		return false;
 	}
@@ -1042,25 +1060,29 @@ function pods_can_use_dynamic_feature_unrestricted( $args, $type, $mode = null )
 	} else {
 		$is_public_content_type = pods_is_type_public( $info );
 
-		$default_restricted_dynamic_features = array(
+		$default_restricted_dynamic_features = [
 			'form',
-		);
+		];
 
 		if ( ! $is_public_content_type ) {
 			$default_restricted_dynamic_features[] = 'display';
 		}
 
-		$default_restricted_dynamic_features_forms = array(
+		$default_restricted_dynamic_features_forms = [
 			'edit',
-		);
+		];
 
 		if ( ! $is_public_content_type ) {
 			$default_restricted_dynamic_features_forms[] = 'add';
 		}
 
-		if ( ! empty( $type ) ) {
-			$restricted_dynamic_features = $default_restricted_dynamic_features;
+		// Check if all dynamic features are unrestricted.
+		$restrict_dynamic_features = $info['pod']->get_arg( 'restrict_dynamic_features', '1' );
+		$restrict_dynamic_features = filter_var( $restrict_dynamic_features, FILTER_VALIDATE_BOOLEAN );
 
+		if ( ! $restrict_dynamic_features ) {
+			$can_use_unrestricted = true;
+		} elseif ( ! empty( $type ) ) {
 			if ( defined( 'PODS_DYNAMIC_FEATURES_RESTRICTED' ) && false !== PODS_DYNAMIC_FEATURES_RESTRICTED ) {
 				$constant_restricted_dynamic_features = PODS_DYNAMIC_FEATURES_RESTRICTED;
 
@@ -1069,6 +1091,8 @@ function pods_can_use_dynamic_feature_unrestricted( $args, $type, $mode = null )
 				}
 
 				$restricted_dynamic_features = $constant_restricted_dynamic_features;
+			} else {
+				$restricted_dynamic_features = (array) $info['pod']->get_arg( 'restricted_dynamic_features', $default_restricted_dynamic_features );
 			}
 
 			$restricted_dynamic_features = array_filter( $restricted_dynamic_features );
@@ -1080,8 +1104,6 @@ function pods_can_use_dynamic_feature_unrestricted( $args, $type, $mode = null )
 			}
 
 			if ( ! $can_use_unrestricted && 'form' === $type && $mode ) {
-				$restricted_dynamic_features_forms = $default_restricted_dynamic_features_forms;
-
 				if ( defined( 'PODS_DYNAMIC_FEATURES_RESTRICTED_FORMS' ) && false !== PODS_DYNAMIC_FEATURES_RESTRICTED_FORMS ) {
 					$constant_restricted_dynamic_features_forms = PODS_DYNAMIC_FEATURES_RESTRICTED_FORMS;
 
@@ -1090,6 +1112,8 @@ function pods_can_use_dynamic_feature_unrestricted( $args, $type, $mode = null )
 					}
 
 					$restricted_dynamic_features_forms = $constant_restricted_dynamic_features_forms;
+				} else {
+					$restricted_dynamic_features_forms = (array) $info['pod']->get_arg( 'restricted_dynamic_features_forms', $default_restricted_dynamic_features_forms );
 				}
 
 				$restricted_dynamic_features_forms = array_filter( $restricted_dynamic_features_forms );
@@ -1111,38 +1135,101 @@ function pods_can_use_dynamic_feature_unrestricted( $args, $type, $mode = null )
  *
  * @since 3.1.0
  *
- * @param array $args {
- *      The arguments to use.
+ * @param array          $args          {
+ *                                      The arguments to use.
  *
- *      @type string|null     $object_type The object type.
- *      @type string|null     $object_name The object name.
- *      @type int|string|null $item_id     The item ID.
- *      @type Pods|null       $pods        The Pods object.
- *      @type Pod|null        $pod         The Pod object.
- *      @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
- *      @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
- * }
- * @param bool  $force_message Whether to force the message to show even if messages are hidden by a setting.
+ * @type string|null     $object_type   The object type.
+ * @type string|null     $object_name   The object name.
+ * @type int|string|null $item_id       The item ID.
+ * @type Pods|null       $pods          The Pods object.
+ * @type Pod|null        $pod           The Pod object.
+ * @type bool            $build_pods    Whether to try to build a Pods object from the object type/name/ID (false by default).
+ * @type bool            $build_pod     Whether to try to build a Pod object from the object type/name (false by default).
+ *                                      }
+ *
+ * @param bool           $force_message Whether to force the message to show even if messages are hidden by a setting.
+ * @param string|null    $message       A custom message to use for the notice text.
  *
  * @return string The access notice for admin user based on object type and object name.
  */
-function pods_get_access_admin_notice( $args, $force_message = false, $message = null ) {
+function pods_get_access_admin_notice( array $args, bool $force_message = false, ?string $message = null ): string {
 	$args['build_pod'] = true;
 
 	$info = pods_info_from_args( $args );
 
-	$identifier_for_html = esc_html( json_encode( array(
+	$identifier_for_html = esc_html( json_encode( [
 		'object_type' => $info['object_type'],
 		'object_name' => $info['object_name'],
 		'item_id'     => $info['item_id'],
-	) ) );
+	] ) );
 
 	// Check if constant is hiding all notices.
 	if ( ! $force_message && defined( 'PODS_ACCESS_HIDE_NOTICES' ) && PODS_ACCESS_HIDE_NOTICES ) {
 		return '<!-- pods:access-notices/admin/hidden-by-constant ' . $identifier_for_html . ' -->';
 	}
 
-	return '<!-- pods:access-notices/admin/content-hidden ' . $identifier_for_html . ' -->';
+	// Check notice setting for the Pod itself.
+	if ( $info['pod'] instanceof Pod ) {
+		$show_access_admin_notices_for_pod = $info['pod']->get_arg( 'show_access_admin_notices', 'inherit' );
+
+		if ( 'inherit' !== $show_access_admin_notices_for_pod ) {
+			$show_access_admin_notices_for_pod = filter_var( $show_access_admin_notices_for_pod, FILTER_VALIDATE_BOOLEAN );
+
+			// Check if all notices have been dismissed for the pod.
+			if ( ! $force_message && ! $show_access_admin_notices_for_pod ) {
+				return '<!-- pods:access-notices/admin/hidden-by-pod ' . $identifier_for_html . ' -->';
+			}
+		}
+	}
+
+	// Show notice that this content may not be visible to others.
+	$show_access_admin_notices = pods_get_setting( 'show_access_admin_notices', true );
+	$show_access_admin_notices = filter_var( $show_access_admin_notices, FILTER_VALIDATE_BOOLEAN );
+
+	// Check if all notices have been dismissed.
+	if ( ! $force_message && ! $show_access_admin_notices ) {
+		return '<!-- pods:access-notices/admin/hidden-by-setting ' . $identifier_for_html . ' -->';
+	}
+
+	$summary = esc_html__( 'Pods Access Rights: Admin-only Notice', 'pods' );
+
+	if ( $message ) {
+		$content = wpautop( $message );
+	} else {
+		$content = sprintf(
+			'
+				<p>
+					%1$s
+					<br />
+					<span class="pods-ui-notice-action-links">
+						<a href="%2$s" target="_blank" rel="noopener noreferrer">%3$s</a>
+						| <a href="%4$s" target="_blank" rel="noopener noreferrer">%5$s</a>
+					</span>
+				</p>
+			',
+			esc_html__( 'The content type or the content below is not public and may not be available to everyone else.', 'pods' ),
+			esc_url( 'https://docs.pods.io/displaying-pods/access-rights-in-pods/' ),
+			esc_html__( 'How access rights work with Pods (Documentation)', 'pods' ),
+			esc_url( admin_url( 'admin.php?page=pods-settings#heading-security' ) ),
+			esc_html__( 'Edit other access right options', 'pods' )
+		);
+	}
+
+	return '<!-- pods:access-notices/admin/message ' . $identifier_for_html . ' -->'
+	       . pods_message(
+		       sprintf(
+			       '
+					<details open>
+						<summary><strong>%1$s</strong></summary>
+						%2$s
+					</details>
+				',
+			       wp_strip_all_tags( ! empty( $info['summary'] ) ? $info['summary'] : $summary ),
+			       ! empty( $info['content'] ) ? wpautop( $info['content'] ) : $content
+		       ),
+		       'notice',
+		       true
+	       );
 }
 
 /**
@@ -1150,38 +1237,48 @@ function pods_get_access_admin_notice( $args, $force_message = false, $message =
  *
  * @since 3.1.0
  *
- * @param array       $args {
- *      The arguments to use.
+ * @param array          $args          {
+ *                                      The arguments to use.
  *
- *      @type string|null     $object_type The object type.
- *      @type string|null     $object_name The object name.
- *      @type int|string|null $item_id     The item ID.
- *      @type Pods|null       $pods        The Pods object.
- *      @type Pod|null        $pod         The Pod object.
- *      @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
- *      @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
- * }
- * @param bool        $force_message Whether to force the message to show even if messages are hidden by a setting.
- * @param string|null $message       A custom message to use for the notice text.
+ * @type string|null     $object_type   The object type.
+ * @type string|null     $object_name   The object name.
+ * @type int|string|null $item_id       The item ID.
+ * @type Pods|null       $pods          The Pods object.
+ * @type Pod|null        $pod           The Pod object.
+ * @type bool            $build_pods    Whether to try to build a Pods object from the object type/name/ID (false by default).
+ * @type bool            $build_pod     Whether to try to build a Pod object from the object type/name (false by default).
+ *                                      }
+ *
+ * @param bool           $force_message Whether to force the message to show even if messages are hidden by a setting.
+ * @param string|null    $message       A custom message to use for the notice text.
  *
  * @return string The access notice for non-admin user based on object type and object name.
  */
-function pods_get_access_user_notice( $args, $force_message = false, $message = null ) {
+function pods_get_access_user_notice( array $args, bool $force_message = false, ?string $message = null ): string {
 	$args['build_pod'] = true;
 
 	$info = pods_info_from_args( $args );
 
-	$identifier_for_html = esc_html( json_encode( array(
+	$identifier_for_html = esc_html( json_encode( [
 		'object_type' => $info['object_type'],
 		'object_name' => $info['object_name'],
 		'item_id'     => $info['item_id'],
-	) ) );
+	] ) );
 
 	// Check for password-protected post.
 	if ( $info['item_id'] && pods_access_bypass_post_with_password( $info ) ) {
 		$message = get_the_password_form( $info['item_id'] );
 
-		return '<!-- pods:access-notices/user/protected/message ' . $identifier_for_html . ' -->' . $message;
+		return '<!-- pods:access-notices/user/protected/message ' . $identifier_for_html . ' -->'
+		       . pods_message(
+			       sprintf(
+				       '<p><strong>%1$s</strong></p> %2$s',
+				       esc_html__( 'Access Restricted', 'pods' ),
+				       $message
+			       ),
+			       'error',
+			       true
+		       );
 	}
 
 	// Check if constant is hiding all notices.
@@ -1189,7 +1286,91 @@ function pods_get_access_user_notice( $args, $force_message = false, $message = 
 		return '<!-- pods:access-notices/user/hidden-by-constant ' . $identifier_for_html . ' -->';
 	}
 
-	return '<!-- pods:access-notices/user/content-hidden ' . $identifier_for_html . ' -->';
+	// Check notice setting for the Pod itself.
+	if ( $info['pod'] instanceof Pod ) {
+		$show_access_restricted_messages_for_pod = $info['pod']->get_arg( 'show_access_restricted_messages', 'inherit' );
+
+		if ( 'inherit' !== $show_access_restricted_messages_for_pod ) {
+			$show_access_restricted_messages_for_pod = filter_var( $show_access_restricted_messages_for_pod, FILTER_VALIDATE_BOOLEAN );
+
+			// Check if all notices have been dismissed for the pod.
+			if ( ! $force_message && ! $show_access_restricted_messages_for_pod ) {
+				return '<!-- pods:access-notices/user/hidden-by-pod ' . $identifier_for_html . ' -->';
+			}
+		}
+	}
+
+	// Show notice that this content may not be visible to others.
+	$show_access_restricted_messages = pods_get_setting( 'show_access_restricted_messages', false );
+	$show_access_restricted_messages = filter_var( $show_access_restricted_messages, FILTER_VALIDATE_BOOLEAN );
+
+	// Check if all notices have been dismissed.
+	if ( ! $force_message && ! $show_access_restricted_messages ) {
+		return '<!-- pods:access-notices/user/hidden-by-setting ' . $identifier_for_html . ' -->';
+	}
+
+	$message = $message ?? esc_html__( 'You do not have access to this embedded content.', 'pods' );
+
+	return '<!-- pods:access-notices/user/message ' . $identifier_for_html . ' -->'
+	       . pods_message(
+		       sprintf(
+			       '<p><strong>%1$s:</strong> %2$s</p>',
+			       esc_html__( 'Access Restricted', 'pods' ),
+			       $message
+		       ),
+		       'error',
+		       true
+	       );
+}
+
+/**
+ * Determine whether SQL clauses can be used with dynamic features.
+ *
+ * @since 3.1.0
+ *
+ * @param null|string $clause_type The clause type to check if allowed, if null used then it checks if any clauses are allowed.
+ *
+ * @return bool Whether SQL clauses can be used with dynamic features.
+ */
+function pods_can_use_dynamic_feature_sql_clauses( ?string $clause_type = null ): bool {
+	// Set default to most simple clause type check (simple).
+	$clause_type = $clause_type ?: 'simple';
+
+	if ( defined( 'PODS_DISABLE_SHORTCODE_SQL' ) ) {
+		// Negate the check since this is a "disable" constant.
+		return ! PODS_DISABLE_SHORTCODE_SQL;
+	}
+
+	if ( defined( 'PODS_DYNAMIC_FEATURES_ALLOW_SQL_CLAUSES' ) ) {
+		$allow_sql_clauses = PODS_DYNAMIC_FEATURES_ALLOW_SQL_CLAUSES;
+	} else {
+		$cached_allow_sql_clauses = pods_transient_get( 'pods_dynamic_features_allow_sql_clauses' );
+
+		if ( is_string( $cached_allow_sql_clauses ) ) {
+			$allow_sql_clauses = $cached_allow_sql_clauses;
+		} else {
+			$first_pods_version = get_option( 'pods_framework_version_first' );
+			$first_pods_version = '' === $first_pods_version ? PODS_VERSION : $first_pods_version;
+
+			$allow_sql_clauses = pods_get_setting( 'dynamic_features_allow_sql_clauses', version_compare( $first_pods_version, '3.1.0-a-1', '<' ) ? 'simple' : '0' );
+
+			pods_transient_set( 'pods_dynamic_features_allow_sql_clauses', (string) $allow_sql_clauses );
+		}
+	}
+
+	if (
+		false === $allow_sql_clauses
+		|| '0' === (string) $allow_sql_clauses
+	) {
+		return false;
+	}
+
+	// The "all" option is inclusive of "simple".
+	if ( 'simple' === $clause_type && 'all' === $allow_sql_clauses ) {
+		return true;
+	}
+
+	return $clause_type === $allow_sql_clauses;
 }
 
 /**
@@ -1208,7 +1389,7 @@ function pods_get_access_user_notice( $args, $force_message = false, $message = 
  *
  * @return bool Whether the callback can be used.
  */
-function pods_access_callback_allowed( $callback, $params = array() ) {
+function pods_access_callback_allowed( $callback, array $params = [] ): bool {
 	// Class-based callbacks are disabled by default; only plain function-name string callbacks are permitted. Set the PODS_ALLOW_CLASS_CALLBACKS constant to true (or use the "pods_access_allow_class_callbacks" filter) to permit closures, invokable objects, array callables, and "Class::method" strings.
 	$allow_class_callbacks = defined( 'PODS_ALLOW_CLASS_CALLBACKS' ) && PODS_ALLOW_CLASS_CALLBACKS;
 
@@ -1258,7 +1439,7 @@ function pods_access_callback_allowed( $callback, $params = array() ) {
 	 * addition) to be usable. Comparison is case- and namespace-insensitive,
 	 * so entries are lowercase.
 	 */
-	$allowed = array(
+	$allowed = [
 		// Escaping / output.
 		'esc_attr',
 		'esc_html',
@@ -1327,12 +1508,12 @@ function pods_access_callback_allowed( $callback, $params = array() ) {
 
 		// Formatting (Pods)
 		'pods_serial_comma',
-	);
+	];
 
 	if ( defined( 'PODS_DISPLAY_CALLBACKS' ) ) {
 		$display_callbacks = PODS_DISPLAY_CALLBACKS;
 	} else {
-		$display_callbacks = 'restricted';
+		$display_callbacks = pods_get_setting( 'display_callbacks', 'restricted' );
 	}
 
 	if ( '0' === $display_callbacks ) {
@@ -1344,7 +1525,7 @@ function pods_access_callback_allowed( $callback, $params = array() ) {
 		if ( defined( 'PODS_DISPLAY_CALLBACKS_ALLOWED' ) ) {
 			$display_callbacks_allowed = PODS_DISPLAY_CALLBACKS_ALLOWED;
 		} else {
-			$display_callbacks_allowed = '';
+			$display_callbacks_allowed = pods_get_setting( 'display_callbacks_allowed', '' );
 		}
 
 		if ( ! is_array( $display_callbacks_allowed ) ) {
@@ -1369,7 +1550,7 @@ function pods_access_callback_allowed( $callback, $params = array() ) {
 		$display_callbacks_allowed = array_values(
 			array_filter(
 				$display_callbacks_allowed,
-				function ( $name ) use ( $custom_prefix ) {
+				static function ( $name ) use ( $custom_prefix ) {
 					$normalized = ltrim( strtolower( (string) $name ), '\\' );
 
 					return 0 === strpos( $normalized, $custom_prefix );
@@ -1394,7 +1575,7 @@ function pods_access_callback_allowed( $callback, $params = array() ) {
 
 	// Clean up helper callback (if string).
 	if ( is_string( $callback ) ) {
-		$callback = wp_strip_all_tags( str_replace( array( '`', chr( 96 ) ), "'", $callback ) );
+		$callback = wp_strip_all_tags( str_replace( [ '`', chr( 96 ) ], "'", $callback ) );
 	}
 
 	/*
@@ -1443,11 +1624,11 @@ function pods_access_callback_allowed( $callback, $params = array() ) {
  *
  * @return string[] Unique callback names.
  */
-function pods_get_disallowed_display_callbacks() {
+function pods_get_disallowed_display_callbacks(): array {
 	$existing = pods_transient_get( 'pods_disallowed_display_callbacks' );
 
 	if ( empty( $existing ) ) {
-		return array();
+		return [];
 	}
 
 	$existing = array_filter( array_map( 'trim', explode( ',', (string) $existing ) ) );
@@ -1465,8 +1646,8 @@ function pods_get_disallowed_display_callbacks() {
  *
  * @param string $callback The cleaned callback name that was rejected.
  */
-function pods_access_record_disallowed_display_callback( $callback ) {
-	if ( 0 === (int) pods_get_setting( 'show_display_callback_notices', '1' ) ) {
+function pods_access_record_disallowed_display_callback( string $callback ): void {
+	if ( ! pods_is_truthy( pods_get_setting( 'show_display_callback_notices', '1' ) ) ) {
 		return;
 	}
 
@@ -1496,7 +1677,7 @@ function pods_access_record_disallowed_display_callback( $callback ) {
  *
  * @since 3.3.9.2
  */
-function pods_access_clear_disallowed_display_callbacks() {
+function pods_access_clear_disallowed_display_callbacks(): void {
 	pods_transient_clear( 'pods_disallowed_display_callbacks' );
 }
 
@@ -1511,13 +1692,13 @@ function pods_access_clear_disallowed_display_callbacks() {
  *
  * @return array The pod access tab options for a specific pod.
  */
-function pods_access_pod_options( $pod_type, $pod_name, $pod = null ) {
+function pods_access_pod_options( string $pod_type, string $pod_name, ?Pod $pod = null ): array {
 	$first_pods_version = get_option( 'pods_framework_version_first' );
 	$first_pods_version = '' === $first_pods_version ? PODS_VERSION : $first_pods_version;
 
-	$options = array();
+	$options = [];
 
-	$options['security_access_rights_info'] = array(
+	$options['security_access_rights_info'] = [
 		'label'        => __( 'How access rights work in Pods', 'pods' ),
 		'type'         => 'html',
 		'html_content' => sprintf(
@@ -1528,51 +1709,51 @@ function pods_access_pod_options( $pod_type, $pod_name, $pod = null ) {
 			__( 'Pods handles access rights similar to how WordPress itself works.', 'pods' ),
 			__( 'Read more about how access rights work in Pods on our Documentation site', 'pods' )
 		),
-	);
+	];
 
 	if ( 'pod' === $pod_type ) {
-		$options['public'] = array(
+		$options['public'] = [
 			'label'             => __( 'Public', 'pods' ),
 			'help'              => __( 'You can still embed Pods Content and Forms through PHP and make use of other features directly through code.', 'pods' ),
 			'description'       => __( 'When a content type is public, it can be viewed by anyone when it is embedded through Dynamic Features. Otherwise, a user will need to have the corresponding "read" capability for the content type.', 'pods' ),
 			'type'              => 'boolean',
 			'default'           => version_compare( $first_pods_version, '3.1.0-a-1', '<' ) ? true : false,
 			'boolean_yes_label' => '',
-		);
+		];
 	}
 
 	if ( pods_can_use_dynamic_features() ) {
-		$options['dynamic_features_allow'] = array(
+		$options['dynamic_features_allow'] = [
 			'label'              => __( 'Dynamic Features', 'pods' ),
-			'help'               => array(
+			'help'               => [
 				__( 'Enabling Dynamic Features will also enable the additional access rights checks for user access. This ensures that people viewing embedded content and forms have the required capabilities. Even when Dynamic Features are disabled, you can still embed Pods Content and Forms through PHP and make use of other features directly through code.', 'pods' ),
 				'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
-			),
+			],
 			'description'        => __( 'Dynamic features include Pods Shortcodes, Blocks, and Widgets which let you embed content and forms on your site.', 'pods' ),
 			'type'               => 'pick',
 			'default'            => 'inherit',
 			'pick_format_type'   => 'single',
 			'pick_format_single' => 'radio',
-			'data'               => array(
+			'data'               => [
 				'inherit' => __( 'WP Default - If the content type is marked "Public" with WordPress then Dynamic Features will be enabled.', 'pods' ),
 				'1'       => __( 'Enable Dynamic Features including Pods Shortcodes, Blocks, and Widgets for this content type', 'pods' ),
 				'0'       => __( 'Disable All Dynamic Features in Pods for this content type', 'pods' ),
-			),
+			],
 			'dependency'         => true,
-		);
+		];
 
 		$is_public_content_type = pods_is_type_public(
-			array(
+			[
 				'pod' => $pod,
-			)
+			]
 		);
 
-		$options['restrict_dynamic_features'] = array(
+		$options['restrict_dynamic_features'] = [
 			'label'              => __( 'Restrict Dynamic Features', 'pods' ),
-			'help'               => array(
+			'help'               => [
 				__( 'This will check access rights for whether someone should have access to specific content before a they can view, modify, or interact with that content.', 'pods' ),
 				'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
-			),
+			],
 			'description'        => sprintf(
 				'<strong>%1$s</strong> %2$s',
 				esc_html__( 'Warning:', 'pods' ),
@@ -1582,111 +1763,111 @@ function pods_access_pod_options( $pod_type, $pod_name, $pod = null ) {
 			'default'            => '1',
 			'pick_format_type'   => 'single',
 			'pick_format_single' => 'radio',
-			'data'               => array(
+			'data'               => [
 				'0' => __( 'Unrestricted - Do not check for access rights for embedded content (only use this if you trust ALL users who have access to create content)', 'pods' ),
 				'1' => __( 'Restricted - Check access rights for embedded content', 'pods' ),
-			),
-			'excludes-on'        => array( 'dynamic_features_allow' => '0' ),
-		);
+			],
+			'excludes-on'        => [ 'dynamic_features_allow' => '0' ],
+		];
 
-		$default_restricted_dynamic_features = array(
+		$default_restricted_dynamic_features = [
 			'form',
-		);
+		];
 
 		if ( ! $is_public_content_type ) {
 			$default_restricted_dynamic_features[] = 'display';
 		}
 
-		$options['restricted_dynamic_features'] = array(
+		$options['restricted_dynamic_features'] = [
 			'label'             => __( 'Dynamic Features to Restrict', 'pods' ),
-			'help'              => array(
+			'help'              => [
 				__( 'This will check access rights for the dynamic feature for whether someone should have access to specific content before a they can view, modify, or interact with that content.', 'pods' ),
 				'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
-			),
+			],
 			'type'              => 'pick',
 			'default'           => $default_restricted_dynamic_features,
 			'pick_format_type'  => 'multi',
 			'pick_format_multi' => 'checkbox',
-			'data'              => array(
+			'data'              => [
 				'display' => __( 'Restricted Display - Shortcodes and Blocks that allow querying content from this Pod and displaying any field will check access rights.', 'pods' ),
 				'form'    => __( 'Restricted Forms - The Form Shortcode and Block submitting new content or editing existing content will check access rights.', 'pods' ),
-			),
-			'depends-on'        => array( 'restrict_dynamic_features' => '1' ),
-			'excludes-on'       => array( 'dynamic_features_allow' => '0' ),
-		);
+			],
+			'depends-on'        => [ 'restrict_dynamic_features' => '1' ],
+			'excludes-on'       => [ 'dynamic_features_allow' => '0' ],
+		];
 
-		$default_restricted_dynamic_features_forms = array(
+		$default_restricted_dynamic_features_forms = [
 			'edit',
-		);
+		];
 
 		if ( ! $is_public_content_type ) {
 			$default_restricted_dynamic_features_forms[] = 'add';
 		}
 
-		$options['restricted_dynamic_features_forms'] = array(
+		$options['restricted_dynamic_features_forms'] = [
 			'label'             => __( 'Dynamic Features to Restrict for Forms', 'pods' ),
-			'help'              => array(
+			'help'              => [
 				__( 'This will check access rights for whether someone should have access to specific content before a they can add or edit content.', 'pods' ),
 				'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
-			),
+			],
 			'type'              => 'pick',
 			'default'           => $default_restricted_dynamic_features_forms,
 			'pick_format_type'  => 'multi',
 			'pick_format_multi' => 'checkbox',
-			'data'              => array(
+			'data'              => [
 				'add'  => __( 'Restricted Add New Forms - Embedding the Form Shortcode and Block to allow for adding new content will check access rights.', 'pods' ),
 				'edit' => __( 'Restricted Edit Forms - Embedding the Form Shortcode and Block to allow for editing existing content will check access rights.', 'pods' ),
-			),
-			'depends-on-multi'  => array( 'restricted_dynamic_features' => 'form' ),
-			'excludes-on'       => array( 'dynamic_features_allow' => '0' ),
-		);
+			],
+			'depends-on-multi'  => [ 'restricted_dynamic_features' => 'form' ],
+			'excludes-on'       => [ 'dynamic_features_allow' => '0' ],
+		];
 
-		$options['show_access_restricted_messages'] = array(
+		$options['show_access_restricted_messages'] = [
 			'label'              => __( 'Access-related Restricted Messages', 'pods' ),
-			'help'               => array(
+			'help'               => [
 				__( 'Access-related Restricted Messages will show to anyone who does not have access to add/edit/read a specific item from a content type.', 'pods' ),
 				'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
-			),
+			],
 			'type'               => 'pick',
 			'default'            => 'inherit',
 			'pick_format_type'   => 'single',
 			'pick_format_single' => 'radio',
-			'data'               => array(
+			'data'               => [
 				'1'       => __( 'Enable access-related restricted messages for forms/content displayed (instead of the form/content output)', 'pods' ),
 				'0'       => __( 'Disable access-related restricted messages for forms/content displayed (the form/content output will be blank)', 'pods' ),
 				'inherit' => __( 'Default - Use the global Pods setting for this', 'pods' ),
-			),
-			'depends-on'         => array( 'restrict_dynamic_features' => '1' ),
-			'excludes-on'        => array( 'dynamic_features_allow' => '0' ),
-		);
+			],
+			'depends-on'         => [ 'restrict_dynamic_features' => '1' ],
+			'excludes-on'        => [ 'dynamic_features_allow' => '0' ],
+		];
 
-		$options['show_access_admin_notices'] = array(
+		$options['show_access_admin_notices'] = [
 			'label'              => __( 'Access-related Admin Notices', 'pods' ),
-			'help'               => array(
+			'help'               => [
 				__( 'Access-related Admin Notices will only show to admins and will appear above content/forms that may not be entirely public.', 'pods' ),
 				'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
-			),
+			],
 			'type'               => 'pick',
 			'default'            => 'inherit',
 			'pick_format_type'   => 'single',
 			'pick_format_single' => 'radio',
-			'data'               => array(
+			'data'               => [
 				'1'       => __( 'Enable access-related admin notices above forms/content displayed', 'pods' ),
 				'0'       => __( 'Disable access-related admin notices above forms/content displayed', 'pods' ),
 				'inherit' => __( 'Default - Use the global Pods setting for this', 'pods' ),
-			),
-			'depends-on'         => array( 'restrict_dynamic_features' => '1' ),
-			'excludes-on'        => array( 'dynamic_features_allow' => '0' ),
-		);
+			],
+			'depends-on'         => [ 'restrict_dynamic_features' => '1' ],
+			'excludes-on'        => [ 'dynamic_features_allow' => '0' ],
+		];
 	}
 
-	$options['security_access_rights_preview'] = array(
+	$options['security_access_rights_preview'] = [
 		'label'        => __( 'Capabilities preview', 'pods' ),
 		'type'         => 'html',
 		'html_content' => '
 			<p>' . esc_html__( 'Below is a list of capabilities that a user will normally need for this content.', 'pods' ) . '</p>
 		' . pods_access_get_capabilities_preview( $pod_type, $pod_name ),
-	);
+	];
 
 	return $options;
 }
@@ -1698,12 +1879,12 @@ function pods_access_pod_options( $pod_type, $pod_name, $pod = null ) {
  *
  * @return array The list of dynamic features allow options.
  */
-function pods_access_get_dynamic_features_allow_options() {
-	return array(
+function pods_access_get_dynamic_features_allow_options(): array {
+	return [
 		'inherit' => __( 'WP Default (if content type is Public)', 'pods' ),
 		'1'       => __( 'Enabled', 'pods' ),
 		'0'       => '🔒 ' . __( 'Disabled', 'pods' ),
-	);
+	];
 }
 
 /**
@@ -1713,11 +1894,11 @@ function pods_access_get_dynamic_features_allow_options() {
  *
  * @return array The list of restricted dynamic features options.
  */
-function pods_access_get_restricted_dynamic_features_options() {
-	return array(
+function pods_access_get_restricted_dynamic_features_options(): array {
+	return [
 		'display' => '🔒 ' . __( 'Display', 'pods' ),
 		'form'    => '🔒 ' . __( 'Form', 'pods' ),
-	);
+	];
 }
 
 /**
@@ -1730,26 +1911,26 @@ function pods_access_get_restricted_dynamic_features_options() {
  *
  * @return string The access rights capabilities preview HTML.
  */
-function pods_access_get_capabilities_preview( $pod_type, $pod_name ) {
+function pods_access_get_capabilities_preview( string $pod_type, string $pod_name ): string {
 	$capabilities = pods_access_map_capabilities(
-		array(
+		[
 			'object_type' => $pod_type,
 			'object_name' => $pod_name,
-		),
+		],
 		null,
 		true
 	);
 
 	if ( null === $capabilities ) {
-		$capabilities = array(
+		$capabilities = [
 			'read'   => null,
 			'add'    => null,
 			'edit'   => null,
 			'delete' => null,
-		);
+		];
 	}
 
-	$capabilities_preview = array(
+	$capabilities_preview = [
 		'read'             => esc_html__( 'Read capability', 'pods' ),
 		'add'              => esc_html__( 'Add New capability', 'pods' ),
 		'edit'             => esc_html__( 'Edit capability', 'pods' ),
@@ -1759,11 +1940,11 @@ function pods_access_get_capabilities_preview( $pod_type, $pod_name ) {
 		'delete_others'    => esc_html__( 'Delete Others capability', 'pods' ),
 		'delete_published' => esc_html__( 'Delete Published capability', 'pods' ),
 		'delete_private'   => esc_html__( 'Delete Private capability', 'pods' ),
-	);
+	];
 
-	$capabilities_preview_list = array(
+	$capabilities_preview_list = [
 		'<strong>' . $capabilities_preview['read'] . ':</strong> ' . ( $capabilities['read'] ?: __( 'Not restricted', 'pods' ) ),
-	);
+	];
 
 	if ( 'settings' !== $pod_type ) {
 		$capabilities_preview_list[] = '<strong>' . $capabilities_preview['add'] . ':</strong> ' . ( $capabilities['add'] ?: __( 'Not restricted', 'pods' ) );
@@ -1809,218 +1990,221 @@ function pods_access_get_capabilities_preview( $pod_type, $pod_name ) {
  *
  * @return array The pod settings config for access-related settings.
  */
-function pods_access_settings_config() {
+function pods_access_settings_config(): array {
+	// Only use translation functions after `init` to prevent a WP core notice.
+	$did_init = doing_action( 'init' ) || did_action( 'init' );
+
 	$first_pods_version = get_option( 'pods_framework_version_first' );
 	$first_pods_version = '' === $first_pods_version ? PODS_VERSION : $first_pods_version;
 
-	$fields = array();
+	$fields = [];
 
-	$fields['dynamic_features_allow'] = array(
-		'name'               => 'dynamic_features_allow',
-		'label'              => __( 'Dynamic Features', 'pods' ),
-		'help'               => array(
-			__( 'Enabling Dynamic Features will also enable the additional access rights checks for user access. This ensures that people viewing embedded content and forms have the required capabilties. Even when Dynamic Features are disabled, you can still embed Pods Content and Forms through PHP and make use of other features directly through code.', 'pods' ),
+	$fields['dynamic_features_allow'] = [
+		'name'                        => 'dynamic_features_allow',
+		'label'                       => $did_init ? __( 'Dynamic Features', 'pods' ) : '',
+		'help'                        => [
+			$did_init ? __( 'Enabling Dynamic Features will also enable the additional access rights checks for user access. This ensures that people viewing embedded content and forms have the required capabilities. Even when Dynamic Features are disabled, you can still embed Pods Content and Forms through PHP and make use of other features directly through code.', 'pods' ) : '',
 			'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
-		),
-		'description'        => __( 'Dynamic features include Pods Shortcodes, Blocks, and Widgets which let you embed content and forms on your site.', 'pods' ),
-		'type'               => 'pick',
-		'default'            => '1',
-		'pick_format_type'   => 'single',
-		'pick_format_single' => 'radio',
-		'data'               => array(
-			'1' => __( 'Enable Dynamic Features including Pods Shortcodes, Blocks, and Widgets', 'pods' ),
-			'0' => __( 'Disable All Dynamic Features in Pods', 'pods' ),
-		),
-		'site_health_data' => array(
-			'1' => __( 'Enable', 'pods' ),
-			'0' => __( 'Disable', 'pods' ),
-		),
-		'site_health_include_in_info' => true,
-	);
-
-	$fields['security_access_rights_info'] = array(
-		'name'               => 'security_access_rights_info',
-		'label'              => __( 'How access rights work in Pods', 'pods' ),
-		'type'               => 'html',
-		'html_content'       => sprintf(
-			'
-				<p>%1$s</p>
-				<p><a href="https://docs.pods.io/displaying-pods/access-rights-in-pods/" target="_blank" rel="noopener noreferrer">%2$s</a> <span class="dashicon dashicons dashicons-external"></span></p>
-			',
-			__( 'Pods handles access rights similar to how WordPress itself works.', 'pods' ),
-			__( 'Read more about how access rights work in Pods on our Documentation site', 'pods' )
-		),
-		'depends-on'         => array( 'dynamic_features_allow' => '1' ),
-	);
-
-	$fields['dynamic_features_enabled'] = array(
-		'name'               => 'dynamic_features_enabled',
-		'label'              => __( 'Dynamic Features to Enable', 'pods' ),
-		'help'               => array(
-			__( 'You can choose one or more dynamic features to enable. By default, only Display and Form are enabled.', 'pods' ),
-			'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
-		),
-		'type'                        => 'pick',
-		'default'                     => array(
-			'display',
-			'form',
-		),
-		'pick_format_type'   => 'multi',
-		'pick_format_multi'  => 'checkbox',
-		'data'               => array(
-			'display' => __( 'Display - Shortcodes and Blocks that allow querying content from *any* Pod and displaying any field (WordPress access rights are still checked).', 'pods' ),
-			'form'    => __( 'Form - The Form Shortcode and Block that allows submitting new content or editing existing content from *any* Pod (WordPress access rights are still checked).', 'pods' ),
-			'view'    => __( 'View - The View Shortcode and Block that allows embedding *any* theme file on a page.', 'pods' ),
-		),
-		'site_health_data' => array(
-			'display' => __( 'Display', 'pods' ),
-			'form'    => __( 'Form', 'pods' ),
-			'view'    => __( 'View', 'pods' ),
-		),
-		'depends-on'                  => array( 'dynamic_features_allow' => '1' ),
-		'site_health_include_in_info' => true,
-	);
-
-	$fields['show_access_restricted_messages'] = array(
-		'name'               => 'show_access_restricted_messages',
-		'label'              => __( 'Access-related Restricted Messages', 'pods' ),
-		'help'               => array(
-			__( 'Access-related Restricted Messages will show to anyone who does not have access to add/edit/read a specific item from a content type.', 'pods' ),
-			'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
-		),
-		'type'               => 'pick',
-		'default'            => '0',
-		'pick_format_type'   => 'single',
-		'pick_format_single' => 'radio',
-		'data'               => array(
-			'1' => __( 'Enable access-related restricted messages for forms/content displayed (instead of the form/content output)', 'pods' ),
-			'0' => __( 'Disable access-related restricted messages for forms/content displayed (the form/content output will be blank)', 'pods' ),
-		),
-		'site_health_data' => array(
-			'1' => __( 'Enable', 'pods' ),
-			'0' => __( 'Disable', 'pods' ),
-		),
-		'site_health_include_in_info' => true,
-		'depends-on'         => array( 'dynamic_features_allow' => '1' ),
-	);
-
-	$fields['show_access_admin_notices'] = array(
-		'name'               => 'show_access_admin_notices',
-		'label'              => __( 'Access-related Admin Notices', 'pods' ),
-		'help'               => array(
-			__( 'Access-related Admin Notices will only show to admins and will appear above content/forms that may not be entirely public.', 'pods' ),
-			'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
-		),
-		'type'               => 'pick',
-		'default'            => '1',
-		'pick_format_type'   => 'single',
-		'pick_format_single' => 'radio',
-		'data'               => array(
-			'1' => __( 'Enable access-related admin notices above forms/content displayed', 'pods' ),
-			'0' => __( 'Disable access-related admin notices above forms/content displayed', 'pods' ),
-		),
-		'site_health_data' => array(
-			'1' => __( 'Enable', 'pods' ),
-			'0' => __( 'Disable', 'pods' ),
-		),
-		'site_health_include_in_info' => true,
-		'depends-on'         => array( 'dynamic_features_allow' => '1' ),
-	);
-
-	$fields['dynamic_features_allow_sql_clauses'] = array(
-		'name'               => 'dynamic_features_allow_sql_clauses',
-		'label'              => __( 'Allow SQL clauses to be used in Dynamic Features', 'pods' ),
-		'description'        => __( 'SQL clauses in general should only be enabled for sites with trusted users. Since WordPress allows anyone to enter any shortcode or block in the editor, any person with the Contributor role or higher could have access to use this.', 'pods' ),
-		'type'               => 'pick',
-		'default'            => version_compare( $first_pods_version, '3.1.0-a-1', '<' ) ? 'simple' : '0',
-		'pick_format_type'   => 'single',
-		'pick_format_single' => 'radio',
-		'data'               => array(
-			'all'    => __( 'Unrestricted - Enable ALL SQL clause usage through dynamic features (only use this if you trust ALL users who have access to create content)', 'pods' ),
-			'simple' => __( 'Restricted - Enable Simple SQL clause usage (only SELECT, WHERE, and ORDER BY) through dynamic features (only use this if you trust ALL users who have access to create content)', 'pods' ),
-			'0'      => __( 'Disable SQL clause usage through dynamic features', 'pods' ),
-		),
-		'site_health_data' => array(
-			'all'    => __( 'Unrestricted', 'pods' ),
-			'simple' => __( 'Restricted', 'pods' ),
-			'0'      => __( 'Disable', 'pods' ),
-		),
-		'depends-on'                  => array(
-			'dynamic_features_allow' => '1',
-		),
-		'depends-on-multi'            => array(
-			'dynamic_features_enabled' => 'display',
-		),
-		'site_health_include_in_info' => true,
-	);
-
-	$fields['display_callbacks'] = array(
-		'name'               => 'display_callbacks',
-		'label'              => __( 'Display callbacks', 'pods' ),
-		'description'        => __( 'Callbacks can be used when using Pods Templating syntax like {@my_field,my_callback} in your magic tags.', 'pods' ),
-		'type'               => 'pick',
-		'default'            => 'restricted',
-		'pick_format_type'   => 'single',
-		'pick_format_single' => 'radio',
-		'data'               => array(
-			'restricted' => __( 'Restricted - Certain system PHP functions are disallowed from being used for security reasons.', 'pods' ),
-			'customized' => __( 'Customized - Only allow a list of specific PHP function callbacks.', 'pods' ),
-			'0'          => __( 'Disable display callbacks', 'pods' ),
-		),
-		'site_health_data' => array(
-			'restricted' => __( 'Restricted', 'pods' ),
-			'customized' => __( 'Customized', 'pods' ),
-			'0'          => __( 'Disable', 'pods' ),
-		),
-		'depends-on'                  => array(
-			'dynamic_features_allow' => '1',
-		),
-		'depends-on-multi'     => array(
-			'dynamic_features_enabled' => 'display',
-		),
-		'site_health_include_in_info' => true,
-	);
-
-	$fields['display_callbacks_allowed'] = array(
-		'name'               => 'display_callbacks_allowed',
-		'label'              => __( 'Display callbacks allowed', 'pods' ),
-		'description'        => __( 'Please provide a comma-separated list of additional PHP function names to allow in callbacks, on top of the built-in safe list. Each additional function name must start with "custom_pods_callback_" and any other names are ignored for security purposes. You may choose to add custom PHP filter for "pods_access_callbacks_custom_prefix" to change this prefix.', 'pods' ),
-		'type'               => 'text',
-		'default'            => '',
-		'depends-on'         => array(
-			'dynamic_features_allow'   => '1',
-			'display_callbacks'        => 'customized',
-		),
-		'depends-on-multi'            => array(
-			'dynamic_features_enabled' => 'display',
-		),
-		'site_health_include_in_info' => true,
-	);
-
-	$fields['show_display_callback_notices'] = array(
-		'name'                        => 'show_display_callback_notices',
-		'label'                       => __( 'Display callback notices', 'pods' ),
-		'description'                 => __( 'When enabled, Pods will record disallowed display callbacks as they are detected and show an admin notice on the Pods Settings page listing those callbacks.', 'pods' ),
+		],
+		'description'                 => $did_init ? __( 'Dynamic features include Pods Shortcodes, Blocks, and Widgets which let you embed content and forms on your site.', 'pods' ) : '',
 		'type'                        => 'pick',
 		'default'                     => '1',
 		'pick_format_type'            => 'single',
 		'pick_format_single'          => 'radio',
-		'data'                        => array(
-			'1' => __( 'Enable admin notices when disallowed display callbacks are detected', 'pods' ),
-			'0' => __( 'Disable admin notices when disallowed display callbacks are detected', 'pods' ),
-		),
-		'site_health_data'            => array(
-			'1' => __( 'Enable', 'pods' ),
-			'0' => __( 'Disable', 'pods' ),
-		),
-		'depends-on'                  => array(
-			'dynamic_features_allow' => '1',
-		),
-		'depends-on-multi'            => array(
-			'dynamic_features_enabled' => 'display',
-		),
+		'data'                        => [
+			'1' => $did_init ? __( 'Enable Dynamic Features including Pods Shortcodes, Blocks, and Widgets', 'pods' ) : '',
+			'0' => $did_init ? __( 'Disable All Dynamic Features in Pods', 'pods' ) : '',
+		],
+		'site_health_data'            => [
+			'1' => $did_init ? __( 'Enable', 'pods' ) : '',
+			'0' => $did_init ? __( 'Disable', 'pods' ) : '',
+		],
 		'site_health_include_in_info' => true,
-	);
+	];
+
+	$fields['security_access_rights_info'] = [
+		'name'         => 'security_access_rights_info',
+		'label'        => $did_init ? __( 'How access rights work in Pods', 'pods' ) : '',
+		'type'         => 'html',
+		'html_content' => sprintf(
+			'
+				<p>%1$s</p>
+				<p><a href="https://docs.pods.io/displaying-pods/access-rights-in-pods/" target="_blank" rel="noopener noreferrer">%2$s</a> <span class="dashicon dashicons dashicons-external"></span></p>
+			',
+			$did_init ? __( 'Pods handles access rights similar to how WordPress itself works.', 'pods' ) : '',
+			$did_init ? __( 'Read more about how access rights work in Pods on our Documentation site', 'pods' ) : ''
+		),
+		'depends-on'   => [ 'dynamic_features_allow' => '1' ],
+	];
+
+	$fields['dynamic_features_enabled'] = [
+		'name'                        => 'dynamic_features_enabled',
+		'label'                       => $did_init ? __( 'Dynamic Features to Enable', 'pods' ) : '',
+		'help'                        => [
+			$did_init ? __( 'You can choose one or more dynamic features to enable. By default, only Display and Form are enabled.', 'pods' ) : '',
+			'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
+		],
+		'type'                        => 'pick',
+		'default'                     => [
+			'display',
+			'form',
+		],
+		'pick_format_type'            => 'multi',
+		'pick_format_multi'           => 'checkbox',
+		'data'                        => [
+			'display' => $did_init ? __( 'Display - Shortcodes and Blocks that allow querying content from *any* Pod and displaying any field (WordPress access rights are still checked).', 'pods' ) : '',
+			'form'    => $did_init ? __( 'Form - The Form Shortcode and Block that allows submitting new content or editing existing content from *any* Pod (WordPress access rights are still checked).', 'pods' ) : '',
+			'view'    => $did_init ? __( 'View - The View Shortcode and Block that allows embedding *any* theme file on a page.', 'pods' ) : '',
+		],
+		'site_health_data'            => [
+			'display' => $did_init ? __( 'Display', 'pods' ) : '',
+			'form'    => $did_init ? __( 'Form', 'pods' ) : '',
+			'view'    => $did_init ? __( 'View', 'pods' ) : '',
+		],
+		'depends-on'                  => [ 'dynamic_features_allow' => '1' ],
+		'site_health_include_in_info' => true,
+	];
+
+	$fields['show_access_restricted_messages'] = [
+		'name'                        => 'show_access_restricted_messages',
+		'label'                       => $did_init ? __( 'Access-related Restricted Messages', 'pods' ) : '',
+		'help'                        => [
+			$did_init ? __( 'Access-related Restricted Messages will show to anyone who does not have access to add/edit/read a specific item from a content type.', 'pods' ) : '',
+			'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
+		],
+		'type'                        => 'pick',
+		'default'                     => '0',
+		'pick_format_type'            => 'single',
+		'pick_format_single'          => 'radio',
+		'data'                        => [
+			'1' => $did_init ? __( 'Enable access-related restricted messages for forms/content displayed (instead of the form/content output)', 'pods' ) : '',
+			'0' => $did_init ? __( 'Disable access-related restricted messages for forms/content displayed (the form/content output will be blank)', 'pods' ) : '',
+		],
+		'site_health_data'            => [
+			'1' => $did_init ? __( 'Enable', 'pods' ) : '',
+			'0' => $did_init ? __( 'Disable', 'pods' ) : '',
+		],
+		'site_health_include_in_info' => true,
+		'depends-on'                  => [ 'dynamic_features_allow' => '1' ],
+	];
+
+	$fields['show_access_admin_notices'] = [
+		'name'                        => 'show_access_admin_notices',
+		'label'                       => $did_init ? __( 'Access-related Admin Notices', 'pods' ) : '',
+		'help'                        => [
+			$did_init ? __( 'Access-related Admin Notices will only show to admins and will appear above content/forms that may not be entirely public.', 'pods' ) : '',
+			'https://docs.pods.io/displaying-pods/access-rights-in-pods/',
+		],
+		'type'                        => 'pick',
+		'default'                     => '1',
+		'pick_format_type'            => 'single',
+		'pick_format_single'          => 'radio',
+		'data'                        => [
+			'1' => $did_init ? __( 'Enable access-related admin notices above forms/content displayed', 'pods' ) : '',
+			'0' => $did_init ? __( 'Disable access-related admin notices above forms/content displayed', 'pods' ) : '',
+		],
+		'site_health_data'            => [
+			'1' => $did_init ? __( 'Enable', 'pods' ) : '',
+			'0' => $did_init ? __( 'Disable', 'pods' ) : '',
+		],
+		'site_health_include_in_info' => true,
+		'depends-on'                  => [ 'dynamic_features_allow' => '1' ],
+	];
+
+	$fields['dynamic_features_allow_sql_clauses'] = [
+		'name'                        => 'dynamic_features_allow_sql_clauses',
+		'label'                       => $did_init ? __( 'Allow SQL clauses to be used in Dynamic Features', 'pods' ) : '',
+		'description'                 => $did_init ? __( 'SQL clauses in general should only be enabled for sites with trusted users. Since WordPress allows anyone to enter any shortcode or block in the editor, any person with the Contributor role or higher could have access to use this.', 'pods' ) : '',
+		'type'                        => 'pick',
+		'default'                     => version_compare( $first_pods_version, '3.1.0-a-1', '<' ) ? 'simple' : '0',
+		'pick_format_type'            => 'single',
+		'pick_format_single'          => 'radio',
+		'data'                        => [
+			'all'    => $did_init ? __( 'Unrestricted - Enable ALL SQL clause usage through dynamic features (only use this if you trust ALL users who have access to create content)', 'pods' ) : '',
+			'simple' => $did_init ? __( 'Restricted - Enable Simple SQL clause usage (only SELECT, WHERE, and ORDER BY) through dynamic features (only use this if you trust ALL users who have access to create content)', 'pods' ) : '',
+			'0'      => $did_init ? __( 'Disable SQL clause usage through dynamic features', 'pods' ) : '',
+		],
+		'site_health_data'            => [
+			'all'    => $did_init ? __( 'Unrestricted', 'pods' ) : '',
+			'simple' => $did_init ? __( 'Restricted', 'pods' ) : '',
+			'0'      => $did_init ? __( 'Disable', 'pods' ) : '',
+		],
+		'depends-on'                  => [
+			'dynamic_features_allow' => '1',
+		],
+		'depends-on-multi'            => [
+			'dynamic_features_enabled' => 'display',
+		],
+		'site_health_include_in_info' => true,
+	];
+
+	$fields['display_callbacks'] = [
+		'name'                        => 'display_callbacks',
+		'label'                       => $did_init ? __( 'Display callbacks', 'pods' ) : '',
+		'description'                 => $did_init ? __( 'Callbacks can be used when using Pods Templating syntax like {@my_field,my_callback} in your magic tags. You can allow additional callbacks through PHP by filtering the array using the filter "pods_helper_allowed_callbacks".', 'pods' ) : '',
+		'type'                        => 'pick',
+		'default'                     => 'restricted',
+		'pick_format_type'            => 'single',
+		'pick_format_single'          => 'radio',
+		'data'                        => [
+			'restricted' => $did_init ? __( 'Restricted - Only a built-in list of safe display and escaping functions are allowed.', 'pods' ) : '',
+			'customized' => $did_init ? __( 'Customized - The restricted functions plus your own list of PHP function callbacks.', 'pods' ) : '',
+			'0'          => $did_init ? __( 'Disable display callbacks', 'pods' ) : '',
+		],
+		'site_health_data'            => [
+			'restricted' => $did_init ? __( 'Restricted', 'pods' ) : '',
+			'customized' => $did_init ? __( 'Customized', 'pods' ) : '',
+			'0'          => $did_init ? __( 'Disable', 'pods' ) : '',
+		],
+		'depends-on'                  => [
+			'dynamic_features_allow' => '1',
+		],
+		'depends-on-multi'            => [
+			'dynamic_features_enabled' => 'display',
+		],
+		'site_health_include_in_info' => true,
+	];
+
+	$fields['display_callbacks_allowed'] = [
+		'name'                        => 'display_callbacks_allowed',
+		'label'                       => $did_init ? __( 'Display callbacks allowed', 'pods' ) : '',
+		'description'                 => $did_init ? __( 'Please provide a comma-separated list of additional PHP function names to allow in callbacks, on top of the built-in safe list. Each additional function name must start with "custom_pods_callback_" and any other names are ignored for security purposes. You may choose to add custom PHP filter for "pods_access_callbacks_custom_prefix" to change this prefix.', 'pods' ) : '',
+		'type'                        => 'text',
+		'default'                     => '',
+		'depends-on'                  => [
+			'dynamic_features_allow' => '1',
+			'display_callbacks'      => 'customized',
+		],
+		'depends-on-multi'            => [
+			'dynamic_features_enabled' => 'display',
+		],
+		'site_health_include_in_info' => true,
+	];
+
+	$fields['show_display_callback_notices'] = [
+		'name'                        => 'show_display_callback_notices',
+		'label'                       => $did_init ? __( 'Display callback notices', 'pods' ) : '',
+		'description'                 => $did_init ? __( 'When enabled, Pods will record disallowed display callbacks as they are detected and show an admin notice on the Pods Settings page listing those callbacks.', 'pods' ) : '',
+		'type'                        => 'pick',
+		'default'                     => '1',
+		'pick_format_type'            => 'single',
+		'pick_format_single'          => 'radio',
+		'data'                        => [
+			'1' => $did_init ? __( 'Enable admin notices when disallowed display callbacks are detected', 'pods' ) : '',
+			'0' => $did_init ? __( 'Disable admin notices when disallowed display callbacks are detected', 'pods' ) : '',
+		],
+		'site_health_data'            => [
+			'1' => $did_init ? __( 'Enable', 'pods' ) : '',
+			'0' => $did_init ? __( 'Disable', 'pods' ) : '',
+		],
+		'depends-on'                  => [
+			'dynamic_features_allow' => '1',
+		],
+		'depends-on-multi'            => [
+			'dynamic_features_enabled' => 'display',
+		],
+		'site_health_include_in_info' => true,
+	];
 
 	return $fields;
 }
@@ -2032,7 +2216,7 @@ function pods_access_settings_config() {
  *
  * @return string The bleep placeholder text.
  */
-function pods_access_bleep_placeholder() {
+function pods_access_bleep_placeholder(): string {
 	return '****************';
 }
 
@@ -2065,12 +2249,12 @@ function pods_access_bleep_text( $value ) {
  *
  * @return array|object The bleeped data.
  */
-function pods_access_bleep_data( $data, $additional_bleep_properties = array() ) {
-	$bleep_properties = array(
+function pods_access_bleep_data( $data, array $additional_bleep_properties = [] ) {
+	$bleep_properties = [
 		'user_pass',
 		'user_activation_key',
 		'post_password',
-	);
+	];
 
 	/**
 	 * Allow filtering the additional properties to be bleeped from objects and arrays.
@@ -2113,7 +2297,7 @@ function pods_access_bleep_data( $data, $additional_bleep_properties = array() )
  *
  * @return array|object The bleeped data.
  */
-function pods_access_bleep_items( $items, $additional_bleep_properties = array() ) {
+function pods_access_bleep_items( array $items, array $additional_bleep_properties = [] ) {
 	// Call the pods_access_bleep_data() function for all items in the $items array.
 	return array_map(
 		static function ( $item ) use ( $additional_bleep_properties ) {
@@ -2128,25 +2312,24 @@ function pods_access_bleep_items( $items, $additional_bleep_properties = array()
  *
  * @since 3.1.0
  *
- * @param string $sql     The SQL fragment to check.
- * @param string $context The SQL fragment context.
- * @param array  $args    {
- *      The arguments to use.
+ * @param string         $sql         The SQL fragment to check.
+ * @param string         $context     The SQL fragment context.
+ * @param array          $args        {
+ *                                    The arguments to use.
  *
- *      @type string|null     $object_type The object type.
- *      @type string|null     $object_name The object name.
- *      @type int|string|null $item_id     The item ID.
- *      @type Pods|null       $pods        The Pods object.
- *      @type Pod|null        $pod         The Pod object.
- *      @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
- *      @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
- * }
- *
- * @param object|null $params The parameters passed to Pods::find() or PodsData::select().
+ * @type string|null     $object_type The object type.
+ * @type string|null     $object_name The object name.
+ * @type int|string|null $item_id     The item ID.
+ * @type Pods|null       $pods        The Pods object.
+ * @type Pod|null        $pod         The Pod object.
+ * @type bool            $build_pods  Whether to try to build a Pods object from the object type/name/ID (false by default).
+ * @type bool            $build_pod   Whether to try to build a Pod object from the object type/name (false by default).
+ *                                    }
+ * @param object|null $params         The parameters passed to Pods::find() or PodsData::select().
  *
  * @return bool Whether the SQL fragment is allowed to be used.
  */
-function pods_access_sql_fragment_is_allowed( $sql, $context, $args = array(), $params = null ) {
+function pods_access_sql_fragment_is_allowed( string $sql, string $context, array $args = [], ?object $params = null ): bool {
 	$context = strtoupper( $context );
 
 	$info = pods_info_from_args( $args );
@@ -2184,17 +2367,17 @@ add_filter( 'pods_access_sql_fragment_is_allowed', 'pods_access_sql_fragment_dis
  *
  * @return bool Whether the SQL fragment is allowed to be used.
  */
-function pods_access_sql_fragment_disallow_mismatch_parenthesis( $allowed, $sql ) {
+function pods_access_sql_fragment_disallow_mismatch_parenthesis( bool $allowed, string $sql ): bool {
 	if ( ! $allowed ) {
 		return $allowed;
 	}
 
 	// Remove quoted string literals ('' and "" quoting, with backslash/doubled-quote escaping).
 	$stripped = preg_replace(
-		array(
+		[
 			"/'(?:[^'\\\\]|\\\\.|'')*'/s",
 			'/"(?:[^"\\\\]|\\\\.|"")*"/s',
-		),
+		],
 		'',
 		$sql
 	);
@@ -2207,13 +2390,13 @@ function pods_access_sql_fragment_disallow_mismatch_parenthesis( $allowed, $sql 
 	$depth  = 0;
 	$length = strlen( $stripped );
 
-	for ( $i = 0; $i < $length; $i++ ) {
+	for ( $i = 0; $i < $length; $i ++ ) {
 		$char = $stripped[ $i ];
 
 		if ( '(' === $char ) {
-			$depth++;
+			$depth ++;
 		} elseif ( ')' === $char ) {
-			$depth--;
+			$depth --;
 
 			// More closes than opens at this point: the fragment escapes its wrapping.
 			if ( $depth < 0 ) {
@@ -2235,12 +2418,12 @@ function pods_access_sql_fragment_disallow_mismatch_parenthesis( $allowed, $sql 
  *
  * @return bool Whether the SQL fragment is allowed to be used.
  */
-function pods_access_sql_fragment_disallow_unsafe_functions( $allowed, $sql ) {
+function pods_access_sql_fragment_disallow_unsafe_functions( bool $allowed, string $sql ): bool {
 	if ( ! $allowed ) {
 		return $allowed;
 	}
 
-	$unsafe_functions = array(
+	$unsafe_functions = [
 		// Server / database / session information functions.
 		'USER',
 		'CURRENT_USER',
@@ -2301,7 +2484,7 @@ function pods_access_sql_fragment_disallow_unsafe_functions( $allowed, $sql ) {
 		// Common lib_mysqludf_sys UDFs.
 		'SYS_EXEC',
 		'SYS_EVAL',
-	);
+	];
 
 	/**
 	 * Allow filtering the list of additional unsafe functions to disallow.
@@ -2334,17 +2517,17 @@ function pods_access_sql_fragment_disallow_unsafe_functions( $allowed, $sql ) {
  *
  * @return bool Whether the SQL fragment is allowed to be used.
  */
-function pods_access_sql_fragment_disallow_unsafe_tables( $allowed, $sql ) {
+function pods_access_sql_fragment_disallow_unsafe_tables( bool $allowed, string $sql ): bool {
 	if ( ! $allowed ) {
 		return $allowed;
 	}
 
-	$unsafe_tables = array(
+	$unsafe_tables = [
 		'mysql.',
 		'information_schema.',
 		'performance_schema.',
 		'sys.',
-	);
+	];
 
 	/**
 	 * Allow filtering the list of unsafe tables to disallow.
@@ -2386,7 +2569,7 @@ function pods_access_sql_fragment_disallow_unsafe_tables( $allowed, $sql ) {
  *
  * @return bool Whether the SQL fragment is allowed to be used.
  */
-function pods_access_sql_fragment_disallow_double_hyphens( $allowed, $sql ) {
+function pods_access_sql_fragment_disallow_double_hyphens( bool $allowed, string $sql ): bool {
 	return (
 		$allowed
 		&& false === strpos( $sql, '--' )
@@ -2397,11 +2580,13 @@ function pods_access_sql_fragment_disallow_double_hyphens( $allowed, $sql ) {
  * Disallow SQL comment markers from being used in SQL fragments.
  *
  * @since 3.1.0
+ *
  * @param bool   $allowed Whether the SQL fragment is allowed to be used.
  * @param string $sql     The SQL fragment to check.
+ *
  * @return bool Whether the SQL fragment is allowed to be used.
  */
-function pods_access_sql_fragment_disallow_comments( $allowed, $sql ) {
+function pods_access_sql_fragment_disallow_comments( bool $allowed, string $sql ): bool {
 	if ( ! $allowed ) {
 		return $allowed;
 	}
@@ -2416,10 +2601,10 @@ function pods_access_sql_fragment_disallow_comments( $allowed, $sql ) {
 
 	// Strip quoted string literals so a "#" inside a value is not treated as a comment.
 	$stripped = preg_replace(
-		array(
+		[
 			"/'(?:[^'\\\\]|\\\\.|'')*'/s",
 			'/"(?:[^"\\\\]|\\\\.|"")*"/s',
-		),
+		],
 		'',
 		$sql
 	);
@@ -2436,16 +2621,18 @@ function pods_access_sql_fragment_disallow_comments( $allowed, $sql ) {
  * Disallow unsafe keywords from being used in SQL fragments.
  *
  * @since 3.1.0
+ *
  * @param bool   $allowed Whether the SQL fragment is allowed to be used.
  * @param string $sql     The SQL fragment to check.
+ *
  * @return bool Whether the SQL fragment is allowed to be used.
  */
-function pods_access_sql_fragment_disallow_unsafe_keywords( $allowed, $sql ) {
+function pods_access_sql_fragment_disallow_unsafe_keywords( bool $allowed, string $sql ): bool {
 	if ( ! $allowed ) {
 		return $allowed;
 	}
 
-	$unsafe_patterns = array(
+	$unsafe_patterns = [
 		// System / session variables.
 		'/@@/',
 		// Combining result sets.
@@ -2456,7 +2643,7 @@ function pods_access_sql_fragment_disallow_unsafe_keywords( $allowed, $sql ) {
 		'/\bLOAD\s+DATA\b/i',
 		// Statement separator.
 		'/;/',
-	);
+	];
 
 	/**
 	 * Allow filtering the list of unsafe keyword patterns to disallow.
@@ -2492,7 +2679,7 @@ function pods_access_sql_fragment_disallow_unsafe_keywords( $allowed, $sql ) {
  *
  * @return bool Whether the SQL fragment is allowed to be used.
  */
-function pods_access_sql_fragment_disallow_subqueries( $allowed, $sql ) {
+function pods_access_sql_fragment_disallow_subqueries( bool $allowed, string $sql ): bool {
 	return (
 		$allowed
 		&& 0 === (int) preg_match( '/\s*SELECT(\s|\()+/i', $sql )
@@ -2513,7 +2700,7 @@ function pods_access_sql_fragment_disallow_subqueries( $allowed, $sql ) {
  *
  * @return bool Whether the SQL fragment is allowed to be used.
  */
-function pods_access_sql_fragment_disallow_post_status( $allowed, $sql, $context, $info, $params = null ) {
+function pods_access_sql_fragment_disallow_post_status( bool $allowed, string $sql, string $context, array $info, ?object $params = null ): bool {
 	if ( ! $allowed ) {
 		return $allowed;
 	}
@@ -2527,7 +2714,7 @@ function pods_access_sql_fragment_disallow_post_status( $allowed, $sql, $context
 		return true;
 	}
 
-	if ( empty( $params ) || empty( $params->from ) || ! in_array( $params->from, array( 'dynamic-embed', 'pick/get_object_data' ), true ) ) {
+	if ( empty( $params ) || empty( $params->from ) || ! in_array( $params->from, [ 'dynamic-embed', 'pick/get_object_data' ], true ) ) {
 		return true;
 	}
 
@@ -2590,7 +2777,7 @@ function pods_maybe_safely_unserialize( $data ) {
 		$data = trim( $data );
 
 		// Unserialize the data but exclude classes.
-		return @unserialize( $data, array( 'allowed_classes' => false ) );
+		return @unserialize( $data, [ 'allowed_classes' => false ] );
 	}
 
 	return $data;
@@ -2632,13 +2819,13 @@ function pods_access_form_field_names( $context, $group_key = '' ) {
 		}
 	}
 
-	return array(
+	return [
 		'nonce' => $prefix . 'nonce' . $suffix,
 		'pod'   => $prefix . 'pod' . $suffix,
 		'id'    => $prefix . 'id' . $suffix,
 		'uri'   => $prefix . 'uri' . $suffix,
 		'form'  => $prefix . 'form' . $suffix,
-	);
+	];
 }
 
 /**
@@ -2692,7 +2879,7 @@ function pods_access_form_normalize_fields( $submitted_fields ) {
 	}
 
 	if ( isset( $submitted_fields[0] ) && is_string( $submitted_fields[0] ) ) {
-		$names = array();
+		$names = [];
 
 		foreach ( $submitted_fields as $submitted_field ) {
 			if ( ! is_scalar( $submitted_field ) ) {

@@ -4,13 +4,100 @@
  *
  * @package    ThemeGrill
  * @subpackage ColorMag
- * @since      ColorMag 2.0.0
+ * @since      ColorMag 3.0.0
  */
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+if ( ! function_exists( 'colormag_top_header_bar_display' ) ) :
+
+	/**
+	 * Deprecated function to return the colored category.
+	 */
+	function colormag_top_header_bar_display() {
+
+		_deprecated_function( __FUNCTION__, '4.0.0', 'colormag_header_top()' );
+
+		colormag_header_top();
+
+	}
+
+endif;
+
+if ( ! function_exists( 'colormag_middle_header_bar_display' ) ) :
+
+	/**
+	 * Deprecated function to return the colored category.
+	 */
+	function colormag_middle_header_bar_display() {
+
+		_deprecated_function( __FUNCTION__, '4.0.0', 'colormag_header_one()' );
+
+		colormag_header_one();
+
+	}
+
+endif;
+
+if ( ! function_exists( 'colormag_below_header_bar_display' ) ) :
+
+	/**
+	 * Deprecated function to return the colored category.
+	 */
+	function colormag_below_header_bar_display() {
+
+		_deprecated_function( __FUNCTION__, '4.0.0', 'colormag_header_two()' );
+
+		colormag_header_two();
+
+	}
+
+endif;
+
+if ( ! function_exists( 'colormag_header_nav_container_start' ) ) :
+
+	/**
+	 * Deprecated function to return the colored category.
+	 */
+	function colormag_header_nav_container_start() {
+
+		_deprecated_function( __FUNCTION__, '4.0.0', '' );
+
+	}
+
+endif;
+
+if ( ! function_exists( 'colormag_header_nav_container_end' ) ) :
+
+	/**
+	 * Deprecated function to return the colored category.
+	 */
+	function colormag_header_nav_container_end() {
+
+		_deprecated_function( __FUNCTION__, '4.0.0', '' );
+
+	}
+
+endif;
+
+if ( ! function_exists( 'colormag_colored_category_return' ) ) :
+
+	/**
+	 * Deprecated function to return the colored category.
+	 */
+	function colormag_colored_category_return() {
+
+		_deprecated_function( __FUNCTION__, '3.0.0', 'colormag_colored_category( false )' );
+
+		return colormag_colored_category( false );
+
+	}
+
+endif;
+
 
 if ( ! function_exists( 'colormag_the_custom_logo' ) ) :
 
@@ -19,7 +106,7 @@ if ( ! function_exists( 'colormag_the_custom_logo' ) ) :
 	 */
 	function colormag_the_custom_logo() {
 
-		_deprecated_function( __FUNCTION__, '2.0.0', 'the_custom_logo()' );
+		_deprecated_function( __FUNCTION__, '3.0.0', 'the_custom_logo()' );
 
 		the_custom_logo();
 
@@ -35,10 +122,34 @@ if ( ! function_exists( 'colormag_render_header_image' ) ) :
 	 */
 	function colormag_render_header_image() {
 
-		_deprecated_function( __FUNCTION__, '2.0.0', 'the_custom_header_markup()' );
+		_deprecated_function( __FUNCTION__, '3.0.0', 'the_custom_header_markup()' );
 
 		the_custom_header_markup();
 
+	}
+
+endif;
+
+
+if ( ! function_exists( 'colormag_standard_fonts_array' ) ) :
+
+	/**
+	 * Deprecated function standard fonts array.
+	 */
+	function colormag_standard_fonts_array() {
+		_deprecated_function( __FUNCTION__, '3.0.0' );
+	}
+
+endif;
+
+
+if ( ! function_exists( 'colormag_google_fonts_array' ) ) :
+
+	/**
+	 * Deprecated function Google fonts array.
+	 */
+	function colormag_google_fonts_array() {
+		_deprecated_function( __FUNCTION__, '3.0.0' );
 	}
 
 endif;
@@ -54,7 +165,7 @@ if ( ! function_exists( 'colormag_radio_select_sanitize' ) ) :
 	 */
 	function colormag_radio_select_sanitize( $input, $setting ) {
 
-		_deprecated_function( __FUNCTION__, '2.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting )' );
+		_deprecated_function( __FUNCTION__, '3.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting )' );
 
 		return ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting );
 
@@ -63,96 +174,15 @@ if ( ! function_exists( 'colormag_radio_select_sanitize' ) ) :
 endif;
 
 
-if ( ! function_exists( 'colormag_related_posts_sanitize' ) ) :
+if ( ! function_exists( 'colormag_fonts_sanitization' ) ) :
 
 	/**
 	 * Deprecate function for radio/select sanitization.
 	 *
-	 * @param string               $input   Input from the customize controls.
-	 * @param WP_Customize_Setting $setting Setting instance.
+	 * @param string $input Customizer input.
 	 */
-	function colormag_related_posts_sanitize( $input, $setting = array() ) {
-
-		_deprecated_function( __FUNCTION__, '2.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting )' );
-
-		return ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting );
-
-	}
-
-endif;
-
-
-if ( ! function_exists( 'colormag_show_radio_saniztize' ) ) :
-
-	/**
-	 * Deprecate function for radio/select sanitization.
-	 *
-	 * @param string               $input   Input from the customize controls.
-	 * @param WP_Customize_Setting $setting Setting instance.
-	 */
-	function colormag_show_radio_saniztize( $input, $setting = array() ) {
-
-		_deprecated_function( __FUNCTION__, '2.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting )' );
-
-		return ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting );
-
-	}
-
-endif;
-
-
-if ( ! function_exists( 'colormag_header_image_position_sanitize' ) ) :
-
-	/**
-	 * Deprecate function for radio/select sanitization.
-	 *
-	 * @param string               $input   Input from the customize controls.
-	 * @param WP_Customize_Setting $setting Setting instance.
-	 */
-	function colormag_header_image_position_sanitize( $input, $setting = array() ) {
-
-		_deprecated_function( __FUNCTION__, '2.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting )' );
-
-		return ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting );
-
-	}
-
-endif;
-
-
-if ( ! function_exists( 'colormag_site_layout_sanitize' ) ) :
-
-	/**
-	 * Deprecate function for radio/select sanitization.
-	 *
-	 * @param string               $input   Input from the customize controls.
-	 * @param WP_Customize_Setting $setting Setting instance.
-	 */
-	function colormag_site_layout_sanitize( $input, $setting = array() ) {
-
-		_deprecated_function( __FUNCTION__, '2.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting )' );
-
-		return ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting );
-
-	}
-
-endif;
-
-
-if ( ! function_exists( 'colormag_layout_sanitize' ) ) :
-
-	/**
-	 * Deprecate function for radio/select sanitization.
-	 *
-	 * @param string               $input   Input from the customize controls.
-	 * @param WP_Customize_Setting $setting Setting instance.
-	 */
-	function colormag_layout_sanitize( $input, $setting = array() ) {
-
-		_deprecated_function( __FUNCTION__, '2.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting )' );
-
-		return ColorMag_Customizer_Sanitizes::sanitize_radio_select( $input, $setting );
-
+	function colormag_fonts_sanitization( $input ) {
+		_deprecated_function( __FUNCTION__, '3.0.0' );
 	}
 
 endif;
@@ -169,7 +199,7 @@ if ( ! function_exists( 'colormag_color_option_hex_sanitize' ) ) :
 	 */
 	function colormag_color_option_hex_sanitize( $color ) {
 
-		_deprecated_function( __FUNCTION__, '2.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_hex_color( $color )' );
+		_deprecated_function( __FUNCTION__, '3.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_hex_color( $color )' );
 
 		return ColorMag_Customizer_Sanitizes::sanitize_hex_color( $color );
 
@@ -186,7 +216,7 @@ if ( ! function_exists( 'colormag_color_escaping_option_sanitize' ) ) :
 	 * @param string $input Input from the customize controls.
 	 */
 	function colormag_color_escaping_option_sanitize( $input ) {
-		_deprecated_function( __FUNCTION__, '2.0.0' );
+		_deprecated_function( __FUNCTION__, '3.0.0' );
 	}
 
 endif;
@@ -201,7 +231,7 @@ if ( ! function_exists( 'colormag_checkbox_sanitize' ) ) :
 	 */
 	function colormag_checkbox_sanitize( $input ) {
 
-		_deprecated_function( __FUNCTION__, '2.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_checkbox( $input )' );
+		_deprecated_function( __FUNCTION__, '3.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_checkbox( $input )' );
 
 		return ColorMag_Customizer_Sanitizes::sanitize_checkbox( $input );
 
@@ -217,7 +247,7 @@ if ( ! function_exists( 'colormag_links_sanitize' ) ) :
 	 */
 	function colormag_links_sanitize() {
 
-		_deprecated_function( __FUNCTION__, '2.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_false_values()' );
+		_deprecated_function( __FUNCTION__, '3.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_false_values()' );
 
 		return ColorMag_Customizer_Sanitizes::sanitize_false_values();
 
@@ -226,6 +256,24 @@ if ( ! function_exists( 'colormag_links_sanitize' ) ) :
 endif;
 
 
+if ( ! function_exists( 'colormag_excerpt_length_sanitize' ) ) :
+
+	/**
+	 * Deprecate function for number sanitization.
+	 *
+	 * @param string               $val     Input from the customize controls.
+	 * @param WP_Customize_Setting $setting Setting instance.
+	 */
+	function colormag_excerpt_length_sanitize( $val, $setting = array() ) {
+
+		_deprecated_function( __FUNCTION__, '3.0.0', 'ColorMag_Customizer_Sanitizes::sanitize_number( $val, $setting )' );
+
+		return ColorMag_Customizer_Sanitizes::sanitize_number( $val, $setting );
+
+	}
+
+endif;
+
 if ( ! function_exists( 'colormag_customize_partial_blogname' ) ) :
 
 	/**
@@ -233,7 +281,7 @@ if ( ! function_exists( 'colormag_customize_partial_blogname' ) ) :
 	 */
 	function colormag_customize_partial_blogname() {
 
-		_deprecated_function( __FUNCTION__, '2.0.0', 'ColorMag_Customizer_Partials::render_customize_partial_blogname()' );
+		_deprecated_function( __FUNCTION__, '3.0.0', 'ColorMag_Customizer_Partials::render_customize_partial_blogname()' );
 
 		ColorMag_Customizer_Partials::render_customize_partial_blogname();
 
@@ -249,7 +297,7 @@ if ( ! function_exists( 'colormag_customize_partial_blogdescription' ) ) :
 	 */
 	function colormag_customize_partial_blogdescription() {
 
-		_deprecated_function( __FUNCTION__, '2.0.0', 'ColorMag_Customizer_Partials::render_customize_partial_blogdescription()' );
+		_deprecated_function( __FUNCTION__, '3.0.0', 'ColorMag_Customizer_Partials::render_customize_partial_blogdescription()' );
 
 		ColorMag_Customizer_Partials::render_customize_partial_blogdescription();
 
@@ -265,10 +313,21 @@ if ( ! function_exists( 'colormag_date_display_type' ) ) :
 	 */
 	function colormag_date_display_type() {
 
-		_deprecated_function( __FUNCTION__, '2.0.0', 'ColorMag_Customizer_Partials::render_date_display_type()' );
+		_deprecated_function( __FUNCTION__, '3.0.0', 'ColorMag_Customizer_Partials::render_date_display_type()' );
 
 		ColorMag_Customizer_Partials::render_date_display_type();
 
+	}
+
+endif;
+
+if ( ! function_exists( 'colormag_background_image' ) ) :
+
+	/**
+	 * Deprecate background image refresh function.
+	 */
+	function colormag_background_image() {
+		_deprecated_function( __FUNCTION__, '3.0.0' );
 	}
 
 endif;

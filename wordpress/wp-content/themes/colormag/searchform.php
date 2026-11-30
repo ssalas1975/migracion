@@ -2,9 +2,9 @@
 /**
  * Displays the searchform of the theme.
  *
- * @package    ThemeGrill
- * @subpackage ColorMag
- * @since      ColorMag 1.0
+ * @package ColorMag
+ *
+ * @since   ColorMag 1.0.0
  */
 
 // Exit if accessed directly.
@@ -17,10 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	<div class="search-wrap">
 		<input type="search"
-		       class="s field"
-		       name="s"
-		       value="<?php echo get_search_query(); ?>"
-		       placeholder="<?php esc_attr_e( 'Search', 'colormag' ); ?>"
+				class="s field"
+				name="s"
+				value="<?php echo esc_attr( get_search_query() ); ?>"
+				placeholder="<?php esc_attr_e( 'Search', 'colormag' ); ?>"
 		/>
 
 		<button class="search-icon" type="submit"></button>

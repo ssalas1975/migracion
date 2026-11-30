@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Spacious functions related to defining constants, adding files and WordPress core functionality.
  *
@@ -17,79 +16,71 @@
 /**
  * Set the content width based on the theme's design and stylesheet.
  */
-if (!isset($content_width)) {
+if ( ! isset( $content_width ) ) {
 	$content_width = 750;
 }
 
 /**
  * $content_width global variable adjustment as per layout option.
  */
-function spacious_content_width()
-{
+function spacious_content_width() {
 	global $post;
 	global $content_width;
 
-	if ($post) {
-		$layout_meta = get_post_meta($post->ID, 'spacious_page_layout', true);
+	if ( $post ) {
+		$layout_meta = get_post_meta( $post->ID, 'spacious_page_layout', true );
 	}
 
-	if (empty($layout_meta) || is_archive() || is_search()) {
+	if ( empty( $layout_meta ) || is_archive() || is_search() ) {
 		$layout_meta = 'default_layout';
 	}
 
-	$spacious_default_layout = get_theme_mod('default_layout', 'right_sidebar');
+	$spacious_default_layout = get_theme_mod( 'default_layout', 'right_sidebar' );
 
-	if ($layout_meta == 'default_layout') {
+	if ( $layout_meta == 'default_layout' ) {
 
-		if ((get_theme_mod('spacious_site_layout', 'box_1218px') == 'box_978px') || (get_theme_mod('spacious_site_layout', 'box_1218px') == 'wide_978px')) {
-			if ($spacious_default_layout == 'no_sidebar_full_width') {
+		if ( ( get_theme_mod( 'spacious_site_layout', 'box_1218px' ) == 'box_978px' ) || ( get_theme_mod( 'spacious_site_layout', 'box_1218px' ) == 'wide_978px' ) ) {
+			if ( $spacious_default_layout == 'no_sidebar_full_width' ) {
 				$content_width = 978; /* pixels */
 			} else {
 				$content_width = 642; /* pixels */
 			}
-		} elseif ($spacious_default_layout == 'no_sidebar_full_width') {
+		} elseif ( $spacious_default_layout == 'no_sidebar_full_width' ) {
 			$content_width = 1218; /* pixels */
 		} else {
 			$content_width = 750; /* pixels */
 		}
-	} elseif ((get_theme_mod('spacious_site_layout', 'box_1218px') == 'box_978px') || (get_theme_mod('spacious_site_layout', 'box_1218px') == 'wide_978px')) {
-		if ($layout_meta == 'no_sidebar_full_width') {
+	} elseif ( ( get_theme_mod( 'spacious_site_layout', 'box_1218px' ) == 'box_978px' ) || ( get_theme_mod( 'spacious_site_layout', 'box_1218px' ) == 'wide_978px' ) ) {
+		if ( $layout_meta == 'no_sidebar_full_width' ) {
 			$content_width = 978; /* pixels */
 		} else {
 			$content_width = 642; /* pixels */
 		}
-	} elseif ($layout_meta == 'no_sidebar_full_width') {
+	} elseif ( $layout_meta == 'no_sidebar_full_width' ) {
 		$content_width = 1218; /* pixels */
 	} else {
 		$content_width = 750; /* pixels */
 	}
 }
 
-add_action('template_redirect', 'spacious_content_width');
+add_action( 'template_redirect', 'spacious_content_width' );
 
 /**
  * All setup functionalities.
  *
  * @since 1.0
  */
-if (!function_exists('spacious_setup')) :
-	function spacious_setup()
-	{
-
-		/*
-		 * Make theme available for translation.
-		 * Translations can be filed in the /languages/ directory.
-		 */
-		load_theme_textdomain('spacious', get_template_directory() . '/languages');
+if ( ! function_exists( 'spacious_setup' ) ) :
+	function spacious_setup() {
 
 		// Add default posts and comments RSS feed links to head
-		add_theme_support('automatic-feed-links');
+		add_theme_support( 'automatic-feed-links' );
 
 		// This theme uses Featured Images (also known as post thumbnails) for per-post/per-page.
-		add_theme_support('post-thumbnails');
+		add_theme_support( 'post-thumbnails' );
 
 		// Supporting title tag via add_theme_support (since WordPress 4.1)
-		add_theme_support('title-tag');
+		add_theme_support( 'title-tag' );
 
 		// Adds the support for the Custom Logo introduced in WordPress 4.5
 		add_theme_support(
@@ -105,17 +96,17 @@ if (!function_exists('spacious_setup')) :
 		// Registering navigation menus.
 		register_nav_menus(
 			array(
-				'header'  => esc_html__('Header Menu', 'spacious'),
-				'primary' => esc_html__('Primary Menu', 'spacious'),
-				'footer'  => esc_html__('Footer Menu', 'spacious'),
+				'header'  => esc_html__( 'Header Menu', 'spacious' ),
+				'primary' => esc_html__( 'Primary Menu', 'spacious' ),
+				'footer'  => esc_html__( 'Footer Menu', 'spacious' ),
 			)
 		);
 
 		// Cropping the images to different sizes to be used in the theme
-		add_image_size('featured-blog-large', 750, 350, true);
-		add_image_size('featured-blog-medium', 270, 270, true);
-		add_image_size('featured', 642, 300, true);
-		add_image_size('featured-blog-medium-small', 230, 230, true);
+		add_image_size( 'featured-blog-large', 750, 350, true );
+		add_image_size( 'featured-blog-medium', 270, 270, true );
+		add_image_size( 'featured', 642, 300, true );
+		add_image_size( 'featured-blog-medium-small', 230, 230, true );
 
 		// Setup the WordPress core custom background feature.
 		add_theme_support(
@@ -129,7 +120,7 @@ if (!function_exists('spacious_setup')) :
 		);
 
 		// Adding excerpt option box for pages as well
-		add_post_type_support('page', 'excerpt');
+		add_post_type_support( 'page', 'excerpt' );
 
 		/**
 		 * Switch default core markup for search form, comment form, and comments
@@ -147,16 +138,16 @@ if (!function_exists('spacious_setup')) :
 		);
 
 		// Support for selective refresh widgets in Customizer
-		add_theme_support('customize-selective-refresh-widgets');
+		add_theme_support( 'customize-selective-refresh-widgets' );
 
 		// Gutenberg wide layout support.
-		add_theme_support('align-wide');
+		add_theme_support( 'align-wide' );
 
 		// Gutenberg block styles support.
-		add_theme_support('wp-block-styles');
+		add_theme_support( 'wp-block-styles' );
 
 		// Gutenberg responsive embeds support.
-		add_theme_support('responsive-embeds');
+		add_theme_support( 'responsive-embeds' );
 
 		// Define and register starter content to showcase the theme on new sites.
 		$starter_content = array(
@@ -182,21 +173,21 @@ if (!function_exists('spacious_setup')) :
 					'text_top_sidebar_info' => array(
 						'text',
 						array(
-							'title' => esc_html__('Business Top Sidebar', 'spacious'),
-							'text'  => esc_html__('Shows widgets on Business Page Template Top Section.', 'spacious') . ' ' . __('Suitable widget: TG: Services, TG: Call To Action Widget, TG: Featured Widget', 'spacious') .
-								'<ul>
-											<li>' . '<strong>' . esc_html__('TG: Services', 'spacious') . '</strong>' . ' - ' . esc_html__('Display some pages as services. Best for Business Top or Bottom sidebar.', 'spacious') . '</li>
-											<li>' . '<strong>' . esc_html__('TG: Call To Action Widget', 'spacious') . '</strong>' . ' - ' . esc_html__('Use this widget to show the call to action section.', 'spacious') . '</li>
-											<li>' . '<strong>' . esc_html__('TG: Featured Widget', 'spacious') . '</strong>' . ' - ' . esc_html__('Show your some pages as recent work. Best for Business Top or Bottom sidebar.', 'spacious') . '</li>
+							'title' => esc_html__( 'Business Top Sidebar', 'spacious' ),
+							'text'  => esc_html__( 'Shows widgets on Business Page Template Top Section.', 'spacious' ) . ' ' . __( 'Suitable widget: TG: Services, TG: Call To Action Widget, TG: Featured Widget', 'spacious' ) .
+									   '<ul>
+											<li>' . '<strong>' . esc_html__( 'TG: Services', 'spacious' ) . '</strong>' . ' - ' . esc_html__( 'Display some pages as services. Best for Business Top or Bottom sidebar.', 'spacious' ) . '</li>
+											<li>' . '<strong>' . esc_html__( 'TG: Call To Action Widget', 'spacious' ) . '</strong>' . ' - ' . esc_html__( 'Use this widget to show the call to action section.', 'spacious' ) . '</li>
+											<li>' . '<strong>' . esc_html__( 'TG: Featured Widget', 'spacious' ) . '</strong>' . ' - ' . esc_html__( 'Show your some pages as recent work. Best for Business Top or Bottom sidebar.', 'spacious' ) . '</li>
 					                    </ul>',
 						),
 					),
 					'call_to_action'        => array(
 						'spacious_call_to_action_widget',
 						array(
-							'text_main'       => esc_html__('Call to Action Main Text', 'spacious'),
-							'text_additional' => esc_html__('Call to Action Additional Text', 'spacious'),
-							'button_text'     => esc_html__('Theme Info', 'spacious'),
+							'text_main'       => esc_html__( 'Call to Action Main Text', 'spacious' ),
+							'text_additional' => esc_html__( 'Call to Action Additional Text', 'spacious' ),
+							'button_text'     => esc_html__( 'Theme Info', 'spacious' ),
 							'button_url'      => 'https://themegrill.com/themes/spacious/',
 						),
 					),
@@ -207,8 +198,8 @@ if (!function_exists('spacious_setup')) :
 					'text_middle_left_sidebar_info' => array(
 						'text',
 						array(
-							'title' => esc_html__('Business Middle Left Sidebar', 'spacious'),
-							'text'  => esc_html__('Shows widgets on Business Page Template Middle Section Left Half.', 'spacious') . ' ' . esc_html__('Suitable widget: TG: Testimonial, TG: Featured Single Page', 'spacious'),
+							'title' => esc_html__( 'Business Middle Left Sidebar', 'spacious' ),
+							'text'  => esc_html__( 'Shows widgets on Business Page Template Middle Section Left Half.', 'spacious' ) . ' ' . esc_html__( 'Suitable widget: TG: Testimonial, TG: Featured Single Page', 'spacious' ),
 						),
 					),
 					'featured_single_page'          => array(
@@ -224,14 +215,14 @@ if (!function_exists('spacious_setup')) :
 					'text_middle_right_sidebar_info' => array(
 						'text',
 						array(
-							'title' => esc_html__('Business Middle Right Sidebar', 'spacious'),
-							'text'  => esc_html__('Shows widgets on Business Page Template Middle Section Right Half.', 'spacious') . ' ' . esc_html__('Suitable widget: TG: Testimonial, TG: Featured Single Page', 'spacious'),
+							'title' => esc_html__( 'Business Middle Right Sidebar', 'spacious' ),
+							'text'  => esc_html__( 'Shows widgets on Business Page Template Middle Section Right Half.', 'spacious' ) . ' ' . esc_html__( 'Suitable widget: TG: Testimonial, TG: Featured Single Page', 'spacious' ),
 						),
 					),
 					'testimonial'                    => array(
 						'spacious_testimonial_widget',
 						array(
-							'title'  => esc_html__('TG: Testimonial', 'spacious'),
+							'title'  => esc_html__( 'TG: Testimonial', 'spacious' ),
 							'text'   => 'Chocolate bar caramels fruitcake icing. Jujubes gingerbread marzipan applicake sweet lemon drops. Marshmallow cupcake bear claw oat cake candy marzipan. Cookie soufflé bear claw. ',
 							'name'   => 'Mr. Bipin Singh',
 							'byline' => 'CEO',
@@ -244,12 +235,12 @@ if (!function_exists('spacious_setup')) :
 					'text_bottom_sidebar_info' => array(
 						'text',
 						array(
-							'title' => esc_html__('Business Bottom Sidebar', 'spacious'),
-							'text'  => esc_html__('Shows widgets on Business Page Template Bottom Section.', 'spacious') . ' ' . __('Suitable widget: TG: Services, TG: Call To Action Widget, TG: Featured Widget', 'spacious') .
-								'<ul>
-											<li>' . '<strong>' . esc_html__('TG: Services', 'spacious') . '</strong>' . ' - ' . esc_html__('Display some pages as services. Best for Business Top or Bottom sidebar.', 'spacious') . '</li>
-											<li>' . '<strong>' . esc_html__('TG: Call To Action Widget', 'spacious') . '</strong>' . ' - ' . esc_html__('Use this widget to show the call to action section.', 'spacious') . '</li>
-											<li>' . '<strong>' . esc_html__('TG: Featured Widget', 'spacious') . '</strong>' . ' - ' . esc_html__('Show your some pages as recent work. Best for Business Top or Bottom sidebar.', 'spacious') . '</li>
+							'title' => esc_html__( 'Business Bottom Sidebar', 'spacious' ),
+							'text'  => esc_html__( 'Shows widgets on Business Page Template Bottom Section.', 'spacious' ) . ' ' . __( 'Suitable widget: TG: Services, TG: Call To Action Widget, TG: Featured Widget', 'spacious' ) .
+									   '<ul>
+											<li>' . '<strong>' . esc_html__( 'TG: Services', 'spacious' ) . '</strong>' . ' - ' . esc_html__( 'Display some pages as services. Best for Business Top or Bottom sidebar.', 'spacious' ) . '</li>
+											<li>' . '<strong>' . esc_html__( 'TG: Call To Action Widget', 'spacious' ) . '</strong>' . ' - ' . esc_html__( 'Use this widget to show the call to action section.', 'spacious' ) . '</li>
+											<li>' . '<strong>' . esc_html__( 'TG: Featured Widget', 'spacious' ) . '</strong>' . ' - ' . esc_html__( 'Show your some pages as recent work. Best for Business Top or Bottom sidebar.', 'spacious' ) . '</li>
 										</ul>',
 						),
 					),
@@ -271,13 +262,13 @@ if (!function_exists('spacious_setup')) :
 					'text_custom_menu' => array(
 						'text',
 						array(
-							'title' => esc_html__('Spacious Important Links', 'spacious'),
+							'title' => esc_html__( 'Spacious Important Links', 'spacious' ),
 							'text'  => '<ul>
-											<li><a href="https://themegrill.com/themes/spacious/">' . esc_html__('Theme Info', 'spacious') . '</a></li>
-											<li><a href="https://themegrilldemos.com/spacious/">' . esc_html__('View Demo', 'spacious') . '</a></li>
-											<li><a href="https://www.youtube.com/watch?v=rhiybsv3vUU">' . esc_html__('Import Demo', 'spacious') . '</a></li>
-											<li><a href="https://docs.themegrill.com/spacious/">' . esc_html__('Documentation', 'spacious') . '</a></li>
-											<li><a href="https://wordpress.org/support/theme/spacious/">' . esc_html__('Support Forum', 'spacious') . '</a></li>
+											<li><a href="https://themegrill.com/themes/spacious/">' . esc_html__( 'Theme Info', 'spacious' ) . '</a></li>
+											<li><a href="https://themegrilldemos.com/spacious/">' . esc_html__( 'View Demo', 'spacious' ) . '</a></li>
+											<li><a href="https://www.youtube.com/watch?v=rhiybsv3vUU">' . esc_html__( 'Import Demo', 'spacious' ) . '</a></li>
+											<li><a href="https://docs.themegrill.com/spacious/">' . esc_html__( 'Documentation', 'spacious' ) . '</a></li>
+											<li><a href="https://wordpress.org/support/theme/spacious/">' . esc_html__( 'Support Forum', 'spacious' ) . '</a></li>
 										</ul>',
 						),
 					),
@@ -328,14 +319,14 @@ if (!function_exists('spacious_setup')) :
 				'spacious[spacious_activate_slider]'       => '1',
 				'spacious[spacious_blog_slider]'           => '1',
 				'spacious[spacious_slider_image1]'         => get_template_directory_uri() . '/images/book.jpg',
-				'spacious[spacious_slider_title1]'         => esc_html__('Enter title for your slider.', 'spacious'),
+				'spacious[spacious_slider_title1]'         => esc_html__( 'Enter title for your slider.', 'spacious' ),
 				'spacious[spacious_slider_text1]'          => 'Chocolate bar caramels fruitcake icing. Jujubes gingerbread marzipan applicake sweet lemon drops. Marshmallow cupcake bear claw oat cake candy marzipan. Cookie soufflé bear claw.',
-				'spacious[spacious_slider_button_text1]'   => esc_html__('Read more', 'spacious'),
+				'spacious[spacious_slider_button_text1]'   => esc_html__( 'Read more', 'spacious' ),
 				'spacious[spacious_slider_link1]'          => '#',
 				'spacious[spacious_slider_image2]'         => get_template_directory_uri() . '/images/chess.jpg',
-				'spacious[spacious_slider_title2]'         => esc_html__('Enter title for your slider.', 'spacious'),
+				'spacious[spacious_slider_title2]'         => esc_html__( 'Enter title for your slider.', 'spacious' ),
 				'spacious[spacious_slider_text2]'          => 'Chocolate bar caramels fruitcake icing. Jujubes gingerbread marzipan applicake sweet lemon drops. Marshmallow cupcake bear claw oat cake candy marzipan. Cookie soufflé bear claw.',
-				'spacious[spacious_slider_button_text2]'   => esc_html__('Read more', 'spacious'),
+				'spacious[spacious_slider_button_text2]'   => esc_html__( 'Read more', 'spacious' ),
 				'spacious[spacious_slider_link2]'          => '#',
 			),
 
@@ -343,7 +334,7 @@ if (!function_exists('spacious_setup')) :
 			'nav_menus'   => array(
 				// Assign a menu to the "primary" location.
 				'primary' => array(
-					'name'  => esc_html__('Primary Menu', 'spacious'),
+					'name'  => esc_html__( 'Primary Menu', 'spacious' ),
 					'items' => array(
 						'link_home',
 						// Note that the core "home" page is actually a link in case a static front page is not used.
@@ -355,7 +346,7 @@ if (!function_exists('spacious_setup')) :
 
 				// Assign a menu to the "footer" location.
 				'footer'  => array(
-					'name'  => esc_html__('Footer Menu', 'spacious'),
+					'name'  => esc_html__( 'Footer Menu', 'spacious' ),
 					'items' => array(
 						'page_about',
 						'page_blog',
@@ -365,52 +356,57 @@ if (!function_exists('spacious_setup')) :
 			),
 		);
 
-		$starter_content = apply_filters('spacious_starter_content', $starter_content);
+		$starter_content = apply_filters( 'spacious_starter_content', $starter_content );
 
-		add_theme_support('starter-content', $starter_content);
+		add_theme_support( 'starter-content', $starter_content );
 	}
 endif;
-add_action('after_setup_theme', 'spacious_setup');
+add_action( 'after_setup_theme', 'spacious_setup' );
+
+function spacious_load_textdomain() {
+	load_theme_textdomain( 'spacious', get_template_directory() . '/languages' );
+}
+add_action( 'after_setup_theme', 'spacious_load_textdomain', 20 );
 
 // Theme version.
-$spacious_theme = wp_get_theme('spacious');
-define('SPACIOUS_THEME_VERSION', $spacious_theme->get('Version'));
+$spacious_theme = wp_get_theme( 'spacious' );
+define( 'SPACIOUS_THEME_VERSION', $spacious_theme->get( 'Version' ) );
 
 /**
  * Define Directory Location Constants
  */
-define('SPACIOUS_PARENT_DIR', get_template_directory());
-define('SPACIOUS_CHILD_DIR', get_stylesheet_directory());
+define( 'SPACIOUS_PARENT_DIR', get_template_directory() );
+define( 'SPACIOUS_CHILD_DIR', get_stylesheet_directory() );
 
-define('SPACIOUS_INCLUDES_DIR', SPACIOUS_PARENT_DIR . '/inc');
-define('SPACIOUS_CSS_DIR', SPACIOUS_PARENT_DIR . '/css');
-define('SPACIOUS_JS_DIR', SPACIOUS_PARENT_DIR . '/js');
-define('SPACIOUS_LANGUAGES_DIR', SPACIOUS_PARENT_DIR . '/languages');
+define( 'SPACIOUS_INCLUDES_DIR', SPACIOUS_PARENT_DIR . '/inc' );
+define( 'SPACIOUS_CSS_DIR', SPACIOUS_PARENT_DIR . '/css' );
+define( 'SPACIOUS_JS_DIR', SPACIOUS_PARENT_DIR . '/js' );
+define( 'SPACIOUS_LANGUAGES_DIR', SPACIOUS_PARENT_DIR . '/languages' );
 
-define('SPACIOUS_ADMIN_DIR', SPACIOUS_INCLUDES_DIR . '/admin');
-define('SPACIOUS_WIDGETS_DIR', SPACIOUS_INCLUDES_DIR . '/widgets');
-define('SPACIOUS_ELEMENTOR_DIR', SPACIOUS_INCLUDES_DIR . '/elementor');
+define( 'SPACIOUS_ADMIN_DIR', SPACIOUS_INCLUDES_DIR . '/admin' );
+define( 'SPACIOUS_WIDGETS_DIR', SPACIOUS_INCLUDES_DIR . '/widgets' );
+define( 'SPACIOUS_ELEMENTOR_DIR', SPACIOUS_INCLUDES_DIR . '/elementor' );
 
-define('SPACIOUS_ADMIN_IMAGES_DIR', SPACIOUS_ADMIN_DIR . '/images');
-define('SPACIOUS_ADMIN_CSS_DIR', SPACIOUS_ADMIN_DIR . '/css');
+define( 'SPACIOUS_ADMIN_IMAGES_DIR', SPACIOUS_ADMIN_DIR . '/images' );
+define( 'SPACIOUS_ADMIN_CSS_DIR', SPACIOUS_ADMIN_DIR . '/css' );
 
 
 /**
  * Define URL Location Constants
  */
-define('SPACIOUS_PARENT_URL', get_template_directory_uri());
-define('SPACIOUS_CHILD_URL', get_stylesheet_directory_uri());
+define( 'SPACIOUS_PARENT_URL', get_template_directory_uri() );
+define( 'SPACIOUS_CHILD_URL', get_stylesheet_directory_uri() );
 
-define('SPACIOUS_INCLUDES_URL', SPACIOUS_PARENT_URL . '/inc');
-define('SPACIOUS_CSS_URL', SPACIOUS_PARENT_URL . '/css');
-define('SPACIOUS_JS_URL', SPACIOUS_PARENT_URL . '/js');
-define('SPACIOUS_LANGUAGES_URL', SPACIOUS_PARENT_URL . '/languages');
+define( 'SPACIOUS_INCLUDES_URL', SPACIOUS_PARENT_URL . '/inc' );
+define( 'SPACIOUS_CSS_URL', SPACIOUS_PARENT_URL . '/css' );
+define( 'SPACIOUS_JS_URL', SPACIOUS_PARENT_URL . '/js' );
+define( 'SPACIOUS_LANGUAGES_URL', SPACIOUS_PARENT_URL . '/languages' );
 
-define('SPACIOUS_ADMIN_URL', SPACIOUS_INCLUDES_URL . '/admin');
-define('SPACIOUS_WIDGETS_URL', SPACIOUS_INCLUDES_URL . '/widgets');
+define( 'SPACIOUS_ADMIN_URL', SPACIOUS_INCLUDES_URL . '/admin' );
+define( 'SPACIOUS_WIDGETS_URL', SPACIOUS_INCLUDES_URL . '/widgets' );
 
-define('SPACIOUS_ADMIN_IMAGES_URL', SPACIOUS_ADMIN_URL . '/images');
-define('SPACIOUS_ADMIN_CSS_URL', SPACIOUS_ADMIN_URL . '/css');
+define( 'SPACIOUS_ADMIN_IMAGES_URL', SPACIOUS_ADMIN_URL . '/images' );
+define( 'SPACIOUS_ADMIN_CSS_URL', SPACIOUS_ADMIN_URL . '/css' );
 
 /** Load functions */
 require_once SPACIOUS_INCLUDES_DIR . '/custom-header.php';
@@ -419,7 +415,9 @@ require_once SPACIOUS_INCLUDES_DIR . '/header-functions.php';
 require_once SPACIOUS_INCLUDES_DIR . '/customizer/class-spacious-customizer.php';
 require_once SPACIOUS_INCLUDES_DIR . '/customizer/class-spacious-customizer-partials.php';
 
-require_once SPACIOUS_ADMIN_DIR . '/meta-boxes.php';
+add_action('init', function (){
+	require_once SPACIOUS_ADMIN_DIR . '/meta-boxes.php';
+});
 require_once SPACIOUS_INCLUDES_DIR . '/enqueue-scripts.php';
 require_once SPACIOUS_INCLUDES_DIR . '/class-spacious-dynamic-css.php';
 require_once SPACIOUS_INCLUDES_DIR . '/migration.php';
@@ -431,7 +429,7 @@ require_once SPACIOUS_INCLUDES_DIR . '/demo-import-migration.php';
 /** Load Widgets and Widgetized Area */
 require_once SPACIOUS_WIDGETS_DIR . '/widgets.php';
 
-define('SPACIOUS_CUSTOMIZER_DIR', SPACIOUS_INCLUDES_DIR . '/customizer');
+define( 'SPACIOUS_CUSTOMIZER_DIR', SPACIOUS_INCLUDES_DIR . '/customizer' );
 
 /**
  * Detect plugin. For use on Front End only.
@@ -441,13 +439,13 @@ require_once ABSPATH . 'wp-admin/includes/plugin.php';
 /**
  * Assign the Spacious version to a variable.
  */
-$theme            = wp_get_theme('spacious');
+$theme            = wp_get_theme( 'spacious' );
 $spacious_version = $theme['Version'];
 
 /**
  * Calling in the admin area for the Welcome Page as well as for the new theme notice too.
  */
-if (is_admin()) {
+if ( is_admin() ) {
 	require get_template_directory() . '/inc/admin/class-spacious-admin.php';
 	require get_template_directory() . '/inc/admin/class-spacious-dashboard.php';
 	require get_template_directory() . '/inc/admin/class-spacious-theme-review-notice.php';
@@ -460,19 +458,19 @@ if (is_admin()) {
 /**
  * Load the Spacious Toolkit file.
  */
-if (class_exists('Spacious_Toolkit')) {
+if ( class_exists( 'Spacious_Toolkit' ) ) {
 	require_once SPACIOUS_INCLUDES_DIR . '/spacious-toolkit.php';
 }
 
 /**
  * Load Jetpack compatibility file.
  */
-if (defined('JETPACK__VERSION')) {
+if ( defined( 'JETPACK__VERSION' ) ) {
 	require_once get_template_directory() . '/inc/jetpack.php';
 }
 
 /** Add the Elementor compatibility file */
-if (defined('ELEMENTOR_VERSION')) {
+if ( defined( 'ELEMENTOR_VERSION' ) ) {
 	require_once SPACIOUS_INCLUDES_DIR . '/elementor/elementor.php';
 }
 
@@ -480,42 +478,3 @@ if (defined('ELEMENTOR_VERSION')) {
  * Load deprecated functions.
  */
 require get_template_directory() . '/inc/deprecated/deprecated-functions.php';
-add_action('admin_init', function () {
-	// Redirect any user trying to access comments page
-	global $pagenow;
-
-	if ($pagenow === 'edit-comments.php') {
-		wp_redirect(admin_url());
-		exit;
-	}
-
-	// Remove comments metabox from dashboard
-	remove_meta_box('dashboard_recent_comments', 'dashboard', 'normal');
-
-	// Disable support for comments and trackbacks in post types
-	foreach (get_post_types() as $post_type) {
-		if (post_type_supports($post_type, 'comments')) {
-			remove_post_type_support($post_type, 'comments');
-			remove_post_type_support($post_type, 'trackbacks');
-		}
-	}
-});
-
-// // Close comments on the front-end
-// add_filter('comments_open', '__return_false', 20, 2);
-// add_filter('pings_open', '__return_false', 20, 2);
-
-// // Hide existing comments
-// add_filter('comments_array', '__return_empty_array', 10, 2);
-
-// // Remove comments page in menu
-// add_action('admin_menu', function () {
-// 	remove_menu_page('edit-comments.php');
-// });
-
-// // Remove comments links from admin bar
-// add_action('init', function () {
-// 	if (is_admin_bar_showing()) {
-// 		remove_action('admin_bar_menu', 'wp_admin_bar_comments_menu', 60);
-// 	}
-// });

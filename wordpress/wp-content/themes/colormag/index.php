@@ -1,10 +1,10 @@
 <?php
 /**
- * Theme Index Section for our theme.
+ * Theme Index Section for ColorMag theme.
  *
- * @package    ThemeGrill
- * @subpackage ColorMag
- * @since      ColorMag 1.0
+ * @package ColorMag
+ *
+ * @since   ColorMag 1.0.0
  */
 
 // Exit if accessed directly.
@@ -13,62 +13,82 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 get_header();
-
-/**
- * Hook: colormag_before_body_content.
- */
-do_action( 'colormag_before_body_content' );
 ?>
+<div class="cm-row">
+	<?php
 
-	<div id="primary">
-		<div id="content" class="clearfix">
+	$grid_layout = 'layout-2';
+
+	$style = 'cm-layout-2-style-1';
+
+	$col = 'col-2';
+
+	/**
+	 * Hook: colormag_before_body_content.
+	 */
+	do_action( 'colormag_before_body_content' );
+	?>
+
+		<div id="cm-primary" class="cm-primary">
 
 			<?php
-			if ( have_posts() ) :
+			$pagination_enable = get_theme_mod( 'colormag_enable_pagination', 1 );
+			$pagination_type   = get_theme_mod( 'colormag_pagination_type', 'default' );
+			?>
 
-				/**
-				 * Hook: colormag_before_index_page_loop.
-				 */
-				do_action( 'colormag_before_index_page_loop' );
-
-				while ( have_posts() ) :
-					the_post();
+			<div class="cm-posts <?php echo esc_attr( 'cm-' . $grid_layout . ' ' . $style  . ' ' . $col ); ?>" >
+				<?php
+				if ( have_posts() ) :
 
 					/**
-					 * Include the Post-Type-specific template for the content.
-					 * If you want to override this in a child theme, then include a file
-					 * called content-___.php (where ___ is the Post Type name) and that will be used instead.
+					 * Hook: colormag_before_index_page_loop.
 					 */
-					get_template_part( 'content', '' );
-				endwhile;
+					do_action( 'colormag_before_index_page_loop' );
 
-				/**
-				 * Hook: colormag_after_index_page_loop.
-				 */
-				do_action( 'colormag_after_index_page_loop' );
+					while ( have_posts() ) :
+						the_post();
 
-				if ( true === apply_filters( 'colormag_index_page_navigation_filter', true ) ) :
-					get_template_part( 'navigation', 'none' );
+						/**
+						 * Include the Post-Type-specific template for the content.
+						 * If you want to override this in a child theme, then include a file
+						 * called content-___.php (where ___ is the Post Type name) and that will be used instead.
+						 */
+						get_template_part( 'template-parts/content', '' );
+					endwhile;
+
+					/**
+					 * Hook: colormag_after_index_page_loop.
+					 */
+					do_action( 'colormag_after_index_page_loop' );
+
+				else :
+
+					if ( true === apply_filters( 'colormag_index_page_no_results_filter', true ) ) :
+						get_template_part( 'no-results', 'none' );
+					endif;
+
 				endif;
+				?>
+			</div><!-- .cm-posts -->
 
-			else :
-
-				if ( true === apply_filters( 'colormag_index_page_no_results_filter', true ) ) :
-					get_template_part( 'no-results', 'none' );
-				endif;
-
+			<?php
+			if ( 1 == $pagination_enable ) :
+				colormag_pagination();
 			endif;
 			?>
 
-		</div><!-- #content -->
-	</div><!-- #primary -->
+		</div><!-- #cm-primary -->
+
+	<?php
+
+	colormag_sidebar_select();
+
+	/**
+	 * Hook: colormag_after_body_content.
+	 */
+	do_action( 'colormag_after_body_content' );
+	?>
+</div>
 
 <?php
-colormag_sidebar_select();
-
-/**
- * Hook: colormag_after_body_content.
- */
-do_action( 'colormag_after_body_content' );
-
 get_footer();

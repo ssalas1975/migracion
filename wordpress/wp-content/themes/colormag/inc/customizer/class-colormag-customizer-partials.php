@@ -6,7 +6,7 @@
  *
  * @package    ThemeGrill
  * @subpackage ColorMag
- * @since      ColorMag 2.0.0
+ * @since      ColorMag 3.0.0
  */
 
 // Exit if accessed directly.
@@ -29,7 +29,7 @@ class ColorMag_Customizer_Partials {
 	public static function render_current_date() {
 
 		// Return if date display is disabled.
-		if ( 0 == get_theme_mod( 'colormag_date_display', 0 ) ) {
+		if ( false == get_theme_mod( 'colormag_date_display', false ) ) {
 			return;
 		}
 		?>
@@ -55,7 +55,7 @@ class ColorMag_Customizer_Partials {
 	public static function render_date_display_type() {
 
 		// Return if date display option is not enabled.
-		if ( 0 == get_theme_mod( 'colormag_date_display', 0 ) ) {
+		if ( false == get_theme_mod( 'colormag_date_display', false ) ) {
 			return;
 		}
 
@@ -64,7 +64,6 @@ class ColorMag_Customizer_Partials {
 		} elseif ( 'wordpress_date_setting' == get_theme_mod( 'colormag_date_display_type', 'theme_default' ) ) {
 			echo esc_html( date_i18n( get_option( 'date_format' ) ) );
 		}
-
 	}
 
 	/**
@@ -75,24 +74,35 @@ class ColorMag_Customizer_Partials {
 	public static function render_random_post() {
 
 		// Bail out if random post in menu is not activated.
-		if ( 0 == get_theme_mod( 'colormag_random_post_in_menu', 0 ) ) {
+		if ( 0 == get_theme_mod( 'colormag_enable_random_post', 0 ) ) {
 			return;
 		}
 
-		$get_random_post = new WP_Query(
+		$ids             = colormag_get_offset_random_post_ids(
 			array(
-				'posts_per_page'         => 1,
-				'post_type'              => 'post',
-				'ignore_sticky_posts'    => true,
-				'orderby'                => 'rand',
-				'no_found_rows'          => true,
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
-			)
+				'posts_per_page'      => 1,
+				'post_type'           => 'post',
+				'post_status'         => 'publish',
+				'ignore_sticky_posts' => true,
+			),
+			'colormag_random_header_post',
+			2 * MINUTE_IN_SECONDS
 		);
+		$get_random_post = ! empty( $ids )
+			? new WP_Query(
+				array(
+					'post__in'               => $ids,
+					'posts_per_page'         => 1,
+					'orderby'                => 'post__in',
+					'no_found_rows'          => true,
+					'update_post_meta_cache' => false,
+					'update_post_term_cache' => false,
+				)
+			)
+			: new WP_Query();
 		?>
 
-		<div class="random-post">
+		<div class="cm-random-post">
 			<?php
 			while ( $get_random_post->have_posts() ) :
 				$get_random_post->the_post();
@@ -105,7 +115,21 @@ class ColorMag_Customizer_Partials {
 		<?php
 		// Reset Post Data.
 		wp_reset_postdata();
+	}
 
+	/**
+	 * Render the footer copyright information for selective refresh partial.
+	 *
+	 * @return void
+	 */
+	public static function render_footer_copyright_text() {
+		$default_footer_value      = get_theme_mod(
+			'colormag_footer_copyright',
+			esc_html__( 'Copyright &copy; ', 'colormag' ) . '[the-year] [site-link]. ' . esc_html__( 'All rights reserved.', 'colormag' ) . '<br>' . esc_html__( 'Theme: ', 'colormag' ) . '[tg-link]' . esc_html__( ' by ThemeGrill. Powered by ', 'colormag' ) . '[wp-link].'
+		);
+		$colormag_footer_copyright = $default_footer_value;
+
+		echo wp_kses_post( do_shortcode( $colormag_footer_copyright ) );
 	}
 
 	/**
@@ -125,5 +149,4 @@ class ColorMag_Customizer_Partials {
 	public static function render_customize_partial_blogdescription() {
 		bloginfo( 'description' );
 	}
-
 }
