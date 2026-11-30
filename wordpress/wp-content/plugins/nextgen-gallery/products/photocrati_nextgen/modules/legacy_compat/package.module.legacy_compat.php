@@ -74,13 +74,16 @@ class C_Display_Type extends C_DataMapper_Model
     {
         if ($property == 'settings') {
             // Settings are handled by _stdObject, no additional processing needed.
-            return $this->_stdObject->settings;
+            // PHP 8.4 compatibility: ensure _stdObject exists before accessing
+            return isset($this->_stdObject) && isset($this->_stdObject->settings) ? $this->_stdObject->settings : null;
         }
-        if (isset($this->_stdObject->settings[$property]) && $this->_stdObject->settings[$property] != null) {
-            return $this->_stdObject->settings[$property];
-        } else {
-            return parent::__get($property);
+        // PHP 8.4 compatibility: check _stdObject exists before accessing dynamic properties
+        if (isset($this->_stdObject) && isset($this->_stdObject->settings)) {
+            if (isset($this->_stdObject->settings[$property]) && $this->_stdObject->settings[$property] !== null) {
+                return $this->_stdObject->settings[$property];
+            }
         }
+        return parent::__get($property);
     }
     public function &__set($property, $value)
     {
@@ -88,17 +91,25 @@ class C_Display_Type extends C_DataMapper_Model
             $this->_stdObject->settings = $value;
             $retval = $this->_stdObject->settings;
         } else {
-            $this->_stdObject->settings[$property] = $value;
-            $retval = $this->_stdObject->settings[$property];
+            // PHP 8.4 compatibility: ensure _stdObject->settings array exists before dynamic write
+            if (isset($this->_stdObject) && isset($this->_stdObject->settings)) {
+                $this->_stdObject->settings[$property] = $value;
+                $retval = $this->_stdObject->settings[$property];
+            } else {
+                // Fallback for older PHP versions
+                $retval = $value;
+            }
         }
         return $retval;
     }
     public function __isset($property_name)
     {
         if ($property_name == 'settings') {
-            return isset($this->_stdObject->settings);
+            // PHP 8.4 compatibility: check _stdObject exists before accessing
+            return isset($this->_stdObject) && isset($this->_stdObject->settings);
         }
-        return isset($this->_stdObject->settings[$property_name]) || parent::__isset($property_name);
+        // PHP 8.4 compatibility: check _stdObject exists before accessing dynamic property
+        return (isset($this->_stdObject) && isset($this->_stdObject->settings) && isset($this->_stdObject->settings[$property_name])) || parent::__isset($property_name);
     }
 }
 // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
