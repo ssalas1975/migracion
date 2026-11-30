@@ -245,7 +245,7 @@ class Mailer extends MailerAbstract {
 			 */
 			try {
 				if ( is_file( $attachment[0] ) && is_readable( $attachment[0] ) ) {
-					$file = file_get_contents( $attachment[0] );
+					$file = file_get_contents( $attachment[0] ); // phpcs:ignore
 				}
 			} catch ( \Exception $e ) {
 				$file = false;
@@ -256,7 +256,7 @@ class Mailer extends MailerAbstract {
 			}
 
 			$data[] = [
-				'content' => base64_encode( $file ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+				'content' => base64_encode( $file ), // phpcs:ignore
 				'name'    => $attachment[2],
 			];
 		}
@@ -320,7 +320,7 @@ class Mailer extends MailerAbstract {
 	 *
 	 * @return string
 	 */
-	public function get_response_error() { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded
+	public function get_response_error() {
 
 		$body = (array) wp_remote_retrieve_body( $this->response );
 
@@ -357,7 +357,7 @@ class Mailer extends MailerAbstract {
 	 */
 	public function get_debug_info() {
 
-		$sendgrid_text[] = '<strong>' . esc_html__( 'API Key:', 'wp-mail-smtp' ) . '</strong> ' . ( $this->is_mailer_complete() ? esc_html__( 'Yes', 'wp-mail-smtp' ) : esc_html__( 'No', 'wp-mail-smtp' ) );
+		$sendgrid_text[] = '<strong>Api Key:</strong> ' . ( $this->is_mailer_complete() ? 'Yes' : 'No' );
 
 		return implode( '<br>', $sendgrid_text );
 	}

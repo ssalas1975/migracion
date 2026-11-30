@@ -47,14 +47,14 @@ function Notice( {
 							key={ index }
 							href={ url }
 							isSmall={ ! isLink && ! url }
-							variant={ ( url || isLink ) && 'link' }
+							isLink={ isLink || url }
 							onClick={
 								url
 									? undefined
 									: () => {
-										onRemove();
-										onClick();
-									}
+											onRemove();
+											onClick();
+									  }
 							}
 							className={ classnames(
 								'notice__action',

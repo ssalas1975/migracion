@@ -19,22 +19,13 @@ namespace WPMailSMTP\Vendor\Google\Service\Gmail;
 
 class Draft extends \WPMailSMTP\Vendor\Google\Model
 {
-    /**
-     * @var string
-     */
     public $id;
-    protected $messageType = Message::class;
+    protected $messageType = \WPMailSMTP\Vendor\Google\Service\Gmail\Message::class;
     protected $messageDataType = '';
-    /**
-     * @param string
-     */
     public function setId($id)
     {
         $this->id = $id;
     }
-    /**
-     * @return string
-     */
     public function getId()
     {
         return $this->id;
@@ -42,7 +33,7 @@ class Draft extends \WPMailSMTP\Vendor\Google\Model
     /**
      * @param Message
      */
-    public function setMessage(Message $message)
+    public function setMessage(\WPMailSMTP\Vendor\Google\Service\Gmail\Message $message)
     {
         $this->message = $message;
     }
@@ -55,4 +46,4 @@ class Draft extends \WPMailSMTP\Vendor\Google\Model
     }
 }
 // Adding a class alias for backwards compatibility with the previous class name.
-\class_alias(Draft::class, 'WPMailSMTP\\Vendor\\Google_Service_Gmail_Draft');
+\class_alias(\WPMailSMTP\Vendor\Google\Service\Gmail\Draft::class, 'WPMailSMTP\\Vendor\\Google_Service_Gmail_Draft');

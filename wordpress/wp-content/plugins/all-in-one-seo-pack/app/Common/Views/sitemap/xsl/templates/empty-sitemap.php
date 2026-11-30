@@ -5,8 +5,6 @@
  * @since 4.1.5
  */
 
-// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
-
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -25,10 +23,7 @@ if ( 'xml-sitemap' !== $data['utmMedium'] ) {
 	if ( ! empty( $data['items'] ) ) {
 		aioseo()->templates->getTemplate(
 			'sitemap/xsl/partials/breadcrumb.php',
-			[
-				'index' => ! empty( $data['index'] ),
-				'items' => $data['items']
-			]
+			[ 'items' => $data['items'] ]
 		);
 	}
 	?>
@@ -48,9 +43,9 @@ if ( 'xml-sitemap' !== $data['utmMedium'] ) {
 		<?php if ( $canManageSitemap ) : ?>
 			<div class="aioseo-alert yellow">
 				<?php
+					// Translators: 2 - Opening HTML link tag, 3 - Closing HTML link tag.
 					echo sprintf(
-						// Translators: 1 - Opening HTML link tag, 2 - Closing HTML link tag.
-						__( 'Didn\'t expect to see this? Make sure your sitemap is enabled and your content is set to be indexed. %1$sLearn More →%2$s', 'all-in-one-seo-pack' ),
+						__( 'Didn\'t expect to see this? Make sure your sitemap is enabled and your content is set to be indexed. %sLearn More →%s', 'all-in-one-seo-pack' ),
 						'<a target="_blank" href="' . aioseo()->helpers->utmUrl( AIOSEO_MARKETING_URL . 'docs/how-to-fix-a-404-error-when-viewing-your-sitemap/', $data['utmMedium'], 'learn-more' ) . '">',
 						'</a>'
 					);

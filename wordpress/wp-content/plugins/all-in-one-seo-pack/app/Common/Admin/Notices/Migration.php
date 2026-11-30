@@ -20,13 +20,14 @@ class Migration {
 	 * @return void
 	 */
 	public function maybeShowNotice() {
-		$transientPosts = aioseo()->core->cache->get( 'v3_migration_in_progress_posts' );
-		$transientTerms = aioseo()->core->cache->get( 'v3_migration_in_progress_terms' );
+		$transientPosts = aioseo()->cache->get( 'v3_migration_in_progress_posts' );
+		$transientTerms = aioseo()->cache->get( 'v3_migration_in_progress_terms' );
 		if ( ! $transientPosts && ! $transientTerms ) {
 			return;
 		}
 
-		$this->showNotice();
+		// Disable the notice for now since it is almost unnecessary. We can come back and revisit this in the future.
+		// $this->showNotice();
 	}
 
 	/**
