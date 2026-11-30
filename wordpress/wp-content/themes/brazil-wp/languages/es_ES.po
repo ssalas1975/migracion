@@ -1,0 +1,284 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: brazil-wp\n"
+"POT-Creation-Date: 2014-06-23 15:28+0330\n"
+"PO-Revision-Date: 2015-05-04 20:35+0100\n"
+"Last-Translator: Fran Novo <fnovo@ideal.es>\n"
+"Language-Team: \n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 1.6.5\n"
+"X-Poedit-KeywordsList: _;gettext;gettext_noop;_e;__\n"
+"X-Poedit-Basepath: .\n"
+"X-Poedit-SearchPath-0: .\n"
+"X-Poedit-SearchPath-1: ..\n"
+
+#: ../404.php:9
+msgid "404"
+msgstr "404"
+
+msgid "Read more link"
+msgstr "Leer más"
+
+msgid "Read more+"
+msgstr "Leer más +"
+
+#: ../404.php:10
+msgid "Page Not Found"
+msgstr "Página no encontrada"
+
+#: ../archive.php:10
+#: ../blog-default.php:15
+msgid "Daily Archives"
+msgstr "Archivos diarios"
+
+#: ../archive.php:12
+#: ../blog-default.php:17
+msgid "Monthly Archives"
+msgstr "Archivo mensual"
+
+#: ../archive.php:14
+#: ../blog-default.php:19
+msgid "Yearly Archives"
+msgstr "Archivo Annual"
+
+#: ../archive.php:19
+#: ../blog-default.php:24
+msgid "Tag"
+msgstr "Etiqueta"
+
+#: ../blog-timeline.php:140
+msgid "at"
+msgstr "en"
+
+#: ../blog-timeline.php:146
+#: ../single.php:181
+#: ../parts/blogloop-bothsidebar.php:163
+#: ../parts/blogloop-search.php:21
+#: ../parts/blogloop-type2.php:186
+#: ../parts/blogloop.php:167
+msgid "by"
+msgstr "por"
+
+#: ../blog-timeline.php:185
+#: ../vc_templates/post_block/_item.php:24
+msgid "No Comments"
+msgstr "No hay comentarios"
+
+#: ../blog-timeline.php:185
+#: ../vc_templates/post_block/_item.php:26
+msgid "1 Comment"
+msgstr "1 Comentario"
+
+#: ../blog-timeline.php:185
+#: ../vc_templates/post_block/_item.php:28
+msgid "% Comments"
+msgstr "% Comentarios"
+
+#: ../comments.php:12
+msgid "This post is password protected. Enter the password to view comments."
+msgstr "Esta entrada está protegida con contraseña. Introduzca la contraseña para ver los comentarios."
+
+#: ../comments.php:21
+msgid "Comments"
+msgstr "Comentarios"
+
+#: ../comments.php:37
+msgid "Comments are closed."
+msgstr "Comentarios están cerrados"
+
+#: ../commentsfunc.php:9
+msgid "Says"
+msgstr "dice"
+
+#: ../commentsfunc.php:15
+msgid "Your comment is awaiting moderation."
+msgstr "Tu comentario está pendiente de moderación"
+
+#: ../contact.php:48
+msgid "Contact Information:"
+msgstr "La información de contacto"
+
+#: ../contact.php:50
+msgid "Address"
+msgstr "dirección"
+
+#: ../contact.php:54
+msgid "Phone"
+msgstr "teléfono"
+
+#: ../contact.php:59
+#: ../contact.php:81
+msgid "Email"
+msgstr "Email"
+
+#: ../contact.php:77
+msgid "What's your Name?"
+msgstr "Cómo te llamas?"
+
+#: ../contact.php:78
+msgid "Name"
+msgstr "nombre"
+
+#: ../contact.php:79
+msgid "What's your Email?"
+msgstr "Cuál es tu correo electrónico?"
+
+#: ../contact.php:82
+msgid "Email Subject?"
+msgstr "Email Asunto?"
+
+#: ../contact.php:83
+msgid "Subject ?"
+msgstr "sujeto"
+
+#: ../contact.php:85
+msgid "Message to us"
+msgstr "Mensaje a nosotros"
+
+#: ../contact.php:87
+#: ../inc/widgets/contactform.php:75
+msgid "Send Message"
+msgstr "Enviar mensaje"
+
+#: ../functions.php:198
+msgid "Header Menu"
+msgstr "Menú Header"
+
+#: ../functions.php:199
+msgid "Footer Menu"
+msgstr "Menú Pie"
+
+#: ../functions.php:200
+msgid "Topbar Menu"
+msgstr "Menú de Topbar"
+
+#: ../functions.php:201
+msgid "Left-Nav Menu"
+msgstr "Menú de Left-Nav"
+
+#: ../functions.php:585
+msgid "Webnus Theme Option"
+msgstr "Opción Tema Webnus"
+
+#: ../functions.php:634
+msgid "Gallery Type"
+msgstr "Galería Tipo"
+
+#: ../header-404.php:40
+#: ../header-dark.php:46
+#: ../header.php:46
+msgid "Page"
+msgstr "página"
+
+#: ../search.php:20
+msgid "Search Results for"
+msgstr "Resultados de la búsqueda para"
+
+#: ../searchform.php:3
+msgid "Enter Keywords..."
+msgstr "Introduce tu búsqueda"
+
+#: ../single.php:190
+#: ../parts/blogloop-bothsidebar.php:166
+#: ../parts/blogloop-search.php:24
+#: ../parts/blogloop-type2.php:189
+#: ../parts/blogloop.php:170
+msgid "in"
+msgstr "en"
+
+#: ../single.php:217
+msgid "Next Page"
+msgstr "Página siguiente"
+
+#: ../single.php:218
+msgid "Previous Page"
+msgstr "Página Anterior"
+
+#: ../inc/contactus/contact2.php:19
+msgid "Text could not be empty..."
+msgstr "El texto no puede estar vacío"
+
+#: ../inc/contactus/contact2.php:20
+msgid "Invalid email address..."
+msgstr "Dirección de email no es válido"
+
+#: ../inc/widgets/contactform.php:72
+msgid "Your Name"
+msgstr "Su nombre"
+
+#: ../inc/widgets/contactform.php:73
+msgid "Your Email Address"
+msgstr "Su dirección de correo electrónico"
+
+#: ../inc/widgets/contactform.php:74
+msgid "Your Message"
+msgstr "Su Mensaje"
+
+#: ../inc/widgets/instagram.php:105
+msgid "An error has occoured..."
+msgstr "Ha ocurrido un error…"
+
+#: ../inc/widgets/woocommerce-header-cart.php:8
+msgid "Woocommerce Header Cart"
+msgstr "WooCommerce Encabezado Cesta"
+
+#: ../inc/widgets/woocommerce-header-cart.php:61
+msgid "No products in the cart."
+msgstr "No hay productos en el carrito."
+
+#: ../inc/widgets/woocommerce-header-cart.php:70
+msgid "Cart"
+msgstr "carro de la compra"
+
+#: ../inc/widgets/woocommerce-header-cart.php:72
+msgid "Total"
+msgstr "Total"
+
+#: ../js/dynjs.php:18
+msgid "Well done!"
+msgstr "Bien hecho!"
+
+#: ../js/dynjs.php:18
+#: ../js/dynjs.php:20
+msgid "Your message has been sent."
+msgstr "Su mensaje ha sido enviado."
+
+#: ../js/dynjs.php:24
+msgid "Error!"
+msgstr "Error!"
+
+#: ../js/dynjs.php:24
+msgid "Something Wrong"
+msgstr "Algo anda mal"
+
+#: ../parts/blogloop-none.php:2
+msgid "It seems we can&rsquo;t find what you&rsquo;re looking for. Perhaps searching can help."
+msgstr "Parece que no puede encontrar lo que busca. Tal vez buscando puede ayudar."
+
+#: ../parts/header2.php:103
+msgid "Search..."
+msgstr "Buscar…"
+
+#: ../vc_templates/vc_posts_grid.php:133
+#: ../vc_templates/vc_teaser_grid.php:321
+msgid "All"
+msgstr "todo"
+
+#: ../vc_templates/vc_posts_grid.php:161
+#: ../vc_templates/vc_posts_slider.php:193
+#: ../vc_templates/vc_teaser_grid.php:333
+msgid "Nothing found."
+msgstr "Nada de lo que se encontró."
+
+#: ../vc_templates/vc_teaser_grid.php:182
+#: ../vc_templates/post_block/_item.php:44
+msgid "Read more"
+msgstr "Leer más"
+
+#: ../vc_templates/post_block/_item.php:44
+msgid "Permalink to"
+msgstr "Permalink a"
+

@@ -2,7 +2,6 @@
 
 namespace WPMailSMTP\Tasks\Reports;
 
-use WPMailSMTP\Tasks\Tasks;
 use WPMailSMTP\WP;
 use WPMailSMTP\Tasks\Task;
 use WPMailSMTP\Reports\Emails\Summary as SummaryReportEmail;
@@ -32,37 +31,31 @@ class SummaryEmailTask extends Task {
 	}
 
 	/**
-	 * Register the task's callbacks.
-	 *
-	 * @since 4.10.0
-	 */
-	public function hooks() {
-
-		// Register the action handler.
-		add_action( self::ACTION, array( $this, 'process' ) );
-	}
-
-	/**
 	 * Initialize the task with all the proper checks.
 	 *
 	 * @since 3.0.0
 	 */
 	public function init() {
 
+		// Register the action handler.
+		add_action( self::ACTION, array( $this, 'process' ) );
+
+		// Exit if AS function does not exist.
+		if ( ! function_exists( 'as_next_scheduled_action' ) ) {
+			return;
+		}
+
 		$is_disabled = SummaryReportEmail::is_disabled();
 
 		// Exit if summary report email is disabled or this task is already scheduled.
-		if ( ! empty( $is_disabled ) || Tasks::is_scheduled( self::ACTION ) !== false ) {
+		if ( ! empty( $is_disabled ) || as_next_scheduled_action( self::ACTION ) !== false ) {
 			return;
 		}
 
 		$date = new \DateTime( 'next monday 2pm', WP::wp_timezone() );
 
 		// Schedule the task.
-		$this
-			->recurring( $date->getTimestamp(), WEEK_IN_SECONDS )
-			->unique()
-			->register();
+		$this->recurring( $date->getTimestamp(), WEEK_IN_SECONDS )->register();
 	}
 
 	/**
@@ -75,38 +68,14 @@ class SummaryEmailTask extends Task {
 	public function process( $meta_id ) {
 
 		// Prevent email sending if summary report email is disabled.
-		if ( SummaryReportEmail::is_disabled() || ! $this->is_allowed() ) {
+		if ( SummaryReportEmail::is_disabled() ) {
 			return;
 		}
-
-		// Update the last sent week at the top to prevent multiple emails in case of task failure and retry.
-		update_option( 'wp_mail_smtp_summary_report_email_last_sent_week', current_time( 'W' ) );
 
 		$reports = wp_mail_smtp()->get_reports();
 
 		$email = $reports->get_summary_report_email();
 
 		$email->send();
-	}
-
-	/**
-	 * Check if the summary report email is allowed to be sent.
-	 *
-	 * The email is allowed to be sent if it was not sent in the current week.
-	 *
-	 * @since 4.1.1
-	 *
-	 * @return bool
-	 */
-	private function is_allowed() {
-
-		$last_sent_week = get_option( 'wp_mail_smtp_summary_report_email_last_sent_week' );
-		$current_week   = current_time( 'W' );
-
-		if ( $last_sent_week === false || ( (int) $current_week !== (int) $last_sent_week ) ) {
-			return true;
-		}
-
-		return false;
 	}
 }

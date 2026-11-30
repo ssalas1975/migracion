@@ -25,7 +25,7 @@
 
 			$et_google_font_main_select.hide().addClass( 'et_google_font_main_select' );
 
-			$et_google_font_main_select.on('change', self.change_font.bind(self));
+			$et_google_font_main_select.change( $.proxy( self.change_font, self ) );
 
 			$et_google_font_main_select.find( 'option' ).each( function() {
 				var $this_option = $(this),
@@ -43,10 +43,6 @@
 
 			$selected_option = $et_google_font_main_select.find( ':selected' );
 
-			if ( $selected_option.length < 1 ) {
-				$selected_option = $et_google_font_main_select.find( 'option[value="none"]' );
-			}
-
 			if ( $selected_option.length ) {
 				this.custom_select_link.find('.et_filter_text').text( $selected_option.text() );
 
@@ -57,9 +53,9 @@
 				$dropdown_selected_option.addClass( 'et_google_font_active' );
 			}
 
-			this.custom_select_link.on('click', self.open_dropdown.bind(self));
+			this.custom_select_link.click( $.proxy( self.open_dropdown, self ) );
 
-			this.custom_dropdown.find('li').on('click', self.select_option.bind(self));
+			this.custom_dropdown.find('li').click( $.proxy( self.select_option, self ) );
 		},
 
 		open_dropdown: function(event) {
@@ -89,8 +85,6 @@
 				return false;
 			}
 
-			$main_text.html( this_option_value );
-
 			$this_option.siblings().removeClass( 'et_google_font_active' );
 
 			$main_text.removeClass( main_text_gf_class ).addClass( $this_option.attr( 'class' ) ).attr( 'data-gf-class', $this_option.attr( 'class' ) );
@@ -113,77 +107,15 @@
 		},
 
 		maybe_request_font: function( font_name, font_option ) {
-			if ('none' === font_option.val()) {
-				return;
-			}
+			if ( font_option.val() === 'none' ) return;
+			var font_styles = typeof font_option.data( 'parent_styles' ) !== 'undefined' && '' !== font_option.data( 'parent_styles' ) ? ':' + font_option.data( 'parent_styles' ) : '',
+				subset = typeof font_option.data( 'parent_subset' ) !== 'undefined' && '' !== font_option.data( 'parent_subset' ) ? '&' + subset : '';
 
-			if ('on' === font_option.data('standard')) {
-				return;
-			}
+			var $head = this.frontend_customizer ? $('head') : $( "#customize-preview iframe" ).contents().find('head');
 
-			var $head      = this.frontend_customizer ? $('head') : $('#customize-preview iframe').contents().find('head');
-			var font_class = this.fontname_to_class(font_name);
+			if ( $head.find( 'link#' + this.fontname_to_class( font_name ) ).length ) return;
 
-			// process custom user fonts
-			if ('undefined' !== typeof et_google_fonts_data && 'undefined' !== typeof et_google_fonts_data.user_fonts && 'undefined' !== typeof et_google_fonts_data.user_fonts[font_name]) {
-				if ($head.find('style#' + font_class).length > 0) {
-					return;
-				}
-
-				var savedFontFiles = 'undefined' !== typeof et_google_fonts_data.user_fonts[font_name]['font_url'] ? et_google_fonts_data.user_fonts[font_name]['font_url'] : '';
-				var fontSrc        = 'string' === typeof savedFontFiles ? "src: url('" + savedFontFiles + "');" : '';
-
-				// generate the @font-face src from the uploaded font files
-				// all the font formats have to be added in certain order to provide the best browser support
-				if ('' === fontSrc && 'string' !== typeof savedFontFiles) {
-				  var allFontFiles = {
-					'eot': {
-					  'url'    : 'undefined' !== typeof savedFontFiles['eot'] ? savedFontFiles['eot'] : false,
-					  'format' : 'embedded-opentype',
-					},
-					'woff2': {
-					  'url'    : 'undefined' !== typeof savedFontFiles['woff2'] ? savedFontFiles['woff2'] : false,
-					  'format' : 'woff2',
-					},
-					'woff': {
-					  'url'    : 'undefined' !== typeof savedFontFiles['woff'] ? savedFontFiles['woff'] : false,
-					  'format' : 'woff',
-					},
-					'ttf': {
-					  'url'    : 'undefined' !== typeof savedFontFiles['ttf'] ? savedFontFiles['ttf'] : false,
-					  'format' : 'truetype',
-					},
-					'otf': {
-					  'url'    : 'undefined' !== typeof savedFontFiles['otf'] ? savedFontFiles['otf'] : false,
-					  'format' : 'opentype',
-					},
-				  };
-
-				  if (allFontFiles['eot']['url']) {
-					fontSrc = "src: url('" + allFontFiles['eot']['url'] + "'); src: url('" + allFontFiles['eot']['url'] + "?#iefix') format('embedded-opentype')";
-				  }
-
-				  jQuery.each(allFontFiles, function(extension, fontData) {
-					if ('eot' !== extension && fontData.url) {
-					  fontSrc += '' === fontSrc ? 'src: ' : ', ';
-					  fontSrc += "url('" + fontData.url + "') format('" + fontData.format + "')";
-					}
-				  });
-				}
-
-				$head.append('<style id="' + font_class + '">@font-face{font-family:"' + font_name + '"; ' +  fontSrc + ';}</style>');
-
-				return;
-			}
-
-			var font_styles = 'undefined' !== typeof font_option.data('parent_styles') && '' !== font_option.data('parent_styles') ? ':' + font_option.data('parent_styles') : '';
-			var subset      = 'undefined' !== typeof font_option.data('parent_subset') && '' !== font_option.data('parent_subset') ? '&' + subset : '';
-
-			if ($head.find('link#' + font_class).length > 0) {
-				return;
-			}
-
-			$head.append('<link id="' + font_class + '" href="//fonts.googleapis.com/css?family=' + this.convert_to_google_font_name(font_name) + font_styles + subset + '" rel="stylesheet" type="text/css" />');
+			$head.append( '<link id="' + this.fontname_to_class( font_name ) + '" href="//fonts.googleapis.com/css?family=' + this.convert_to_google_font_name( font_name ) + font_styles + subset + '" rel="stylesheet" type="text/css" />' );
 		},
 
 		apply_font: function( font_name, font_option ) {
@@ -235,13 +167,12 @@
 		return this;
 	};
 
-	$(function() {
+	$(document).ready( function() {
 		var et_heading_font_option_name = '[heading_font]',
 			et_body_font_option_name = '[body_font]',
 			et_buttons_font_option_name = '[all_buttons_font]',
 			et_secondary_nav_font_option_name = '[secondary_nav_font]',
-			et_primary_nav_font_option_name = '[primary_nav_font]',
-			et_slide_nav_font_option_name = '[slide_nav_font]';
+			et_primary_nav_font_option_name = '[primary_nav_font]';
 
 		if ( typeof et_google_fonts !== 'undefined' && et_google_fonts.options_in_one_row == 0 ) {
 			et_heading_font_option_name = '_heading_font';
@@ -249,7 +180,6 @@
 			et_buttons_font_option_name = '_all_buttons_font';
 			et_primary_nav_font_option_name = '_primary_nav_font';
 			et_secondary_nav_font_option_nam = '_secondary_nav_font';
-			et_slide_nav_font_option_name = '_slide_nav_font';
 		}
 
 		$('select[data-customize-setting-link$="' + et_heading_font_option_name + '"]').et_google_fonts({apply_font_to	: 'h1, h2, h3, h4, h5, h6, h1 a, h2 a, h3 a, h4 a, h5 a, h6 a', used_for : 'et_heading_font'});
@@ -257,6 +187,5 @@
 		$('select[data-customize-setting-link$="' + et_buttons_font_option_name + '"]').et_google_fonts({apply_font_to	: '.et_pb_button', used_for : 'et_all_buttons_font'});
 		$('select[data-customize-setting-link$="' + et_primary_nav_font_option_name + '"]').et_google_fonts({apply_font_to	: '#main-header, #et-top-navigation', used_for : 'et_primary_nav_font'});
 		$('select[data-customize-setting-link$="' + et_secondary_nav_font_option_name + '"]').et_google_fonts({apply_font_to	: '#top-header .container', used_for : 'et_secondary_nav_font'});
-		$('select[data-customize-setting-link$="' + et_slide_nav_font_option_name + '"]').et_google_fonts({apply_font_to	: '.et_slide_in_menu_container, .et_slide_in_menu_container .et-search-field', used_for : 'et_slide_nav_font'});
 	} );
 })(jQuery)

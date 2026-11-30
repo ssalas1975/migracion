@@ -6,30 +6,12 @@ if ( ! function_exists( 'et_divi_font_style_choices' ) ) :
  */
 function et_divi_font_style_choices() {
 	return apply_filters( 'et_divi_font_style_choices', array(
-		'bold'       => esc_html__( 'Bold', 'Divi' ),
-		'italic'     => esc_html__( 'Italic', 'Divi' ),
-		'uppercase'  => esc_html__( 'Uppercase', 'Divi' ),
-		'underline'  => esc_html__( 'Underline', 'Divi' ),
+		'bold'       => __( 'Bold', 'Divi' ),
+		'italic'     => __( 'Italic', 'Divi' ),
+		'uppercase'  => __( 'Uppercase', 'Divi' ),
+		'underline'  => __( 'Underline', 'Divi' ),
 	) );
 }
-endif;
-
-if ( ! function_exists( 'et_divi_global_font_style_choices' ) ) :
-	/**
-	 * Returns global font style options.
-	 *
-	 * @return array
-	 */
-	function et_divi_global_font_style_choices() {
-		return apply_filters(
-			'et_divi_global_font_style_choices',
-			[
-				'italic'    => esc_html__( 'Italic', 'Divi' ),
-				'uppercase' => esc_html__( 'Uppercase', 'Divi' ),
-				'underline' => esc_html__( 'Underline', 'Divi' ),
-			]
-		);
-	}
 endif;
 
 if ( ! function_exists( 'et_divi_color_scheme_choices' ) ) :
@@ -39,11 +21,11 @@ if ( ! function_exists( 'et_divi_color_scheme_choices' ) ) :
  */
 function et_divi_color_scheme_choices() {
 	return apply_filters( 'et_divi_color_scheme_choices', array(
-		'none'   => esc_html__( 'Default', 'Divi' ),
-		'green'  => esc_html__( 'Green', 'Divi' ),
-		'orange' => esc_html__( 'Orange', 'Divi' ),
-		'pink'   => esc_html__( 'Pink', 'Divi' ),
-		'red'    => esc_html__( 'Red', 'Divi' ),
+		'none'   => __( 'Default', 'Divi' ),
+		'green'  => __( 'Green', 'Divi' ),
+		'orange' => __( 'Orange', 'Divi' ),
+		'pink'   => __( 'Pink', 'Divi' ),
+		'red'    => __( 'Red', 'Divi' ),
 	) );
 }
 endif;
@@ -55,11 +37,9 @@ if ( ! function_exists( 'et_divi_header_style_choices' ) ) :
  */
 function et_divi_header_style_choices() {
 	return apply_filters( 'et_divi_header_style_choices', array(
-		'left'       => esc_html__( 'Default', 'Divi' ),
-		'centered'   => esc_html__( 'Centered', 'Divi' ),
-		'split'	     => esc_html__( 'Centered Inline Logo', 'Divi' ),
-		'slide'      => esc_html__( 'Slide In', 'Divi' ),
-		'fullscreen' => esc_html__( 'Fullscreen', 'Divi' ),
+		'left'     => __( 'Default', 'Divi' ),
+		'centered' => __( 'Centered', 'Divi' ),
+		'split'	   => __( 'Centered Inline Logo', 'Divi' )
 	) );
 }
 endif;
@@ -71,10 +51,10 @@ if ( ! function_exists( 'et_divi_dropdown_animation_choices' ) ) :
  */
 function et_divi_dropdown_animation_choices() {
 	return apply_filters( 'et_divi_dropdown_animation_choices', array(
-		'fade'     => esc_html__( 'Fade', 'Divi' ),
-		'expand'   => esc_html__( 'Expand', 'Divi' ),
-		'slide'	   => esc_html__( 'Slide', 'Divi' ),
-		'flip'	   => esc_html__( 'Flip', 'Divi' )
+		'fade'     => __( 'Fade', 'Divi' ),
+		'expand'   => __( 'Expand', 'Divi' ),
+		'slide'	   => __( 'Slide', 'Divi' ),
+		'flip'	   => __( 'Flip', 'Divi' )
 	) );
 }
 endif;
@@ -86,26 +66,16 @@ if ( ! function_exists( 'et_divi_footer_column_choices' ) ) :
  */
 function et_divi_footer_column_choices() {
 	return apply_filters( 'et_divi_footer_column_choices', array(
-		'4'            => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '4' ),
-		'3'            => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '3' ),
-		'2'            => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '2' ),
-		'1'            => esc_html__( '1 Column', 'Divi' ),
-		'_1_4__3_4'    => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '1/4 + 3/4' ),
-		'_3_4__1_4'    => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '3/4 + 1/4' ),
-		'_1_3__2_3'    => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '1/3 + 2/3' ),
-		'_2_3__1_3'    => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '2/3 + 1/3' ),
-		'_1_4__1_2'    => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '1/4 + 1/4 + 1/2' ),
-		'_1_2__1_4'    => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '1/2 + 1/4 + 1/4' ),
-		'_1_5__3_5'    => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '1/5 + 1/5 + 3/5' ),
-		'_3_5__1_5'    => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '3/5 + 1/5 + 1/5' ),
-		'5'            => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '5' ),
-		'_3_5__2_5'    => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '3/5 + 2/5' ),
-		'_2_5__3_5'    => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '2/5 + 3/5' ),
-		'6'            => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '6' ),
-		'_1_2__1_6'    => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '1/2 + 1/6 + 1/6 + 1/6' ),
-		'_1_6__1_2'    => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '1/6 + 1/6 + 1/6 + 1/2' ),
-		'_1_4_1_2_1_4' => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '1/4 + 1/2 + 1/4' ),
-		'_1_5_3_5_1_5' => sprintf( esc_html__( '%1$s Columns', 'Divi' ), '1/5 + 3/5 + 1/5' ),
+		'4'			=> sprintf( __( '%1$s Columns', 'Divi' ), esc_html( '4' ) ),
+		'3' 		=> sprintf( __( '%1$s Columns', 'Divi' ), esc_html( '3' ) ),
+		'2' 		=> sprintf( __( '%1$s Columns', 'Divi' ), esc_html( '2' ) ),
+		'1'  		=> __( '1 Column', 'Divi' ),
+		'_1_4__3_4' => sprintf( __( '%1$s Columns', 'Divi' ), esc_html( '1/4 + 3/4' ) ),
+		'_3_4__1_4' => sprintf( __( '%1$s Columns', 'Divi' ), esc_html( '3/4 + 1/4' ) ),
+		'_1_3__2_3' => sprintf( __( '%1$s Columns', 'Divi' ), esc_html( '1/3 + 2/3' ) ),
+		'_2_3__1_3' => sprintf( __( '%1$s Columns', 'Divi' ), esc_html( '2/3 + 1/3' ) ),
+		'_1_4__1_2' => sprintf( __( '%1$s Columns', 'Divi' ), esc_html( '1/4 + 1/4 + 1/2' ) ),
+		'_1_2__1_4' => sprintf( __( '%1$s Columns', 'Divi' ), esc_html( '1/2 + 1/4 + 1/4' ) ),
 	) );
 }
 endif;
@@ -117,8 +87,8 @@ if ( ! function_exists( 'et_divi_yes_no_choices' ) ) :
  */
 function et_divi_yes_no_choices() {
 	return apply_filters( 'et_divi_yes_no_choices', array(
-		'yes'  => esc_html__( 'Yes', 'Divi' ),
-		'no'   => esc_html__( 'No', 'Divi' )
+		'yes'  => __( 'Yes', 'Divi' ),
+		'no'   => __( 'No', 'Divi' )
 	) );
 }
 endif;
@@ -130,8 +100,8 @@ if ( ! function_exists( 'et_divi_left_right_choices' ) ) :
  */
 function et_divi_left_right_choices() {
 	return apply_filters( 'et_divi_left_right_choices', array(
-		'right'  => esc_html__( 'Right', 'Divi' ),
-		'left'   => esc_html__( 'Left', 'Divi' )
+		'right'  => __( 'Right', 'Divi' ),
+		'left'   => __( 'Left', 'Divi' )
 	) );
 }
 endif;
@@ -143,12 +113,12 @@ if ( ! function_exists( 'et_divi_image_animation_choices' ) ) :
  */
 function et_divi_image_animation_choices() {
 	return apply_filters( 'et_divi_image_animation_choices', array(
-		'left' 		=> esc_html__( 'Left to Right', 'Divi' ),
-		'right' 	=> esc_html__( 'Right to Left', 'Divi' ),
-		'top' 		=> esc_html__( 'Top to Bottom', 'Divi' ),
-		'bottom' 	=> esc_html__( 'Bottom to Top', 'Divi' ),
-		'fade_in'	=> esc_html__( 'Fade In', 'Divi' ),
-		'off' 		=> esc_html__( 'No Animation', 'Divi' ),
+		'left' 		=> __( 'Left to Right', 'Divi' ),
+		'right' 	=> __( 'Right to Left', 'Divi' ),
+		'top' 		=> __( 'Top to Bottom', 'Divi' ),
+		'bottom' 	=> __( 'Bottom to Top', 'Divi' ),
+		'fade_in'	=> __( 'Fade In', 'Divi' ),
+		'off' 		=> __( 'No Animation', 'Divi' ),
 	) );
 }
 endif;
@@ -160,14 +130,14 @@ if ( ! function_exists( 'et_divi_divider_style_choices' ) ) :
  */
 function et_divi_divider_style_choices() {
 	return apply_filters( 'et_divi_divider_style_choices', array(
-		'solid'		=> esc_html__( 'Solid', 'Divi' ),
-		'dotted'	=> esc_html__( 'Dotted', 'Divi' ),
-		'dashed'	=> esc_html__( 'Dashed', 'Divi' ),
-		'double'	=> esc_html__( 'Double', 'Divi' ),
-		'groove'	=> esc_html__( 'Groove', 'Divi' ),
-		'ridge'		=> esc_html__( 'Ridge', 'Divi' ),
-		'inset'		=> esc_html__( 'Inset', 'Divi' ),
-		'outset'	=> esc_html__( 'Outset', 'Divi' ),
+		'solid'		=> __( 'Solid', 'Divi' ),
+		'dotted'	=> __( 'Dotted', 'Divi' ),
+		'dashed'	=> __( 'Dashed', 'Divi' ),
+		'double'	=> __( 'Double', 'Divi' ),
+		'groove'	=> __( 'Groove', 'Divi' ),
+		'ridge'		=> __( 'Ridge', 'Divi' ),
+		'inset'		=> __( 'Inset', 'Divi' ),
+		'outset'	=> __( 'Outset', 'Divi' ),
 	) );
 }
 endif;
@@ -179,37 +149,9 @@ if ( ! function_exists( 'et_divi_divider_position_choices' ) ) :
  */
 function et_divi_divider_position_choices() {
 	return apply_filters( 'et_divi_divider_position_choices', array(
-		'top'		=> esc_html__( 'Top', 'Divi' ),
-		'center'	=> esc_html__( 'Vertically Centered', 'Divi' ),
-		'bottom'	=> esc_html__( 'Bottom', 'Divi' ),
-	) );
-}
-endif;
-
-if ( ! function_exists( 'et_divi_background_repeat_choices' ) ) :
-/**
- * Returns background repeat choices
- * @return array
- */
-function et_divi_background_repeat_choices() {
-	return apply_filters( 'et_divi_background_repeat_choices', array(
-		'no-repeat'  => esc_html__( 'No Repeat', 'Divi' ),
-		'repeat'     => esc_html__( 'Tile', 'Divi' ),
-		'repeat-x'   => esc_html__( 'Tile Horizontally', 'Divi' ),
-		'repeat-y'   => esc_html__( 'Tile Vertically', 'Divi' ),
-	) );
-}
-endif;
-
-if ( ! function_exists( 'et_divi_background_attachment_choices' ) ) :
-/**
- * Returns background attachment choices
- * @return array
- */
-function et_divi_background_attachment_choices() {
-	return apply_filters( 'et_divi_background_attachment_choices', array(
-		'scroll' => esc_html__( 'Scroll', 'Divi' ),
-		'fixed'  => esc_html__( 'Fixed', 'Divi' ),
+		'top'		=> __( 'Top', 'Divi' ),
+		'center'	=> __( 'Vertically Centered', 'Divi' ),
+		'bottom'	=> __( 'Bottom', 'Divi' ),
 	) );
 }
 endif;

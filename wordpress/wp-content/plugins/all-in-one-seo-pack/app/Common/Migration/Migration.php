@@ -22,24 +22,6 @@ class Migration {
 	public $oldOptions = [];
 
 	/**
-	 * Meta class instance.
-	 *
-	 * @since 4.2.7
-	 *
-	 * @var Meta
-	 */
-	public $meta = null;
-
-	/**
-	 * Helpers class instance.
-	 *
-	 * @since 4.2.7
-	 *
-	 * @var Helpers
-	 */
-	public $helpers = null;
-
-	/**
 	 * Class constructor.
 	 *
 	 * @since 4.0.0
@@ -51,11 +33,15 @@ class Migration {
 		// NOTE: This needs to go above the is_admin check in order for it to run at all.
 		add_action( 'aioseo_migrate_post_meta', [ $this->meta, 'migratePostMeta' ] );
 
+		if ( ! is_admin() ) {
+			return;
+		}
+
 		if ( wp_doing_ajax() || wp_doing_cron() ) {
 			return;
 		}
 
-		add_action( 'admin_init', [ $this, 'init' ], 2000 );
+		add_action( 'init', [ $this, 'init' ], 2000 );
 	}
 
 	/**
@@ -86,12 +72,12 @@ class Migration {
 
 		// Stop migration for new v4 users where it was incorrectly triggered.
 		if ( version_compare( $lastActiveVersion[0], '4.0.4', '=' ) && ! get_option( 'aioseop_options' ) ) {
-			aioseo()->core->cache->delete( 'v3_migration_in_progress_posts' );
-			aioseo()->core->cache->delete( 'v3_migration_in_progress_terms' );
+			aioseo()->cache->delete( 'v3_migration_in_progress_posts' );
+			aioseo()->cache->delete( 'v3_migration_in_progress_terms' );
 
 			try {
-				aioseo()->actionScheduler->unschedule( 'aioseo_migrate_post_meta' );
-				aioseo()->actionScheduler->unschedule( 'aioseo_migrate_term_meta' );
+				aioseo()->helpers->unscheduleAction( 'aioseo_migrate_post_meta' );
+				aioseo()->helpers->unscheduleAction( 'aioseo_migrate_term_meta' );
 			} catch ( \Exception $e ) {
 				// Do nothing.
 			}
@@ -107,7 +93,7 @@ class Migration {
 	 */
 	public function doMigration() {
 		// If our tables do not exist, create them now.
-		if ( ! aioseo()->core->db->tableExists( 'aioseo_posts' ) ) {
+		if ( ! aioseo()->db->tableExists( 'aioseo_posts' ) ) {
 			aioseo()->updates->addInitialCustomTablesForV4();
 		}
 
@@ -123,7 +109,7 @@ class Migration {
 
 		update_option( 'aioseo_options_v3', $this->oldOptions );
 
-		aioseo()->core->cache->update( 'v3_migration_in_progress_posts', time(), WEEK_IN_SECONDS );
+		aioseo()->cache->update( 'v3_migration_in_progress_posts', time(), WEEK_IN_SECONDS );
 
 		$this->migrateSettings();
 		$this->meta->migrateMeta();
@@ -139,7 +125,7 @@ class Migration {
 	 * @return void
 	 */
 	public function redoMetaMigration() {
-		aioseo()->core->cache->update( 'v3_migration_in_progress_posts', time(), WEEK_IN_SECONDS );
+		aioseo()->cache->update( 'v3_migration_in_progress_posts', time(), WEEK_IN_SECONDS );
 		$this->meta->migrateMeta();
 	}
 
@@ -164,13 +150,13 @@ class Migration {
 			}
 		}
 
-		aioseo()->core->cache->update( 'v3_migration_in_progress_settings', time() );
+		aioseo()->cache->update( 'v3_migration_in_progress_settings', time() );
 
 		new GeneralSettings();
 
 		if ( ! isset( $this->oldOptions['modules']['aiosp_feature_manager_options'] ) ) {
 			new Sitemap();
-			aioseo()->core->cache->delete( 'v3_migration_in_progress_settings' );
+			aioseo()->cache->delete( 'v3_migration_in_progress_settings' );
 
 			return;
 		}
@@ -189,11 +175,15 @@ class Migration {
 			new RobotsTxt();
 		}
 
+		if ( ! empty( $this->oldOptions['modules']['aiosp_feature_manager_options']['aiosp_feature_manager_enable_bad_robots'] ) ) {
+			new BadRobots();
+		}
+
 		if ( aioseo()->helpers->isWpmlActive() ) {
 			new Wpml();
 		}
 
-		aioseo()->core->cache->delete( 'v3_migration_in_progress_settings' );
+		aioseo()->cache->delete( 'v3_migration_in_progress_settings' );
 	}
 
 	/**
@@ -221,26 +211,5 @@ class Migration {
 		if ( ! empty( $this->oldOptions['modules']['aiosp_feature_manager_options']['aiosp_feature_manager_enable_robots'] ) ) {
 			aioseo()->options->tools->robots->enable = true;
 		}
-	}
-
-	/**
-	 * Checks whether the V3 migration is running.
-	 *
-	 * @since 4.1.8
-	 *
-	 * @return bool Whether the V3 migration is running.
-	 */
-	public function isMigrationRunning() {
-		static $migrationRunning = null;
-		if ( null !== $migrationRunning ) {
-			return $migrationRunning;
-		}
-
-		$migrationRunning = (
-			aioseo()->core->cache->get( 'v3_migration_in_progress_settings' ) ||
-			aioseo()->core->cache->get( 'v3_migration_in_progress_posts' )
-		) ?? false;
-
-		return $migrationRunning;
 	}
 }

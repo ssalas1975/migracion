@@ -1,38 +1,16 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) {
-	die( '-1' );
-}
-
-/**
- * Shortcode attributes
- * @var $atts
- * @var $title
- * @var $source
- * @var $type
- * @var $onclick
- * @var $custom_links
- * @var $custom_links_target
- * @var $img_size
- * @var $external_img_size
- * @var $images
- * @var $custom_srcs
- * @var $el_class
- * @var $el_id
- * @var $interval
- * @var $css
- * @var $css_animation
- * Shortcode class
- * @var WPBakeryShortCode_Vc_gallery $this
- */
-$thumbnail = '';
-$title = $source = $type = $onclick = $custom_links = $custom_links_target = $img_size = $external_img_size = $images = $custom_srcs = $el_class = $el_id = $interval = $css = $css_animation = '';
-$large_img_src = '';
-
-$attributes = vc_map_get_attributes( $this->getShortcode(), $atts );
-extract( $attributes );
-
-$default_src = vc_asset_url( 'vc/no_image.png' );
-
+$output = $title = $type = $onclick = $custom_links = $img_size = $custom_links_target = $images = $el_class = $interval = '';
+extract( shortcode_atts( array(
+	'title' => '',
+	'type' => 'flexslider',
+	'onclick' => 'link_image',
+	'custom_links' => '',
+	'custom_links_target' => '',
+	'img_size' => 'thumbnail',
+	'images' => '',
+	'el_class' => '',
+	'interval' => '5',
+), $atts ) );
 $gal_images = '';
 $link_start = '';
 $link_end = '';
@@ -42,7 +20,7 @@ $slides_wrap_start = '';
 $slides_wrap_end = '';
 
 $el_class = $this->getExtraClass( $el_class );
-if ( 'nivo' === $type ) {
+if ( $type == 'nivo' ) {
 	$type = ' wpb_slider_nivo theme-default';
 	wp_enqueue_script( 'nivo-slider' );
 	wp_enqueue_style( 'nivo-slider-css' );
@@ -50,17 +28,15 @@ if ( 'nivo' === $type ) {
 
 	$slides_wrap_start = '<div class="nivoSlider">';
 	$slides_wrap_end = '</div>';
-} elseif ( 'flexslider' === $type || 'flexslider_fade' === $type || 'flexslider_slide' === $type || 'fading' === $type ) {
+} else if ( $type == 'flexslider' || $type == 'flexslider_fade' || $type == 'flexslider_slide' || $type == 'fading' ) {
 	$el_start = '<li>';
 	$el_end = '</li>';
 	$slides_wrap_start = '<ul class="slides">';
 	$slides_wrap_end = '</ul>';
 	wp_enqueue_style( 'flexslider' );
 	wp_enqueue_script( 'flexslider' );
-} elseif ( 'image_grid' === $type ) {
-	wp_enqueue_script( 'vc_grid-js-imagesloaded' );
+} else if ( $type == 'image_grid' ) {
 	wp_enqueue_script( 'isotope' );
-	wp_enqueue_style( 'isotope-css' );
 
 	$el_start = '<li class="isotope-item">';
 	$el_end = '</li>';
@@ -68,108 +44,73 @@ if ( 'nivo' === $type ) {
 	$slides_wrap_end = '</ul>';
 }
 
-if ( 'link_image' === $onclick ) {
-	wp_enqueue_script( 'lightbox2' );
-	wp_enqueue_style( 'lightbox2' );
+if ( $onclick == 'link_image' ) {
+	wp_enqueue_script( 'prettyphoto' );
+	wp_enqueue_style( 'prettyphoto' );
 }
 
 $flex_fx = '';
-if ( 'flexslider' === $type || 'flexslider_fade' === $type || 'fading' === $type ) {
+if ( $type == 'flexslider' || $type == 'flexslider_fade' || $type == 'fading' ) {
 	$type = ' wpb_flexslider flexslider_fade flexslider';
 	$flex_fx = ' data-flex_fx="fade"';
-} elseif ( 'flexslider_slide' === $type ) {
+} else if ( $type == 'flexslider_slide' ) {
 	$type = ' wpb_flexslider flexslider_slide flexslider';
 	$flex_fx = ' data-flex_fx="slide"';
-} elseif ( 'image_grid' === $type ) {
+} else if ( $type == 'image_grid' ) {
 	$type = ' wpb_image_grid';
 }
 
-if ( '' === $images ) {
-	$images = '-1,-2,-3';
-}
 
-$pretty_rel_random = ' data-lightbox="lightbox[rel-' . get_the_ID() . '-' . wp_rand() . ']"';
+/*
+ else if ( $type == 'fading' ) {
+    $type = ' wpb_slider_fading';
+    $el_start = '<li>';
+    $el_end = '</li>';
+    $slides_wrap_start = '<ul class="slides">';
+    $slides_wrap_end = '</ul>';
+    wp_enqueue_script( 'cycle' );
+}*/
 
-if ( 'custom_link' === $onclick ) {
-	$custom_links = vc_value_from_safe( $custom_links );
+//if ( $images == '' ) return null;
+if ( $images == '' ) $images = '-1,-2,-3';
+
+$pretty_rel_random = ' rel="prettyPhoto[rel-' . get_the_ID() . '-' . rand() . ']"'; //rel-'.rand();
+
+if ( $onclick == 'custom_link' ) {
 	$custom_links = explode( ',', $custom_links );
 }
+$images = explode( ',', $images );
+$i = - 1;
 
-switch ( $source ) {
-	case 'media_library':
-		$images = explode( ',', $images );
-		break;
-
-	case 'external_link':
-		$images = vc_value_from_safe( $custom_srcs );
-		$images = explode( ',', $images );
-
-		break;
-}
-foreach ( $images as $i => $image ) {
-	switch ( $source ) {
-		case 'media_library':
-			if ( $image > 0 ) {
-				$img = wpb_getImageBySize( array(
-					'attach_id' => $image,
-					'thumb_size' => $img_size,
-				) );
-				$thumbnail = $img['thumbnail'];
-				$large_img_src = $img['p_img_large'][0];
-			} else {
-				$large_img_src = $default_src;
-				$thumbnail = '<img src="' . esc_url( $default_src ) . '" />';
-			}
-			break;
-
-		case 'external_link':
-			$dimensions = vc_extract_dimensions( $external_img_size );
-			$hwstring = $dimensions ? image_hwstring( $dimensions[0], $dimensions[1] ) : '';
-			$thumbnail = '<img ' . $hwstring . ' src="' . esc_url( $image ) . '" />';
-			$large_img_src = $image;
-			break;
+foreach ( $images as $attach_id ) {
+	$i ++;
+	if ( $attach_id > 0 ) {
+		$post_thumbnail = wpb_getImageBySize( array( 'attach_id' => $attach_id, 'thumb_size' => $img_size ) );
+	} else {
+		$post_thumbnail = array();
+		$post_thumbnail['thumbnail'] = '<img src="' . vc_asset_url( 'vc/no_image.png' ) . '" />';
+		$post_thumbnail['p_img_large'][0] = vc_asset_url( 'vc/no_image.png' );
 	}
 
+	$thumbnail = $post_thumbnail['thumbnail'];
+	$p_img_large = $post_thumbnail['p_img_large'];
 	$link_start = $link_end = '';
 
-	switch ( $onclick ) {
-		case 'img_link_large':
-			$link_start = '<a href="' . esc_url( $large_img_src ) . '" target="' . $custom_links_target . '">';
-			$link_end = '</a>';
-			break;
-
-		case 'link_image':
-			$link_start = '<a class="" href="' . esc_url( $large_img_src ) . '"' . $pretty_rel_random . '>';
-			$link_end = '</a>';
-			break;
-
-		case 'custom_link':
-			if ( ! empty( $custom_links[ $i ] ) ) {
-				$link_start = '<a href="' . esc_url( $custom_links[ $i ] ) . '"' . ( ! empty( $custom_links_target ) ? ' target="' . $custom_links_target . '"' : '' ) . '>';
-				$link_end = '</a>';
-			}
-			break;
+	if ( $onclick == 'link_image' ) {
+		$link_start = '<a class="prettyphoto" href="' . $p_img_large[0] . '"' . $pretty_rel_random . '>';
+		$link_end = '</a>';
+	} else if ( $onclick == 'custom_link' && isset( $custom_links[$i] ) && $custom_links[$i] != '' ) {
+		$link_start = '<a href="' . $custom_links[$i] . '"' . ( ! empty( $custom_links_target ) ? ' target="' . $custom_links_target . '"' : '' ) . '>';
+		$link_end = '</a>';
 	}
-
 	$gal_images .= $el_start . $link_start . $thumbnail . $link_end . $el_end;
 }
-
-$class_to_filter = 'wpb_gallery wpb_content_element vc_clearfix';
-$class_to_filter .= vc_shortcode_custom_css_class( $css, ' ' ) . $this->getExtraClass( $el_class ) . $this->getCSSAnimation( $css_animation );
-$css_class = apply_filters( VC_SHORTCODE_CUSTOM_CSS_FILTER_TAG, $class_to_filter, $this->settings['base'], $atts );
-$wrapper_attributes = array();
-if ( ! empty( $el_id ) ) {
-	$wrapper_attributes[] = 'id="' . esc_attr( $el_id ) . '"';
-}
-$output = '';
-$output .= '<div class="' . $css_class . '" ' . implode( ' ', $wrapper_attributes ) . '>';
-$output .= '<div class="wpb_wrapper">';
-$output .= wpb_widget_title( array(
-	'title' => $title,
-	'extraclass' => 'wpb_gallery_heading',
-) );
+$css_class = apply_filters( VC_SHORTCODE_CUSTOM_CSS_FILTER_TAG, 'wpb_gallery wpb_content_element' . $el_class . ' vc_clearfix', $this->settings['base'], $atts );
+$output .= "\n\t" . '<div class="' . $css_class . '">';
+$output .= "\n\t\t" . '<div class="wpb_wrapper">';
+$output .= wpb_widget_title( array( 'title' => $title, 'extraclass' => 'wpb_gallery_heading' ) );
 $output .= '<div class="wpb_gallery_slides' . $type . '" data-interval="' . $interval . '"' . $flex_fx . '>' . $slides_wrap_start . $gal_images . $slides_wrap_end . '</div>';
-$output .= '</div>';
-$output .= '</div>';
+$output .= "\n\t\t" . '</div> ' . $this->endBlockComment( '.wpb_wrapper' );
+$output .= "\n\t" . '</div> ' . $this->endBlockComment( '.wpb_gallery' );
 
-return $output;
+echo $output;

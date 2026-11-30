@@ -1,43 +1,19 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) {
-	die( '-1' );
-}
+$output = $el_class = $width = $el_position = '';
+extract(shortcode_atts(array(
+'el_class' => '',
+'el_position' => '',
+'width' => '1/2'
+), $atts));
 
-/**
- * Shortcode attributes
- * @var $atts
- * @var $el_class
- * @var $el_id
- * @var $content - shortcode content
- * @var $css
- * Shortcode class
- * @var WPBakeryShortCode_Vc_Raw_html $this
- */
-$el_class = $el_id = $css = '';
-$atts = vc_map_get_attributes( $this->getShortcode(), $atts );
-extract( $atts );
+$el_class = $this->getExtraClass($el_class);
+$el_class .= ($this->settings['base']=='vc_raw_html') ? ' wpb_content_element wpb_raw_html' : ' wpb_raw_js';
+$content =  rawurldecode(base64_decode(strip_tags($content)));
+$css_class = apply_filters( VC_SHORTCODE_CUSTOM_CSS_FILTER_TAG, 'wpb_raw_code' . $el_class, $this->settings['base'], $atts );
+$output .= "\n\t".'<div class="'.$css_class.'">';
+    $output .= "\n\t\t".'<div class="wpb_wrapper">';
+        $output .= "\n\t\t\t".$content;
+        $output .= "\n\t\t".'</div> '.$this->endBlockComment('.wpb_wrapper');
+    $output .= "\n\t".'</div> '.$this->endBlockComment('.wpb_raw_code');
 
-$content = rawurldecode( base64_decode( wp_strip_all_tags( $content ) ) );
-$content = wpb_js_remove_wpautop( apply_filters( 'vc_raw_html_module_content', $content ) );
-
-// template is also used by 'Raw JS' shortcode which doesn't have Design Options
-if ( ! isset( $css ) ) {
-	$css = '';
-}
-
-$class_to_filter = 'wpb_raw_code ' . ( ( 'vc_raw_html' === $this->settings['base'] ) ? 'wpb_content_element wpb_raw_html' : 'wpb_raw_js' );
-$class_to_filter .= vc_shortcode_custom_css_class( $css, ' ' ) . $this->getExtraClass( $el_class );
-$css_class = apply_filters( VC_SHORTCODE_CUSTOM_CSS_FILTER_TAG, $class_to_filter, $this->settings['base'], $atts );
-$wrapper_attributes = array();
-if ( ! empty( $el_id ) ) {
-	$wrapper_attributes[] = 'id="' . esc_attr( $el_id ) . '"';
-}
-$output = '
-	<div class="' . esc_attr( $css_class ) . '" ' . implode( ' ', $wrapper_attributes ) . '>
-		<div class="wpb_wrapper">
-			' . $content . '
-		</div>
-	</div>
-';
-
-return $output;
+echo $output;

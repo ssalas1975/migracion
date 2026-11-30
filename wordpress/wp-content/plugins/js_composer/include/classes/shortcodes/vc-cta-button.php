@@ -1,13 +1,12 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) {
-	die( '-1' );
-}
-
 /**
- * WPBakery WPBakery Page Builder shortcodes
+ * WPBakery Visual Composer shortcodes
  *
- * @package WPBakeryPageBuilder
+ * @package WPBakeryVisualComposer
  *
  */
-class WPBakeryShortCode_Vc_Cta_Button extends WPBakeryShortCode {
+
+class WPBakeryShortCode_VC_Cta_button extends WPBakeryShortCode {
+
+
 }
