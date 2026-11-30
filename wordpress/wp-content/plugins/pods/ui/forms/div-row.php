@@ -1,8 +1,11 @@
 <?php
+
 // Don't load directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	die( '-1' );
 }
+
+// phpcs:ignoreFile WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 /**
  * @var Pods                $pod
@@ -17,19 +20,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="pods-field__container pods-field-option <?php echo esc_attr( $row_classes ); ?>"
 	style="<?php echo esc_attr( 'hidden' == $field['type'] ? 'display:none;' : '' ); ?>">
 	<?php if ( 'heading' === $field['type'] ) : ?>
-		<?php $heading_tag = pods_v( $field['type'] . '_tag', $field, isset( $heading_tag ) ? $heading_tag : 'h2', true ); ?>
+		<?php $heading_tag = PodsField_Heading::get_heading_tag( $field, 'h2' ); ?>
 		<<?php echo esc_html( sanitize_key( $heading_tag ) ); ?>
-			class="pods-form-ui-heading pods-form-ui-heading-<?php echo esc_attr( $field['name'] ); ?>">
+			class="pods-form-ui-heading pods-form-ui-heading-<?php echo esc_attr( $field['name'] ); ?>"
+			id="heading-<?php echo esc_attr( $field['name'] ); ?>">
 			<?php echo esc_html( $field['label'] ); ?>
 		</<?php echo esc_html( sanitize_key( $heading_tag ) ); ?>>
-		<?php echo PodsForm::comment( $field_prefix . $field['name'], pods_v( 'description', $field ), $field ); ?>
+		<?php PodsForm::output_comment( $field['name'], pods_v( 'description', $field ), $field ); ?>
 	<?php elseif ( 'html' === $field['type'] && 1 === (int) $field['html_no_label'] ) : ?>
-		<?php echo PodsForm::field( $field_prefix . $field['name'], $value, $field['type'], $field, $pod, $id ); ?>
+		<?php PodsForm::output_field( $field['name'], $value, $field['type'], $field, $pod, $id ); ?>
 	<?php else : ?>
 		<?php
-		echo PodsForm::label( $field_prefix . $field['name'], $field['label'], pods_v( 'help', $field ), $field );
-		echo PodsForm::field( $field_prefix . $field['name'], $value, $field['type'], $field, $pod, $id );
-		echo PodsForm::comment( $field_prefix . $field['name'], pods_v( 'description', $field ), $field );
+		PodsForm::output_label( $field['name'], $field['label'], pods_v( 'help', $field ), $field );
+		PodsForm::output_field( $field['name'], $value, $field['type'], $field, $pod, $id );
+		PodsForm::output_comment( $field['name'], pods_v( 'description', $field ), $field );
 		?>
 	<?php endif; ?>
 </div>

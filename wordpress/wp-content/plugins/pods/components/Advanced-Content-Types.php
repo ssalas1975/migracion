@@ -1,4 +1,10 @@
 <?php
+
+// Don't load directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
 /**
  * Name: Advanced Content Types
  *
@@ -48,7 +54,6 @@ class Pods_Advanced_Content_Types extends PodsComponent {
 	 * @return array
 	 */
 	public function add_pod_type( $data ) {
-
 		$data['pod'] = __( 'Advanced Content Type (separate from WP, blank slate, in its own table)', 'pods' );
 
 		return $data;
