@@ -275,10 +275,7 @@ class PodsField_DateTime extends PodsField {
 	 * {@inheritdoc}
 	 */
 	public function display( $value = null, $name = null, $options = null, $pod = null, $id = null ) {
-
-		$value = $this->format_value_display( $value, $options, false );
-
-		return $value;
+		return $this->format_value_display( $value, $options, false );
 	}
 
 	/**
@@ -994,7 +991,7 @@ class PodsField_DateTime extends PodsField {
 	/**
 	 * Prepare the date/datetime/time field object or options for MomentJS formatting.
 	 *
-	 * @since TBD
+	 * @since 2.8.11
 	 *
 	 * @param array|Field $options The field object or options.
 	 *
@@ -1043,7 +1040,7 @@ class PodsField_DateTime extends PodsField {
 	/**
 	 * Get the format from the options for a specific type (date/datetime/time).
 	 *
-	 * @since TBD
+	 * @since 2.8.11
 	 *
 	 * @param array|Field $options The field object or options.
 	 * @param string      $type    The specific field type.
@@ -1144,7 +1141,7 @@ class PodsField_DateTime extends PodsField {
 	/**
 	 * Convert the source format to MomentJS format for PHP / jQuery UI formats.
 	 *
-	 * @since TBD
+	 * @since 2.8.11
 	 *
 	 * @param string|mixed $source_format The source format.
 	 * @param array        $args          The list of format arguments including source (php/jquery_ui) and type (date/time).
@@ -1272,9 +1269,7 @@ class PodsField_DateTime extends PodsField {
 	 * @since 2.7.0
 	 */
 	public function enqueue_jquery_ui_i18n() {
-		$static_cache = tribe( Static_Cache::class );
-
-		$done = (array) $static_cache->get( 'done', __METHOD__ );
+		$done = (array) pods_static_cache_get( 'done', __METHOD__ );
 
 		$types = array();
 

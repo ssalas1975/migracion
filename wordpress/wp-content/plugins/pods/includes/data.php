@@ -358,6 +358,7 @@ function pods_v( $var = null, $type = 'get', $default = null, $strict = false, $
 	$defaults = array(
 		'casting' => false,
 		'allowed' => null,
+		'source'  => null,
 	);
 
 	$params = (object) array_merge( $defaults, (array) $params );
@@ -376,6 +377,46 @@ function pods_v( $var = null, $type = 'get', $default = null, $strict = false, $
 		}
 	} else {
 		$type = strtolower( (string) $type );
+
+		if ( $params->source ) {
+			// Using keys for faster isset() checks instead of in_array().
+			$disallowed_types = [];
+
+			if ( 'magic-tag' === $params->source ) {
+				$disallowed_types = [
+					'server'              => false,
+					'session'             => false,
+					'global'              => false,
+					'globals'             => false,
+					'cookie'              => false,
+					'constant'            => false,
+					'option'              => false,
+					'site-option'         => false,
+					'transient'           => false,
+					'site-transient'      => false,
+					'cache'               => false,
+					'pods-transient'      => false,
+					'pods-site-transient' => false,
+					'pods-cache'          => false,
+					'pods-option-cache'   => false,
+				];
+			}
+
+			/**
+			 * Allow filtering the list of disallowed variable types for the source.
+			 *
+			 * @since 2.9.4
+			 *
+			 * @param array  $disallowed_types The list of disallowed variable types for the source.
+			 * @param string $source           The source calling pods_v().
+			 */
+			$disallowed_types = apply_filters( "pods_v_disallowed_types_for_source_{$params->source}", $disallowed_types, $params->source );
+
+			if ( isset( $disallowed_types[ $type ] ) ) {
+				return $default;
+			}
+		}
+
 		switch ( $type ) {
 			case 'get':
 				if ( isset( $_GET[ $var ] ) ) {
@@ -616,6 +657,8 @@ function pods_v( $var = null, $type = 'get', $default = null, $strict = false, $
 			case 'globals':
 				if ( isset( $GLOBALS[ $var ] ) ) {
 					$output = $GLOBALS[ $var ];
+
+					$output = pods_access_bleep_data( $output );
 				}
 				break;
 			case 'cookie':
@@ -629,13 +672,15 @@ function pods_v( $var = null, $type = 'get', $default = null, $strict = false, $
 				}
 				break;
 			case 'user':
+				// Prevent deprecation notice from WP.
+				if ( 'id' === $var ) {
+					$var = 'ID';
+				}
+
 				if ( is_user_logged_in() ) {
 					$user = get_userdata( get_current_user_id() );
 
-					// Prevent deprecation notice from WP.
-					if ( 'id' === $var ) {
-						$var = 'ID';
-					}
+					$user = pods_access_bleep_data( $user );
 
 					if ( isset( $user->{$var} ) ) {
 						$value = $user->{$var};
@@ -654,7 +699,10 @@ function pods_v( $var = null, $type = 'get', $default = null, $strict = false, $
 					} elseif ( ! is_array( $value ) && 0 < strlen( $value ) ) {
 						$output = $value;
 					}
-				}//end if
+				} elseif ( 'ID' === $var ) {
+					// Return 0 when logged out and calling the ID.
+					$output = 0;
+				}
 				break;
 			case 'option':
 				$output = get_option( $var, $default );
@@ -1131,7 +1179,7 @@ function pods_query_arg( $array = null, $allowed = null, $excluded = null, $url 
 	$allowed  = array_unique( array_merge( $pods_query_args['allowed'], $allowed ) );
 	$excluded = array_unique( array_merge( $pods_query_args['excluded'], $excluded ) );
 
-	if ( ! isset( $_GET ) ) {
+	if ( ! isset( $_GET ) || $url ) {
 		$query_args = array();
 	} else {
 		$query_args = pods_unsanitize( $_GET );
@@ -1252,6 +1300,7 @@ function pods_cast( $value, $cast_from = null ) {
  * @since 1.8.9
  */
 function pods_create_slug( $orig, $strict = true ) {
+	$str = remove_accents( $orig );
 	$str = preg_replace( '/([_ \\/])/', '-', trim( $orig ) );
 
 	if ( $strict ) {
@@ -1351,7 +1400,12 @@ function pods_unique_slug( $slug, $column_name, $pod, $pod_id = 0, $id = 0, $obj
  * @since 1.2.0
  */
 function pods_clean_name( $orig, $lower = true, $trim_underscores = false ) {
-	$str = trim( $orig );
+	if ( null === $orig ) {
+		return '';
+	}
+
+	$str = trim( (string) $orig );
+	$str = remove_accents( $str );
 	$str = preg_replace( '/([^0-9a-zA-Z\-_\s])/', '', $str );
 	$str = preg_replace( '/(\s_)/', '_', $str );
 	$str = preg_replace( '/(\s+)/', '_', $str );
@@ -1416,6 +1470,12 @@ function pods_js_camelcase_name( $orig ) {
  * @since 2.0.0
  */
 function pods_absint( $maybeint, $strict = true, $allow_negative = false ) {
+	if ( is_null( $maybeint ) ) {
+		$maybeint = 0;
+	} elseif ( is_bool( $maybeint ) ) {
+		$maybeint = (int) $maybeint;
+	}
+
 	if ( true === $strict && ! is_numeric( trim( $maybeint ) ) ) {
 		return 0;
 	}
@@ -1777,24 +1837,43 @@ function pods_evaluate_tag( $tag, $args = array() ) {
 		'prefix',
 	);
 
+	$pods_v_var  = '';
+	$pods_v_type = 'get';
+
 	if ( in_array( $tag[0], $single_supported, true ) ) {
-		$value = pods_v( '', $tag[0], null );
+		$pods_v_type = $tag[0];
 	} elseif ( 1 === count( $tag ) ) {
-		$value = pods_v( $tag[0], 'get', null );
+		$pods_v_var = $tag[0];
 	} elseif ( 2 === count( $tag ) ) {
-		$value = pods_v( $tag[1], $tag[0], null );
+		$pods_v_var  = $tag[1];
+		$pods_v_type = $tag[0];
 	} else {
 		// Some magic tags support traversal.
-		$value = pods_v( array_slice( $tag, 1 ), $tag[0], null );
+		$pods_v_var  = array_slice( $tag, 1 );
+		$pods_v_type = $tag[0];
 	}
+
+	$value = pods_v( $pods_v_var, $pods_v_type, null, false, [
+		'source' => 'magic-tag',
+	] );
 
 	if ( $helper ) {
 		if ( ! $pod instanceof Pods ) {
 			$pod = pods();
 		}
+
 		$value = $pod->helper( $helper, $value );
 	}
 
+	/**
+	 * Allow filtering the evaluated tag value.
+	 *
+	 * @since unknown
+	 *
+	 * @param mixed      $value    The evaluated tag value.
+	 * @param string     $tag      The evaluated tag name.
+	 * @param null|mixed $fallback The fallback value to use if not set, should already be sanitized.
+	 */
 	$value = apply_filters( 'pods_evaluate_tag', $value, $tag, $fallback );
 
 	if ( is_array( $value ) && 1 === count( $value ) ) {
@@ -1905,15 +1984,7 @@ function pods_serial_comma( $value, $field = null, $fields = null, $and = null, 
 		return $value;
 	}
 
-	// If something happens with table info, and this is a single select relationship, avoid letting user pass through.
-	if ( isset( $value['user_pass'] ) ) {
-		unset( $value['user_pass'] );
-
-		// Since we know this is a single select, just pass display name through as the fallback.
-		if ( isset( $value['display_name'] ) ) {
-			$value = array( $value['display_name'] );
-		}
-	}
+	$value = pods_access_bleep_data( $value );
 
 	$original_value = $value;
 
@@ -2385,7 +2456,7 @@ function pods_bool_to_int( $value ) {
 /**
  * Make replacements to a string using key=>value pairs.
  *
- * @since TBD
+ * @since 2.8.11
  *
  * @param string|array|mixed $value        The value to do replacements on.
  * @param array              $replacements The key=>value replacements to make.
@@ -2420,3 +2491,194 @@ function pods_replace_keys_to_values( $value, $replacements ) {
 		$value
 	);
 }
+
+/**
+ * Validate that a file path is safe and within the expected path(s).
+ *
+ * @since 2.8.18
+ *
+ * @param string            $path           The file path.
+ * @param null|array|string $paths_to_check The list of path types to check, defaults to just checking 'pods'.
+ *                                          Available: 'pods', 'plugins', 'content', 'theme', 'abspath',
+ *                                          or 'all' to check all supported paths.
+ *
+ * @return false|string False if the path was not allowed or did not exist, otherwise it returns the normalized path.
+ */
+function pods_validate_safe_path( $path, $paths_to_check = null ) {
+	static $available_checks;
+
+	if ( null === $paths_to_check ) {
+		$paths_to_check = [
+			'pods',
+		];
+	}
+
+	if ( ! $available_checks ) {
+		$available_checks = [
+			'pods'    => realpath( PODS_DIR ),
+			'plugins' => [
+				realpath( WP_PLUGIN_DIR ),
+				realpath( WPMU_PLUGIN_DIR ),
+			],
+			'content' => realpath( WP_CONTENT_DIR ),
+			'theme'   => [
+				realpath( get_stylesheet_directory() ),
+				realpath( get_template_directory() ),
+			],
+			'abspath' => realpath( ABSPATH ),
+		];
+
+		$available_checks['plugins'] = array_unique( array_filter( $available_checks['plugins'] ) );
+		$available_checks['theme']   = array_unique( array_filter( $available_checks['theme'] ) );
+		$available_checks            = array_filter( $available_checks );
+	}
+
+	if ( 'all' === $paths_to_check ) {
+		$paths_to_check = array_keys( $available_checks );
+	}
+
+	if ( empty( $paths_to_check ) ) {
+		return false;
+	}
+
+	$path = trim( str_replace( '\\', '/', (string) $path ) );
+	$path = str_replace( '/', DIRECTORY_SEPARATOR, $path );
+
+	$match_count = 1;
+
+	// Replace the ../ usage as many times as it may need to be replaced.
+	while ( $match_count ) {
+		$path = str_replace( '..' . DIRECTORY_SEPARATOR, '', $path, $match_count );
+	}
+
+	$real_path = realpath( $path );
+
+	$path_match = false;
+
+	foreach ( (array) $paths_to_check as $check_type ) {
+		if ( ! isset( $available_checks[ $check_type ] ) ) {
+			continue;
+		}
+
+		$check_type_paths = (array) $available_checks[ $check_type ];
+
+		$is_theme = 'theme' === $check_type;
+
+		foreach ( $check_type_paths as $path_to_check ) {
+			/*
+			 * Separator-anchored prefix so a sibling directory whose name merely
+			 * starts with the allowed path (e.g. ".../plugins/pods-evil" vs the
+			 * "pods" root ".../plugins/pods") cannot satisfy the check.
+			 */
+			$path_to_check_prefix = rtrim( $path_to_check, DIRECTORY_SEPARATOR ) . DIRECTORY_SEPARATOR;
+
+			if (
+				$real_path
+				&& ( $real_path === $path_to_check || 0 === strpos( $real_path, $path_to_check_prefix ) )
+				&& file_exists( $real_path )
+			) {
+				// Check the path starts with the one we are checking for and that the file exists.
+				$path_match = true;
+
+				$path = $real_path;
+
+				break;
+			} elseif ( $is_theme ) {
+				// Check the theme directories.
+				$path_localized_for_theme = trim( $path, DIRECTORY_SEPARATOR );
+
+				// Resolve the candidate with realpath() and confirm it still lives inside the theme directory before accepting it, to help prevent security issues.
+				$theme_real_path = (string) realpath( $path_to_check . DIRECTORY_SEPARATOR . $path_localized_for_theme );
+
+				if (
+					$theme_real_path
+					&& 0 === strpos( $theme_real_path, $path_to_check_prefix )
+					&& file_exists( $theme_real_path )
+				) {
+					$path_match = true;
+
+					$path = $theme_real_path;
+
+					break;
+				}
+			}
+		}
+	}
+
+	if ( ! $path_match ) {
+		return false;
+	}
+
+	return $path;
+}
+
+/**
+ * Maybe sleep and help avoid hitting memory limit.
+ *
+ * @since 2.8.18
+ *
+ * @param int $sleep_time The amount of seconds to sleep (if sleep is needed).
+ * @param int $after      The number of triggers needed to run the logic.
+ */
+function pods_maybe_clean_memory( $sleep_time = 0, $after = 100 ) {
+	static $counter = 0;
+
+	$counter++;
+
+	if ( $after === $counter ) {
+		$counter = 0;
+
+		pods_clean_memory( $sleep_time );
+	}
+}
+
+/**
+ * Sleep and help avoid hitting memory limit.
+ *
+ * @since 2.8.18
+ *
+ * @param int $sleep_time The amount of seconds to sleep (if sleep is needed).
+ */
+function pods_clean_memory( $sleep_time = 0 ) {
+	if ( 0 < $sleep_time ) {
+		sleep( $sleep_time );
+	}
+
+	global $wpdb, $wp_object_cache;
+
+	$wpdb->queries = [];
+
+	if ( ! is_object( $wp_object_cache ) ) {
+		return;
+	}
+
+	$wp_object_cache->group_ops      = [];
+	$wp_object_cache->stats          = [];
+	$wp_object_cache->memcache_debug = [];
+	$wp_object_cache->cache          = [];
+
+	if ( is_callable( $wp_object_cache, '__remoteset' ) ) {
+		call_user_func( [ $wp_object_cache, '__remoteset' ] ); // important
+	}
+}
+
+/**
+ * Enforce a URL as safe and fallback to another URL if it is not safe.
+ *
+ * @since 2.8.23.3
+ *
+ * @param string      $url          The URL to enforce as safe.
+ * @param string|null $fallback_url The fallback URL to use if the URL is not valid.
+ *
+ * @return string The safe URL or the fallback URL if that was not valid.
+ */
+function pods_enforce_safe_url( $url, $fallback_url = null ) {
+	$url = wp_sanitize_redirect( $url );
+
+	if ( null === $fallback_url ) {
+		$fallback_url = pods_current_url();
+	}
+
+	return wp_validate_redirect( $url, $fallback_url );
+}
+

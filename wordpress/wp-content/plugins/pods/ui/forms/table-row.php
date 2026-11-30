@@ -1,4 +1,9 @@
 <?php
+// Don't load directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
 /**
  * @var Pods                $pod
  * @var mixed               $id
@@ -15,13 +20,13 @@
 	<?php if ( 'heading' === $field['type'] ) : ?>
 		<?php $heading_tag = pods_v( $field['type'] . '_tag', $field, isset( $heading_tag ) ? $heading_tag : 'h2', true ); ?>
 		<td colspan="2">
-			<<?php echo esc_html( $heading_tag ); ?>
+			<<?php echo esc_html( sanitize_key( $heading_tag ) ); ?>
 				class="pods-form-ui-heading pods-form-ui-heading-<?php echo esc_attr( $field['name'] ); ?>">
 				<?php echo esc_html( $field['label'] ); ?>
-			</<?php echo esc_html( $heading_tag ); ?>>
+			</<?php echo esc_html( sanitize_key( $heading_tag ) ); ?>>
 			<?php echo PodsForm::comment( $field_prefix . $field['name'], pods_v( 'description', $field ), $field ); ?>
 		</td>
-	<?php elseif ( 'html' === $field['type'] ) : ?>
+	<?php elseif ( 'html' === $field['type'] && 1 === (int) $field['html_no_label'] ) : ?>
 		<td colspan="2">
 			<?php echo PodsForm::field( $field_prefix . $field['name'], $value, $field['type'], $field, $pod, $id ); ?>
 		</td>
