@@ -4,27 +4,80 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit4e34082fb013bad63334b182d1cf5455
+class ComposerStaticInit95c95d6db708f7e953e8feb23e4f3bd6
 {
+    public static $files = array (
+        'sb_ig_b1eb330aa001ae4915f07005b4e993c2' => __DIR__ . '/..' . '/smashballoon/framework/Utilities/functions.php',
+        'sb_ig_a5f44a166aafa87e1c96130802135926' => __DIR__ . '/..' . '/smashballoon/framework/Packages/php-di/src/functions.php',
+    );
+
     public static $prefixLengthsPsr4 = array (
-        'I' => 
+        'S' =>
         array (
+            'Smashballoon\\Stubs\\' => 19,
+        ),
+        'I' =>
+        array (
+            'InstagramFeed\\Vendor\\Smashballoon\\Framework\\' => 44,
+            'InstagramFeed\\Vendor\\Smashballoon\\Customizer\\V2\\' => 48,
+            'InstagramFeed\\Vendor\\Psr\\Container\\' => 35,
+            'InstagramFeed\\Vendor\\PhpDocReader\\' => 34,
+            'InstagramFeed\\Vendor\\Laravel\\SerializableClosure\\' => 49,
+            'InstagramFeed\\Vendor\\Invoker\\' => 29,
+            'InstagramFeed\\Vendor\\DI\\' => 24,
             'InstagramFeed\\' => 14,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'InstagramFeed\\' => 
+        'Smashballoon\\Stubs\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/smashballoon/stubs/src',
+        ),
+        'InstagramFeed\\Vendor\\Smashballoon\\Framework\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/smashballoon/framework',
+        ),
+        'InstagramFeed\\Vendor\\Smashballoon\\Customizer\\V2\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/smashballoon/customizer/app/V2',
+        ),
+        'InstagramFeed\\Vendor\\Psr\\Container\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/psr/container/src',
+        ),
+        'InstagramFeed\\Vendor\\PhpDocReader\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/php-di/phpdoc-reader/src/PhpDocReader',
+        ),
+        'InstagramFeed\\Vendor\\Laravel\\SerializableClosure\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/laravel/serializable-closure/src',
+        ),
+        'InstagramFeed\\Vendor\\Invoker\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/php-di/invoker/src',
+        ),
+        'InstagramFeed\\Vendor\\DI\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/smashballoon/framework/Packages/php-di/src',
+        ),
+        'InstagramFeed\\' =>
         array (
             0 => __DIR__ . '/../..' . '/inc',
         ),
     );
 
+    public static $classMap = array (
+        'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
+    );
+
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit4e34082fb013bad63334b182d1cf5455::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit4e34082fb013bad63334b182d1cf5455::$prefixDirsPsr4;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit95c95d6db708f7e953e8feb23e4f3bd6::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit95c95d6db708f7e953e8feb23e4f3bd6::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit95c95d6db708f7e953e8feb23e4f3bd6::$classMap;
 
         }, null, ClassLoader::class);
     }

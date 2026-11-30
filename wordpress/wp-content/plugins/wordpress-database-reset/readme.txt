@@ -1,10 +1,10 @@
 === Database Reset ===
 Contributors: WebFactory
-Tags: database, reset, restore, database reset, wp reset, reset wp, developer, development
+Tags: reset, database reset, wp reset, reset wp, wordpress reset
 Requires at least: 4.2
 Requires PHP: 5.2
-Tested up to: 5.9
-Stable tag: 3.21
+Tested up to: 7.1
+Stable tag: 3.25
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,11 +59,36 @@ Create a new post in the [WordPress Database Reset support forum](https://wordpr
 
 WP Database Reset was originally developed in October 2011 by <a href="https://github.com/chrisberthe">Chris Berthe</a>. Please do not send him any support questions. If you need assistance the <a href="https://wordpress.org/support/plugin/wordpress-database-reset/">official forum</a> is the best and fastest way to get it.
 
+== Frequently Asked Questions ==
+
+= How to disable this plugin? =
+
+Just use standard Plugin overview page in WordPress admin section and deactivate it or rename plugin folder /wp-content/plugins/wordpress-database-reset/ over FTP access.
+
+= How can I report security bugs? =
+
+You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/wordpress-database-reset)
+
 
 == Screenshots ==
 1. The WP Database Reset plugin page
 
 == Changelog ==
+= 3.25 =
+* 2025/08/04
+* minor code fixes
+
+= 3.24 =
+* 2024/06/30
+* minor security fix
+
+= 3.23 =
+* 2024/02/19
+* minor security fix
+
+= 3.22 =
+* 2022/11/22
+* minor security fixes
 
 = 3.21 =
 * 2021/07/29

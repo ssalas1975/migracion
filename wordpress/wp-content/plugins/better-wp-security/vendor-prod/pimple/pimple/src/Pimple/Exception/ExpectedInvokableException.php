@@ -24,9 +24,9 @@
  * THE SOFTWARE.
  */
 
-namespace Pimple\Exception;
+namespace iThemesSecurity\Strauss\Pimple\Exception;
 
-use Psr\Container\ContainerExceptionInterface;
+use iThemesSecurity\Strauss\Psr\Container\ContainerExceptionInterface;
 
 /**
  * A closure or invokable object was expected.

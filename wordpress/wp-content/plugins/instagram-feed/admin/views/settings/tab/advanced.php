@@ -1,4 +1,58 @@
-<div v-if="selected === 'app-3'">
+<div v-if="selected === 'app-3'" id="sbi-panel-advanced" role="tabpanel" aria-labelledby="sbi-settings-tab-advanced" tabindex="0">
+    <div class="sb-tab-header">
+        <h3>{{advancedTab.optimizeBox.header}}</h3>
+        <button type="button" class="sbi-btn ml-10 optimize-image-btn" @click="clearImageResizeCache()">
+            <span v-html="clearImageResizeCacheIcon()" :class="optimizeCacheStatus"></span>
+            {{advancedTab.optimizeBox.reset}}
+        </button>
+    </div>
+    <div class="sb-tab-box sb-optimize-box clearfix">
+        <div class="tab-label">
+            <h3>{{advancedTab.optimizeBox.title}}</h3>
+        </div>
+
+        <div class="sbi-tab-form-field">
+            <div class="sb-form-field">
+                <label for="enable-resize" class="sbi-checkbox">
+                    <input type="checkbox" name="enable-resize" id="enable-resize"
+                           v-model="model.advanced.sbi_enable_resize"
+                           :aria-label="advancedTab.optimizeBox.title">
+                    <span class="toggle-track">
+                        <div class="toggle-indicator"></div>
+                    </span>
+                </label>
+
+                <span class="help-text" v-html="advancedTab.optimizeBox.helpText"></span>
+            </div>
+
+            <div class="sb-form-field image-format-field" v-if="model.advanced.sbi_enable_resize">
+                <label for="image-format" class="sbi-label">
+                    {{advancedTab.optimizeBox.formatTitle}}
+                </label>
+                <select id="image-format" class="sbi-select size-md mr-3" v-model="model.advanced.image_format">
+                    <option v-for="(key, val) in advancedTab.optimizeBox.formats" :value="val">{{key}}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="sb-tab-box sb-legacy-css-box sb-reset-box-style clearfix" v-if="sbi_settings.legacyCSSSettings">
+        <div class="tab-label">
+            <h3>{{advancedTab.legacyCSSBox.title}}</h3>
+        </div>
+
+        <div class="sbi-tab-form-field">
+            <div class="sb-form-field">
+                <label for="legacy-css-settings" class="sbi-checkbox">
+                    <input type="checkbox" id="legacy-css-settings" v-model="model.advanced.enqueue_legacy_css"
+                           :aria-label="advancedTab.legacyCSSBox.title">
+                    <span class="toggle-track">
+                        <div class="toggle-indicator"></div>
+                    </span>
+                </label>
+                <span class="help-text" v-html="advancedTab.legacyCSSBox.helpText"></span>
+            </div>
+        </div>
+    </div>
     <div class="sb-tab-box sb-ajax-box sb-reset-box-style clearfix">
         <div class="tab-label">
             <h3>{{advancedTab.ajaxBox.title}}</h3>
@@ -7,7 +61,8 @@
         <div class="sbi-tab-form-field">
             <div class="sb-form-field">
                 <label for="ajax-box-settings" class="sbi-checkbox">
-                    <input type="checkbox" id="ajax-box-settings" v-model="model.advanced.sbi_ajax">
+                    <input type="checkbox" id="ajax-box-settings" v-model="model.advanced.sbi_ajax"
+                           :aria-label="advancedTab.ajaxBox.title">
                     <span class="toggle-track">
                         <div class="toggle-indicator"></div>
                     </span>
@@ -18,44 +73,21 @@
             </div>
         </div>
     </div>
-    <div class="sb-tab-box sb-optimize-box sb-reset-box-style clearfix">
+    <div class="sb-tab-box sb-clear-error-log-box sb-reset-box-style clearfix">
         <div class="tab-label">
-            <h3>{{advancedTab.optimizeBox.title}}</h3>
+            <h3>{{advancedTab.resetErrorBox.title}}</h3>
         </div>
-
         <div class="sbi-tab-form-field">
-            <div class="sb-form-field">
-                <label for="enable-resize" class="sbi-checkbox">
-                    <input type="checkbox" name="enable-resize" id="enable-resize" v-model="model.advanced.sbi_enable_resize">
-                    <span class="toggle-track">
-                        <div class="toggle-indicator"></div>
-                    </span>
-                    <button type="button" class="sbi-btn ml-10 optimize-image-btn" @click="clearImageResizeCache()">
-                        <span v-html="clearImageResizeCacheIcon()" :class="optimizeCacheStatus" v-if="optimizeCacheStatus !== null"></span>
-                        {{advancedTab.optimizeBox.reset}}
-                    </button>
-                </label>
-
-                <span class="help-text">
-                    {{advancedTab.optimizeBox.helpText}}
-                </span>
-            </div>
-        </div>
-    </div>
-	<div class="sb-tab-box sb-clear-error-log-box sb-reset-box-style clearfix">
-		<div class="tab-label">
-			<h3>{{advancedTab.resetErrorBox.title}}</h3>
-		</div>
-		<div class="sbi-tab-form-field">
-			<button type="button" class="sbi-btn" @click="resetErrorLog()">
-				<span v-html="resetErrorLogIcon()" :class="clearErrorLogStatus" v-if="clearErrorLogStatus !== null"></span>
-				{{advancedTab.resetErrorBox.reset}}
-			</button>
-			<span class="help-text">
+            <button type="button" class="sbi-btn" @click="resetErrorLog()">
+                <span v-html="resetErrorLogIcon()" :class="clearErrorLogStatus"
+                      v-if="clearErrorLogStatus !== null"></span>
+                {{advancedTab.resetErrorBox.reset}}
+            </button>
+            <span class="help-text">
                 {{advancedTab.resetErrorBox.helpText}}
             </span>
-		</div>
-	</div>
+        </div>
+    </div>
     <div class="sb-tab-box sb-usage-box clearfix">
         <div class="tab-label">
             <h3>{{advancedTab.usageBox.title}}</h3>
@@ -64,7 +96,9 @@
         <div class="sbi-tab-form-field">
             <div class="sb-form-field">
                 <label for="usage-tracking" class="sbi-checkbox">
-                    <input type="checkbox" name="usage-tracking" id="usage-tracking" v-model="model.advanced.usage_tracking">
+                    <input type="checkbox" name="usage-tracking" id="usage-tracking"
+                           v-model="model.advanced.usage_tracking"
+                           :aria-label="advancedTab.usageBox.title">
                     <span class="toggle-track">
                         <div class="toggle-indicator"></div>
                     </span>
@@ -74,9 +108,6 @@
         </div>
     </div>
 
-
-
-
     <div class="sb-tab-box sb-load-ajax-box sb-reset-box-style clearfix">
         <div class="tab-label">
             <h3>{{advancedTab.ajaxInitial.title}}</h3>
@@ -85,7 +116,9 @@
         <div class="sbi-tab-form-field">
             <div class="sb-form-field">
                 <label for="sb_ajax_initial" class="sbi-checkbox">
-                    <input type="checkbox" name="sb_ajax_initial" id="sb_ajax_initial" v-model="model.advanced.sb_ajax_initial">
+                    <input type="checkbox" name="sb_ajax_initial" id="sb_ajax_initial"
+                           v-model="model.advanced.sb_ajax_initial"
+                           :aria-label="advancedTab.ajaxInitial.title">
                     <span class="toggle-track">
                         <div class="toggle-indicator"></div>
                     </span>
@@ -104,7 +137,9 @@
         <div class="sbi-tab-form-field">
             <div class="sb-form-field">
                 <label for="enqueue_js_in_head" class="sbi-checkbox">
-                    <input type="checkbox" name="enqueue_js_in_head" id="enqueue_js_in_head" v-model="model.advanced.sbi_enqueue_js_in_head">
+                    <input type="checkbox" name="enqueue_js_in_head" id="enqueue_js_in_head"
+                           v-model="model.advanced.sbi_enqueue_js_in_head"
+                           :aria-label="advancedTab.enqueueHead.title">
                     <span class="toggle-track">
                         <div class="toggle-indicator"></div>
                     </span>
@@ -123,7 +158,9 @@
         <div class="sbi-tab-form-field">
             <div class="sb-form-field">
                 <label for="enqueue_css_in_shortcode" class="sbi-checkbox">
-                    <input type="checkbox" name="enqueue_css_in_shortcode" id="enqueue_css_in_shortcode" v-model="model.advanced.sbi_enqueue_css_in_shortcode">
+                    <input type="checkbox" name="enqueue_css_in_shortcode" id="enqueue_css_in_shortcode"
+                           v-model="model.advanced.sbi_enqueue_css_in_shortcode"
+                           :aria-label="advancedTab.enqueueShortcode.title">
                     <span class="toggle-track">
                         <div class="toggle-indicator"></div>
                     </span>
@@ -142,7 +179,9 @@
         <div class="sbi-tab-form-field">
             <div class="sb-form-field">
                 <label for="enable_js_image_loading" class="sbi-checkbox">
-                    <input type="checkbox" name="enable_js_image_loading" id="enable_js_image_loading" v-model="model.advanced.sbi_enable_js_image_loading">
+                    <input type="checkbox" name="enable_js_image_loading" id="enable_js_image_loading"
+                           v-model="model.advanced.sbi_enable_js_image_loading"
+                           :aria-label="advancedTab.jsImages.title">
                     <span class="toggle-track">
                         <div class="toggle-indicator"></div>
                     </span>
@@ -162,7 +201,9 @@
         <div class="sbi-tab-form-field">
             <div class="sb-form-field">
                 <label for="disable-admin-error" class="sbi-checkbox">
-                    <input type="checkbox" name="disable-admin-error" id="disable-admin-error" v-model="model.advanced.enable_admin_notice">
+                    <input type="checkbox" name="disable-admin-error" id="disable-admin-error"
+                           v-model="model.advanced.enable_admin_notice"
+                           :aria-label="advancedTab.adminErrorBox.title">
                     <span class="toggle-track">
                         <div class="toggle-indicator"></div>
                     </span>
@@ -181,7 +222,9 @@
         <div class="sbi-tab-form-field">
             <div class="sb-form-field">
                 <label for="enable-email-report" class="sbi-checkbox">
-                    <input type="checkbox" name="enable-email-report" id="enable-email-report" v-model="model.advanced.enable_email_report">
+                    <input type="checkbox" name="enable-email-report" id="enable-email-report"
+                           v-model="model.advanced.enable_email_report"
+                           :aria-label="advancedTab.feedIssueBox.title">
                     <span class="toggle-track">
                         <div class="toggle-indicator"></div>
                     </span>
@@ -190,13 +233,20 @@
                     <span class="help-text">
                         {{advancedTab.feedIssueBox.sendReport}}
                     </span>
-                    <select id="sbi-send-report" class="sbi-select size-sm mr-3" v-model="model.advanced.email_notification">
-                        <option v-for="(name, key) in advancedTab.feedIssueBox.weekDays" :value="name.val">{{name.label}}</option>
+                    <select id="sbi-send-report" class="sbi-select size-sm mr-3"
+                            v-model="model.advanced.email_notification"
+                            :aria-label="advancedTab.feedIssueBox.sendReport">
+                        <option v-for="(name, key) in advancedTab.feedIssueBox.weekDays" :value="name.val">
+                            {{name.label}}
+                        </option>
                     </select>
                     <span class="help-text">
                         {{advancedTab.feedIssueBox.to}}
                     </span>
-                    <input type="text" name="report-emails" id="report-emails" class="sbi-form-field" :placeholder="advancedTab.feedIssueBox.placeholder" v-model="model.advanced.email_notification_addresses">
+                    <input type="text" name="report-emails" id="report-emails" class="sbi-form-field"
+                           :placeholder="advancedTab.feedIssueBox.placeholder"
+                           v-model="model.advanced.email_notification_addresses"
+                           :aria-label="advancedTab.feedIssueBox.emailLabel">
                 </div>
                 <div class="help-text">
                     <span v-html="advancedTab.feedIssueBox.helpText"></span>

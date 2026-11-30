@@ -7,7 +7,11 @@
  * Author URI:      https://wpdeveloper.net/
  * Text Domain:     simple-301-redirects
  * Domain Path:     /languages
- * Version:         2.0.6
+ * Version:         2.1.2
+ * Requires at least: 5.3
+ * Requires PHP:    7.4
+ * License:         GPL-2.0-or-later
+ * License URI:     https://www.gnu.org/licenses/gpl-2.0.html
  */
 
 /*  Copyright 2009-2021  WPDeveloper
@@ -37,16 +41,21 @@ if (file_exists(dirname(__FILE__) . '/vendor/autoload.php')) {
 
 
 if (!class_exists("Simple301redirects")) {
-	
+
 	final class Simple301Redirects {
 
 		private function __construct()
 		{
 			$this->define_constants();
+			register_activation_hook(__FILE__, [$this, 'activate']);
 			add_action('plugins_loaded', [$this, 'on_plugins_loaded']);
-			add_action('simple301redirects_loaded', [$this, 'init_plugin']);
-			// add the redirect action, high priority
-			add_action('init', array($this,'redirect'), 1);
+			add_action('init', [$this, 'load_textdomain']);
+
+			if( ! defined('WP_CLI') || ( defined('WP_CLI') && ! WP_CLI ) ) {
+				add_action('simple301redirects_loaded', [$this, 'init_plugin']);
+				// add the redirect action, high priority
+				add_action('init', array($this,'redirect'), 1);
+			}
 		}
 		public static function init()
 		{
@@ -59,6 +68,14 @@ if (!class_exists("Simple301redirects")) {
 			return $instance;
 		}
 
+		/**
+		 * Flag the one-time redirect to the Quick Setup wizard (see Admin\QuickSetup).
+		 */
+		public function activate()
+		{
+			add_option('simple301redirects_quick_setup', true);
+		}
+
 		public function on_plugins_loaded()
 		{
 			do_action('simple301redirects_loaded');
@@ -66,7 +83,7 @@ if (!class_exists("Simple301redirects")) {
 
 		public function define_constants()
 		{
-			define('SIMPLE301REDIRECTS_VERSION', '2.0.6');
+			define('SIMPLE301REDIRECTS_VERSION', '2.1.2');
 			define('SIMPLE301REDIRECTS_SETTINGS_NAME', '301_redirects');
 			define('SIMPLE301REDIRECTS_PLUGIN_FILE', __FILE__);
 			define('SIMPLE301REDIRECTS_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -84,7 +101,6 @@ if (!class_exists("Simple301redirects")) {
 		 */
 		public function init_plugin()
 		{
-			$this->load_textdomain();
 			if (is_admin()) {
 				new Simple301Redirects\Admin();
 			}
@@ -93,7 +109,7 @@ if (!class_exists("Simple301redirects")) {
 
 		public function load_textdomain()
 		{
-			load_plugin_textdomain('simple-301-redirects', false, dirname(dirname(plugin_basename(__FILE__))) . '/languages/');
+			load_plugin_textdomain('simple-301-redirects', false, dirname(plugin_basename(__FILE__)) . '/languages/');
 		}
 		public function load_installer()
 		{
@@ -102,30 +118,30 @@ if (!class_exists("Simple301redirects")) {
 		}
 		/**
 		 * redirect function
-		 * Read the list of redirects and if the current page 
+		 * Read the list of redirects and if the current page
 		 * is found in the list, send the visitor on her way
 		 * @access public
 		 * @return void
 		 */
 		public function redirect() {
 			// this is what the user asked for (strip out home portion, case insensitive)
-			$userrequest = \Simple301Redirects\Helper::str_ireplace(get_option('home'),'',$this->get_address());
-			$userrequest = ltrim($userrequest, parse_url(site_url(), PHP_URL_PATH));
-			$param = explode('?', $userrequest, 2);
-			$userrequest = current($param);
-			
+
 			$redirects = get_option('301_redirects');
 			if (!empty($redirects)) {
-				
+				$userrequest = \Simple301Redirects\Helper::str_ireplace(get_option('home'),'',$this->get_address());
+				$userrequest = ltrim($userrequest);
+				$param = explode('?', $userrequest, 2);
+				$userrequest = current($param);
+
 				$wildcard = get_option('301_redirects_wildcard');
 				$do_redirect = '';
-				
+
 				// compare user request to each 301 stored in the db
 				foreach ($redirects as $storedrequest => $destination) {
-					// check if we should use regex search 
+					// check if we should use regex search
 					if ($wildcard === 'true' && strpos($storedrequest,'*') !== false) {
 						// wildcard redirect
-						
+
 						// don't allow people to accidentally lock themselves out of admin
 						if ( strpos($userrequest, '/wp-login') !== 0 && strpos($userrequest, '/wp-admin') !== 0 ) {
 							// Make sure it gets all the proper decoding and rtrim action
@@ -142,7 +158,7 @@ if (!class_exists("Simple301redirects")) {
 						// simple comparison redirect
 						$do_redirect = $destination;
 					}
-					
+
 					// redirect. the second condition here prevents redirect loops as a result of wildcards.
 					if ($do_redirect !== '' && trim($do_redirect,'/') !== trim($userrequest,'/')) {
 						// check if destination needs the domain prepended
@@ -157,7 +173,7 @@ if (!class_exists("Simple301redirects")) {
 				}
 			}
 		} // end funcion redirect
-		
+
 		/**
 		 * getAddress function
 		 * utility function to get the full address of the current request
@@ -166,21 +182,23 @@ if (!class_exists("Simple301redirects")) {
 		 * @return void
 		 */
 		public function get_address() {
+			if( ! isset( $_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'] ) ) return;
+
 			// return the full address
 			return $this->get_protocol().'://'.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
-		} // end function get_address
-		
+		}
+
 		public function get_protocol() {
 			// Set the base protocol to http
 			$protocol = 'http';
 			// check for https
 			if ( isset( $_SERVER["HTTPS"] ) && strtolower( $_SERVER["HTTPS"] ) == "on" ) {
-    			$protocol .= "s";
+				$protocol .= "s";
 			}
-			
+
 			return $protocol;
 		} // end function get_protocol
-	} 
+	}
 }
 
 

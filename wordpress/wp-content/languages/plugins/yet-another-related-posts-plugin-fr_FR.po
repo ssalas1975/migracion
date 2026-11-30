@@ -2,135 +2,545 @@
 # This file is distributed under the same license as the Plugins - YARPP &#8211; Yet Another Related Posts Plugin - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2017-09-13 12:12:08+0000\n"
+"PO-Revision-Date: 2023-05-03 19:42:24+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: GlotPress/3.0.0-alpha.2\n"
+"X-Generator: GlotPress/4.0.1\n"
 "Language: fr\n"
 "Project-Id-Version: Plugins - YARPP &#8211; Yet Another Related Posts Plugin - Stable (latest release)\n"
 
-#: classes/YARPP_Admin.php:296 classes/YARPP_Admin.php:341
-msgid "Developing with YARPP"
-msgstr "Coder avec YARPP (en&nbsp;anglais)"
+#: classes/YARPP_Meta_Box.php:14
+msgid "This advanced option gives you full power to easily customize the look and feel of YARPP. YARPP Custom Templates are written in PHP and saved in your active theme folder. %1$sLearn more about YARPP Custom Templates%2$s."
+msgstr "Cette option avancée vous permet de personnaliser facilement l’aspect et la convivialité de YARPP. Les modèles personnalisés de YARPP sont écrits en PHP et sauvegardés dans le dossier de votre thème actif. %1$sPour en savoir plus sur les modèles personnalisés de YARPP%2$s."
 
-#: classes/YARPP_Admin.php:304
-msgid "Optional Data Collection"
-msgstr "Envoi de données (facultatif)"
+#: includes/template_metabox.php:12
+msgid "Related Posts:"
+msgstr "Publications similaires :"
 
-#: classes/YARPP_Admin.php:369
-msgid "Contributing this data will help make YARPP better for you and for other YARPP users."
-msgstr "Vous contribuerez ainsi à rendre YARPP plus utile et plus performant pour vous-même et pour tous les autres utilisateurs."
+#: classes/YARPP_Block.php:205 classes/YARPP_Widget.php:122 src/js/block.js:157
+msgid "You may also like"
+msgstr "Vous pourriez également aimer"
 
-#: classes/YARPP_Admin.php:382
-msgid "In addition, YARPP also loads an invisible pixel image with your YARPP results to know how often YARPP is being used."
-msgstr "En outre, YARPP chargera, avec vos résultats d’entrées similaires, une image d’un pixel, indécelable visuellement, afin d’établir la fréquence d’utilisation de l’extension."
+#: includes/yarpp_options.php:65
+msgid "There is a new beta (%s) of Yet Another Related Posts Plugin. You can <a href=\"%s\">download it here</a> at your own risk."
+msgstr "Une nouvelle version beta (%s) de l’extension Yet Another Related Posts Plugin. Vous pouvez <a href=\"%s\">la télécharger ici</a> à vos risques et périls."
 
-#: classes/YARPP_Admin.php:469
-msgid "Thank you for installing <span>Yet Another Related Posts Plugin</span>!"
-msgstr "Merci d’avoir installé l’extension <span>YARPP</span>!"
+#: includes/yarpp_options.php:47
+msgid "There is a new version of %1$s available.<a href=\"%2$s\" class=\"thickbox\" title=\"%3$s\">View version %4$s details</a>or <a href=\"%5$s\">update automatically</a>."
+msgstr "Une nouvelle version de %1$s est disponible.<a href=\"%2$s\" class=\"thickbox\" title=\"%3$s\">Voir les détaile de la version %4$s</a>ou <a href=\"%5$s\">mettre à jour automatiquement</a>."
 
-#: classes/YARPP_Admin.php:578
-msgid "Settings"
-msgstr "Réglages"
+#: includes/yarpp_myisam_notice.php:18
+msgid "Titles and bodies still cannot be used as relatedness criteria."
+msgstr "Les titres et le corps de l’article ne peuvent toujours pas être utilisés comme critères de relation."
 
-#: classes/YARPP_Cache_Demo_Bypass.php:147
-msgid "Example post "
-msgstr "Exemple d’entrée "
+#: includes/yarpp_myisam_notice.php:12
+msgid "There was an error adding the full-text index to your posts table: %s"
+msgstr "Une erreur s’est produite lors de l’ajout de l’index de texte entier à la table des publications : %s"
 
-#: classes/YARPP_Core.php:193 classes/YARPP_Core.php:203
-#: classes/YARPP_Core.php:233 classes/YARPP_Core.php:235
-#: classes/YARPP_Core.php:826 classes/YARPP_Core.php:837
-#: classes/YARPP_Core.php:1304
-msgid "Related posts:"
-msgstr "Entrées similaires:"
+#: includes/yarpp_myisam_notice.php:9
+msgid "Full-text Index creation did not work!"
+msgstr "La création de l’index plein texte n’a pas fonctionné !"
 
-#: classes/YARPP_Core.php:195 classes/YARPP_Core.php:205
-#: classes/YARPP_Core.php:828 classes/YARPP_Core.php:839
-#: includes/template_widget.php:13
-msgid "No related posts."
-msgstr "Il n’y a pas d’entrée similaire."
+#: includes/yarpp_meta_boxes_hooks.php:75
+msgid "REST API Options"
+msgstr "Options de l’API REST"
 
-#: classes/YARPP_Meta_Box.php:95
-msgid "do not consider"
-msgstr "ne pas prendre en compte"
+#: includes/yarpp_meta_boxes_hooks.php:57
+msgid "RSS Feed Options"
+msgstr "Options de flux RSS"
 
-#: classes/YARPP_Meta_Box.php:96
-msgid "consider"
-msgstr "prendre en compte"
+#: includes/yarpp_meta_boxes_hooks.php:36
+msgid "Automatic Display Options"
+msgstr "Afficher automatiquement les options"
 
-#: classes/YARPP_Meta_Box.php:97
-msgid "consider with extra weight"
-msgstr "prendre en compte avec plus d’importance"
+#: includes/yarpp_meta_boxes_hooks.php:24
+msgid "The Algorithm"
+msgstr "L’algorithme"
 
-#: classes/YARPP_Meta_Box.php:104
-msgid "Order results:"
-msgstr "Classement des résultats:"
+#: includes/template_metabox.php:34
+msgid "Refresh"
+msgstr "Actualiser"
 
-#: classes/YARPP_Meta_Box.php:108
-msgid "score (high relevance to low)"
-msgstr "par similarité (de la plus forte à la plus faible)"
+#: includes/template_metabox.php:34
+msgid "Configure Options"
+msgstr "Configurer les options"
 
-#: classes/YARPP_Meta_Box.php:109
-msgid "score (low relevance to high)"
-msgstr "par similarité (de la plus faible à la plus forte)"
+#: includes/template_metabox.php:31
+msgid "No related posts matched."
+msgstr "Aucune publication similaire n’a été trouvée."
 
-#: classes/YARPP_Meta_Box.php:110
-msgid "date (new to old)"
-msgstr "par date (de la plus récente à la plus ancienne)"
+#: includes/template_metabox.php:29 includes/template_metabox.php:31
+msgid "Updating the post may change the matches."
+msgstr "La mise à jour de la publication peut modifier les correspondances."
 
-#: classes/YARPP_Meta_Box.php:111
-msgid "date (old to new)"
-msgstr "par date (de la plus ancienne à la plus récente)"
+#: includes/template_metabox.php:25
+msgid "View"
+msgstr "Voir"
 
-#: classes/YARPP_Meta_Box.php:112
-msgid "title (alphabetical)"
-msgstr "par titre (en ordre alphabétique)"
+#: includes/template_metabox.php:25
+msgid "Edit"
+msgstr "Modifier"
 
-#: classes/YARPP_Meta_Box.php:113
-msgid "title (reverse alphabetical)"
-msgstr "par titre (en ordre contre-alphabétique)"
+#: classes/YARPP_Rest_Api.php:148
+msgid "Invalid ID"
+msgstr "ID invalide"
+
+#: classes/YARPP_Rest_Api.php:125
+msgid "The password for the post if it is password protected."
+msgstr "Le mot de passe de la publication si elle est protégée par mot de passe."
+
+#: classes/YARPP_Rest_Api.php:74
+msgid "Sorry, you are not allowed to read this post."
+msgstr "Désolé, vous n’êtes pas autorisé à lire cette publication."
+
+#: classes/YARPP_Rest_Api.php:58
+msgid "YARPP relatedness score"
+msgstr "Score de relation YARPP"
+
+#: classes/YARPP_Rest_Api.php:40
+msgid "Unique identifier for the object."
+msgstr "Identifiant unique pour l’objet."
+
+#: classes/YARPP_Meta_Box_Relatedness.php:105
+msgid "Please make a database backup before attempting this, and consider adding the indexes manually by running the following queries:"
+msgstr "Veuillez faire une sauvegarde de la base de données avant de tenter cette opération et envisagez d’ajouter les index manuellement en exécutant les requêtes suivantes :"
+
+#: classes/YARPP_Meta_Box_Relatedness.php:104
+msgid "You have a large database and so adding them may take several minutes and cause the website to become unresponsive during this time. We recommend performing this action during off-peak hours."
+msgstr "Vous disposez d’une base de données volumineuse et leur ajout peut donc prendre plusieurs minutes et entraîner l’indisponibilité du site web pendant cette période. Nous vous recommandons d’effectuer cette opération en dehors des heures de pointe."
+
+#: classes/YARPP_Meta_Box_Relatedness.php:103
+msgid "\"Fulltext indexes\" will improve YARPP’s algorithm but may affect performance."
+msgstr "Les « index plein texte » améliorent l‘algorithme de YARPP mais peuvent affecter les performances."
+
+#: classes/YARPP_Meta_Box_Relatedness.php:91
+msgid "Enabling comparisons using Titles or Bodies requires adding \"fulltext indexes\" to the posts table."
+msgstr "Pour permettre les comparaisons à l’aide des titres ou des corps de contenu, il faut ajouter des « index plein texte » à la table des publications."
+
+#: classes/YARPP_Meta_Box_Relatedness.php:78
+msgid "See MySQL %1$sstorage engines%2$s documentation for details on MySQL engines."
+msgstr "Voir la documentation des %1$smoteurs de stockage%2$s MySQL pour plus de détails sur les moteurs MySQL."
+
+#: classes/YARPP_Meta_Box_Relatedness.php:59
+msgid "Please contact your host about updating MySQL to at latest version %1$s, or run the following SQL code on your MySQL client (eg PHPMyAdmin) or terminal:"
+msgstr "Veuillez contacter votre hébergeur pour mettre à jour MySQL à la dernière version %1$s, ou exécutez le code SQL suivant sur votre client MySQL (ex : PHPMyAdmin) ou sur votre terminal :"
+
+#: classes/YARPP_Meta_Box_Relatedness.php:48
+msgid "Because full-text indexing is not supported by your current table engine, \"%1$s\", YARPP cannot compare posts based on their Titles or Bodies."
+msgstr "L’indexation plein texte n’étant pas prise en charge par votre moteur de table actuel, \"%1$s\", YARPP ne peut pas comparer les publications sur la base de leur titre ou de leur corps de contenu."
+
+#. translators: icon to expand
+#: classes/YARPP_Meta_Box_Relatedness.php:38
+#: classes/YARPP_Meta_Box_Relatedness.php:96
+msgid "Show Details %s"
+msgstr "Afficher les détails %s"
+
+#: classes/YARPP_Meta_Box_Relatedness.php:32
+msgid "Comparing posts based on Titles or Bodies is currently disabled"
+msgstr "La comparaison des publications basée sur les titres ou les corps des publications est actuellement désactivée."
+
+#: classes/YARPP_Meta_Box_Pool.php:41
+msgid "Post types to include:"
+msgstr "Types de publication à inclure :"
+
+#: classes/YARPP_Meta_Box_Pool.php:10
+msgid "This belongs to a custom taxonomy"
+msgstr "Ceci appartient à une taxonomie personnalisée"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:118
+msgid "(1200px)"
+msgstr "(1200px)"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:118
+msgid "Desktop"
+msgstr "Ordinateur"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:117
+msgid "(768px)"
+msgstr "(768px)"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:117
+msgid "Tablet"
+msgstr "Tablette"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:116
+msgid "(320px)"
+msgstr "(320px)"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:116
+msgid "Mobile"
+msgstr "Mobile"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:112
+msgid "Preview"
+msgstr "Prévisualisation"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:83
+msgid "New images should continue to automatically get all active thumbnail sizes generated when they are uploaded."
+msgstr "Les nouvelles images devraient continuer à bénéficier automatiquement de toutes les tailles de miniatures actives générées lorsqu’elles sont téléversées."
+
+#: classes/YARPP_Meta_Box_Display_Web.php:83
+msgid "For larger sites, we recommend the %1$s or %2$s to generate missing thumbnail sizes in a batch process."
+msgstr "Pour les sites plus importants, nous recommandons l’utilisation de %1$s ou %2$s pour générer les tailles de miniatures manquantes lors d’un processus par lots."
+
+#: classes/YARPP_Meta_Box_Display_Web.php:83
+msgid "When enabled, missing thumbnail sizes will be  automatically generated on the fly. Doing this type of processing on the fly may not scale well for larger sites."
+msgstr "Lorsque cette option est activée, les tailles de miniatures manquantes sont automatiquement générées à la volée. Ce type de traitement à la volée peut ne pas être adapté aux sites de grande taille."
+
+#: classes/YARPP_Meta_Box_Display_Web.php:83
+msgid "Generate missing thumbnail sizes: "
+msgstr "Générer les tailles de miniatures manquantes : "
+
+#: classes/YARPP_Meta_Box_Display_Web.php:49
+msgid "Display on the front page, category and archive pages"
+msgstr "Afficher sur la page d’accueil, les pages de catégories et d’archives"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:38 classes/YARPP_Meta_Box_Pool.php:52
+msgid "BuddyPress %s"
+msgstr "BuddyPress %s"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:34
+msgid "This combination will always result in no posts displaying on this post type. To enable, in The Pool either include this post type or do not limit results to the same post type."
+msgstr "Cette combinaison aura toujours pour conséquence qu’aucune publication ne s’affichera sur ce type de publication. Pour l’activer, dans le Pool, il faut soit inclure ce type de publication, soit ne pas limiter les résultats au même type de publication."
+
+#: classes/YARPP_Meta_Box_Display_Web.php:34
+msgid "2. limits results to the same post type as the current post"
+msgstr "2. limite les résultats au même type de publication que la publication actuelle"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:34
+msgid "1. does not include this post type"
+msgstr "1. n’inclut pas ce type de publication"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:34
+msgid "This option is disabled because 'The Pool':"
+msgstr "Cette option est désactivée à cause de « The Pool » :"
+
+#: classes/YARPP_Meta_Box_Display_Web.php:21
+msgid "This option automatically displays YARPP right after the content on single entry pages. If this option is off, you will need to manually insert the <code>[yarpp]</code> shortcode, block or  <code>yarpp_related()</code> PHP function into your theme files."
+msgstr "Cette option affiche automatiquement YARPP juste après le contenu sur les pages à entrée unique. Si cette option est inactive, vous devrez insérer manuellement le code court <code>[yarpp]</code>, le bloc ou la fonction PHP <code>yarpp_related()</code> dans les fichiers de votre thème."
+
+#: classes/YARPP_Meta_Box_Display_Web.php:20
+msgid "Automatically display related content on: "
+msgstr "Afficher automatiquement le contenu similaire sur :"
+
+#: classes/YARPP_Meta_Box_Display_Rest_Api.php:14
+msgid "YARPP REST API documentation →"
+msgstr "Documentation de l’API REST de YARPP →"
+
+#: classes/YARPP_Meta_Box_Display_Rest_Api.php:10
+msgid "Cache time (in minutes)"
+msgstr "Durée du cache (en minutes)"
+
+#: classes/YARPP_Meta_Box_Display_Rest_Api.php:8
+msgid "Web browsers will be instructed to cache YARPP REST API results. This can dramatically increase the speed of subsequent YARPP REST API requests, but it also means stale content might be served for the length of the cache time."
+msgstr "Les navigateurs web auront pour instruction de mettre en cache les résultats de l’API REST YARPP. Cela peut augmenter considérablement la vitesse des requêtes ultérieures de l’API REST YARPP, mais cela signifie également qu’un contenu périmé peut être servi pendant la durée de la mise en cache."
+
+#: classes/YARPP_Meta_Box_Display_Rest_Api.php:8
+msgid "Enable in-browser caching?"
+msgstr "Activer la mise en cache dans le navigateur ?"
+
+#: classes/YARPP_Meta_Box_Display_Rest_Api.php:6
+msgid "This option adds related posts to the REST API."
+msgstr "Cette option ajoute les publications similaires à l’API REST."
+
+#: classes/YARPP_Meta_Box_Display_Rest_Api.php:6
+msgid "Display related posts in REST API?"
+msgstr "Afficher les publications similaires dans l’API REST ?"
+
+#: classes/YARPP_Meta_Box_Display_Feed.php:65
+#: classes/YARPP_Meta_Box_Display_Web.php:107
+msgid "This option will add the code %s These links are greatly appreciated and keeps us motivated."
+msgstr "Cette option ajoutera le code %s. Ces liens sont très appréciés et nous permettent de rester motivés."
+
+#: classes/YARPP_Meta_Box_Display_Feed.php:65
+#: classes/YARPP_Meta_Box_Display_Web.php:107
+msgid "Link to YARPP?"
+msgstr "Lien vers YARPP ?"
+
+#: classes/YARPP_Meta_Box_Display_Feed.php:39
+#: classes/YARPP_Meta_Box_Display_Web.php:70
+#: classes/YARPP_Meta_Box_Display_Web.php:80
+msgid "Thumbnail Size"
+msgstr "Taille de la miniature"
+
+#: classes/YARPP_Meta_Box_Display_Feed.php:12
+#: classes/YARPP_Meta_Box_Display_Web.php:51
+msgid "Maximum number of posts:"
+msgstr "Nombre maximum d’articles :"
+
+#: classes/YARPP_Meta_Box_Contact.php:23
+msgid "YARPP User Group on Facebook"
+msgstr "Groupe Facebook YARPP"
+
+#: classes/YARPP_DB_Options.php:161
+msgid "No error recorded."
+msgstr "Aucune erreur enregistrée."
+
+#: classes/YARPP_Core.php:2221
+msgid "month(s)"
+msgstr "mois"
+
+#: classes/YARPP_Core.php:2220
+msgid "week(s)"
+msgstr "semaine(s)"
+
+#: classes/YARPP_Core.php:2219
+msgid "day(s)"
+msgstr "jour(s)"
+
+#: classes/YARPP_Meta_Box_Display_Feed.php:65
+#: classes/YARPP_Meta_Box_Display_Web.php:107
+msgid "Powered by <a href='%s' title='WordPress Related Posts Plugin' target='_blank'>YARPP</a>."
+msgstr "Propulsé par <a href='%s' title='WordPress Related Posts Plugin' target='_blank'>YARPP</a>."
+
+#: classes/YARPP_Core.php:1684
+msgid "Powered by <a href='%s' title='WordPress Related Posts' target='_blank'>YARPP</a>."
+msgstr "Propulsé par <a href='%s' title='WordPress Related Posts' target='_blank'>YARPP</a>."
+
+#. translators: %s: yarpp template name
+#: classes/YARPP_Core.php:745
+msgid "Custom: %s"
+msgstr "Personnalisé : %s"
+
+#: classes/YARPP_Core.php:740
+msgid "Thumbnail"
+msgstr "Miniature"
+
+#: classes/YARPP_Core.php:739
+msgid "List"
+msgstr "Liste"
+
+#: classes/YARPP_Admin.php:1081
+msgid "If you would like to tell us more, please leave your email here. We will be in touch (only for product feedback, nothing else)."
+msgstr "Si vous souhaitez nous en dire plus, veuillez laisser votre e-mail ici. Nous vous contacterons (uniquement pour des retours sur les produits, rien d’autre)."
+
+#: classes/YARPP_Admin.php:1073
+msgid "Have you visited %1$sthe support forum%2$s and %3$sread the FAQs%2$s for help?"
+msgstr "Avez-vous visité le %1$sforum%2$s et %3$slu la FAQ%2$s pour obtenir de l‘aide ?"
+
+#: classes/YARPP_Admin.php:1071
+msgid "Thank you!"
+msgstr "Merci !"
+
+#: classes/YARPP_Admin.php:1070
+msgid "Please wait..."
+msgstr "Veuillez patienter…"
+
+#: classes/YARPP_Admin.php:1069
+msgid "Submit &amp; Deactivate"
+msgstr "Envoyer & désactiver"
+
+#: classes/YARPP_Admin.php:1068
+msgid "Skip &amp; Deactivate"
+msgstr "Passer & désactiver"
+
+#: classes/YARPP_Admin.php:1067
+msgid "Cancel"
+msgstr "Annuler"
+
+#: classes/YARPP_Admin.php:1063
+msgid "Please share anything you think might be helpful. The more we know about your problem, the faster we'll be able to fix it."
+msgstr "Faites-nous part de tout ce qui pourrait vous être utile. Plus nous en saurons sur votre problème, plus nous pourrons le résoudre rapidement."
+
+#: classes/YARPP_Admin.php:1059
+msgid "If you would be kind enough, please tell us why you are deactivating the plugin:"
+msgstr "Si vous avez la gentillesse de nous dire pourquoi vous désactivez l’extension, nous vous en remercions :"
+
+#: classes/YARPP_Admin.php:1058
+msgid "Quick Feedback"
+msgstr "Retour rapide"
+
+#: classes/YARPP_Admin.php:1049
+msgid "Other"
+msgstr "Autre"
+
+#: classes/YARPP_Admin.php:1048
+msgid "Temporarily deactivating or troubleshooting"
+msgstr "Désactivation temporaire ou dépannage"
+
+#: classes/YARPP_Admin.php:1047
+msgid "I don't want to signup"
+msgstr "Je ne veux pas m’inscrire"
+
+#: classes/YARPP_Admin.php:1046
+msgid "It's too slow or inefficient"
+msgstr "C’est trop lent ou inefficace"
+
+#: classes/YARPP_Admin.php:1045
+msgid "I couldn't figure out how to do something"
+msgstr "Je n’arrive pas à comprendre comment faire quelque chose"
+
+#: classes/YARPP_Admin.php:1044
+msgid "It's missing a feature I need"
+msgstr "Il manque une fonctionnalité dont j’ai besoin"
+
+#: classes/YARPP_Admin.php:1043
+msgid "I think I found a bug"
+msgstr "Je pense avoir découvert un bogue"
+
+#: classes/YARPP_Admin.php:677
+msgid "Related posts will be displayed once you save this post"
+msgstr "Les publications similaires seront affichées une fois que vous aurez enregistré cette publication."
+
+#: classes/YARPP_Admin.php:672
+msgid "If this is unchecked, then YARPP will not automatically insert the related posts at the end of this post."
+msgstr "Si cette case n’est pas cochée, YARPP n’insérera pas automatiquement les publications similaires à la fin de cette publication."
+
+#: classes/YARPP_Admin.php:670
+msgid "Automatically display related content on this post"
+msgstr "Afficher automatiquement le contenu similaire sur cette publication"
+
+#: classes/YARPP_Admin.php:594
+msgid "Hide Code"
+msgstr "Masquer le code"
+
+#: classes/YARPP_Admin.php:593 classes/YARPP_Meta_Box_Display_Web.php:126
+msgid "Show Code"
+msgstr "Afficher le code"
+
+#: classes/YARPP_Admin.php:592
+msgid "There is some error. Please refresh the page and try again!"
+msgstr "Il y a une erreur. Veuillez actualiser la page et réessayer !"
+
+#: classes/YARPP_Admin.php:591
+msgid "You left this page open for too long. Please refresh the page and try again!"
+msgstr "Vous avez laissé cette page ouverte trop longtemps. Veuillez actualiser la page et réessayer !"
+
+#: classes/YARPP_Admin.php:590
+msgid "You are not allowed to do this!"
+msgstr "Vous n’êtes pas autorisé à faire cela."
+
+#: classes/YARPP_Admin.php:587
+msgid "Cache cleared successfully!"
+msgstr "Le cache a bien été vidé !"
+
+#: classes/YARPP_Admin.php:586
+msgid "YARPP Cache"
+msgstr "Cache de YARPP"
+
+#: classes/YARPP_Admin.php:585
+msgid "This will clear all of YARPP’s cached related results.<br> Are you sure?"
+msgstr "Ceci effacera tous les résultats similaires de YARPP mis en cache.<br> Confirmez-vous cette action ?"
+
+#: classes/YARPP_Admin.php:289
+msgid "YARPP: Related Posts"
+msgstr "YARPP : Publications similaires"
+
+#: classes/YARPP_Admin.php:244
+msgid "Dismiss"
+msgstr "Ignorer"
+
+#: classes/YARPP_Admin.php:243
+msgid "I already did"
+msgstr "Je l’ai déjà fait"
+
+#: classes/YARPP_Admin.php:242
+msgid "No, not good enough"
+msgstr "Non, pas assez bien"
+
+#: classes/YARPP_Admin.php:241
+msgid "Ok, you deserve it"
+msgstr "Ok, vous le méritez"
+
+#: classes/YARPP_Admin.php:238
+msgid "Could you please do us a BIG favor and give us a quick 5-star rating on WordPress? It will boost our motivation and spread the word. We would really appreciate it 🤗 — Team YARPP"
+msgstr "Pourriez-vous nous faire une GRANDE faveur et nous donner une note de 5 étoiles sur WordPress ? Cela renforcera notre motivation et connaître l’extension. Nous vous en serions très reconnaissants 🤗 - Équipe YARPP"
+
+#: classes/YARPP_Admin.php:238
+msgid "Hey there! We noticed that you have had success using "
+msgstr "Hey ! Nous avons remarqué que vous avez réussi à utiliser "
+
+#. Author of the plugin
+#: yarpp.php classes/YARPP_Block.php:241
+msgid "YARPP"
+msgstr "YARPP"
+
+#. Description of the plugin
+#: yarpp.php
+msgid "Adds related posts to your site and in RSS feeds, based on a powerful, customizable algorithm."
+msgstr "Ajoute des publications similaires à votre site et dans les flux RSS, sur la base d’un algorithme puissant et personnalisable."
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: yarpp.php
+msgid "https://yarpp.com/"
+msgstr "https://yarpp.com/"
+
+#. Plugin Name of the plugin
+#: yarpp.php
+msgid "Yet Another Related Posts Plugin (YARPP)"
+msgstr "Yet Another Related Posts Plugin (YARPP)"
+
+#: includes/yarpp_options.php:180
+msgid "Options saved!"
+msgstr "Réglages enregistrés."
+
+#: includes/yarpp_meta_boxes_hooks.php:48
+msgid "Contact YARPP"
+msgstr "Restez en contact avec YARPP"
 
 #: includes/yarpp_meta_boxes_hooks.php:15
 msgid "\"The Pool\""
 msgstr "Le <em>corpus</em>"
 
-#: classes/YARPP_Meta_Box_Relatedness.php:7
-msgid "YARPP limits the related posts list by (1) a maximum number and (2) a <em>match threshold</em>."
-msgstr "La liste d’entrées similaires YARPP est déterminée par: 1) un nombre maximum d’entrées; 2) un <em>seuil de similarité</em>."
+#: includes/template_metabox.php:29
+msgid "Whether all matches are actually displayed and how they are displayed depends on your YARPP display options."
+msgstr "Que tous les correspondances soient effectivement affichées et comment elles sont affichées dépendent de vos options d‘affichage YARPP."
+
+#: includes/template_builtin.php:35
+msgid "%f is the YARPP match score between the current entry and this related entry. You are seeing this value because you are logged in to WordPress as an administrator. It is not shown to regular visitors."
+msgstr "%f représente le degré de similarité entre l’entrée considérée et cette entrée similaire. Cette valeur n’est affichée que pour les administrateurs connectés au site; elle n’apparaît pas pour les simples visiteurs."
+
+#: classes/YARPP_Meta_Box_Relatedness.php:13
+msgid "Bodies: "
+msgstr "Contenus : "
+
+#: classes/YARPP_Meta_Box_Relatedness.php:12
+msgid "Titles: "
+msgstr "Titres : "
 
 #: classes/YARPP_Meta_Box_Relatedness.php:10
 msgid "Match threshold:"
 msgstr "Seuil de similarité:"
 
-#: classes/YARPP_Meta_Box_Relatedness.php:12
-msgid "Titles: "
-msgstr "Titres:"
+#: classes/YARPP_Meta_Box_Relatedness.php:7
+msgid "The higher the match threshold, the more restrictive, and you get less related posts overall. The default match threshold is 5. If you want to find an appropriate match threshold, take a look at some post's related posts display and their scores. You can see what kinds of related posts are being picked up and with what kind of match scores, and determine an appropriate threshold for your site."
+msgstr "Plus le seuil de correspondance est élevé, plus il est restrictif et vous obtenez moins de publications similaires au total. Le seuil de correspondance par défaut est de 5. Si vous souhaitez trouver un seuil de correspondance approprié, jetez un coup d‘œil à l‘affichage des publications similaires d‘un article et à leurs scores. Vous pouvez voir quels types de publications similaires sont sélectionnées et avec quels scores de correspondance, et déterminer un seuil approprié pour votre site."
 
-#: classes/YARPP_Meta_Box_Relatedness.php:13
-msgid "Bodies: "
-msgstr "Contenus:"
+#: classes/YARPP_Meta_Box_Relatedness.php:7
+msgid "YARPP limits the related posts list by (1) a maximum number and (2) a <em>match threshold</em>."
+msgstr "La liste d’entrées similaires YARPP est déterminée par: 1) un nombre maximum d’entrées; 2) un <em>seuil de similarité</em>."
 
-#: classes/YARPP_Meta_Box_Display_Feed.php:36
-#: classes/YARPP_Meta_Box_Display_Web.php:78
-msgid "Heading:"
-msgstr "Titre:"
+#: classes/YARPP_Meta_Box_Display_Feed.php:53
+#: classes/YARPP_Meta_Box_Display_Web.php:96
+msgid "Before / after (excerpt):"
+msgstr "Avant / Après l’extrait:"
 
-#: classes/YARPP_Meta_Box_Display_Feed.php:37
-#: classes/YARPP_Meta_Box_Display_Web.php:79
-msgid "Default image (URL):"
-msgstr "Image par défaut (URL):"
+#: classes/YARPP_Meta_Box_Display_Feed.php:51
+#: classes/YARPP_Meta_Box_Display_Web.php:94
+msgid "Excerpt length (No. of words):"
+msgstr "Taille de l’extrait <br />(nombre de mots):"
 
-#: classes/YARPP_Meta_Box_Display_Feed.php:57
-#: classes/YARPP_Meta_Box_Display_Web.php:100
-msgid "Default display if no results:"
-msgstr "Texte à afficher s’il n’y a pas d’entrée similaire:"
+#: classes/YARPP_Meta_Box_Display_Feed.php:50
+#: classes/YARPP_Meta_Box_Display_Web.php:93
+msgid "Show excerpt?"
+msgstr "Afficher l’extrait ?"
+
+#: classes/YARPP_Meta_Box_Display_Feed.php:48
+#: classes/YARPP_Meta_Box_Display_Web.php:91
+msgid "Before / after each related entry:"
+msgstr "Avant / Après chaque entrée similaire:"
 
 #: classes/YARPP_Meta_Box_Display_Feed.php:47
+#: classes/YARPP_Meta_Box_Display_Feed.php:48
+#: classes/YARPP_Meta_Box_Display_Feed.php:53
 #: classes/YARPP_Meta_Box_Display_Web.php:90
-msgid "Before / after related entries:"
-msgstr "Avant / Après la liste <br />des entrées similaires:"
+#: classes/YARPP_Meta_Box_Display_Web.php:91
+#: classes/YARPP_Meta_Box_Display_Web.php:96
+msgid " or "
+msgstr " ou "
 
 #: classes/YARPP_Meta_Box_Display_Feed.php:47
 #: classes/YARPP_Meta_Box_Display_Feed.php:48
@@ -142,90 +552,156 @@ msgid "For example:"
 msgstr "Par exemple:"
 
 #: classes/YARPP_Meta_Box_Display_Feed.php:47
-#: classes/YARPP_Meta_Box_Display_Feed.php:48
-#: classes/YARPP_Meta_Box_Display_Feed.php:53
 #: classes/YARPP_Meta_Box_Display_Web.php:90
-#: classes/YARPP_Meta_Box_Display_Web.php:91
-#: classes/YARPP_Meta_Box_Display_Web.php:96
-msgid " or "
-msgstr " ou "
+msgid "Before / after related entries:"
+msgstr "Avant / Après la liste <br />des entrées similaires:"
 
-#: classes/YARPP_Meta_Box_Display_Feed.php:48
-#: classes/YARPP_Meta_Box_Display_Web.php:91
-msgid "Before / after each related entry:"
-msgstr "Avant / Après chaque entrée similaire:"
+#: classes/YARPP_Meta_Box_Display_Feed.php:57
+#: classes/YARPP_Meta_Box_Display_Web.php:100
+msgid "Default display if no results:"
+msgstr "Texte à afficher s’il n’y a pas d’entrée similaire:"
 
-#: classes/YARPP_Meta_Box_Display_Feed.php:50
-#: classes/YARPP_Meta_Box_Display_Web.php:93
-msgid "Show excerpt?"
-msgstr "Afficher l’extrait?"
+#: classes/YARPP_Meta_Box_Display_Feed.php:37
+#: classes/YARPP_Meta_Box_Display_Web.php:79
+msgid "Default image (URL):"
+msgstr "Image par défaut (URL):"
 
-#: classes/YARPP_Meta_Box_Display_Feed.php:51
-#: classes/YARPP_Meta_Box_Display_Web.php:94
-msgid "Excerpt length (No. of words):"
-msgstr "Taille de l’extrait <br />(nombre de mots):"
-
-#: classes/YARPP_Meta_Box_Display_Feed.php:53
-#: classes/YARPP_Meta_Box_Display_Web.php:96
-msgid "Before / after (excerpt):"
-msgstr "Avant / Après l’extrait:"
-
-#: classes/YARPP_Meta_Box_Display_Feed.php:9
-msgid "Display related posts in feeds?"
-msgstr "Afficher les entrées similaires dans les flux RSS?"
-
-#: classes/YARPP_Meta_Box_Display_Feed.php:9
-msgid "This option displays related posts at the end of each item in your RSS and Atom feeds. No template changes are needed."
-msgstr "Cette option affiche les entrées similaires sous le texte de l’entrée dans vos flux RSS. Il n’est pas nécessaire de modifier un fichier-modèle."
-
-#: classes/YARPP_Meta_Box_Display_Feed.php:10
-msgid "Display related posts in the descriptions?"
-msgstr "Afficher les entrées similaires dans les descriptions?"
+#: classes/YARPP_Meta_Box_Display_Feed.php:36
+#: classes/YARPP_Meta_Box_Display_Web.php:78
+msgid "Heading:"
+msgstr "Titre:"
 
 #: classes/YARPP_Meta_Box_Display_Feed.php:10
 msgid "This option displays the related posts in the RSS description fields, not just the content. If your feeds are set up to only display excerpts, however, only the description field is used, so this option is required for any display at all."
 msgstr "Cette option affiche les entrées similaires après l’extrait d’entrée dans vos flux RSS. Si vos flux RSS sont configurés pour n’afficher que les extraits, vous devez activer cette option si vous souhaitez faire apparaître la liste des entrées similaires."
 
-#: classes/YARPP_Meta_Box_Contact.php:13
-msgid "YARPP Forum"
-msgstr "Forum YARPP"
+#: classes/YARPP_Meta_Box_Display_Feed.php:10
+msgid "Display related posts in the descriptions?"
+msgstr "Afficher les entrées similaires dans les descriptions?"
 
-#: classes/YARPP_Meta_Box_Contact.php:18
-msgid "YARPP on Twitter"
-msgstr "YARPP sur Twitter"
+#: classes/YARPP_Meta_Box_Display_Feed.php:9
+msgid "This option displays related posts at the end of each item in your RSS and Atom feeds. No template changes are needed."
+msgstr "Cette option affiche les entrées similaires sous le texte de l’entrée dans vos flux RSS. Il n’est pas nécessaire de modifier un fichier-modèle."
+
+#: classes/YARPP_Meta_Box_Display_Feed.php:9
+msgid "Display related posts in feeds?"
+msgstr "Afficher les entrées similaires dans les flux RSS?"
 
 #: classes/YARPP_Meta_Box_Contact.php:28
 msgid "Review YARPP on WordPress.org"
 msgstr "Avis d’utilisateurs YARPP chez WordPress.org"
 
-#: includes/yarpp_meta_boxes_hooks.php:48
-msgid "Contact YARPP"
-msgstr "Restez en contact avec YARPP"
+#: classes/YARPP_Meta_Box_Contact.php:18
+msgid "YARPP on Twitter"
+msgstr "YARPP sur Twitter"
 
-#: includes/yarpp_options.php:178
-msgid "Options saved!"
-msgstr "Réglages enregistrés."
+#: classes/YARPP_Meta_Box_Contact.php:13
+msgid "YARPP Forum"
+msgstr "Forum YARPP"
 
-#: includes/template_builtin.php:35
-msgid "%f is the YARPP match score between the current entry and this related entry. You are seeing this value because you are logged in to WordPress as an administrator. It is not shown to regular visitors."
-msgstr "%f représente le degré de similarité entre l’entrée considérée et cette entrée similaire. Cette valeur n’est affichée que pour les administrateurs connectés au site; elle n’apparaît pas pour les simples visiteurs."
+#: classes/YARPP_Meta_Box.php:113
+msgid "title (reverse alphabetical)"
+msgstr "par titre (en ordre contre-alphabétique)"
 
-#: classes/YARPP_Admin.php:465
+#: classes/YARPP_Meta_Box.php:112
+msgid "title (alphabetical)"
+msgstr "par titre (en ordre alphabétique)"
+
+#: classes/YARPP_Meta_Box.php:111
+msgid "date (old to new)"
+msgstr "par date (de la plus ancienne à la plus récente)"
+
+#: classes/YARPP_Meta_Box.php:110
+msgid "date (new to old)"
+msgstr "par date (de la plus récente à la plus ancienne)"
+
+#: classes/YARPP_Meta_Box.php:109
+msgid "score (low relevance to high)"
+msgstr "par similarité (de la plus faible à la plus forte)"
+
+#: classes/YARPP_Meta_Box.php:108
+msgid "score (high relevance to low)"
+msgstr "par similarité (de la plus forte à la plus faible)"
+
+#: classes/YARPP_Meta_Box.php:104
+msgid "Order results:"
+msgstr "Classement des résultats:"
+
+#: classes/YARPP_Meta_Box.php:97
+msgid "consider with extra weight"
+msgstr "prendre en compte avec plus d’importance"
+
+#: classes/YARPP_Meta_Box.php:96
+msgid "consider"
+msgstr "prendre en compte"
+
+#: classes/YARPP_Meta_Box.php:95
+msgid "do not consider"
+msgstr "ne pas prendre en compte"
+
+#: classes/YARPP_Core.php:205 classes/YARPP_Core.php:215
+#: classes/YARPP_Core.php:838 classes/YARPP_Core.php:849
+#: includes/template_widget.php:13
+msgid "No related posts."
+msgstr "Il n’y a pas d’entrée similaire."
+
+#: classes/YARPP_Core.php:203 classes/YARPP_Core.php:213
+#: classes/YARPP_Core.php:243 classes/YARPP_Core.php:245
+#: classes/YARPP_Core.php:836 classes/YARPP_Core.php:847
+#: classes/YARPP_Core.php:1314
+msgid "Related posts:"
+msgstr "Publications similaires :"
+
+#: classes/YARPP_Cache_Demo_Bypass.php:147
+msgid "Example post "
+msgstr "Exemple d’entrée "
+
+#: classes/YARPP_Admin.php:612
+msgid "Settings"
+msgstr "Réglages"
+
+#: classes/YARPP_Admin.php:501
+msgid "Thank you for installing <span>Yet Another Related Posts Plugin</span>!"
+msgstr "Merci d’avoir installé l’extension <span>YARPP</span> !"
+
+#: classes/YARPP_Admin.php:497
 msgid "%1$s updated successfully."
 msgstr "%1$s a été mis à jour avec succès."
 
-#: classes/YARPP_Admin.php:378
+#: classes/YARPP_Admin.php:414
+msgid "In addition, YARPP also loads an invisible pixel image with your YARPP results to know how often YARPP is being used."
+msgstr "En outre, YARPP chargera, avec vos résultats d’entrées similaires, une image d’un pixel, indécelable visuellement, afin d’établir la fréquence d’utilisation de l’extension."
+
+#: classes/YARPP_Admin.php:410
 msgid "The following information is sent back to YARPP:"
 msgstr "L'information suivante est envoyée à YARPP&nbsp;:"
 
-#: classes/YARPP_Admin.php:288 classes/YARPP_Admin.php:325
-msgid "Frequently Asked Questions"
-msgstr "Foire aux questions"
+#: classes/YARPP_Admin.php:401
+msgid "Contributing this data will help make YARPP better for you and for other YARPP users."
+msgstr "Vous contribuerez ainsi à rendre YARPP plus utile et plus performant pour vous-même et pour tous les autres utilisateurs."
 
-#: classes/YARPP_Admin.php:350
+#: classes/YARPP_Admin.php:393
+msgid ""
+"This information will be used to improve YARPP in the future and help decide future development\n"
+"                decisions for YARPP."
+msgstr "Cette information sera utilisée pour l’amélioration de YARPP et aidera à de futurs développements."
+
+#: classes/YARPP_Admin.php:382
 msgid ""
 "With your permission, YARPP will send information about YARPP's settings, usage, and environment\n"
 "                    back to a central server at "
 msgstr ""
 "Avec votre autorisation, YARPP enverra des informations sur les réglages de YARPP, son utilisation et son environnement\n"
 "                    vers un serveur central à"
+
+#: classes/YARPP_Admin.php:336
+msgid "Optional Data Collection"
+msgstr "Envoi de données (facultatif)"
+
+#: classes/YARPP_Admin.php:328 classes/YARPP_Admin.php:373
+msgid "Developing with YARPP"
+msgstr "Coder avec YARPP (en&nbsp;anglais)"
+
+#: classes/YARPP_Admin.php:320 classes/YARPP_Admin.php:357
+msgid "Frequently Asked Questions"
+msgstr "Foire aux questions"

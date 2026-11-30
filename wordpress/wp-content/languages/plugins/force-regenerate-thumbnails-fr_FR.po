@@ -1,178 +1,312 @@
-# Translation of Plugins - Force Regenerate Thumbnails - Development (trunk) in French (France)
-# This file is distributed under the same license as the Plugins - Force Regenerate Thumbnails - Development (trunk) package.
+# Translation of Plugins - Force Regenerate Thumbnails - Stable (latest release) in French (France)
+# This file is distributed under the same license as the Plugins - Force Regenerate Thumbnails - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2022-02-05 14:04:37+0000\n"
+"PO-Revision-Date: 2026-02-17 18:52:11+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: GlotPress/3.0.0-alpha.2\n"
+"X-Generator: GlotPress/4.0.3\n"
 "Language: fr\n"
-"Project-Id-Version: Plugins - Force Regenerate Thumbnails - Development (trunk)\n"
+"Project-Id-Version: Plugins - Force Regenerate Thumbnails - Stable (latest release)\n"
 
-#. Author URI of the plugin/theme
-msgid "http://www.pedroelsner.com/"
-msgstr "http://www.pedroelsner.com/"
+#. translators: 1: Success count, 2: Failure count.
+#: class-force-regenerate-thumbnails-cli.php:237
+msgid "Done. Success: %1$d, Failures: %2$d"
+msgstr "Fait. Succès : %1$d, Échecs : %2$d"
 
-#. Author of the plugin/theme
-msgid "Pedro Elsner"
-msgstr "Pedro Elsner"
+#: class-force-regenerate-thumbnails-cli.php:91
+msgid "Regenerating thumbnails"
+msgstr "Regénération des miniatures"
 
-#. Description of the plugin/theme
-msgid "Delete and REALLY force the regenerate thumbnail."
-msgstr "Supprime et recrée RÉELLEMENT la miniature."
+#. translators: %d: number of images.
+#: class-force-regenerate-thumbnails-cli.php:90
+msgid "Regenerating thumbnails for %d media items:"
+msgstr "Regénération des miniatures pour %d éléments media :"
 
-#. Plugin URI of the plugin/theme
-msgid "http://pedroelsner.com/2012/08/forcando-a-atualizacao-de-thumbnails-no-wordpress"
-msgstr "http://pedroelsner.com/2012/08/forcando-a-atualizacao-de-thumbnails-no-wordpress"
+#: class-force-regenerate-thumbnails-cli.php:82
+msgid "No images found to process."
+msgstr "Aucune image trouvée à traiter."
 
-#: force-regenerate-thumbnails.php:678
-msgid "(ID %s)<br />%s"
-msgstr "(ID %s)<br />%s"
+#: class-force-regenerate-thumbnails-cli.php:47
+msgid "Resume point cleared. Starting over."
+msgstr "Point de résumé effacé. Recommencer."
 
-#: force-regenerate-thumbnails.php:650
-msgid "<br />Successfully regenerated in %s seconds"
-msgstr "<br />Recréé avec succès en %s secondes"
+#. translators: %s: link to EWWW Image Optimizer settings
+#: class-forceregeneratethumbnails.php:538
+msgid "Configure the %s to enable sharper thumbnails and control which thumbnails are created."
+msgstr "Configurez %s pour activer des miniatures plus nettes et contrôler quelles miniatures sont créées."
 
-#: force-regenerate-thumbnails.php:648
-msgid "<br />Regenerate: %s</span>"
-msgstr "<br />Recrée : %s</span>"
+#: class-forceregeneratethumbnails.php:483
+msgid "The following image sizes will be regenerated, all other thumbnails will be deleted:"
+msgstr "Les tailles d’images suivantes seront régénérées, toutes les autres miniatures seront supprimées :"
 
-#: force-regenerate-thumbnails.php:645
-msgid "<br /><span style=\"color: #DD3D36;\">Please, check the folder permission (chmod 777): %s</span>"
-msgstr "<br /><span style=\"color: #DD3D36;\">Merci de vérifier les droits sur le répertoire (chmod 777) : %s</span>"
+#. translators: %s: size of the failed thumbnail(s), like 400x300
+#: class-forceregeneratethumbnails.php:867
+msgid "Delete failed: %s"
+msgstr "La suppression a échoué : %s"
 
-#: force-regenerate-thumbnails.php:644
-msgid "<br /><b><span style=\"color: #DD3D36;\">Deleted error: %s</span></b>"
-msgstr "<br /><b><span style=\"color: #DD3D36;\">Erreur supprimée : %s</span></b>"
+#: class-forceregeneratethumbnails.php:508
+msgid "Start Over"
+msgstr "Recommencer"
 
-#: force-regenerate-thumbnails.php:641
-msgid "<br />Deleted: %s"
-msgstr "<br />Supprimé : %s"
+#: class-forceregeneratethumbnails.php:497
+msgid "Continue Regenerating Thumbnails"
+msgstr "Continuer à régénérer les miniatures"
 
-#: force-regenerate-thumbnails.php:638
-msgid "<code>Image Debug 4: %s</code><br />"
-msgstr "<code>Débogage image 4 : %s</code><br />"
+#: class-forceregeneratethumbnails.php:496
+msgid "A previous thumbnail regeneration was interrupted."
+msgstr "Une précédente régénération de vignette a été interrompue."
 
-#: force-regenerate-thumbnails.php:636
-msgid "<code>Image Debug 3: %s</code><br />"
-msgstr "<code>Débogage image 3 : %s</code><br />"
+#: class-forceregeneratethumbnails.php:404
+msgid "Process aborted, refresh to resume or start again."
+msgstr "Processus interrompu, actualisez pour reprendre ou recommencer."
 
-#: force-regenerate-thumbnails.php:634
-msgid "<code>Image Debug 2: %s</code><br />"
-msgstr "<code>Débogage image 2 : %s</code><br />"
+#: class-forceregeneratethumbnails.php:418
+msgctxt "Thumbnail regen page"
+msgid "Force Regenerate Thumbnails"
+msgstr "Force Regenerate Thumbnails"
 
-#: force-regenerate-thumbnails.php:632
-msgid "<code>Image: %s</code><br />"
-msgstr "<code>Image : %s</code><br />"
+#: class-forceregeneratethumbnails.php:314
+msgctxt "Media Library bulk actions drop-down"
+msgid "Force Regenerate Thumbnails"
+msgstr "Régénérer les miniatures"
 
-#: force-regenerate-thumbnails.php:631
-msgid "<code>BaseUrl: %s</code><br />"
-msgstr "<code>BaseUrl : %s</code><br />"
+#: class-forceregeneratethumbnails.php:291
+msgctxt "Media row action"
+msgid "Force Regenerate Thumbnails"
+msgstr "Régénérer les miniatures"
 
-#: force-regenerate-thumbnails.php:630
-msgid "<code>BaseDir: %s</code><br />"
-msgstr "<code>BaseDir : %s</code><br />"
+#: class-forceregeneratethumbnails.php:90
+msgctxt "Admin menu text"
+msgid "Force Regenerate Thumbnails"
+msgstr "Régénération forcée des miniatures"
 
-#: force-regenerate-thumbnails.php:626
-msgid "<b>&quot;%s&quot; (ID %s)</b>"
-msgstr "<b>&quot;%s&quot; (ID %s)</b>"
+#: class-forceregeneratethumbnails.php:89
+msgctxt "Admin menu page title tag"
+msgid "Force Regenerate Thumbnails"
+msgstr "Force Regenerate Thumbnails"
 
-#: force-regenerate-thumbnails.php:576
-msgid "Unknown failure reason."
-msgstr "Échec en raison d’une erreur inconnue."
+#. translators: %d: the attachment ID number
+#: class-forceregeneratethumbnails.php:1082
+msgid "(ID %d)"
+msgstr "(ID %d)"
 
-#: force-regenerate-thumbnails.php:483
+#. translators: %s: time elapsed
+#: class-forceregeneratethumbnails.php:876
+msgid "Successfully regenerated in %s seconds"
+msgstr "Bien régénéré en %s secondes"
+
+#. translators: %s: list of regenerated thumbs/sizes
+#: class-forceregeneratethumbnails.php:873
+msgid "Regenerate: %s"
+msgstr "Régénéré : %s"
+
+#. translators: %s: the path to the uploads directory
+#: class-forceregeneratethumbnails.php:869
+msgid "Please ensure the folder has write permissions (chmod 755): %s"
+msgstr "Veuillez vous assurer que le dossier dispose de droits d’écriture (chmod 755) : %s"
+
+#. translators: %s: list of deleted thumbs
+#: class-forceregeneratethumbnails.php:863
+msgid "Deleted: %s"
+msgstr "Supprimé : %s"
+
+#. translators: %s: debug info, if populated
+#: class-forceregeneratethumbnails.php:856
+msgid "Image Debug 4: %s"
+msgstr "Débogage de l’image 4 : %s"
+
+#. translators: %s: debug info, if populated
+#: class-forceregeneratethumbnails.php:852
+msgid "Image Debug 3: %s"
+msgstr "Débogage de l’image 3 : %s"
+
+#. translators: %s: debug info, if populated
+#: class-forceregeneratethumbnails.php:848
+msgid "Image Debug 2: %s"
+msgstr "Débogage de l’image 2 : %s"
+
+#. translators: %s: the full path of the image
+#: class-forceregeneratethumbnails.php:845
+msgid "Image: %s"
+msgstr "Image : %s"
+
+#. translators: 1: attachment title 2: attachment ID number
+#: class-forceregeneratethumbnails.php:838
+msgid "%1$s (ID %2$d)"
+msgstr "%1$s (ID %2$d)"
+
+#: class-force-regenerate-thumbnails-cli.php:217
+#: class-forceregeneratethumbnails.php:766
+msgid "Unknown failure."
+msgstr "Défaillance inconnue."
+
+#: class-force-regenerate-thumbnails-cli.php:124
+#: class-forceregeneratethumbnails.php:653
 msgid "The originally uploaded image file cannot be found."
 msgstr "L’image originale téléchargée ne peut pas être trouvée."
 
-#: force-regenerate-thumbnails.php:480 force-regenerate-thumbnails.php:504
-#: force-regenerate-thumbnails.php:507
-msgid "The originally uploaded image file cannot be found at &quot;%s&quot;."
-msgstr "L’image originale téléchargée ne peut pas être trouvée sur &quot; %s &quot;."
+#. translators: %d: SVG attachment ID.
+#. translators: %d: attachment ID number
+#: class-force-regenerate-thumbnails-cli.php:116
+#: class-forceregeneratethumbnails.php:633
+msgid "Skipped: %d is a SVG"
+msgstr "Ignoré : %d est un SVG"
 
-#: force-regenerate-thumbnails.php:452
-msgid "Your user account does not have permission to regenerate images."
-msgstr "Vous n’avez pas les permissions nécessaires pour régénérer les images."
+#: class-force-regenerate-thumbnails-cli.php:110
+#: class-forceregeneratethumbnails.php:624
+msgid "Failed: The imagick extension is required for PDF files."
+msgstr "Échec : l’extension imagick est nécessaire pour les fichiers PDF."
 
-#: force-regenerate-thumbnails.php:444 force-regenerate-thumbnails.php:448
-msgid "Failed: %d is an invalid image ID."
-msgstr "Erreur : %d n’est pas un identifiant d’image valide."
+#. translators: %d: The attachment ID that was invalid or not found.
+#. translators: %d: attachment ID number
+#: class-force-regenerate-thumbnails-cli.php:107
+#: class-forceregeneratethumbnails.php:620
+msgid "Failed: %d is an invalid media ID."
+msgstr "Échec : %d est un ID de média invalide."
 
-#: force-regenerate-thumbnails.php:412
-msgid "You can regenerate all thumbnails for specific images from the <a href='%s'>Media</a> page. (WordPress 3.1+ only)"
-msgstr "Vous pouvez recréer toutes les miniatures pour des images spécifiques de la page <a href='%s'>Media</a>. (WordPress 3.1 et supérieure uniquement)"
+#. translators: %d: attachment ID number
+#: class-force-regenerate-thumbnails-cli.php:99
+#: class-forceregeneratethumbnails.php:609
+msgid "Skipped: %d"
+msgstr "Ignoré : %d"
 
-#: force-regenerate-thumbnails.php:406
+#: class-forceregeneratethumbnails.php:593
+msgid "Access token has expired, please reload the page."
+msgstr "Le jeton d’accès a expiré, veuillez recharger la page."
+
+#: class-forceregeneratethumbnails.php:590
+msgid "Your user account does not have permission to regenerate thumbnails."
+msgstr "Votre compte n’a pas le droit de régénérer les miniatures."
+
+#: class-forceregeneratethumbnails.php:575
+msgid "No attachment ID submitted."
+msgstr "Aucun ID de fichier joint n’a été soumis."
+
+#. translators: %s: link to install EWWW Image Optimizer plugin
+#: class-forceregeneratethumbnails.php:528
+msgid "Install the free %s for sharper thumbnails, better compression, and to control which thumbnails are created."
+msgstr "Installez %s gratuit pour obtenir des miniatures plus nettes, une meilleure compression et pour contrôler les miniatures créées."
+
+#. translators: %s: Media Library (link)
+#: class-forceregeneratethumbnails.php:517
+msgid "Media Library"
+msgstr "Médiathèque"
+
+#. translators: %s: Media Library (link)
+#: class-forceregeneratethumbnails.php:517
+msgid "You may regenerate thumbnails for specific images from the %s in List mode."
+msgstr "Vous pouvez régénérer des miniatures pour des images spécifiques à partir de %s en mode liste."
+
+#: class-forceregeneratethumbnails.php:513
+msgid "Specific Thumbnails"
+msgstr "Miniatures spécifiques"
+
+#: class-forceregeneratethumbnails.php:499
 msgid "Regenerate All Thumbnails"
-msgstr "Régénérer toutes les miniatures"
+msgstr "Regénérer toutes les miniatures"
 
-#: force-regenerate-thumbnails.php:402
-msgid "Pressing the follow button, you can regenerate thumbnails for all images that you have uploaded to your blog."
-msgstr "En appuyant sur le bouton suivant, vous pouvez recréer les miniatures pour toutes les images que vous avez téléchargées sur votre blog."
+#: class-forceregeneratethumbnails.php:477
+msgid "Be sure to backup your site before you begin."
+msgstr "Veillez à sauvegarder votre site avant de commencer."
 
-#: force-regenerate-thumbnails.php:313
-msgid "Stopping..."
-msgstr "Arrêt en cours&hellip;"
+#: class-forceregeneratethumbnails.php:476
+msgid "You may regenerate thumbnails for all images that you have uploaded to your blog."
+msgstr "Vous pouvez régénérer les miniatures de toutes les images que vous avez téléversées sur votre blog."
 
-#: force-regenerate-thumbnails.php:282
+#: class-forceregeneratethumbnails.php:473
+msgid "All Thumbnails"
+msgstr "Toutes les miniatures"
+
+#. translators: %d: the number of regeneration failures
+#: class-forceregeneratethumbnails.php:458
 msgid "Failure: %s"
 msgstr "Echec : %s"
 
-#: force-regenerate-thumbnails.php:281
+#. translators: %d: the number of successfully regenerated images
+#: class-forceregeneratethumbnails.php:455
 msgid "Success: %s"
 msgstr "Succès : %s"
 
-#: force-regenerate-thumbnails.php:280
+#. translators: %d: the total number of images
+#: class-forceregeneratethumbnails.php:452
 msgid "Total: %s"
 msgstr "Total : %s"
 
-#: force-regenerate-thumbnails.php:277
+#: class-forceregeneratethumbnails.php:447
 msgid "Process Information"
 msgstr "Information du processus"
 
-#: force-regenerate-thumbnails.php:275
+#: class-forceregeneratethumbnails.php:445
 msgid "Abort Process"
 msgstr "Mettre fin au processus"
 
-#: force-regenerate-thumbnails.php:269 force-regenerate-thumbnails.php:405
+#: class-forceregeneratethumbnails.php:440
+#: class-forceregeneratethumbnails.php:480
 msgid "You must enable Javascript in order to proceed!"
 msgstr "Vous devez activer Javascript pour pouvoir continuer !"
 
-#: force-regenerate-thumbnails.php:266
-msgid "All done! %1$s image(s) were successfully resized in %2$s seconds and there were 0 failures. %3$s"
-msgstr "Terminé ! %1$s images ont bien été redimensionnées en %2$s secondes et sans aucune erreur. %3$s"
+#: class-forceregeneratethumbnails.php:438
+msgid "Please be patient while the thumbnails are regenerated. Details will be displayed below as each image is completed."
+msgstr "Veuillez être patient pendant que les miniatures sont régénérées. Les détails seront affichés ci-dessous au fur et à mesure que chaque image sera terminée."
 
-#: force-regenerate-thumbnails.php:265
-msgid "All done! %1$s image(s) were successfully resized in %2$s seconds and there were %3$s failure(s). To try regenerating the failed images again, <a href=\"%4$s\">click here</a>. %5$s"
-msgstr "Terminé ! %1$s images ont bien été redimensionnées en %2$s secondes mais %3$s ont échouées. Pour régénérer à nouveau les images échouées, <a href=\"%4$s\">cliquez ici</a>. %5$s"
+#: class-forceregeneratethumbnails.php:433
+msgid "You do not appear to have uploaded any images or PDF files yet."
+msgstr "Vous ne semblez pas avoir encore téléversé d’images ou de fichiers PDF."
 
-#: force-regenerate-thumbnails.php:262
-msgid "To go back to the previous page, <a href=\"%s\">click here</a>."
-msgstr "Pour retourner à la page précédente, <a href=\"%s\">cliquez ici</a>."
+#: class-forceregeneratethumbnails.php:413
+msgid "Retry Failed Images"
+msgstr "Réessayer les images échouées"
 
-#: force-regenerate-thumbnails.php:258
-msgid "Please be patient while the thumbnails are regenerated. You will be notified via this page when the regenerating is completed."
-msgstr "Veuillez patienter pendant la recréation des miniatures. Vous serez averti sur cette page quand la recréation sera terminée."
+#: class-forceregeneratethumbnails.php:409
+msgid "Go back to the previous page."
+msgstr "Retourner à la page précédente."
 
-#: force-regenerate-thumbnails.php:246
-msgid "Unable to find any images. Are you sure <a href='%s'>some exist</a>?"
-msgstr "Aucune image n’a été trouvée. Êtes-vous sur qu’elles <a href='%s'>existent</a> ?"
+#: class-forceregeneratethumbnails.php:407
+msgid "All done!"
+msgstr "Tout est fait !"
 
-#: force-regenerate-thumbnails.php:231
-msgid "Cheatin&#8217; uh?"
-msgstr "Alors on triche ?"
-
-#: force-regenerate-thumbnails.php:134
+#: class-forceregeneratethumbnails.php:291
 msgid "Regenerate the thumbnails for this single image"
 msgstr "Régénérer les miniatures pour cette image"
 
-#. #-#-#-#-#  tmp-force-regenerate-thumbnails.pot (Force Regenerate Thumbnails
-#. 2.0.5)  #-#-#-#-#
-#. Plugin Name of the plugin/theme
-#: force-regenerate-thumbnails.php:91 force-regenerate-thumbnails.php:134
-#: force-regenerate-thumbnails.php:155 force-regenerate-thumbnails.php:178
-#: force-regenerate-thumbnails.php:222
+#: class-forceregeneratethumbnails.php:196
+msgid "Unknown error occured."
+msgstr "Une erreur inconnue est survenue."
+
+#: class-forceregeneratethumbnails.php:195
+msgid "Stopping..."
+msgstr "Arrêt en cours&hellip;"
+
+#: class-forceregeneratethumbnails.php:118
+#: class-forceregeneratethumbnails.php:132
+#: class-forceregeneratethumbnails.php:426
+msgid "Access denied."
+msgstr "Accès refusé."
+
+#. Author URI of the plugin
+#: force-regenerate-thumbnails.php
+msgid "http://ewww.io/about/"
+msgstr "https://ewww.io/about/"
+
+#. Author of the plugin
+#: force-regenerate-thumbnails.php
+msgid "Exactly WWW"
+msgstr "Exactly WWW"
+
+#. Description of the plugin
+#: force-regenerate-thumbnails.php
+msgid "Delete and REALLY force the regeneration of thumbnails."
+msgstr "Supprime et force VRAIMENT la régénération des miniatures."
+
+#. Plugin URI of the plugin
+#: force-regenerate-thumbnails.php
+msgid "https://wordpress.org/plugins/force-regenerate-thumbnails/"
+msgstr "https://fr.wordpress.org/plugins/force-regenerate-thumbnails/"
+
+#. Plugin Name of the plugin
+#: force-regenerate-thumbnails.php
 msgid "Force Regenerate Thumbnails"
 msgstr "Force Regenerate Thumbnails"

@@ -1,21 +1,21 @@
-=== Disable Comments - Remove Comments & Stop Spam [Multi-Site Support] ===
-Contributors: Asif2BD, priyomukul, wpdevteam, re_enter_rupok, tusharimran, alimuzzamanalim, solarissmoke, garrett-eclipse
+=== Disable Comments ===
+Contributors: Asif2BD, priyomukul, wpdevteam, re_enter_rupok, alimuzzamanalim, solarissmoke, garrett-eclipse
 Donate link: https://wpdeveloper.com/
-Tags: comments, delete comments, disable comments, spam comment, disable, stop spam, remove comments, anti spam, disable xml-rpc, hide comment, XML-RPC, REST-API, WP-CLI, multi-site support
+Tags: Disable Comments, Stop Spam, Delete Comments, Remove Comments, Comments
 Requires at least: 5.0
-Tested up to: 5.9
-Requires PHP: 5.6
-Stable tag: 2.3.4
+Tested up to: 7.1
+Requires PHP: 7.0
+Stable tag: 2.9.2
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Allows administrators to globally disable comments on their site. Comments can be disabled according to post type. Multisite friendly. Provides tool to delete comments according to post type.
+Disable comments site-wide or by post type, delete existing comments in bulk, and block comment spam via REST API and XML-RPC. Multisite ready.
 
 == Description ==
 
 = Disable Comments - Remove Comments & Stop Spam [Multi-Site Support] =
 
-Instantly allow or disallow comments from any post type in WordPress (Pages, Posts, or Media) to stop the spammers and gain complete control over your full website. WP-CLI Support & Control comments via XML-RPC and REST-API too!
+Enable/Disable comments on any WordPress content (Pages, Posts, or Media) to stop spammers. WP-CLI, XML-RPC & REST-API support to stop spam comments.
 
 [More About Plugin](https://wpdeveloper.com/plugins/disable-comments/) ◼️ [Documentation](https://wpdeveloper.com/docs-category/disable-comments/) ◼️ [Support Forum](https://wordpress.org/support/plugin/disable-comments/)
 
@@ -42,9 +42,13 @@ https://www.youtube.com/watch?v=J9AteKzQpPs
 * The X-Pingback HTTP header is removed from all pages.
 * Outgoing pingbacks are disabled.
 * Stop spam comments entirely from the site with one click.
-* **[New]** Delete comments by type.
-* **[New]** Disable comments via [XML-RPC](https://wpdeveloper.com/docs/how-to-disable-comments-made-via-xml-rpc/) & [REST-API](https://wpdeveloper.com/docs/how-to-disable-comments-made-via-rest-api/)
-* **[New]** Fully Multi-site Network supported.
+* Delete comments by type, including WooCommerce product reviews.
+* Disable comments via [XML-RPC](https://wpdeveloper.com/docs/how-to-disable-comments-made-via-xml-rpc/) & [REST-API](https://wpdeveloper.com/docs/how-to-disable-comments-made-via-rest-api/)
+* Fully Multi-site Network supported.
+* Manage multiple website network-specific subsites or entire network comments in advance.
+* Exclude Disable Comments Settings based on user roles.
+* Keep the WordPress 6.9+ Block Editor “Notes” comment type working while every other comment stays off.
+* **[New in 2.8.0]** AI-agent ready: supports the WordPress Abilities API (WP 6.9+), so AI assistants and MCP clients can read your comment settings.
 
 https://www.youtube.com/watch?v=FBq3-W-p-DM
 
@@ -115,7 +119,7 @@ These definitions can be made either in your main `wp-config.php` or in your the
 
 Consider checking out our other WordPress solutions & boost your WordPress website:
 
-🔝 [Essential Addons For Elementor](https://wordpress.org/plugins/essential-addons-for-elementor-lite/): Most popular Elementor addons with 70+ widgets & ready blocks
+🔝 [Essential Addons For Elementor](https://wordpress.org/plugins/essential-addons-for-elementor-lite/): Most popular Elementor addons with 2 million+ happy users & 95+ widgets & ready blocks
 
 🔔 [NotificationX](https://notificationx.com/) – Best Social Proof & FOMO Marketing Solution to increase conversion rates.
 
@@ -123,13 +127,11 @@ Consider checking out our other WordPress solutions & boost your WordPress websi
 
 📄 [EmbedPress](https://wordpress.org/plugins/embedpress/): EmbedPress lets you embed anything including videos, images, posts, audio, maps and upload PDF, DOC, PPT etc.
 
-☁ [Templately](https://wordpress.org/plugins/templately/): 1200+ Free templates library for Elementor & Gutenberg along with the cloud collaboration for WordPress.
+☁ [Templately](https://wordpress.org/plugins/templately/): 6000+ Free templates library for Elementor & Gutenberg along with the cloud collaboration for WordPress.
 
 📚 [BetterDocs](https://wordpress.org/plugins/betterdocs/): Best Documentation & Knowledge Base Plugin for WordPress reduce manual support tickets & improve user experience.
 
 ⏰ [SchedulePress](https://wordpress.org/plugins/wp-scheduled-posts/): Advanced editorial calendar with WordPress Post Scheduling, Social Sharing, Missed scheduled alerts, and more.
-
-⭐ [ReviewX](https://wordpress.org/plugins/reviewx/): WooCommerce Product review plugin that allows users to submit product reviews with multiple criteria, photos, video, and more.
 
 ⚡ [Flexia](https://wordpress.org/themes/flexia/): Most lightweight, customizable & multi purpose theme for WordPress.
 
@@ -165,7 +167,7 @@ You may like to point your theme's author to [this explanation](https://wpdevelo
 
 The plugin tries its very best to hide this (and any other comment-related) messages.
 
-If you still see the message, then it means your theme is overriding this behaviour, and you will have to edit its files manually to remove it. Two common approaches are to either delete or comment out the relevant lines in `wp-content/your-theme/comments.php`, or to add a declaration to `wp-content/your-theme/style.css` that hides the message from your visitors. In either case, make you you know what you are doing!
+If you still see the message, then it means your theme is overriding this behaviour, and you will have to edit its files manually to remove it. Two common approaches are to either delete or comment out the relevant lines in `wp-content/your-theme/comments.php`, or to add a declaration to `wp-content/your-theme/style.css` that hides the message from your visitors. In either case, make sure you know what you are doing!
 
 = I only want to disable comments on certain posts, not globally. What do I do? =
 
@@ -175,8 +177,94 @@ You can also bulk-edit the comment status of multiple posts from the [posts scre
 
 = I want to delete comments from my database. What do I do? =
 
-Go to the tools page for the Disable Comments plugin and utlize the Delete Comments tool to delete all comments or according to the specified post types from your database.
+Go to the tools page for the Disable Comments plugin and use the Delete Comments tool to delete all comments or according to the specified post types from your database.
 
+**This cannot be undone.** Back up your database before running it.
+
+= How do I disable comments across an entire multisite network? =
+
+Network-activate the plugin. The settings then live under your Network Admin, where you can either apply one configuration to every site at once or configure individual subsites from the network screen. If you activate the plugin on a single site instead, it only ever affects that site.
+
+= How do I disable WooCommerce product reviews? =
+
+WooCommerce product reviews are stored as comments on the `product` post type, so disabling comments on `product` turns reviews off too. To remove reviews that already exist, use the Delete Comments tool and select the product post type.
+
+= Can I configure the plugin from WP-CLI? =
+
+Yes. Settings and deletion are both scriptable, which is useful across a fleet of sites:
+
+`wp disable-comments settings --types=post`
+`wp disable-comments settings --types=page --add`
+`wp disable-comments settings --xmlrpc --rest-api`
+`wp disable-comments delete --types=all`
+
+Run `wp help disable-comments settings` for the full list of options. [Full WP-CLI documentation](https://wpdeveloper.com/docs/how-to-use-disable-comments-plugin-with-wp-cli-command-line/).
+
+= WordPress 6.9 added “Notes” in the Block Editor. Will this plugin break them? =
+
+No, as long as you allow them. Notes are technically a comment type (`note`), so a blanket disable would switch them off along with everything else. Use the **Enable Certain Comment Types** setting to keep Notes working while all other comments stay disabled.
+
+= I disabled comments but a cached page still shows the comment form. =
+
+As of version 2.8.0 the plugin clears page caches automatically whenever you save settings or delete comments, so this should resolve itself. If your host or CDN is not covered, it can hook `disable_comments_purge_caches` to clear its own cache at the same moment.
+
+Note that the plugin never touches your object cache — only page caches. The stale thing is rendered HTML.
+
+= Can AI assistants read my comment settings? =
+
+Yes, on WordPress 6.9 and above. The plugin registers a read-only `disable-comments/get-status` ability through the WordPress Abilities API, so AI assistants, the command palette and MCP clients can ask the site where comments are disabled. It is read-only and requires the `manage_options` capability — nothing can change your settings through it.
+
+= What happens if I deactivate the plugin? =
+
+Comments go back to whatever WordPress and your theme did before. The plugin filters comment status at runtime rather than rewriting your posts, so your original per-post settings are still intact underneath.
+
+The one exception is the Delete Comments tool: comments it removed are permanently gone and deactivating will not bring them back.
+
+
+
+== Source Code ==
+
+The plugin build compiles `assets/js/disable-comments.js` from `src/disable-comments.js` with Babel and `assets/css/style.css` from `assets/scss/style.scss` with Sass, using Grunt. These sources are not included in the plugin zip. Other first-party JavaScript and CSS files in `assets/` are maintained directly.
+
+Both the sources and the build configuration live in the [GitHub development repository](https://github.com/WPDevelopers/disable-comments). To build them yourself:
+
+`npm install`
+`npm run build`
+
+
+= Bundled third-party assets =
+
+The Select2, pagination.js, and SweetAlert2 JavaScript/CSS distributions are bundled separately from the Grunt build. Their full license notices are in `assets/licenses/`. The DM Sans webfont notice and SIL Open Font License 1.1 are in `assets/fonts/OFL.txt`. The plugin license is in `LICENSE.txt`.
+
+* Select2 4.1.0-rc.0: [source and build files](https://github.com/select2/select2/tree/4.1.0-rc.0), MIT license.
+* pagination.js, bundled header 2.1.5: [upstream source](https://github.com/superRaytin/paginationjs/tree/2.1.5), MIT license. The CSS matches upstream 2.1.5; the modified JavaScript is shipped in readable form at `assets/js/pagination.min.js` and is not rebuilt by Grunt.
+* SweetAlert2 10.10.1: [source and build files](https://github.com/sweetalert2/sweetalert2/tree/v10.10.1), MIT license.
+* DM Sans latin webfonts, distribution v11: [upstream source](https://github.com/googlefonts/dm-fonts/tree/4412393b7d2de9fe7a92064c2dce9b5af5d7fd26/Sans), SIL Open Font License 1.1.
+
+
+== External services ==
+
+Disable Comments connects to two external services, each only when an administrator chooses to.
+
+= WPInsight usage analytics (opt-in, off by default) =
+
+WPInsight is WPDeveloper's usage-analytics service. We use it to learn which WordPress versions, PHP versions, plugins and themes people run alongside Disable Comments, so we can keep the plugin compatible with them.
+
+* **When data is sent:** only after an administrator clicks "Sure, I'd like to help" in the opt-in notice. It is sent once at that moment, then about once a day by WP-Cron (only the details that changed since the last report), and once more when the plugin is deactivated. If you click "No Thanks." or ignore the notice, nothing is ever sent.
+* **What is sent:** your site URL and site name, WordPress version, site language and charset, PHP version, server software, whether the site is a multisite, text direction, the server path of the plugin, the lists of active and inactive plugins, the active theme and its version, the Disable Comments version, and the account email address of the administrator who clicks the opt-in button (used to send the discount coupon). A daily report can also include the current logged-in user account email; a background report without a logged-in user omits email. Reports also include the plugin name and identifier, tracker version, activation status and marketing flag, service-assigned site identifier, and original site URL when available. On deactivation it sends the same details again, plus the account email address of the administrator who deactivates the plugin, the deactivation time, and the reason and any note they enter in the deactivation form. Like any web request, the connection also reveals your server's IP address to the service.
+* **Where it is sent:** `https://send.wpinsight.com/process-plugin-data`
+* **Terms and privacy:** [Terms and Conditions](https://wpinsight.com/terms-and-conditions/), [Privacy Policy](https://wpinsight.com/privacy-policy/)
+
+= xSpeed Scan (only when you click "Scan my site free") =
+
+xSpeed Scan is WPDeveloper's free website speed test. The settings page can start a scan of your site for you, so you do not have to type its address.
+
+* **When data is sent:** only when an administrator clicks "Scan my site free" or "Run a free speed scan" on the Disable Comments settings page. Nothing is sent at any other time.
+* **What is sent:** your site's home page address, and nothing else. The scan is requested as unlisted, so it does not appear in xSpeed Scan's public list of recent scans; anyone with the report link can open the report.
+* **Where it is sent:** `https://xspeedcache.com/api/scan`. Your browser then opens the scan on `https://xspeedcache.com/experience/`, or the `https://xspeedcache.com/` home page if the scan could not start.
+* **Terms and privacy:** [Terms and Conditions](https://wpdeveloper.com/terms-and-conditions/), [Privacy Policy](https://xspeedcache.com/privacy/)
+
+The "Still Seeing a Comment Form?" check on the plugin's settings page also requests pages of your own site to check what your theme outputs. Those requests go to your own site only and send nothing to a third party.
 
 
 == Screenshots ==
@@ -190,218 +278,63 @@ Go to the tools page for the Disable Comments plugin and utlize the Delete Comme
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
-This will be maiintained from August 19, 2020 - @asif2bd
+This will be maintained from August 19, 2020 - @asif2bd
 
-= [2.3.4] - 2022-03-28 =
-* Fixed: PHP Warning in Multisite Network.
+= [2.9.2] - 2026-11-19 =
+* Improved: WPML compatibility
+* Minor bug fixes and improvements
 
-= [2.3.3] - 2022-01-25 =
-* Added: WordPress 5.9 compatibility added.
+= [2.9.1] - 2026-10-25 =
+* Improved: Settings tabs now show in the page URL, so a tab can be linked or bookmarked and stays open after a refresh
+* Fixed: The network-admin "Custom post types" label on the Disable Comments and Delete Comments tabs no longer renders at 10px
+* Fixed: Saving settings no longer triggers a PHP warning when "Everywhere" has never been set
+* Improved: Several minor improvements and fixes throughout the plugin
 
-= [2.3.2] - 2021-12-20 =
-* Added: Configure Disable Avatar settings from the main network of Multisite Network.
-* Fixed: Disable Comments via REST API toggle mismatch issue.
+= [2.9.0] - 2026-09-01 =
+* New Feature: Conditional rules - disable or re-enable comments by taxonomy term, page template, or post age, instead of by post type alone
+* New Feature: Dry-run preview for Delete Comments - see which comments a delete will remove before running it, and download them as CSV first
+* New Feature: Blocked-attempt counter - see how many comment, trackback and REST attempts the plugin has turned away, reported in Site Health
+* New Feature: Export and import settings as JSON, with a diff preview before anything is written
+* New Feature: WooCommerce product reviews are now a first-class setting, separate from ordinary comments, including closing reviews while other product comments stay open
+* New Feature: Theme conflict scanner - diagnoses a theme that still renders a comment form after comments are disabled
+* New Feature: Abilities API write support (WordPress 6.9+) - AI assistants and MCP clients can change comment settings and delete comments, gated on the same capabilities as the admin screens
+* New Feature: The advanced tools now have a Settings tab of their own, leaving the first screen to the core choice of where comments are off
+* Improved: The Delete Comments preview lists the comments it matched - author, date, post and an excerpt - rather than only how many there are
+* Improved: Conditional rule terms are searchable, so a taxonomy with more than 200 terms is fully reachable
+* Improved: Site Health reports conditional rules, so the overview no longer reads "comments are enabled everywhere" while a rule is closing them
+* Improved: Settings screen layout - aligned rule controls, a readable blocked-attempt breakdown, consistent label sizes, and result boxes that match the rest of the plugin
+* Improved: readme and plugin directory listing rewritten for clarity
+* Fixed: CSV backups escape every free-text column, so a comment cannot execute as a formula when the file is opened in a spreadsheet
+* Fixed: An anonymous REST read is no longer counted as a blocked attempt
+* Fixed: "Counting blocked attempts since" keeps its start date instead of showing today's date until the first block
+* Fixed: A delete that matches nothing no longer reloads the whole settings screen
+* Fixed: The review prompt can be dismissed on every screen it appears on
+* Fixed: Uninstall removes the review-prompt data the plugin created
+* Fixed: The Abilities API set-status summary describes the site's configuration rather than the calling user's role exemption
+* Fixed: "Total Comments" says what it counts, so it no longer contradicts the mode-specific delete preview
+* Developer: `disable-comments delete` gains `--dry-run` and `--export=<file>`; new `disable-comments export` and `disable-comments import` WP-CLI commands
 
-= [2.3.1] - 2021-12-14 =
-* Added: You can enable or disable Avatar from Disable Comments settings.
+= [2.8.0] - 2026-07-27 =
+* New Feature: WordPress Abilities API support (WordPress 6.9+) — AI assistants, the command palette and MCP clients can now ask the site where comments are disabled, via the read-only `disable-comments/get-status` ability
+* Fixed: Page caches are now purged when settings are saved or comments are deleted — previously a cached page kept serving the comment form after comments were disabled
+* Compatible with WordPress 7.0
 
-= [2.3.0] - 2021-12-14 =
-* New Feature: Delete Spam Comments.
-* Updated deprecated jQuery library.
-* Improvement: Disable Gravatar request.
-* Few minor bug fixes and improvement.
+= [2.7.1] - 2026-07-22 =
+* Improvement: General improvements
 
-= [2.2.4] - 2021-11-09 =
-* Added: Ajax pagination in Subsite area (Multisite network).
-* Added: Ajax search in Subsite area (Multisite network).
-* Added: "Disable Comments" navigation added inside Comments menu.
-* Few minor bug fixes and improvement.
+= [2.7.0] - 2026-04-05 =
+* Improvement: Improved overall performance and stability
 
-= [2.2.3] - 2021-10-25 =
-* Few minor bug fixes and improvement.
+= [2.6.2] - 2026-01-20 =
+* Fixed: An issue where deleting Notes in WordPress 6.9+ throws an error
 
-= [2.2.2] - 2021-10-05 =
-* Added: "Select All" checkbox for subsites selection in a multisite network.
-* Few minor bug fixes and improvement.
+= [2.6.1] - 2025-12-02 =
+* Compatible with WordPress 6.9
+* Added: Introduced the “Enable Certain Comment Types” setting, allowing you to exclude the new Block Editor “Notes” comment type introduced in WordPress 6.9
 
-= [2.2.1] - 2021-09-26 =
-* Fixed: 100+ subsites limit issue in multisite network
-
-= [2.2.0] - 2021-09-22 =
-* New Feature: Configure Disable Comments on Subsites from Main Network in Multisite Network.
-* Improvement: UX Improvement.
-* Few minor bug fix and improvement.
-
-= [2.1.2] - 2021-06-20 =
-* Improvement: Fix for Attempt to read property "post_type" on null
-
-= [2.1.1] - 2021-04-06 =
-* Improvement: Compatible with WordPress 5.7
-* Few minor bug fix and improvement
-
-
-= [2.1.0] - 2021-02-08 =
-* New Feature: Site wise settings in Multisite Network
-* Added: Some strings localization
-* Fixed: Delete Comments in Multisite
-* Few minor bug fix and improvement
-
-= [2.0.2] - 2020-12-01 =
-* Removed: Quick Setup Wizard
-* Improved: Redirection settings page after activation.
-* Fixed: Text-Domain Issue.
-
-= [2.0.1] - 2020-11-28 =
-* Bug Fix: Settings page URL issue fixed from plugins page.
-* Improvement: Quick Setup Wizard instructions.
-
-= [2.0.0] - 2020-11-28 =
-* Improved UI for Settings page
-* New feature: Manage Disable Comments settings with WP-CLI
-* New feature: Quick Setup Wizard
-* New feature: Disable Comments via REST-API
-* New feature: Disable Comments via XML-RPC
-
-= [1.11.0] - 2020-08-22 =
-* Introducing Delete Comment by Type - Contribution by garretthyder
-* PHP 7.4 Tested
-* WordPress 5.5 Compatible Tested
-
-= [1.10.3] - 2020-07-29 =
-* Minor fix - changelog backported.
-
-= 1.10.0 =
-* Disable "recent comments" Gutenberg block.
-
-= 1.9.0 =
-* Fix compatibility with WordPress 5.0 and above.
-* Remove deprecated "persistent mode" feature.
-
-= 1.8.0 =
-* Added `DISABLE_COMMENTS_ALLOW_DISCUSSION_SETTINGS` configuration.
-
-= 1.7.1 =
-* Small enhancements to hiding comment-related functionality in the admin.
-
-= 1.7 =
-* Dropped logic to try and hide the comments link from the Meta widget. Administrators should manually add styling to hide this link, or replace the Meta widget with an alternative.
-* Removed the `disable_comments_allow_persistent_mode` filter. Define `DISABLE_COMMENTS_ALLOW_PERSISTENT_MODE` instead.
-
-= 1.6 =
-* Added a tool for deleting comments in bulk.
-
-= 1.5.2 =
-* Fix Javascript errors when the Meta widget is enabled.
-* Hide comments link from the Welcome panel.
-
-= 1.5.1 =
-* Hide existing comments if there are any.
-* Filter the comments link in the Meta widget if it is enabled.
-
-= 1.5 =
-* Remove the comments feed link from the head in WP 4.4 and higher.
-
-= 1.4.2 =
-* Delay loading of translation text domain until all plugins are loaded. This allows plugins to modify translations.
-
-= 1.4 =
-* Hide the troublesome "persistent mode" option for all sites where it is not in use. This option will be removed in a future release.
-
-= 1.3.2 =
-* Compatibility updates and code refactoring for WordPress 4.3
-* Adding a few new translations
-
-= 1.3.1 =
-* Change the behaviour for comment feed requests. This removes a potential security issue.
-
-= 1.3 =
-* Move persistent mode filter into a define.
-* Add an advanced option to show the theme's comment template even when comments are disabled.
-
-= 1.2 =
-* Allow network administrators to disable comments on custom post types across the whole network.
-
-= 1.1.1 =
-* Fix PHP warning when active_sitewide_plugins option doesn't contain expected data type.
-
-= 1.1 =
-* Attempt to hide the comments template ("Comments are closed") whenever comments are disabled.
-
-= 1.0.4 =
-* Fix CSRF vulnerability in the admin. Thanks to dxw for responsible disclosure.
-
-= 1.0.3 =
-* Compatibility fix for WordPress 3.8
-
-= 1.0.2 =
-* Disable comment-reply script for themes that don't check comment status properly.
-* Add French translation
-
-= 1.0.1 =
-* Fix issue with settings persistence in single-site installations.
-
-= 1.0 =
-* Prevent theme comments template from being displayed when comments are disabled everywhere.
-* Prevent direct access to comment admin pages when comments are disabled everywhere.
-
-= 0.9.2 =
-* Make persistent mode option filter available all the time.
-* Fix redirection for feed requests
-* Fix admin bar filtering in WP 3.6
-
-= 0.9.1 =
-* Short life in the wild.
-
-= 0.9 =
-* Added gettext support and German translation.
-* Added links to GitHub development repo.
-* Allow network administrators to prevent the use of persistent mode.
-
-= 0.8 =
-* Remove X-Pingback header when comments are completely disabled.
-* Disable comment feeds when comment are completely disabled.
-* Simplified settings page.
-
-= 0.7 =
-* Now supports Network Activation - disable comments on your entire multi-site network.
-* Simplified settings page.
-
-= 0.6 =
-* Add "persistent mode" to deal with themes that don't use filterable comment status checking.
-
-= 0.5 =
-* Allow temporary disabling of comments site-wide by ensuring that original comment statuses are not overwritten when a post is edited.
-
-= 0.4 =
-* Added the option to disable the Recent Comments template widget.
-* Bugfix: don't show admin messages to users who don't can't do anything about them.
-
-= 0.3.5 =
-* Bugfix: Other admin menu items could inadvertently be hidden when 'Remove the "Comments" link from the Admin Menu' was selected.
-
-= 0.3.4 =
-* Bugfix: A typo on the settings page meant that the submit button went missing on some browsers. Thanks to Wojtek for reporting this.
-
-= 0.3.3 =
-* Bugfix: Custom post types which don't support comments shouldn't appear on the settings page
-* Add warning notice to Discussion settings when comments are disabled
-
-= 0.3.2 =
-* Bugfix: Some dashboard items were incorrectly hidden in multisite
-
-= 0.3.1 =
-* Compatibility fix for WordPress 3.3
-
-= 0.3 =
-* Added the ability to remove links to comment admin pages from the Dashboard, Admin Bar and Admin Menu
-
-= 0.2.1 =
-* Usability improvements to help first-time users configure the plugin.
-
-= 0.2 =
-* Bugfix: Make sure pingbacks are also prevented when comments are disabled.
-
+Older releases are listed in [changelog.txt](https://plugins.svn.wordpress.org/disable-comments/trunk/changelog.txt).
 
 == Upgrade Notice ==
 
-[Minor Update] Few minor bug fixes and improvement.
+= 2.8.0 =
+Fixes cached pages continuing to serve the comment form after comments were disabled. Adds WordPress Abilities API support (WP 6.9+) so AI assistants and MCP clients can read your comment settings. Compatible with WordPress 7.0.

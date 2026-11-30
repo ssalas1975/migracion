@@ -1,0 +1,2 @@
+<?php
+return ['x-generator'=>'GlotPress/4.0.3','translation-revision-date'=>'2022-05-31 09:36:20+0000','plural-forms'=>'nplurals=2; plural=n > 1;','project-id-version'=>'Plugins - CDN Enabler - Stable (latest release)','language'=>'fr','messages'=>['https://www.keycdn.com'=>'https://www.keycdn.com','KeyCDN'=>'KeyCDN','CDN Enabler'=>'CDN Enabler','Settings'=>'Réglages','CDN Enabler Settings'=>'Réglages de CDN Enabler']];

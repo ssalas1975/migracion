@@ -1,128 +1,158 @@
-# Translation of Plugins - Simple 301 Redirects by BetterLinks - Stable (latest release) in Spanish (Spain)
-# This file is distributed under the same license as the Plugins - Simple 301 Redirects by BetterLinks - Stable (latest release) package.
+# Translation of Plugins - Simple 301 Redirects by BetterLinks &#8211; Easy Redirect Manager - Stable (latest release) in Spanish (Spain)
+# This file is distributed under the same license as the Plugins - Simple 301 Redirects by BetterLinks &#8211; Easy Redirect Manager - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2021-04-08 12:33:21+0000\n"
+"PO-Revision-Date: 2026-10-20 17:37:19+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: GlotPress/3.0.0-alpha.2\n"
+"X-Generator: GlotPress/4.1.0\n"
 "Language: es\n"
-"Project-Id-Version: Plugins - Simple 301 Redirects by BetterLinks - Stable (latest release)\n"
+"Project-Id-Version: Plugins - Simple 301 Redirects by BetterLinks &#8211; Easy Redirect Manager - Stable (latest release)\n"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:846
+#: includes/Admin/QuickSetup.php:78
+msgid "301 Redirects Setup"
+msgstr "Configuración de las redirecciones 301"
+
+#: includes/Admin/QuickSetup.php:77
+msgid "Simple 301 Redirects Quick Setup"
+msgstr "Configuración rápida de Simple 301 Redirects"
+
+#: includes/Admin/Ajax.php:138 includes/Admin/Ajax.php:165
+msgid "You don't have permission to do this."
+msgstr "No tienes permiso para hacer esto."
+
+#. translators: 1: external service host name, 2: privacy policy URL.
+#: includes/Admin.php:57
+msgid "If you allow it, Simple 301 Redirects sends these details to WPDeveloper's WPInsight service at %1$s: your site URL and site name, WordPress version, site language and charset, PHP version, server software, whether the site is a multisite, text direction, the server path of the plugin, your active and inactive plugins, the active theme and its version and the Simple 301 Redirects version. They are sent once now, then about once a day (only the details that changed), and once more when the plugin is deactivated, together with any reason entered in the deactivation form. Like any web request, this also reveals your server's IP address. Nothing is sent if you click \"No Thanks.\" <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">Privacy Policy</a>"
+msgstr "Si lo permites, Simple 301 Redirects envía estos datos al servicio WPInsight de WPDeveloper en %1$s: la URL y el nombre de tu sitio, la versión de WordPress, el idioma y el juego de caracteres del sitio, la versión de PHP, el software del servidor, si el sitio es multisitio, la dirección del texto, la ruta del servidor del plugin, tus plugins activos e inactivos, el tema activo y su versión, y la versión de Simple 301 Redirects. Se envían una vez ahora, luego aproximadamente una vez al día (solo los detalles que hayan cambiado) y una vez más cuando se desactiva el plugin, junto con cualquier motivo introducido en el formulario de desactivación. Como cualquier solicitud web, esto también revela la dirección IP de tu servidor. No se envía nada si haces clic en «No, gracias». <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">Política de privacidad</a>"
+
+#: includes/Admin.php:54
+msgid "Want to help make <strong>Simple 301 Redirects</strong> even more awesome? Allow us to send usage data to WPDeveloper."
+msgstr "¿Quieres ayudar a que <strong>Simple 301 Redirects</strong> sea aún mejor? Permítenos enviar datos de uso a WPDeveloper."
+
+#: includes/Admin/Tools.php:107
+msgid "Import Failed."
+msgstr "La importación ha fallado."
+
+#: includes/Admin/Tools.php:105
+msgid "All Data has been successfully Imported."
+msgstr "Todos los datos se han importado correctamente."
+
+#: includes/Admin/Tools.php:99
+msgid "No redirects found in the file. Its header row must have a request column and a destination column."
+msgstr "No se ha encontrado ninguna redirección en el archivo. Su fila de encabezado debe tener una columna de solicitud y una columna de destino."
+
+#: includes/Admin/Ajax.php:57
+msgid "This plugin can't be activated from here."
+msgstr "Este plugin no se puede activar desde aquí."
+
+#: includes/Admin/Ajax.php:41
+msgid "This plugin can't be installed from here."
+msgstr "Este plugin no se puede instalar desde aquí."
+
+#: includes/Admin/WPDev/PluginUsageTracker.php:867
 msgid "Just Deactivate"
 msgstr "Solo desactivar"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:846
+#: includes/Admin/WPDev/PluginUsageTracker.php:867
 msgid "Submit and Deactivate"
 msgstr "Enviar y desactivar"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:788
+#: includes/Admin/WPDev/PluginUsageTracker.php:811
 msgid "Submitting form"
 msgstr "Enviando formulario"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:746
+#: includes/Admin/WPDev/PluginUsageTracker.php:750
 msgid "Please share the reason"
 msgstr "Por favor, comparte el motivo"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:745
+#: includes/Admin/WPDev/PluginUsageTracker.php:749
 msgid "Other"
 msgstr "Otro"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:743
+#: includes/Admin/WPDev/PluginUsageTracker.php:747
 msgid "It's a temporary deactivation"
 msgstr "Es una desactivación temporal"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:742
+#: includes/Admin/WPDev/PluginUsageTracker.php:746
 msgid "I couldn't get the plugin to work"
 msgstr "No he podido hacer funcionar el plugin"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:740
+#: includes/Admin/WPDev/PluginUsageTracker.php:744
 msgid "Please share which plugin"
 msgstr "Por favor, comparte el plugin"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:739
+#: includes/Admin/WPDev/PluginUsageTracker.php:743
 msgid "I found a better plugin"
 msgstr "Encontré un plugin mejor"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:737
+#: includes/Admin/WPDev/PluginUsageTracker.php:741
 msgid "I no longer need the plugin"
 msgstr "Ya no necesito el plugin"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:734
+#: includes/Admin/WPDev/PluginUsageTracker.php:738
 msgid "Before you deactivate the plugin, would you quickly give us your reason for doing so?"
 msgstr "Antes de desactivar el plugin, ¿nos dirías en un momento tu razón para hacerlo?"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:733
+#: includes/Admin/WPDev/PluginUsageTracker.php:737
 msgid "Sorry to see you go"
 msgstr "Sentimos que te vayas"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:640
+#: includes/Admin/WPDev/PluginUsageTracker.php:636
 msgid "No Thanks."
 msgstr "No, gracias."
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:639
+#: includes/Admin/WPDev/PluginUsageTracker.php:635
 msgid "Sure, I'd like to help"
 msgstr "Seguro, me gustaría ayudar"
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:638
+#: includes/Admin/WPDev/PluginUsageTracker.php:634
 msgid "What we collect."
 msgstr "Qué recopilamos."
 
-#: includes/Admin/WPDev/PluginUsageTracker.php:369
+#: includes/Admin/WPDev/PluginUsageTracker.php:370
 msgid "We can't detect any plugin information. This is most probably because you have not included the code in the plugin main file."
 msgstr "No podemos detectar ninguna información del plugin. Esto probablemente se deba a que no has incluido el código en el archivo principal del plugin."
 
-#: includes/Admin/Ajax.php:57
+#: includes/Admin/Ajax.php:66
 msgid "BetterLinks is activated!"
 msgstr "¡BetterLinks está activado!"
 
-#: includes/Admin/Ajax.php:55
+#: includes/Admin/Ajax.php:64
 msgid "Plugin couldn't be activated."
 msgstr "No se pudo activar el plugin."
 
-#: includes/Admin/Ajax.php:41
+#: includes/Admin/Ajax.php:47
 msgid "Plugin is installed successfully!"
 msgstr "Plugin instalado correctamente."
 
-#: includes/Helper.php:35 includes/Helper.php:63
+#: includes/Helper.php:35 includes/Helper.php:52
 msgid "Argument should not be empty."
 msgstr "El argumento no debe estar vacío."
 
-#: includes/Admin.php:47
-msgid ""
-"We collect non-sensitive diagnostic data and plugin usage information. \n"
-"            Your site URL, WordPress & PHP version, plugins & themes and email address to send you the \n"
-"            discount coupon. This data lets us make sure this plugin always stays compatible with the most \n"
-"            popular plugins and themes. No spam, I promise."
-msgstr ""
-"Recopilamos datos de diagnóstico no sensible e información de uso del plugin. ↵\n"
-"         La URL de tu sitio, la versión de WordPress y PHP, plugins, temas y la dirección de correo electrónico para enviarle el ↵\n"
-"          cupón de descuento. Estos datos nos permiten asegurarnos de que este plugin siempre sea compatible con la mayoría↵\n"
-"          de plugins y temas populares. Sin spam, lo prometo."
-
-#: includes/Admin.php:46
-msgid "Want to help make <strong>Simple 301 Redirects</strong> even more awesome? You can get a <strong>10% discount</strong> coupon on our Premium products if you allow us to track the non-sensitive usage data."
-msgstr "¿Quieres ayudar a que <strong>Simple 301 Redirects</strong> sea aún más increíble? Puedes obtener un cupón del <strong>10% de descuento</strong> en nuestros productos Premium si nos permites realizar un seguimiento de los datos de uso no confidenciales."
-
 #. Author URI of the plugin
+#: wp-simple-301-redirects.php
 msgid "https://wpdeveloper.net/"
 msgstr "https://wpdeveloper.net/"
 
 #. Author of the plugin
+#: wp-simple-301-redirects.php
 msgid "WPDeveloper"
 msgstr "WPDeveloper"
 
 #. Description of the plugin
+#: wp-simple-301-redirects.php
 msgid "Create a list of URLs that you would like to 301 redirect to another page or site. Now with wildcard support."
 msgstr "Crea una lista de URLs que te gustaría redirigir 301 a otra página o sitio. Ahora con compatibilidad con comodines."
 
 #. Plugin URI of the plugin
+#: wp-simple-301-redirects.php
 msgid "https://wordpress.org/plugins/simple-301-redirects/"
 msgstr "https://wordpress.org/plugins/simple-301-redirects/"
 
 #. Plugin Name of the plugin
+#: wp-simple-301-redirects.php src/components/TopBar/index.js:12
 msgid "Simple 301 Redirects"
 msgstr "Simple 301 Redirects"

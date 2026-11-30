@@ -24,7 +24,7 @@ if (!class_exists('DB_Resetter')) :
 
     public function reset(array $tables)
     {
-      if (wp_verify_nonce(@$_REQUEST['submit_reset_form'], 'reset_nounce') && current_user_can('administrator')) {
+      if (wp_verify_nonce(sanitize_text_field(wp_unslash($_REQUEST['submit_reset_form'] ?? '')), 'reset_nounce') && current_user_can('administrator')) {
          // Check if current user is Admin and check the nonce
 
         if (in_array('users', $tables)) {
@@ -36,7 +36,7 @@ if (!class_exists('DB_Resetter')) :
         $this->reinstall();
         $this->restore_backup();
       } else {
-        throw new Exception(__('Please reload the page and try again. Double check your security code.', 'wordpress-database-reset'));
+        throw new Exception(esc_html__('Please reload the page and try again. Double check your security code.', 'wordpress-database-reset'));
       }
     }
 
@@ -47,7 +47,7 @@ if (!class_exists('DB_Resetter')) :
         return;
       }
 
-      throw new Exception(__('You did not select any database tables', 'wordpress-database-reset'));
+      throw new Exception(esc_html__('You did not select any database tables', 'wordpress-database-reset'));
     }
 
     private function set_backup()
@@ -73,7 +73,8 @@ if (!class_exists('DB_Resetter')) :
       $this->backup = array();
 
       foreach ($tables as $table) {
-        $this->backup[$table] = $wpdb->get_results("SELECT * FROM {$table}");
+        $wpdb->wp_database_reset_table = $table;
+        $this->backup[$table] = $wpdb->get_results("SELECT * FROM {$wpdb->wp_database_reset_table}"); //phpcs:ignore
       }
     }
 
@@ -122,7 +123,7 @@ if (!class_exists('DB_Resetter')) :
       global $wpdb;
 
       foreach ($this->wp_tables as $wp_table) {
-        $wpdb->query("DROP TABLE {$wp_table}");
+        $wpdb->query("DROP TABLE {$wp_table}"); //phpcs:ignore
       }
     }
 
@@ -144,11 +145,11 @@ if (!class_exists('DB_Resetter')) :
 
       $user_id = $this->reset_users ? 1 : $this->user->ID;
         
-      $wpdb->query(
+      $wpdb->query( //phpcs:ignore
         $wpdb->prepare(
           "UPDATE $wpdb->users
-          SET user_pass = '%s', user_activation_key = ''
-          WHERE ID = '%d'",
+          SET user_pass = %s, user_activation_key = ''
+          WHERE ID = %d",
           $this->user->user_pass,
           $user_id
         )
@@ -181,7 +182,8 @@ if (!class_exists('DB_Resetter')) :
       global $wpdb;
 
       foreach ($tables as $table) {
-        $wpdb->query("DELETE FROM {$table}");
+        $wpdb->wp_database_reset_table = $table;
+        $wpdb->query("DELETE FROM {$wpdb->wp_database_reset_table}");//phpcs:ignore
       }
     }
 
@@ -191,14 +193,13 @@ if (!class_exists('DB_Resetter')) :
 
       foreach ($tables as $table => $data) {
         foreach ($data as $row) {
-          $columns = $values = array();
+          $data = array();
 
           foreach ($row as $column => $value) {
-            $columns[] = $column;
-            $values[] = esc_sql($value);
+            $data[$column] = $value;
           }
 
-          $wpdb->query("INSERT INTO $table (" . implode(', ', $columns) . ") VALUES ('" . implode("', '", $values) . "')");
+          $wpdb->insert( $table, $data ); //phpcs:ignore
         }
       }
     }
