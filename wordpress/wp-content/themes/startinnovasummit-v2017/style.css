@@ -1,0 +1,18 @@
+/*
+Theme Name: Startinnova Submmit v2017
+Author: El Diario Vasco
+Version: 1.0.1
+Description: wwww.startinnovasubmmit.com , meeton child theme
+License: ''
+License URI: ''
+Tags: startinnovasubmmit, Startinnova, Submmit
+Text Domain: wp_meeton
+Template: meeton
+*/
+
+@import url(../meeton/style.css);
+
+/* =Theme customization starts here. Any CSS code entered here will overwrite the parent's CSS.
+-------------------------------------------------------------- */
+
+@import url("http://cdn.diariovasco.com/startinnova/summit/css/estilos-summit-v2017.css");

@@ -1,0 +1,20 @@
+/*
+Theme Name: gipuzkoademoda
+Author: El Diario Vasco
+Version: 1.0.2
+Description: gipuzkoademoda.com , meeton child theme
+License: ''
+License URI: ''
+Tags: gipuzkoademoda.com
+Text Domain: wp_meeton
+Template: meeton
+*/
+
+@import url(../meeton/style.css);
+
+/* =Theme customization starts here. Any CSS code entered here will overwrite the parent's CSS.
+-------------------------------------------------------------- */
+
+@import url("//cdn.diariovasco.com/gipuzkoademoda/css/estilos.css");
+@import url("https://fonts.googleapis.com/css?family=Dosis:200,400,700");
+

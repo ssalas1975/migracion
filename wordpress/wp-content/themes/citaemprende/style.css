@@ -1,0 +1,20 @@
+/*
+Theme Name: citaemprende.eus
+Author: El Diario Vasco
+Version: 1.0.1
+Description: www.citaemprende.eus , meeton child theme
+License: ''
+License URI: ''
+Tags: citaemprende.eus
+Text Domain: wp_meeton
+Template: meeton
+*/
+
+@import url(../meeton/style.css);
+
+/* =Theme customization starts here. Any CSS code entered here will overwrite the parent's CSS.
+-------------------------------------------------------------- */
+
+@import url("http://cdn.diariovasco.com/citaemprende/css/estilos.css");
+
+

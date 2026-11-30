@@ -1,0 +1,582 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Ygrittespa version 1.0\n"
+"POT-Creation-Date: 2016-11-22 11:55+0100\n"
+"PO-Revision-Date: 2016-11-22 16:17+0100\n"
+"Last-Translator: Shahbaz Ahmed <support@wow-themes.com>\n"
+"Language-Team: Wow Themes <support@wow-themes.com>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 1.8.9\n"
+"X-Poedit-Basepath: ../meeton-v-1.6-original/meeton\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-KeywordsList: __;_e;_n;_x;esc_html_e\n"
+"X-Poedit-SearchPath-0: .\n"
+
+#: 404.php:10
+msgid "Page Not Found"
+msgstr "Introuvable"
+
+#: 404.php:21
+msgid "Not Found "
+msgstr "Introuvable "
+
+#: 404.php:22
+msgid ""
+"Look like something went wrong! The page you were looking for is not here. "
+msgstr ""
+"On dirait que quelque chose s'est mal passé ! La page que vous recherchez "
+"n'est pas ici. "
+
+#: 404.php:23
+msgid "BACK TOP HOME"
+msgstr "RETOUR À L'ACCUEIL"
+
+#: blog-sponsor.php:9 sidebar.php:18
+msgid "Read More"
+msgstr "En Savoir Plus"
+
+#: blog.php:14 single.php:78
+msgid "by"
+msgstr "par"
+
+#: comments.php:21
+msgid "You are not signed in. "
+msgstr "Vous n'êtes pas connecté. "
+
+#: comments.php:21
+msgid "Sign in"
+msgstr "Se connecter"
+
+#: comments.php:21
+msgid " to post comments."
+msgstr " poster des commentaires."
+
+#: comments.php:40
+msgid "Comment navigation"
+msgstr "Navigation dans les commentaires"
+
+#: comments.php:46
+msgid "Comments are closed."
+msgstr "Les commentaires sont fermés."
+
+#: comments.php:54
+msgid "add your comment"
+msgstr "ajouter votre commentaire"
+
+#: footer.php:79
+msgid "Layout"
+msgstr ""
+
+#: footer.php:80
+msgid "Full"
+msgstr ""
+
+#: footer.php:81
+msgid "Box"
+msgstr ""
+
+#: footer.php:82
+msgid "Main Color"
+msgstr ""
+
+#: footer.php:84 footer.php:92 footer.php:100
+msgid "default"
+msgstr ""
+
+#: footer.php:85 footer.php:93 footer.php:101
+msgid "green"
+msgstr ""
+
+#: footer.php:86 footer.php:94 footer.php:102
+msgid "orange"
+msgstr ""
+
+#: footer.php:87 footer.php:95 footer.php:103
+msgid "purple"
+msgstr ""
+
+#: footer.php:88 footer.php:96 footer.php:104
+msgid "yellow"
+msgstr ""
+
+#: footer.php:89 footer.php:97 footer.php:105
+msgid "teal"
+msgstr ""
+
+#: footer.php:90
+msgid "Light Blue"
+msgstr ""
+
+#: footer.php:98
+msgid "Blue Color"
+msgstr ""
+
+#: functions.php:154 functions.php:155 functions.php:156 functions.php:162
+msgid "on"
+msgstr ""
+
+#: header-single.php:55
+msgid "Toggle navigation"
+msgstr "Basculer navigation"
+
+#: includes/library/functions.php:307
+#, php-format
+msgid "You must be <a href=\"%s\">logged in</a> to post a comment."
+msgstr ""
+
+#: includes/library/functions.php:308
+#, php-format
+msgid ""
+"Logged in as <a href=\"%1$s\">%2$s</a>. <a href=\"%3$s\" title=\"Log out of "
+"this account\">Log out?</a>"
+msgstr ""
+
+#: includes/library/functions.php:657
+msgid "Loading..."
+msgstr "Chargement en cours..."
+
+#: includes/library/widgets.php:59 includes/library/widgets.php:164
+#: includes/library/widgets.php:251 includes/library/widgets.php:347
+msgid "Title: "
+msgstr "Titre : "
+
+#: includes/library/widgets.php:63 includes/library/widgets.php:255
+#: includes/library/widgets.php:351
+msgid "No. of Posts:"
+msgstr "Nbre de Posts :"
+
+#: includes/library/widgets.php:68 includes/library/widgets.php:260
+#: includes/library/widgets.php:356
+msgid "Category"
+msgstr "Catégorie"
+
+#: includes/library/widgets.php:124
+#: includes/modules/shortcodes/contact_form.php:21
+#: includes/modules/shortcodes/contact_info.php:9
+msgid "Email"
+msgstr "Adresse e-mail"
+
+#: includes/library/widgets.php:125
+#: includes/modules/shortcodes/contact_info.php:10
+msgid "Phone"
+msgstr ""
+
+#: includes/library/widgets.php:126
+#: includes/modules/shortcodes/contact_info.php:11
+msgid "Fax"
+msgstr ""
+
+#: includes/library/widgets.php:127
+#: includes/modules/shortcodes/contact_info.php:12
+msgid "Website"
+msgstr ""
+
+#: includes/library/widgets.php:168
+msgid "About Text:"
+msgstr ""
+
+#: includes/library/widgets.php:172
+msgid "Email:"
+msgstr "Adresse e-mail:"
+
+#: includes/library/widgets.php:176
+msgid "Phone:"
+msgstr ""
+
+#: includes/library/widgets.php:180
+msgid "Fax:"
+msgstr ""
+
+#: includes/library/widgets.php:184 single-sh_sponsors.php:84
+msgid "Website:"
+msgstr ""
+
+#: includes/library/widgets.php:409
+msgid "Enter your email address"
+msgstr ""
+
+#: includes/library/widgets.php:463
+msgid "Title:"
+msgstr ""
+
+#: includes/library/widgets.php:467
+msgid "Text:"
+msgstr ""
+
+#: includes/library/widgets.php:471
+msgid "Feedburner ID:"
+msgstr ""
+
+#: includes/library/widgets.php:475
+msgid "Show Social Icons:"
+msgstr ""
+
+#: includes/modules/shortcodes/about_event.php:11
+#: includes/modules/shortcodes/about_event.php:38
+msgid "READ MORE"
+msgstr "AFFICHER DÉTAILS"
+
+#: includes/modules/shortcodes/contact_form.php:16
+msgid "Name"
+msgstr "Nom"
+
+#: includes/modules/shortcodes/contact_form.php:17
+msgid "Enter Your Name"
+msgstr ""
+
+#: includes/modules/shortcodes/contact_form.php:22
+msgid "Enter Your Email Address"
+msgstr ""
+
+#: includes/modules/shortcodes/contact_form.php:28
+msgid "Subject"
+msgstr ""
+
+#: includes/modules/shortcodes/contact_form.php:29
+msgid "Enter a Subject"
+msgstr ""
+
+#: includes/modules/shortcodes/contact_form.php:37
+msgid "Message"
+msgstr ""
+
+#: includes/modules/shortcodes/contact_form.php:38
+msgid "Type Your Message Here"
+msgstr ""
+
+#: includes/modules/shortcodes/contact_form.php:46
+msgid "Send Message"
+msgstr ""
+
+#: includes/modules/shortcodes/gallery_3_column.php:73
+#: includes/modules/shortcodes/gallery_4_column.php:81
+msgid "All"
+msgstr "Tous"
+
+#: includes/modules/shortcodes/help.php:25
+msgid "Enter Search keywords"
+msgstr ""
+
+#: includes/modules/shortcodes/help.php:26
+msgid "search"
+msgstr ""
+
+#: includes/modules/shortcodes/latest_events.php:40
+msgid "READ DETAILS"
+msgstr "AFFICHER DÉTAILS"
+
+#: includes/modules/shortcodes/login.php:10
+msgid "Enter your Email address"
+msgstr ""
+
+#: includes/modules/shortcodes/login.php:14
+msgid "Enter your Password"
+msgstr ""
+
+#: includes/modules/shortcodes/pricing_table.php:12
+#: includes/modules/shortcodes/pricing_table2.php:12
+msgid "This includes:"
+msgstr ""
+
+#: includes/modules/shortcodes/schedule.php:29 single-sh_team.php:140
+msgid "DOWNLOAD .PDF schedule"
+msgstr ""
+
+#: includes/modules/shortcodes/schedule.php:91 single-sh_team.php:118
+msgid "DETAILS ABOUT THE EVENT"
+msgstr ""
+
+#: includes/modules/shortcodes/team.php:45
+#: includes/modules/shortcodes/team.php:71
+#: includes/modules/shortcodes/team.php:98
+#: includes/modules/shortcodes/team.php:124
+#: includes/modules/shortcodes/team.php:154
+msgid "View Profile"
+msgstr ""
+
+#: includes/thirdparty/tgm-plugin-activation/class-tgm-plugin-activation.php:1886
+#, php-format
+msgid "TGMPA v%s"
+msgstr ""
+
+#: includes/thirdparty/tgm-plugin-activation/class-tgm-plugin-activation.php:2240
+#, php-format
+msgid "%1$s, %2$s"
+msgstr ""
+
+#: includes/thirdparty/tgm-plugin-activation/class-tgm-plugin-activation.php:2288
+#, php-format
+msgid "To Install <span class=\"count\">(%s)</span>"
+msgstr ""
+
+#: includes/thirdparty/tgm-plugin-activation/class-tgm-plugin-activation.php:2291
+#, php-format
+msgid "Update Available <span class=\"count\">(%s)</span>"
+msgstr ""
+
+#: includes/thirdparty/tgm-plugin-activation/class-tgm-plugin-activation.php:2294
+#, php-format
+msgid "To Activate <span class=\"count\">(%s)</span>"
+msgstr ""
+
+#: includes/thirdparty/tgm-plugin-activation/class-tgm-plugin-activation.php:2376
+msgid "unknown"
+msgstr ""
+
+#: includes/thirdparty/tgm-plugin-activation/class-tgm-plugin-activation.php:2427
+#, php-format
+msgid ""
+"No plugins to install, update or activate. <a href=\"%1$s\">Return to the "
+"Dashboard</a>"
+msgstr ""
+
+#: includes/thirdparty/tgm-plugin-activation/class-tgm-plugin-activation.php:2496
+#, php-format
+msgid "Install %2$s"
+msgstr ""
+
+#: includes/thirdparty/tgm-plugin-activation/class-tgm-plugin-activation.php:2500
+#, php-format
+msgid "Update %2$s"
+msgstr ""
+
+#: includes/thirdparty/tgm-plugin-activation/class-tgm-plugin-activation.php:2505
+#, php-format
+msgid "Activate %2$s"
+msgstr ""
+
+#: includes/thirdparty/tgm-plugin-activation/class-tgm-plugin-activation.php:2837
+msgid "The following plugin was activated successfully:"
+msgstr ""
+
+#: search.php:78
+msgid ""
+"It seems we can&rsquo;t find what you&rsquo;re looking for. Perhaps "
+"searching can help."
+msgstr ""
+"Il semble que ce que vous cherchez soit introuvable. La recherche peut peut-"
+"être vous aider."
+
+#: searchform.php:4
+msgid "SEARCH.."
+msgstr "RECHERCHE.."
+
+#: sidebar.php:8
+msgid "by : "
+msgstr "par :"
+
+#: sidebar.php:9
+msgid "in : "
+msgstr "dans : "
+
+#: single-sh_events.php:50
+msgid "Download Document"
+msgstr ""
+
+#: single-sh_sponsors.php:78
+msgid "Type:"
+msgstr ""
+
+#: single-sh_sponsors.php:90
+msgid "Twitter:"
+msgstr ""
+
+#: single-sh_sponsors.php:91
+msgid "@twitter"
+msgstr ""
+
+#: single-sh_sponsors.php:96
+msgid "Facebook:"
+msgstr ""
+
+#: single-sh_sponsors.php:97
+msgid "@Facebook"
+msgstr ""
+
+#: single-sh_team.php:64
+msgid "Biography"
+msgstr ""
+
+#: single-sh_team.php:66
+msgid "All session by "
+msgstr ""
+
+#: single.php:84
+msgid "Share This Post:"
+msgstr "Partager Ce Post :"
+
+#~ msgid "&larr; Older Comments"
+#~ msgstr "&larr; Anciens Commentaires"
+
+#~ msgid "Newer Comments &rarr;"
+#~ msgstr "Commentaires Récents &rarr;"
+
+#~ msgid "Blog Listing"
+#~ msgstr "Liste du Blog"
+
+#~ msgid "All Categories"
+#~ msgstr "Toutes les Catégories"
+
+#~ msgid "No Sidebar"
+#~ msgstr "Pas de Barre latérale"
+
+#~ msgid "Home"
+#~ msgstr "Accueil"
+
+#~ msgid "Archive for "
+#~ msgstr "Archive pour "
+
+#~ msgid "Search Results for "
+#~ msgstr "Rechercher Résultats pour "
+
+#~ msgid "404 - Not Found"
+#~ msgstr "404 - Introuvable"
+
+#~ msgid "Search results for &ldquo;"
+#~ msgstr "Rechercher Résultats pour &ldquo;"
+
+#~ msgid "You must agreed the policy"
+#~ msgstr "Vous devez accepter le règlement"
+
+#~ msgid "Registration Successful - An email is sent"
+#~ msgstr "Enregistrement Réussi - Un e-mail a été envoyé"
+
+#~ msgid "Username or email already exists.  Password inherited."
+#~ msgstr "Le nom d'utilisateur ou l'e-mail existe déjà. Mot de passe hérité."
+
+#~ msgid "Reply"
+#~ msgstr "Réponse"
+
+#~ msgid "Your Name"
+#~ msgstr "Votre Nom"
+
+#~ msgid "Your email address"
+#~ msgstr "Votre adresse e-mail"
+
+#~ msgid "Your URL (optional)"
+#~ msgstr "Votre URL (en option)"
+
+#~ msgid "Required fields are marked %s"
+#~ msgstr "Les champs cochés sont obligatoires %s"
+
+#~ msgid "Your Message"
+#~ msgstr "Votre Message"
+
+#~ msgid "Your email address will not be published."
+#~ msgstr "Votre adresse e-mail ne sera pas publiée."
+
+#~ msgid "Leave a Reply to %s"
+#~ msgstr "Laisser une Réponse à %s"
+
+#~ msgid "Cancel reply"
+#~ msgstr "Annuler réponse"
+
+#~ msgid "Add Comment "
+#~ msgstr "Ajouter Commentaire "
+
+#~ msgid "Poor"
+#~ msgstr "Faible"
+
+#~ msgid "Satisfactory"
+#~ msgstr "Satisfaisant"
+
+#~ msgid "Good"
+#~ msgstr "Bon"
+
+#~ msgid "Better"
+#~ msgstr "Meilleur"
+
+#~ msgid "Awesome"
+#~ msgstr "Incroyable"
+
+#~ msgid "Average Rating %s"
+#~ msgstr "Note Moyenne %s"
+
+#~ msgid "Back"
+#~ msgstr "Retour"
+
+#~ msgid "Spa Recent Posts with image"
+#~ msgstr "Filtrer Posts Récents avec image"
+
+#~ msgid "Show the recent posts with images"
+#~ msgstr "Afficher posts récents avec images"
+
+#~ msgid "Recently Added"
+#~ msgstr "Ajouté récemment"
+
+#~ msgid "Theme Options"
+#~ msgstr "Options du Thème"
+
+#~ msgid "Call Us at"
+#~ msgstr "Appelez-nous au"
+
+#~ msgid "or"
+#~ msgstr "ou"
+
+#~ msgid "Send us an email:"
+#~ msgstr "Envoyez-nous un e-mail :"
+
+#~ msgid "Your name"
+#~ msgstr "Votre nom"
+
+#~ msgid "Your phone number"
+#~ msgstr "Votre numéro de téléphone"
+
+#~ msgid " Send Message"
+#~ msgstr "Envoyer Message"
+
+#~ msgid " Learn more"
+#~ msgstr "En savoir plus"
+
+#~ msgid "Something went wrong."
+#~ msgstr "Quelque chose s'est mal passé."
+
+#~ msgid "Required"
+#~ msgstr "Obligatoire"
+
+#~ msgid "Recommended"
+#~ msgstr "Recommandé"
+
+#~ msgid "Not Installed"
+#~ msgstr "Non Installé"
+
+#~ msgid "Source"
+#~ msgstr "Source"
+
+#~ msgid "Type"
+#~ msgstr "Type"
+
+#~ msgid "Status"
+#~ msgstr "Statut"
+
+#~ msgid "Install"
+#~ msgstr "Installer"
+
+#~ msgid "Activate"
+#~ msgstr "Activer"
+
+#~ msgid "Show Details"
+#~ msgstr "Afficher Détails"
+
+#~ msgid "Hide Details"
+#~ msgstr "Masquer Détails"
+
+#~ msgid "Forum"
+#~ msgstr "Forum"
+
+#~ msgid "Container"
+#~ msgstr "Conteneur"
+
+#~ msgid "Choose whether you want to add a container before row or not."
+#~ msgstr ""
+#~ "Choisissez si vous souhaitez ajouter un conteneur avant la file ou pas."
+
+#~ msgid "submit"
+#~ msgstr "envoyer"
+
+#~ msgid "Pages: "
+#~ msgstr "Pages : "

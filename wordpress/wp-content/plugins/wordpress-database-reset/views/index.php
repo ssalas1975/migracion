@@ -1,11 +1,11 @@
 <div class="wrap card" id="wp-reset-ad">
 <h1>This plugin is being replaced by WP Reset</h1>
-  <a href="#" class="open-wpr-upsell"><img src="<?php echo esc_url(plugins_url( 'assets/images/wp-reset-icon.png', DB_RESET_FILE )); ?>" alt="WP Reset - used on +300,000 sites" title="WP Reset - used on +300,000 sites"></a>
+  <a href="#" class="open-wpr-upsell"><img src="<?php echo plugins_url( 'assets/images/wp-reset-icon.png', DB_RESET_FILE ); ?>" alt="WP Reset - used on +300,000 sites" title="WP Reset - used on +300,000 sites"></a>
   <p>We're phasing out support &amp; development for this plugin because we built the free <a href="#" class="open-wpr-upsell">WP Reset</a> plugin that has a lot more functions, automatic backups when you do resets and it is <b>used by over 300,000 sites</b> daily.<br><br><a href="#" class="open-wpr-upsell button button-primary">Install the free WP Reset plugin from the WP repository</a></p>
 </div>
 
 <div class="wrap card">
-  <h1><?php esc_html_e( 'Database Reset', 'wordpress-database-reset' ) ?></h1>
+  <h1><?php _e( 'Database Reset', 'wordpress-database-reset' ) ?></h1>
 
   <?php include( 'partials/notice.php' ) ?>
 
@@ -36,6 +36,6 @@
 
  <div class="wrap card" id="wp-reset-ad">
 <h1>This plugin is being replaced by WP Reset</h1>
-  <a href="#" class="open-wpr-upsell"><img src="<?php echo esc_url(plugins_url( 'assets/images/wp-reset-icon.png', DB_RESET_FILE )); ?>" alt="WP Reset - used on +300,000 sites" title="WP Reset - used on +300,000 sites"></a>
+  <a href="#" class="open-wpr-upsell"><img src="<?php echo plugins_url( 'assets/images/wp-reset-icon.png', DB_RESET_FILE ); ?>" alt="WP Reset - used on +300,000 sites" title="WP Reset - used on +300,000 sites"></a>
   <p>We're phasing out support &amp; development for this plugin because we built the free <a href="#" class="open-wpr-upsell">WP Reset</a> plugin that has a lot more functions, automatic backups when you do resets and it is <b>used by over 300,000 sites</b> daily.<br><br><a href="#" class="open-wpr-upsell button button-primary">Install the free WP Reset plugin from the WP repository</a></p>
 </div>

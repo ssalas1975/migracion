@@ -1,0 +1,428 @@
+@charset "utf-8";
+/* CSS Document */
+
+/*--TIPOGRAFIAS--*/
+@font-face{font-family:"open sans";font-style:normal;font-weight:400;src:url(http://cdn.diariovasco.com/fonts/opensans-regular-webfont.eot?#iefix) format("embedded-opentype"),url(http://cdn.diariovasco.com/fonts/opensans-regular-webfont.woff) format("woff"),url(http://cdn.diariovasco.com/fonts/opensans-regular-webfont.ttf) format("truetype"),url("http://www.diariovasco.com/comun/css/2014/opensans-regular-webfont.svg#open sans") format("svg")}
+@font-face{font-family:"open sansi";font-style:normal;font-weight:400;src:url(http://cdn.diariovasco.com/fonts/opensans-italic-webfont.eot?#iefix) format("embedded-opentype"),url(http://cdn.diariovasco.com/fonts/opensans-italic-webfont.woff) format("woff"),url(http://cdn.diariovasco.com/fonts/opensans-italic-webfont.ttf) format("truetype"),url("http://www.diariovasco.com/comun/css/2014/opensans-italic-webfont.svg#open sansi") format("svg")}
+@font-face{font-family:"open sansb";font-style:normal;font-weight:400;src:url(http://cdn.diariovasco.com/fonts/opensans-bold-webfont.eot?#iefix) format("embedded-opentype"),url(http://cdn.diariovasco.com/fonts/opensans-bold-webfont.woff) format("woff"),url(http://cdn.diariovasco.com/fonts/opensans-bold-webfont.ttf) format("truetype"),url("http://www.diariovasco.com/comun/css/2014/opensans-bold-webfont.svg#open sansb") format("svg")}
+@font-face{font-family:"open sansbi";font-style:normal;font-weight:400;src:url(http://cdn.diariovasco.com/fonts/opensans-bolditalic-webfont.eot?#iefix) format("embedded-opentype"),url(http://cdn.diariovasco.com/fonts/opensans-bolditalic-webfont.woff) format("woff"),url(http://cdn.diariovasco.com/fonts/opensans-bolditalic-webfont.ttf) format("truetype"),url("http://www.diariovasco.com/comun/css/2014/opensans-bolditalic-webfont.svg#open sansbi") format("svg")}
+@font-face{font-family:"open sanseb";font-style:normal;font-weight:400;src:url(http://cdn.diariovasco.com/fonts/opensans-extrabold-webfont.eot?#iefix) format("embedded-opentype"),url(http://cdn.diariovasco.com/fonts/opensans-extrabold-webfont.woff) format("woff"),url(http://cdn.diariovasco.com/fonts/opensans-extrabold-webfont.ttf) format("truetype"),url("http://www.diariovasco.com/comun/css/2014/opensans-extrabold-webfont.svg#open sanseb") format("svg")}
+@font-face{font-family:"open sansebi";font-style:normal;font-weight:400;src:url(http://cdn.diariovasco.com/fonts/opensans-extrabolditalic-webfont.eot?#iefix) format("embedded-opentype"),url(http://cdn.diariovasco.com/fonts/opensans-extrabolditalic-webfont.woff) format("woff"),url(http://cdn.diariovasco.com/fonts/opensans-extrabolditalic-webfont.ttf) format("truetype"),url("http://www.diariovasco.com/comun/css/2014/opensans-extrabolditalic-webfont.svg#open sansebi") format("svg")}
+
+/*-----GENERALES-----*/
+body{font-family:open sans,sans-serif!important;}
+h1, h2, h3, h4, h5, h6 {font-family:open sansb,sans-serif!important;letter-spacing:-0.02em; }
+p{font-family:open sans,sans-serif!important;line-height:1.5em!important;font-size:1em!important;}
+.fa-play:before { content: "\203A";font-family:open sansb,sans-serif!important; font-size:1em}
+.fa {padding-right: 10px!important;}
+.sec-text {margin-bottom:30px!important}
+.team-section .team-member .social-links{transform: scale(0.9,0.9); -webkit-transform: scale(0.9,0.9); -ms-transform: scale(0.9,0.9); -o-transform: scale(0.9,0.9); -moz-transform: scale(0.9,0.9);}
+.fa-facebook{ padding-top:5px;padding-left:5px}
+.fa-facebook-f:before, .fa-facebook:before{content:url(../img/iconos/ic-fb.png)!important}
+.fa-twitter{ padding-top:5px;padding-left:5px;}
+.fa-twitter:before{content:url(../img/iconos/ic-tw.png)!important;width:22px!important;height:22px!important;}
+.fa-google-plus{ padding-top:6px;padding-left:5px}
+.fa-google-plus:before{content:url(../img/iconos/ic-g+.png)!important}
+.fa-linkedin{ padding-top:5px;padding-left:5px}
+.fa-linkedin:before{content:url(../img/iconos/ic-in.png)!important}
+.default-btn{font-family:open sans,sans-serif!important;}
+.wpb_wrapper .wpb_text_column.wpb_content_element .wpb_wrapper {max-width:1100px; margin: 0 auto!important}
+
+
+/*-----MENU----*/
+.main-header{background: #000000 url(../img/fondo-cab.jpg) no-repeat right top;}
+.main-header>.auto-container{position:relative}
+.main-header .logo{ margin: 10px 0;max-width:100% !important;}
+.main-menu {float:left; background-color:#FFF;width:100%}
+.main-menu .navbar-collapse > ul > li{font-size:1em}
+.main-menu .navbar-collapse > ul > li > a { padding: 5px 10px;font-size:1em!important}
+.fixed-top-header .main-menu .navbar-collapse > ul > li > a { padding-top: 5px;  padding-bottom: 5px;}
+.main-menu .navbar-collapse > ul > li.current > a, .main-menu .navbar-collapse > ul > li.current-menu-item > a {background:#006a93!important}
+.main-menu .navbar-collapse > ul > li:hover > a{background:#006a93!important}
+.main-menu .navbar-collapse > ul > li > ul{background: #53c4be;border: none;border-radius: 0px 0px 0px 0px; -webkit-border-radius: 0px 0px 0px 0px;-ms-border-radius: 0px 0px 0px 0px;  -moz-border-radius: 0px 0px 0px 0px;  -o-border-radius: 0px 0px 0px 0px;padding:5px 10px;width:100%}
+.main-menu .navbar-collapse > ul > li > ul li.dropdown:after {content: "\203A";font-family:open sansb,sans-serif!important; font-size:1em;top:1px;right:5px}
+.main-menu .navbar-collapse > ul > li > ul > li > a{padding:3px 0;line-height:19px;}
+.main-menu .navbar-collapse > ul > li > ul > li:hover > a {padding-left:5px;}
+
+/*-----MENU IDIOMA----*/
+ul.selector_idiomas{background-color:#006a93 !important; position:absolute;right:0;top:0;border:1px solid #000}
+ul.selector_idiomas li{ display: inline; padding:5px;}
+ul.selector_idiomas li a{ color:#fff;font-weight:bold}
+
+/*------SLIDE----*/
+.main-slider .vc_column-inner {/*height:450px!important;*/border-bottom:15px solid #000; margin-bottom:30px !important}
+#rev_slider_1_1_wrapper, .rev_slider {/*height:435px!important*/}
+.tp-parallax-wrap{/*left:300px!important;*/}
+.tp-parallax-wrap {letter-spacing:-0.05em !important; }
+.tp-parallax-wrap h2{font-size:3.5em!important; letter-spacing:-0.05em; line-height:1.2em!important;font-family:open sansb,sans-serif!important;}
+.tp-parallax-wrap p{font-size:1.5em!important; letter-spacing:-0.02em; line-height:1em!important;font-family:open sans,sans-serif!important;}
+.tp-parallax-wrap .links{bottom:0!important; top:auto!important; margin-top:-30px;}
+.tp-parallax-wrap .links a{ background-color:#000!important}
+
+/*-----PORTADA-----*/
+
+.inner h1,.inner h2,.inner h3,.inner h4,.inner h5,.inner h6 {color:#006a93!important;margin-bottom:0px}
+.read-more{background-color:#006a93;color:#fff!important; text-decoration:none;padding:5px;margin-bottom:20px;}
+br + .text-right .read-more{display:none}
+.listing-column .inner {  padding: 30px;  border: none; background-color:#f0f1f1}
+.listing-column .inner h3 { position: relative;  margin-bottom: 30px;  color: #292929;  font-size: 18px;}
+.check-listing li:before{content:""!important;width:auto;height:auto; border:none}
+.check-listing li { padding: 0px 0px 10px 0px;line-height:1.1em;margin-bottom:15px; border-bottom:1px solid #ccc}
+
+.sponsors {  background-image:none!important; background:#fff!important;margin: 20px auto !important;  max-width: 1200px; padding: 20px 0 10px 180px !important;}
+.sponsors img {margin-right:10px;width:auto!important;margin-bottom:0 !important}
+/*.sponsors li img{margin-top:0px;opacity:1!important; width: 922px !important;max-width:922px;margin-left:150px}
+.sponsors:nth-of-type(2) {  padding: 0px 0px!important; background-image:none!important; background:#fff!important;border-top:2px dotted #125854;border-bottom:1px solid #199d96; }
+.sponsors:nth-of-type(2) img{width:auto!important;height:auto;margin-top:-10px;margin-bottom:30px}
+.sponsors:nth-of-type(1):before { text-align:left; width:auto!important; height:auto!important; left:50px!important;padding:0px 20px!important}
+.sponsors .owl-controls{display:none}*/
+
+ 
+/*.owl-carousel .owl-stage {transform:none!important;width:100%!important}
+.owl-carousel .owl-item{margin-right:0!important; margin-top:-25px; overflow:hidden;width:auto!important;}
+.sponsors:nth-of-type(2) .owl-carousel .owl-item{margin-right:0!important; margin-top:-5px; overflow:hidden}*/
+
+.colaboradores{/*border-top:1px solid #cccccc;*/text-align:left;}
+.colaboradores::before {content:"Colaboradores"!important; color:#333!important;font-size:16px;line-height:20px;text-align:left; width:auto!important; height:auto!important; left:50px!important;padding:0px 4px!important;margin-top:-10px;font-size:16px;position:absolute; top:40px;left:10px; text-transform:uppercase; }
+.incubadoras::before {content:"Incubadoras"!important; color:#333!important;font-size:16px;line-height:20px;padding:0 5px;position:absolute; top:40px;left:10px; text-transform:uppercase; }
+.colaboradores_eu::before {content:"Colaboradores"!important; color:#333!important;font-size:16px;line-height:20px;text-align:left; width:auto!important; height:auto!important; left:50px!important;padding:0px 4px!important;margin-top:-10px;font-size:16px;position:absolute; top:40px;left:10px; text-transform:uppercase; }
+.incubadoras_eu::before {content:"Incubadoras"!important; color:#333!important;font-size:16px;line-height:20px;padding:0 5px;position:absolute; top:40px;left:10px; text-transform:uppercase; }
+
+.incubadoras{text-align:left;}
+
+.two-column-full .column{     padding: 20px 60px!important;min-height: 250px!important;}
+.two-column-full .column .link{margin-bottom:5px}
+.two-column-full .column .link a{font-size:2.8em!important;padding:0 30px 0 5px;line-height:1.4em;}
+.two-column-full .column .link a:before{background-color:#006a93 !important}
+.two-column-full .column h4{font-size:1.6em!important;}
+.two-column-full .column p{color:#fff!important;}
+.vc_column_container > .vc_column-inner {padding-left: 0px!important;padding-right: 0px!important; width: 100%;}
+
+.latest-posts{padding:30px 0; background-color:#FFF!important;}
+.latest-posts .texture-layer {background-image:none!important; background-color:#FFF!important;}
+.latest-posts .sec-title{margin-bottom:20px!important}
+.latest-posts .sec-title h2{color:#006a93!important; padding-top:20px}
+.latest-posts .post .upper{padding:0}
+.latest-posts .post .post-title {padding: 5px 0px 5px 12px;margin-bottom: 0px; background-color:#006a93; color:#FFF}
+.latest-posts .post .post-title a, .latest-posts .post .post-title a:hover{ color:#FFF}
+.latest-posts .post:hover .post-title a{ color:#FFF}
+.latest-posts .post .post-title:after { display: none;}
+.latest-posts .post .post-image {   overflow: hidden; height: 150px;
+}
+.latest-posts .post .desc {min-height:110px}
+.latest-posts .post .desc .text { color: #7f7f7f;  line-height: 1.6em; padding: 12px}
+.latest-posts .post .desc br{display:none}
+.latest-posts .post .more {display:none}
+.latest-posts .post .theme-btn{background-color:#000!important}
+.latest-posts .post .desc .info {display:none}
+.hvr-bounce-to-right:before {background-color:#006a93!important}
+
+.schedule-section { padding: 0px 0px 30px;}
+.schedule-section .auto-container{border: 1px solid #f0f1f1;padding:20px 40px;overflow:hidden;background: #f0f1f1;max-width:1150px!important}
+.schedule-section .auto-container .download-btn {   margin-top: -20px;  /* margin-left: -40px; */  position: absolute;  top: 0;  right: -27px;   border: 0;  background-color: #006a93; color: #fff;
+}
+.fa-file-pdf-o:before { content: ""!important;}
+.schedule-section .auto-container h2{color:#006a93!important;font-size:1.9em!important}
+.schedule-section .auto-container p{font-size:0.8em!important;margin-bottom:15px}
+.schedule-box .tab {padding: 20px}
+.schedule-box .tab-buttons .tab-btn {color: #6395a9;padding: 10px;font-family:open sansb,sans-serif!important;letter-spacing:-0.02em;}
+.schedule-box .tab-buttons .tab-btn.active{ border-color: #5d6d6d; background: #6395a9;  color: #ffffff;font-size:1.8em!important;font-family:open sansb,sans-serif!important;padding: 10px}
+.schedule-box .tab-buttons .tab-btn .day:before { content: "ESPACIO #";}
+.euskera .schedule-box .tab-buttons .tab-btn .day:before { content: "#";}
+.euskera .schedule-box .tab-buttons .tab-btn .day:after { content: " GUNEA";}
+/*.schedule-box .tab-buttons .tab-btn:nth-child(2).active, .schedule-box .tab-buttons .tab-btn:nth-child(2):hover { border-color: #5d6d6d; background: #27aea7;  color: #ffffff;font-size:1.8em!important;font-family:open sansb,sans-serif!important;padding: 10px}*/
+.schedule-box .tab-buttons .tab-btn:hover { border-color: #5d6d6d; background: #517f91;  color: #ffffff;font-size:1.8em!important;font-family:open sansb,sans-serif!important;padding: 10px}
+.schedule-box .tab-buttons .tab-btn .curve::after {display:none!important}
+.schedule-box .tabs-box {background-color:#fff}
+.schedule-box .hour-box .circle,.schedule-box .hour-box:before{display:none}
+.schedule-box .hour-box {  padding-left: 5px;  font-size: 1.2em;  color: #7f7f7f;  padding-bottom: 0px;   overflow: hidden; border-bottom:1px solid #c1c6c8}
+.schedule-box .hour-box .hour {  position: static; width: auto;  line-height: 2em;   color: #7f7f7f; display:inline}
+.schedule-box .hour-box .toggle-btn{display:inline;top:0; margin-left:10px; color:#5d6d6d}
+.schedule-box .hour-box .toggle-btn h3{color:#5d6d6d;padding-right:20px}
+.schedule-box .hour-box .toggle-btn h3:after {content:url(../img/iconos/flecha-abajo.png)!important;top:-2px; width:15px;height:15px}
+.schedule-box .hour-box .toggle-btn.active h3:after {content:url(../img/iconos/flecha-arriba.png)!important;top:-2px; width:15px;height:15px}
+.schedule-box .hour-box .content{margin-bottom:-25px}
+.schedule-box .hour-box .professional {min-height:90px}
+.schedule-box .hour-box .professional .info {padding-top:2px}
+.schedule-box .hour-box .professional .info .image{border:none}
+.schedule-box .hour-box .professional .info .image img {border: 7px solid #b5c5cb}
+.schedule-box .hour-box .professional .info .prof-title {color:#6395a9;margin-bottom:0}
+.schedule-box .hour-box .professional .info .prof-occup {color:#6395a9;font-family: open sans,sans-serif!important;}
+.schedule-box .hour-box .theme-btn {   background: #6395a9;  margin: 15px 5px 5px;}
+.professional .col-md-7 {width:auto}
+
+.team-section {background-color:#e2e3e3}
+.team-section h2 {padding-top:20px;color:#006a93}
+.team-section .team-member{width:33%}
+.team-section .team-member .inner {border: 1px solid #889aa1;}
+.team-section .team-member .inner:hover{border: 1px solid #889aa1;}
+.team-section .team-member:nth-child(3n+1){clear:left}
+.team-section .team-member .member-title{margin:0;border:0;padding:5px}
+.team-section .team-member .member-title h5{font-family: open sans,sans-serif!important; text-transform:uppercase;font-size:1.8em}
+.team-section .team-member .member-title .occupation{background-color:#a0a4a6;color:#fff!important;padding:2px 4px}
+.team-section .team-member .desc{padding:0;min-height:60px}
+.team-section .team-member .read-more{margin-bottom:-10px;margin-right:-15px;padding:0 5px}
+.team-section .team-member .read-more:before { content: "\203A";font-family:open sansb,sans-serif!important; font-size:1em;padding-right:10px}
+.team-section .team-member .social-links a{background-color:#000}
+.team-section .team-member .social-links a:before{background-color:#009ee0}
+
+.footer-upper{display:none}
+.footer-lower{padding-top:20px;border-top:8px solid #ccc}
+.main-footer .footer-bottom{padding:0}
+.main-footer .footer-lower .footer-nav{clear:both; width:100%;padding-top:10px}
+.main-footer .footer-lower .footer-nav li:hover a, .main-footer .footer-lower .footer-nav li.current a, .main-footer .footer-lower .footer-nav li.current-menu-item a{color:#009ee0}
+
+.img_interior{border:9px solid #eee; float:left; margin: 0px 20px 5px 0px}
+
+.blog-area{padding:40px 0 80px 0}
+
+
+.page-wrapper .page-banner{background-image: url('http://www.startinnovasummit.com/wp-content/uploads/sites/4/2016/08/cab-ponentes.jpg');background-repeat:no-repeat;padding: 15px 0; background-color:#000}
+.page-wrapper .page-banner .auto-container{/*border-bottom: 5px solid #6395a9;*/padding:0;max-width:1170px;}
+.page-wrapper .page-banner .auto-container  h1{font-size:3em;color:#fff;/*border-bottom: 1px solid #6395a9;*/padding-top:15px;padding-bottom:10px}
+
+
+
+.ponentes-interior .team-section {background-color:#fff}
+.ponentes-interior .team-section .sec-title{display:none}
+.ponentes-interior .team-section .team-member  {padding-left:10px!important; padding-right:10px !important}
+.ponentes-interior .team-section .team-member .lower {   color: #7f7f7f;  padding: 0 15px 10px 10px;   position: relative;}
+.ponentes-interior .team-section .team-member .member-title h5 {    font-size: 1.6em; text-transform: none;margin-bottom:5px !important}
+.programa-interior .schedule-section {background-color:#f8f8f8;padding-top:15px}
+.programa-interior .schedule-section .auto-container{background-color:#fff}
+.programa-interior .schedule-section .auto-container .h2{display:none}
+
+.incubadoras-grupo,.jurados{padding:0 20px;margin-top:-20px}
+.incubadoras-grupo h3.incubadora, .jurados .jurado, .wpb_wrapper .wpb_text_column.wpb_content_element .wpb_wrapper h3{color:#888989; border-bottom:1px solid #888989;font-size:24px;overflow:auto;letter-spacing:-0.03em;margin-top:40px;clear:both}
+.jurados h2, .wpb_wrapper .wpb_text_column.wpb_content_element .wpb_wrapper h2{color:#6395a9!important;margin: 20px 0 0 -10px!important; padding:2px 5px;background-color:#e3ebee}
+.jurados h2:hover{color:#6395a9!important;}
+.jurados p+h2{margin-top:40px!important}
+.incubadoras-grupo h3.incubadora a, .jurados .jurado a{color:#888989;}
+.incubadoras-grupo p img, .jurados p img, .wpb_wrapper .wpb_text_column.wpb_content_element .wpb_wrapper p img{border:9px solid #eee; float:left; margin: 0px 20px 5px 0px}
+
+
+#single-speakers,#single-event{background-color:#f8f8f8!important;padding: 40px 0!important;}
+#single-speakers .auto-container,#single-event .auto-container{background-color:#fff;padding-top:25px}
+#single-speakers .info-wrap,#single-event .col-lg-3 ul {background-color:#e2e3e3!important;}
+#single-event .col-lg-3 ul{padding:20px;margin-top:0;margin-bottom:20px}
+#single-speakers .info-wrap h2, #single-speakers .info-wrap h2 a,#single-event .info-wrap h2, #single-event .info-wrap h2 a {  color: #5a8da2!important;font-family: open sans,sans-serif!important; border:none}
+#single-speakers h2,#single-event h2{color: #5c5b5b!important;font-family: open sans,sans-serif!important;border-bottom: 1px solid #ccc;overflow:auto;margin-bottom:5px!important}
+#single-speakers h4{color: #5c5b5b!important;font-family: open sans,sans-serif!important;margin-bottom: 10px!important;   margin-top: 37px!important;}
+#single-speakers .info-wrap ul{margin-right:20px}
+#single-speakers .info-wrap ul li,#single-event .col-lg-3 ul li {color: #5a8da2!important;border-bottom:1px dotted #5a8da2}
+#single-event .col-lg-3 ul li i {color: #5a8da2!important;}
+#single-speakers .info-wrap .social-links{text-align:left; padding:0 20px}
+#single-speakers .info-wrap .social-links a::before, #single-speakers .info-wrap .social-links a::after, #single-speakers .info-wrap .social-links a{border-width: 0!important; background:none!important;}  
+#single-speakers .info-wrap .social-links span.fa.fa{background-image: url('../img/iconos/fondo-social-ics.png')!important; background-repeat:no-repeat!important;padding-left: 4px!important; padding-top: 4px!important;}
+#single-speakers .info-wrap .social-links span.fa{padding-left: 0px!important; padding-top: 0px!important;background:none!important}
+#single-speakers .info-wrap .social-links .fa:hover::before{background-image:none!important;}
+#single-speakers .col-lg-9{font-family: open sans,sans-serif!important;font-weight:normal!important}
+#single-speakers .content-box p{font-size:0.9em}
+#single-speakers .schedule-box .hour-box {border-bottom:none}
+#single-speakers .schedule-box .info{width:41%!important}
+#single-speakers .schedule-box .text-right{width:auto!important}
+#single-speakers .schedule-box .tab-buttons .tab-btn span{display:inline; margin-right:15px}
+
+.blog-area .post .post {  box-shadow: 0 0px 0px 0 rgba(0, 0, 0, 0)!important;}
+body.single.single-post .page-banner{display:none}
+
+
+/*.textwidget .sponsors {  margin: 20px auto !important;  max-width: auto; padding: 20px 0  !important;}
+.textwidget .sponsors img {margin-right:0}
+.textwidget .patrocinadores{background: none!important; text-align:center }
+.textwidget  .patrocinadores::before {padding:0 5px;margin-top:-10px;font-size:16px;  position:absolute; top:-15px;left:10px }
+
+.textwidget  .colaboradores{text-align:left;}
+.textwidget  .colaboradores::before {content:"Colaboradores"!important; color:#333!important;font-size:16px;line-height:20px;text-align:left; width:auto!important; height:auto!important; left:50px!important;padding:0px 4px!important;margin-top:-10px;font-size:16px;position:absolute; top:40px;left:10px; text-transform:uppercase; }
+.textwidget  .incubadoras::before {content:"Incubadoras"!important; color:#333!important;font-size:16px;line-height:20px;padding:0 5px;position:absolute; top:40px;left:10px; text-transform:uppercase; }
+
+.textwidget  .incubadoras{text-align:left;}*/
+
+.inscripcion{max-width:1180px; margin:20px auto}
+.blog-area ul{margin-bottom:20px;padding-left:0px!important}
+.blog-area ul li:before{content:url('http://cdn.diariovasco.com/startinnova/summit/img/iconos/flecha-dcha.png')}
+.blog-area ul li{font-family:open sans,sans-serif!important;line-height:1.5em!important;font-size:1em!important;color: #686868 !important; overflow:auto;border-bottom:1px dotted #ccc; padding-bottom:8px; padding-top:8px;;padding-left:0px; }
+
+
+.form_contacto{max-width:600px; margin:0 auto;padding:20px}
+.form_contacto label{float:left; width:100%; font-size: 1.1em;color:#00425b}
+.form_contacto label:nth-child(2),.form_contacto label:nth-child(3),.form_contacto label:nth-child(4){width:30%}
+.form_contacto label:nth-child(2),.form_contacto label:nth-child(3){margin-right:4%}
+.form_contacto input,.form_contacto textarea,.form_contacto select{display:block; width:98%;margin-bottom:15px;padding:3px;color:#888;font-size:0.9em; letter-spacing:0.05em}
+.form_contacto input[name='Enviar']{float:right;padding:1px;max-width:150px; font-size: 1.6em;margin-right:1%; background-color:#036c8e;color:#FFF;border:none;cursor:pointer}
+.form_contacto input[name='Enviar']:hover{background-color:#00425b;}
+.form_contacto textarea{height:100px}
+
+
+
+
+
+@media only screen and (max-width:1000px) {
+	.main-header {background-image: none;}
+}
+@media only screen and (max-width: 767px){
+	
+	.main-header .main-menu{
+		float:none;
+		width:100%;
+		padding:0px;
+		margin:0px 0px 0px;
+		background:none
+	}
+	
+	.main-menu .collapse {
+	   max-height:none;
+		overflow:hidden;
+		padding:0px;
+		border:1px solid #ffffff;
+		margin:10px 0px;
+		width:100%;
+		border-radius:3px;
+		-ms-border-radius:3px;
+		-moz-border-radius:3px;
+		-webkit-border-radius:3px;
+		-o-border-radius:3px;
+   }
+   
+	.main-menu .collapse.in,
+	.main-menu .collapsing{
+		padding:0px;
+		border:1px solid #ffffff;
+		margin:10px 0px;
+		width:100%;
+		border-radius:3px;
+		-ms-border-radius:3px;
+		-moz-border-radius:3px;
+		-webkit-border-radius:3px;
+		-o-border-radius:3px;	
+	}
+	
+	
+	.main-menu .navbar-header{
+		position:relative;
+		float:none;
+		display:block;
+		top:-32px;
+	}
+	
+	.main-menu .navbar-header .navbar-toggle{
+		display:block;
+		z-index:7;
+		border:1px solid #1da1fd!important;
+		margin:0px 0px 0px 0px;
+	}
+	
+	.main-menu .navbar-header .navbar-toggle .icon-bar{
+		background:#1da1fd;	
+	}
+	
+	.main-header .main-menu .navbar-nav{
+		float:none !important;
+		margin:0px;
+		width:100%;
+		background:#1da1fd!important;
+	}
+	
+	.main-menu .navbar-collapse > ul > li{
+		margin:0px;
+		float:none;
+		width:100%;
+	}
+	
+	.main-menu .navbar-collapse > ul > li > a{
+		padding:10px 10px !important;
+	}
+	
+	.main-menu .navbar-collapse > ul > li > a:after{
+		display:none;	
+	}
+	
+	.main-menu .navbar-collapse > ul > li > ul,
+	.main-menu .navbar-collapse > ul > li > ul > li > ul{
+		position:relative;
+		border:none;
+		float:none;
+		visibility:visible;
+		opacity:1;
+		display:none;
+		left:auto !important;
+		right:auto !important;
+		top:auto !important;
+		width:100%;
+		background:#1da1fd!important;
+		border-radius:0px;
+		-webkit-border-radius:0px;
+		-ms-border-radius:0px;
+		-o-border-radius:0px;
+		-moz-border-radius:0px;
+		transition:none;
+		-webkit-transition:none;
+		-ms-transition:none;
+		-o-transition:none;
+		-moz-transition:none;
+	}
+		
+	.main-menu .navbar-collapse > ul > li > ul,
+	.main-menu .navbar-collapse > ul > li > ul > li > ul{
+		border-top:1px solid rgba(255,255,255,1) !important;	
+	}
+	
+	.main-menu .navbar-collapse > ul > li,
+	.main-menu .navbar-collapse > ul > li > ul > li,
+	.main-menu .navbar-collapse > ul > li > ul > li > ul > li{
+		border-top:1px solid rgba(255,255,255,1) !important;	
+	}
+	
+	.main-menu .navbar-collapse > ul > li:first-child{
+		border:none;	
+	}
+	
+	.main-menu .navbar-collapse > ul > li > a,
+	.main-menu .navbar-collapse > ul > li > ul > li > a,
+	.main-menu .navbar-collapse > ul > li > ul > li > ul > li > a{
+		padding:10px 10px !important;
+		line-height:22px;
+		color:#ffffff;
+		background:#1da1fd!important;
+	}
+	
+	.main-menu .navbar-collapse > ul > li > a:hover,
+	.main-menu .navbar-collapse > ul > li > a:active,
+	.main-menu .navbar-collapse > ul > li > a:focus{
+		background:#1da1fd!important;
+	}
+	
+	.main-menu .navbar-collapse > ul li.dropdown .dropdown-btn{
+		display:block;	
+	}
+	
+	.main-menu .navbar-collapse > ul li.dropdown:after{
+		display:none !important;	
+	}
+	
+	
+}
+
+
+/* Speaker info eventos */
+#single-speakers > div > div > div > h4 {
+	display:none !important;	
+}
+#single-speakers > div > div > div > div.schedule-box {
+	display:none !important;	
+}
+#single-speakers a.download-btn {
+	display:none !important;	
+}
+section.schedule-section  a.download-btn{
+	display:none !important;	
+}
+#single-speakers ul li i.fa-phone{
+	display:none !important;
+}
+#single-speakers ul li i.fa-globe{
+	display:none !important;
+}
+#single-speakers ul li i.fa-envelope{
+	display:none !important;
+}

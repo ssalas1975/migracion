@@ -19,7 +19,7 @@ if (!class_exists('DB_Reset_Admin')) :
       $this->resetter = new DB_Resetter();
       $this->version = $version;
 
-      $this->set_request($_REQUEST); //phpcs:ignore
+      $this->set_request($_REQUEST);
       $this->set_view_variables();
     }
 
@@ -126,8 +126,6 @@ if (!class_exists('DB_Reset_Admin')) :
     // auto download / install / activate WPR plugin
     function install_wpr()
     {
-      check_ajax_referer('install_wpr');
-      
       if (false === current_user_can('administrator')) {
         wp_die('Sorry, you have to be an admin to run this action.');
       }
@@ -150,7 +148,7 @@ if (!class_exists('DB_Reset_Admin')) :
       </style>';
 
       echo '<div style="margin: 20px; color:#444;">';
-      echo 'If things are not done in a minute <a target="_parent" href="' . esc_url(admin_url('plugin-install.php?s=wp-reset&tab=search&type=term')) . '">install the plugin manually via Plugins page</a><br><br>';
+      echo 'If things are not done in a minute <a target="_parent" href="' . admin_url('plugin-install.php?s=wp-reset&tab=search&type=term') . '">install the plugin manually via Plugins page</a><br><br>';
       echo 'Starting ...<br><br>';
 
       wp_cache_flush();
@@ -177,7 +175,7 @@ if (!class_exists('DB_Reset_Admin')) :
           echo '<br>If you are not redirected in a few seconds - <a href="tools.php?page=wp-reset" target="_parent">click here</a>.';
         }
       } else {
-        echo 'Could not install WP Reset. You\'ll have to <a target="_parent" href="' . esc_url(admin_url('plugin-install.php?s=wp-reset&tab=search&type=term')) . '">download and install manually</a>.';
+        echo 'Could not install WP Reset. You\'ll have to <a target="_parent" href="' . admin_url('plugin-install.php?s=wp-reset&tab=search&type=term') . '">download and install manually</a>.';
       }
 
       echo '</div>';
@@ -222,7 +220,7 @@ if (!class_exists('DB_Reset_Admin')) :
     private function handle_after_reset()
     {
       if (empty($this->request['db-reset-reactivate-theme-data'])) {
-        wp_safe_redirect(admin_url());
+        wp_redirect(admin_url());
         exit;
       }
 
@@ -341,7 +339,7 @@ if (!class_exists('DB_Reset_Admin')) :
         'confirmAlert' => __('Are you sure you want to continue? There is NO UNDO!', 'wordpress-database-reset'),
         'selectTable' => __('Select Tables', 'wordpress-database-reset'),
         'selectOneTable' => __('Please select at least one table to reset.', 'wordpress-database-reset'),
-        'wprInstallUrl' => add_query_arg(array('action' => 'install_wpr', '_wpnonce' => wp_create_nonce('install_wpr')), admin_url('admin.php')),
+        'wprInstallUrl' => add_query_arg(array('action' => 'install_wpr'), admin_url('admin.php')),
         'wprDialogTitle' => '<img alt="WP Reset" title="WP Reset" src="' . plugins_url('assets/images/wp-reset-logo.png', DB_RESET_FILE) . '">',
       );
     }

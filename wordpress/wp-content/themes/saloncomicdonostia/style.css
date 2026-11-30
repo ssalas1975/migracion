@@ -1,0 +1,18 @@
+/*
+Theme Name: saloncomicdonostia.com
+Author: El Diario Vasco
+Version: 1.0.0
+Description: wwww.saloncomicdonostia.com , meeton child theme
+License: ''
+License URI: ''
+Tags: saloncomicdonostia.com
+Text Domain: wp_meeton
+Template: meeton
+*/
+
+@import url(../meeton/style.css);
+
+/* =Theme customization starts here. Any CSS code entered here will overwrite the parent's CSS.
+-------------------------------------------------------------- */
+
+@import url("http://cdn.diariovasco.com/saloncomicdonostia/css/estilos.css");
