@@ -21,6 +21,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Weblinks', false) ) {
 	 */
 	class FG_Joomla_to_WordPress_Weblinks {
 
+		private $plugin;
 		public $links_count = 0; // Number of imported weblinks
 
 		/**
@@ -81,7 +82,12 @@ if ( !class_exists('FG_Joomla_to_WordPress_Weblinks', false) ) {
 			$cat_count = $this->import_categories();
 			$this->plugin->display_admin_notice(sprintf(_n('%d links category imported', '%d links categories imported', $cat_count, 'fg-joomla-to-wordpress'), $cat_count));
 
-			$this->plugin->log(__('Importing web links...', 'fg-joomla-to-wordpress'));
+			$message = __('Importing web links...', 'fg-joomla-to-wordpress');
+			if ( defined('WP_CLI') ) {
+				$progress_cli = \WP_CLI\Utils\make_progress_bar($message, $this->get_weblinks_count());
+			} else {
+				$this->plugin->log($message);
+			}
 			
 			$links = $this->get_weblinks();
 			$weblinks_count = count($links);
@@ -108,8 +114,14 @@ if ( !class_exists('FG_Joomla_to_WordPress_Weblinks', false) ) {
 					// Increment the Joomla last imported link
 					update_option('fgj2wp_last_link_id', $new_link_id);
 				}
+				if ( defined('WP_CLI') ) {
+					$progress_cli->tick();
+				}
 			}
 			$this->plugin->progressbar->increment_current_count($weblinks_count);
+			if ( defined('WP_CLI') ) {
+				$progress_cli->finish();
+			}
 			$this->plugin->display_admin_notice(sprintf(_n('%d web link imported', '%d web links imported', $this->links_count, 'fg-joomla-to-wordpress'), $this->links_count));
 		}
 
@@ -126,7 +138,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Weblinks', false) ) {
 			if ( version_compare($this->plugin->joomla_version, '1.5', '<=') ) {
 				$sql = "
 					SELECT l.id, l.title, l.url, l.description, l.ordering, l.date, l.catid
-					FROM ${prefix}weblinks l
+					FROM {$prefix}weblinks l
 					WHERE l.published = 1
 					AND l.id > '$last_id'
 					ORDER BY l.id
@@ -134,7 +146,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Weblinks', false) ) {
 			} else {
 				$sql = "
 					SELECT l.id, l.title, l.url, l.description, l.ordering, l.created AS date, l.catid
-					FROM ${prefix}weblinks l
+					FROM {$prefix}weblinks l
 					WHERE l.state = 1
 					AND l.id > '$last_id'
 					ORDER BY l.id
@@ -144,6 +156,37 @@ if ( !class_exists('FG_Joomla_to_WordPress_Weblinks', false) ) {
 			return $links;
 		}
 
+		/**
+		 * Get the number of web links
+		 * 
+		 * @since 3.80.0
+		 * 
+		 * @return int Number of web links
+		 */
+		private function get_weblinks_count() {
+			$count = 0;
+			$prefix = $this->plugin->plugin_options['prefix'];
+			if ( version_compare($this->plugin->joomla_version, '1.5', '<=') ) {
+				$sql = "
+					SELECT COUNT(*) AS nb
+					FROM {$prefix}weblinks l
+					WHERE l.published = 1
+				";
+			} else {
+				$sql = "
+					SELECT COUNT(*) AS nb
+					FROM {$prefix}weblinks l
+					WHERE l.state = 1
+				";
+			}
+			$sql = apply_filters('fgj2wp_get_weblinks_count_sql', $sql, $prefix);
+			$result = $this->plugin->joomla_query($sql);
+			if ( isset($result[0]['nb']) ) {
+				$count = $result[0]['nb'];
+			}
+			return $count;
+		}
+		
 		/**
 		 * Import the web links categories
 		 *

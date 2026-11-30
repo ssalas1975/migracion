@@ -88,12 +88,12 @@ if ( !class_exists('FG_Joomla_to_WordPress_FTP', false) ) {
 		 * @return array Form parameters
 		 */
 		private function validate_form_info() {
-			$ftp_host = filter_input(INPUT_POST, 'ftp_host', FILTER_SANITIZE_STRING);
-			$ftp_port = filter_input(INPUT_POST, 'ftp_port', FILTER_SANITIZE_STRING);
-			$ftp_login = filter_input(INPUT_POST, 'ftp_login', FILTER_SANITIZE_STRING);
-			$ftp_password = filter_input(INPUT_POST, 'ftp_password', FILTER_SANITIZE_STRING);
-			$ftp_connection_type = filter_input(INPUT_POST, 'ftp_connection_type', FILTER_SANITIZE_STRING);
-			$ftp_dir = filter_input(INPUT_POST, 'ftp_dir', FILTER_SANITIZE_STRING);
+			$ftp_host = filter_input(INPUT_POST, 'ftp_host', FILTER_SANITIZE_SPECIAL_CHARS);
+			$ftp_port = filter_input(INPUT_POST, 'ftp_port', FILTER_SANITIZE_SPECIAL_CHARS);
+			$ftp_login = filter_input(INPUT_POST, 'ftp_login', FILTER_SANITIZE_SPECIAL_CHARS);
+			$ftp_password = filter_input(INPUT_POST, 'ftp_password', FILTER_DEFAULT);
+			$ftp_connection_type = filter_input(INPUT_POST, 'ftp_connection_type', FILTER_SANITIZE_SPECIAL_CHARS);
+			$ftp_dir = filter_input(INPUT_POST, 'ftp_dir', FILTER_SANITIZE_SPECIAL_CHARS);
 			return array(
 				'hostname'			=> isset($ftp_host)? $ftp_host : '',
 				'port'				=> isset($ftp_port)? $ftp_port : '',
@@ -122,7 +122,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_FTP', false) ) {
 					} else {
 						$result = array('status' => 'Error', 'message' => __('FTP connection failed', 'fg-joomla-to-wordpress'));
 					}
-					echo json_encode($result);
+					echo wp_json_encode($result);
 				}
 			}
 		}

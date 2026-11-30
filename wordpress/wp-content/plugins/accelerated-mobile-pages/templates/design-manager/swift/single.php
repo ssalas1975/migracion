@@ -24,7 +24,7 @@ $page = intval($page); ?>
 			<?php 
 			if( true == ampforwp_get_setting('amp-author-name') && true == ampforwp_get_setting('amp-author-name-display') ) {?>
 			    <div class="sp-athr mob-athr">
-			        <span class="athr-tx"><?php echo ampforwp_translation(ampforwp_get_setting('amp-translator-published-by'), 'Published by' ); ?></span>
+			        <span class="athr-tx"><?php echo esc_attr(ampforwp_translation(ampforwp_get_setting('amp-translator-published-by'), 'Published by' )); ?></span>
 			            <?php amp_author_box( 
 							array('author_pub_name'=>true,'author_info'=>true)
 						); ?>
@@ -56,7 +56,7 @@ $page = intval($page); ?>
 							ampforwp_swift_social_icons(); 
 						}
 						if ( 'above-content' ==  ampforwp_get_setting('swift-add-this-position') ){
-							echo ampforwp_addThis_support(); 
+							ampforwp_addthis_support(); 
 						}	?>
 					<div class="cntn-wrp artl-cnt">
 						<?php 
@@ -79,7 +79,7 @@ $page = intval($page); ?>
 						ampforwp_swift_social_icons(); 
 						}
 						if ( 'below-content' ==  ampforwp_get_setting('swift-add-this-position') ){
-							echo ampforwp_addThis_support();
+							ampforwp_addthis_support();
 						} ?>
 					<?php if(!checkAMPforPageBuilderStatus(get_the_ID())){ ?>
 					<?php 
@@ -110,11 +110,11 @@ $page = intval($page); ?>
 						ampforwp_swift_social_icons(); 
 						}
 						if ( 'default' ==  ampforwp_get_setting('swift-add-this-position') ){
-								echo ampforwp_addThis_support(); 
+								ampforwp_addthis_support(); 
 						} ?>
 		              <?php if( true == ampforwp_get_setting('amp-author-name') ) { ?>
 			            <div class="sp-athr desk-athr">
-			            	<span class="athr-tx"><?php echo ampforwp_translation($redux_builder_amp['amp-translator-published-by'], 'Published by' ); ?></span>
+			            	<span class="athr-tx"><?php echo esc_attr(ampforwp_translation($redux_builder_amp['amp-translator-published-by'], 'Published by' )); ?></span>
 			            	<?php amp_author_box( 
 										array('author_pub_name'=>true,'author_info'=>true)
 										); ?>
@@ -124,7 +124,12 @@ $page = intval($page); ?>
 			            <div class="tags">
 			            	<?php amp_tags_list();?>
 			            </div>
-		            <?php } 
+		            <?php }
+		            if ( ampforwp_post_has_custom_taxonomies() ) { ?>
+			            <div class="tags ampforwp-custom-taxonomies">
+			            	<?php ampforwp_display_custom_taxonomies( null, array( 'wrapper_class' => 'amp-tags', 'term_prefix' => 'amp-tag-' ) ); ?>
+			            </div>
+		            <?php }
 		             if( true == ampforwp_get_setting('swift-date') ) { ?>
 			            <div class="post-date desk-date">
 			            	<?php amp_date(); ?><?php edit_post_link(); ?>
@@ -152,7 +157,7 @@ $page = intval($page); ?>
 							                $r_width = 220;
 											$r_height = 134;
 
-									 if ( ampforwp_get_setting('ampforwp-single-related-posts-change-image-size') ) {
+									 if ( ampforwp_get_setting('ampforwp-single-related-posts-change-image-size') &&  ampforwp_get_setting('ampforwp-single-related-posts-image-width') && ampforwp_get_setting('ampforwp-single-related-posts-image-height')) {
 											$r_width = ampforwp_get_setting('ampforwp-single-related-posts-image-width');
 											$r_height = ampforwp_get_setting('ampforwp-single-related-posts-image-height');
 										}
@@ -208,7 +213,7 @@ do_action("ampforwp_single_design_type_handle_d1");
 				                <?php 
 				                $r_width = 220;
 								$r_height = 134;
-								if ( ampforwp_get_setting('ampforwp-single-related-posts-change-image-size') ) {
+								if ( ampforwp_get_setting('ampforwp-single-related-posts-change-image-size') &&  ampforwp_get_setting('ampforwp-single-related-posts-image-width') && ampforwp_get_setting('ampforwp-single-related-posts-image-height')) {
 										$r_width = ampforwp_get_setting('ampforwp-single-related-posts-image-width');
 										$r_height = ampforwp_get_setting('ampforwp-single-related-posts-image-height');
 									}
@@ -257,7 +262,7 @@ do_action("ampforwp_single_design_type_handle_d1");
 				                 <?php 
 				                $r_width = 346;
 								$r_height = 188;
-								if ( ampforwp_get_setting('ampforwp-single-related-posts-change-image-size') ) {
+								if ( ampforwp_get_setting('ampforwp-single-related-posts-change-image-size') &&  ampforwp_get_setting('ampforwp-single-related-posts-image-width') && ampforwp_get_setting('ampforwp-single-related-posts-image-height')) {
 										$r_width = ampforwp_get_setting('ampforwp-single-related-posts-image-width');
 										$r_height = ampforwp_get_setting('ampforwp-single-related-posts-image-height');
 									}
@@ -298,7 +303,8 @@ do_action("ampforwp_single_design_type_handle_d1");
 		if ($check_rp > 1) {?>
 			<h3><?php 
 			if (function_exists('pll__')) {
-				echo pll__(esc_html__( ampforwp_get_setting('amp-translator-recent-text'), 'accelerated-mobile-pages'));
+				//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo pll__(esc_html( ampforwp_get_setting('amp-translator-recent-text')));
 			}else {
 				echo esc_html(ampforwp_translation(ampforwp_get_setting('amp-translator-recent-text'), 'Recent Posts' ));
 			}?></h3>
@@ -382,11 +388,11 @@ do_action("ampforwp_single_design_type_handle_d1");
 								<div class="cntn-wrp artl-cnt">
 									<?php 
 									if ( 'above-content' ==  ampforwp_get_setting('swift-layout-addthis-pos') ){
-										echo ampforwp_addThis_support(); 
+										ampforwp_addthis_support(); 
 									} ?>
 									<?php amp_content(); 
 									if ( 'below-content' ==  ampforwp_get_setting('swift-layout-addthis-pos') ){
-											echo ampforwp_addThis_support();
+											ampforwp_addthis_support();
 									}	?>
 								</div>
 								<?php do_action( 'ampforwp_after_the_post_content_wrp' ); ?>
@@ -400,7 +406,12 @@ do_action("ampforwp_single_design_type_handle_d1");
 						            <div class="tags">
 						            	<?php amp_tags_list();?>
 						            </div>
-					            <?php } 
+					            <?php }
+					            if ( ampforwp_post_has_custom_taxonomies() ) { ?>
+						            <div class="tags ampforwp-custom-taxonomies">
+						            	<?php ampforwp_display_custom_taxonomies( null, array( 'wrapper_class' => 'amp-tags', 'term_prefix' => 'amp-tag-' ) ); ?>
+						            </div>
+					            <?php }
 					             if( true == ampforwp_get_setting('swift-date') ) { ?>
 						            <div class="post-date">
 						            	<?php amp_date(); ?><?php edit_post_link(); ?>
@@ -444,7 +455,7 @@ do_action("ampforwp_single_design_type_handle_d1");
 									                <?php 
 											            $r_width = 346;
 														$r_height = 188;
-													if ( ampforwp_get_setting('ampforwp-single-related-posts-change-image-size') ) {
+													if ( ampforwp_get_setting('ampforwp-single-related-posts-change-image-size') &&  ampforwp_get_setting('ampforwp-single-related-posts-image-width') && ampforwp_get_setting('ampforwp-single-related-posts-image-height')) {
 															$r_width = ampforwp_get_setting('ampforwp-single-related-posts-image-width');
 															$r_height = ampforwp_get_setting('ampforwp-single-related-posts-image-height');
 														}
@@ -476,7 +487,8 @@ do_action("ampforwp_single_design_type_handle_d1");
 					</div><!-- /.sp-cntn -->
 					<?php if( $redux_builder_amp['single-design-type'] == '4' && ampforwp_get_setting('ampforwp-swift-recent-posts')=='1' && !checkAMPforPageBuilderStatus(get_the_ID()) ) {?>
 					<div class="r-pf">
-						<h3><?php echo ampforwp_translation($redux_builder_amp['amp-translator-recent-text'], 'Recent Posts' ); ?></h3>
+						<h3>
+							<?php echo esc_attr(ampforwp_translation($redux_builder_amp['amp-translator-recent-text'], 'Recent Posts' )); ?></h3>
 						<?php
 						$number_of_posts = 6;
 						$rcp = ampforwp_get_setting('ampforwp-number-of-recent-posts');

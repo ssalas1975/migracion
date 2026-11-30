@@ -19,7 +19,7 @@ if( ! class_exists('AMPforWP_Infinite_Scroll') ) {
 			$this->is_single = true == $this->is_single() ? $this->is_single() : $this->is_single;
 			$this->is_loop = true == $this->is_loop() ? $this->is_loop() : $this->is_loop;
 			$this->paged = $this->paged();
-			if ( $this->is_single && 'post' === get_post_type(ampforwp_get_the_ID()) ){
+			if ( $this->is_single && 'page' != get_post_type(ampforwp_get_the_ID()) ){
 				// amp-next-page experiment meta tag
 				add_action('amp_experiment_meta', array( $this, 'amp_experiment_meta') );
 				// amp-next-page script
@@ -27,8 +27,13 @@ if( ! class_exists('AMPforWP_Infinite_Scroll') ) {
 				// amp-next-page tag
 				if ( 4 != ampforwp_get_setting('amp-design-selector') || (class_exists('AmpforwpAmpLayouts')) && 3 == ampforwp_get_setting('single-design-type') )
 					add_action('ampforwp_above_related_post', array( $this , 'amp_next_page') );
-				else 
-					add_action('ampforwp_single_design_type_handle', array( $this , 'amp_next_page') );
+				else {
+					if (true == ampforwp_get_setting('ampforwp-infinite-scroll-new-features')) {
+						add_action('ampforwp_global_after_footer', array( $this , 'amp_next_page') );
+					}else{
+						add_action('ampforwp_single_design_type_handle', array( $this , 'amp_next_page') );
+					}
+				}
 			}
 			if ( $this->is_loop ) {
 				// amp-next-page experiment meta tag
@@ -75,7 +80,11 @@ if( ! class_exists('AMPforWP_Infinite_Scroll') ) {
 
 		public function amp_infinite_scroll_script( $data ) {
 			if ( empty( $data['amp_component_scripts']['amp-next-page'] ) ) {
-				$data['amp_component_scripts']['amp-next-page'] = 'https://cdn.ampproject.org/v0/amp-next-page-0.1.js';
+				if (true == ampforwp_get_setting('ampforwp-infinite-scroll-new-features')) {
+					$data['amp_component_scripts']['amp-next-page'] = 'https://cdn.ampproject.org/v0/amp-next-page-latest.js';
+				}else{
+					$data['amp_component_scripts']['amp-next-page'] = 'https://cdn.ampproject.org/v0/amp-next-page-latest.js';	
+				}
 			}
 			return $data;
 		}
@@ -92,8 +101,11 @@ if( ! class_exists('AMPforWP_Infinite_Scroll') ) {
 					$loop_link1 = ampforwp_url_controller($loop_link1);
 					$loop_link2 = ampforwp_url_controller($loop_link2);
 				}
-				$pages[] = array('title'=>'','image'=>'','ampUrl'=>$loop_link1);
-				$pages[] = array('title'=>'','image'=>'','ampUrl'=>$loop_link2);
+				if (true == ampforwp_get_setting('ampforwp-infinite-scroll-new-features')) {
+					$pages[] = array('title'=>'','image'=>'','url'=>$loop_link1); 
+				}else{
+					$pages[] = array('title'=>'','image'=>'','url'=>$loop_link1); 
+				}
 			}
 			if ( $this->is_single ) {
 				$pages = $this->single_post();
@@ -102,33 +114,83 @@ if( ! class_exists('AMPforWP_Infinite_Scroll') ) {
 			?>
 			<amp-next-page>
 			  	<script type="application/json">
-			    {
-			      	"pages": <?php echo json_encode($pages)?>,
-				    "hideSelectors": <?php echo $classes?>
-		    	}
+			    <?php 
+			    if (true == ampforwp_get_setting('ampforwp-infinite-scroll-new-features')) {
+			    	echo wp_json_encode($pages);
+			    }else{
+					echo wp_json_encode($pages);
+				 } ?>
 			  	</script>
 			</amp-next-page>
 		<?php }
+		public function ampforwp_get_infinite_scroll_post_ids(){
+			$filter_ids = get_post_meta(ampforwp_get_the_ID(), 'ampforwp_filtered_post_ids', true);
+			$in_ids = array();
+			if(!empty($filter_ids)){
+				$filter_ids = json_decode($filter_ids);
+				foreach ($filter_ids as $key => $value) {
+					$in_ids[] = $value->id;
+				}
+			}
+			return $in_ids;
+		}
 		public function single_post() {
 			global $post;
 			$pages = array();
+			
 			$exclude_ids = ampforwp_exclude_posts();
-			$exclude_ids[] = $post->ID;
+			$exclude_ids[] = ampforwp_get_the_ID();
+			
 			$query_args =  array(
 				'post_type'           => get_post_type(),
 				'orderby'             => 'date',
 				'ignore_sticky_posts' => 1,
 				'paged'               => esc_attr($this->paged),
+				/* phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in  */ 
 				'post__not_in' 		  => $exclude_ids,
 				'has_password' => false ,
 				'post_status'=> 'publish',
 				'posts_per_page' => 2,
 				'no_found_rows'	=> true
-			  );
+			);
+			$global_infinite_scroll_posts = ampforwp_get_setting('ampforwp-infinite-scroll-posts');
+			if(!empty($global_infinite_scroll_posts) && is_array($global_infinite_scroll_posts)){
+				
+				$query_args =  array(
+					'post_type'           => get_post_type(),
+					'orderby'             => 'date',
+					'ignore_sticky_posts' => 1,
+					'paged'               => esc_attr($this->paged),
+					/* phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in  */ 
+					'post__not_in' 		  => $exclude_ids,
+					'post__in' 		  => $global_infinite_scroll_posts,
+					'has_password' => false ,
+					'post_status'=> 'publish',
+					'posts_per_page' => 2,
+					'no_found_rows'	=> true
+					);
+			}
+			$include_ids = $this->ampforwp_get_infinite_scroll_post_ids();
+			if(!empty($include_ids)){
+				
+			$query_args =  array(
+				'post_type'           => get_post_type(),
+				'orderby'             => 'date',
+				'ignore_sticky_posts' => 1,
+				'paged'               => esc_attr($this->paged),
+				/* phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in  */ 
+				'post__not_in' 		  => $exclude_ids,
+				'post__in' 		  => $include_ids,            
+				'has_password' => false ,
+				'post_status'=> 'publish',
+				'posts_per_page' => 2,
+				'no_found_rows'	=> true
+				);
+			}
 			if (ampforwp_get_setting('ampforwp-infinite-scroll-single') && ampforwp_get_setting('ampforwp-infinite-scroll-single-category')){
 				$categories = get_the_category($post->ID);
+				$category_ids = array();
 				if ($categories) {
-					$category_ids = array();
 					foreach($categories as $individual_category){ 
 						$category_ids[] = $individual_category->cat_ID;
 					}	
@@ -153,11 +215,16 @@ if( ! class_exists('AMPforWP_Infinite_Scroll') ) {
 				}
 				$query_args['tag__in'] = $tags_ids;
 			}
+			
 			$query_args = apply_filters('ampforwp_infinite_scroll_query_args', $query_args);
 			$query = new WP_Query( $query_args );
 			while ($query->have_posts()) {
 				$query->the_post();
-				$pages[] = array('title'=>get_the_title(),'image'=>ampforwp_get_post_thumbnail('url', 'full'),'ampUrl'=>ampforwp_url_controller( get_permalink() ));
+				if (true == ampforwp_get_setting('ampforwp-infinite-scroll-new-features')) {
+					$pages[] = array('title'=>get_the_title(),'image'=>ampforwp_get_post_thumbnail('url', 'full'),'url'=>ampforwp_url_controller( get_permalink() ));
+				}else{
+					$pages[] = array('title'=>get_the_title(),'image'=>ampforwp_get_post_thumbnail('url', 'full'),'url'=>ampforwp_url_controller( get_permalink() ));
+				}
 			}
 			wp_reset_postdata();
 			return $pages;
@@ -189,7 +256,7 @@ if( ! class_exists('AMPforWP_Infinite_Scroll') ) {
 				$classes = array(".p-m-fl",".loop-pagination",".footer",".r-pf",".srp ul",".srp h3","#pagination",".h_m_w", ".f-w");
 			}
 			$classes = (array) apply_filters('ampforwp_infinite_scroll_exclude_items', $classes);
-			return json_encode($classes);
+			return wp_json_encode($classes);
 		}
 		public function next_posts_link( $next_link , $paged ) {
 			// Change the next link to paged+3

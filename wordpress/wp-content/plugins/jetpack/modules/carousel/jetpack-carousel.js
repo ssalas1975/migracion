@@ -1,4 +1,5 @@
 /* global wpcom, jetpackCarouselStrings, DocumentTouch */
+/* eslint-disable no-shadow */
 
 ( function () {
 	'use strict';
@@ -46,7 +47,7 @@
 			context.filter = 'blur(20px) ';
 			context.drawImage( imgEl, 0, 0 );
 			var url = canvas.toDataURL( 'image/png' );
-			canvas = null;
+			canvas = null; // eslint-disable-line no-useless-assignment -- Verify this isn't needed to free memory or something.
 
 			return url;
 		}
@@ -107,48 +108,57 @@
 			}
 		}
 
+		/**
+		 * CSS-transition fade (compositor). Duration + reduced-motion live in the
+		 * `.jp-carousel-fade` rule. A timer drives the finish, not `transitionend` -- that
+		 * event is skipped in background tabs / `transition: none` / zero duration, so the
+		 * timer is the reliable single source. `callback` fires once, after the fade.
+		 */
 		function fade( el, start, end, callback ) {
 			if ( ! el ) {
 				return callback();
 			}
 
-			// Prepare for transition.
-			// Ensure the item is in the render tree, in its initial state.
+			// A fade already running on this element must not deliver its callback any more.
+			if ( el.jpCarouselCancelFade ) {
+				el.jpCarouselCancelFade();
+			}
+
+			// Set + commit the start state before attaching the transition, or the fade is swallowed.
+			el.classList.remove( 'jp-carousel-fade' );
 			el.style.removeProperty( 'display' );
 			el.style.opacity = start;
-			el.style.transition = 'opacity 0.2s';
 			el.style.pointerEvents = 'none';
 
-			var finished = function ( e ) {
-				if ( e.target === el && e.propertyName === 'opacity' ) {
-					el.style.removeProperty( 'transition' );
-					el.style.removeProperty( 'opacity' );
-					el.style.removeProperty( 'pointer-events' );
-					el.removeEventListener( 'transitionend', finished );
-					el.removeEventListener( 'transitioncancel', finished );
-					callback();
-				}
-			};
+			// Commit the starting opacity, otherwise the browser has nothing to animate from.
+			void el.offsetWidth;
 
-			requestAnimationFrame( function () {
-				// Double rAF for browser compatibility.
-				requestAnimationFrame( function () {
-					el.addEventListener( 'transitionend', finished );
-					el.addEventListener( 'transitioncancel', finished );
-					// Trigger transition.
-					el.style.opacity = end;
-				} );
-			} );
+			el.classList.add( 'jp-carousel-fade' );
+			el.style.opacity = end;
+
+			// Read the duration back from the stylesheet so the timer always outlives the transition.
+			var duration = parseFloat( getComputedStyle( el ).transitionDuration ) * 1000 || 0;
+
+			var timer = setTimeout( function () {
+				el.jpCarouselCancelFade = null;
+				el.style.removeProperty( 'pointer-events' );
+				callback();
+			}, duration + 50 );
+
+			el.jpCarouselCancelFade = function () {
+				clearTimeout( timer );
+				el.jpCarouselCancelFade = null;
+			};
 		}
 
 		function fadeIn( el, callback ) {
 			callback = callback || util.noop;
-			fade( el, '0', '1', callback );
+			fade( el, 0, 1, callback );
 		}
 
 		function fadeOut( el, callback ) {
 			callback = callback || util.noop;
-			fade( el, '1', '0', function () {
+			fade( el, 1, 0, function () {
 				if ( el ) {
 					el.style.display = 'none';
 				}
@@ -164,7 +174,7 @@
 					cancelable: true,
 					detail: detail || null,
 				} );
-			} catch ( err ) {
+			} catch {
 				e = document.createEvent( 'CustomEvent' );
 				e.initCustomEvent( type, true, true, detail || null );
 			}
@@ -193,6 +203,12 @@
 		function isTouch() {
 			return (
 				'ontouchstart' in window || ( window.DocumentTouch && document instanceof DocumentTouch )
+			);
+		}
+
+		function prefersReducedMotion() {
+			return (
+				!! window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches
 			);
 		}
 
@@ -259,7 +275,7 @@
 
 			try {
 				return JSON.parse( el.getAttribute( attr ) );
-			} catch ( e ) {
+			} catch {
 				return undefined;
 			}
 		}
@@ -271,7 +287,9 @@
 		}
 
 		function stripHTML( text ) {
-			return text.replace( /<[^>]*>?/gm, '' );
+			var tmp = document.createElement( 'div' );
+			tmp.innerHTML = text.replace( /<[^>]*>?/gm, '' );
+			return tmp.textContent;
 		}
 
 		return {
@@ -287,6 +305,7 @@
 			stripHTML: stripHTML,
 			emitEvent: emitEvent,
 			isTouch: isTouch,
+			prefersReducedMotion: prefersReducedMotion,
 		};
 	} )();
 
@@ -295,6 +314,12 @@
 	/////////////////////////////////////
 	function init() {
 		var commentInterval;
+		// Rendered comments per attachment, kept for the lifetime of one overlay session.
+		var commentsCache = {};
+		// Attachment IDs with a comments request in flight, to prevent overlapping fetches.
+		var commentsFetching = {};
+		// Comments the server returns per page; mirrors the `number` arg in get_attachment_comments().
+		var COMMENTS_PER_PAGE = 10;
 		var screenPadding;
 		var originalOverflow;
 		var originalHOverflow;
@@ -377,6 +402,12 @@
 			}
 		}
 
+		function makeGalleryImageAccessible( img ) {
+			img.role = 'button';
+			img.tabIndex = 0;
+			img.ariaLabel = jetpackCarouselStrings.image_label;
+		}
+
 		function initializeCarousel() {
 			if ( ! carousel.overlay ) {
 				carousel.overlay = document.querySelector( '.jp-carousel-overlay' );
@@ -414,9 +445,7 @@
 					var isTargetCloseHint = !! domUtil.closest( target, '.jp-carousel-close-hint' );
 					var isSmallScreen = !! window.matchMedia( '(max-device-width: 760px)' ).matches;
 					if ( target === carousel.overlay ) {
-						if ( isSmallScreen ) {
-							return;
-						} else {
+						if ( ! isSmallScreen ) {
 							closeCarousel();
 						}
 					} else if ( isTargetCloseHint ) {
@@ -432,8 +461,6 @@
 						target.classList.contains( 'jp-carousel-photo-title' )
 					) {
 						handleFooterElementClick( e );
-					} else if ( ! domUtil.closest( target, '.jp-carousel-info' ) ) {
-						return;
 					}
 				} );
 
@@ -521,6 +548,7 @@
 
 			var wrapper = document.querySelector( '#jp-carousel-comment-form-submit-and-info-wrapper' );
 			var spinner = document.querySelector( '#jp-carousel-comment-form-spinner' );
+			// eslint-disable-next-line @wordpress/no-unused-vars-before-return
 			var submit = document.querySelector( '#jp-carousel-comment-form-button-submit' );
 			var form = document.querySelector( '#jp-carousel-comment-form' );
 
@@ -581,12 +609,24 @@
 						var response;
 						try {
 							response = JSON.parse( this.response );
-						} catch ( error ) {
+						} catch {
 							updatePostResults( jetpackCarouselStrings.comment_post_error, false );
 							return;
 						}
 						if ( response.comment_status === 'approved' ) {
 							updatePostResults( jetpackCarouselStrings.comment_approved, true );
+							/*
+							Reflect the new comment in the badge total straight away. The refetch
+							below only returns the first page, so on attachments with a full page
+							of comments it cannot see the increment on its own. Bump the slide the
+							comment was posted to -- captured as `attachmentId` -- not whichever
+							slide happens to be current when this async response lands.
+							*/
+							var postedSlide = getSlideByAttachmentId( attachmentId );
+							if ( postedSlide ) {
+								postedSlide.attrs.commentsCount =
+									( parseInt( postedSlide.attrs.commentsCount, 10 ) || 0 ) + 1;
+							}
 						} else if ( response.comment_status === 'unapproved' ) {
 							updatePostResults( jetpackCarouselStrings.comment_unapproved, true );
 						} else {
@@ -594,7 +634,11 @@
 							updatePostResults( jetpackCarouselStrings.comment_post_error, false );
 						}
 						clearCommentTextAreaValue();
-						fetchComments( attachmentId );
+						// The new comment invalidates whatever we cached for this attachment.
+						delete commentsCache[ attachmentId ];
+						// Force past the in-flight guard so a still-pending first page can't
+						// suppress this refresh.
+						fetchComments( attachmentId, undefined, true );
 						submit.value = jetpackCarouselStrings.post_comment;
 						domUtil.hide( spinner );
 						form.classList.remove( 'jp-carousel-is-disabled' );
@@ -665,6 +709,17 @@
 					commentsContainer.classList.toggle( 'jp-carousel-show' );
 					if ( commentsContainer.classList.contains( 'jp-carousel-show' ) ) {
 						extraInfoContainer.classList.add( 'jp-carousel-show' );
+						// The panel is only now on screen, so this is when the comments are worth fetching.
+						var current = carousel.currentSlide;
+						if ( current ) {
+							var currentCache = commentsCache[ current.attrs.attachmentId ];
+							if ( ! currentCache ) {
+								fetchComments( current.attrs.attachmentId );
+							} else if ( currentCache.hasMore ) {
+								// Cached page is already shown; re-arm paging for the rest.
+								scheduleNextCommentsPage( current.attrs.attachmentId, currentCache.nextOffset );
+							}
+						}
 					} else {
 						extraInfoContainer.classList.remove( 'jp-carousel-show' );
 					}
@@ -735,6 +790,8 @@
 					return;
 				}
 
+				makeGalleryImageAccessible( image );
+
 				// Make this node a gallery recognizable by event listener above.
 				link.classList.add( 'single-image-gallery' );
 				// blog_id is needed to allow posting comments to correct blog.
@@ -762,6 +819,15 @@
 			}
 		}
 
+		function getSlideByAttachmentId( attachmentId ) {
+			for ( var i = 0; i < carousel.slides.length; i++ ) {
+				if ( carousel.slides[ i ].attrs.attachmentId === attachmentId ) {
+					return carousel.slides[ i ];
+				}
+			}
+			return null;
+		}
+
 		function selectSlideAtIndex( index ) {
 			if ( ! index || index < 0 || index > carousel.slides.length ) {
 				index = 0;
@@ -770,20 +836,12 @@
 
 			var current = carousel.currentSlide;
 			var attachmentId = current.attrs.attachmentId;
-			var infoIcon = carousel.info.querySelector( '.jp-carousel-icon-info' );
-			var commentsIcon = carousel.info.querySelector( '.jp-carousel-icon-comments' );
 
-			// If the comment/info section is toggled open, it's kept open, but scroll to top of the next slide.
-			if (
-				( infoIcon && infoIcon.classList.contains( 'jp-carousel-selected' ) ) ||
-				( commentsIcon && commentsIcon.classList.contains( 'jp-carousel-selected' ) )
-			) {
-				if ( carousel.overlay.scrollTop !== 0 ) {
-					domUtil.scrollToElement( carousel.overlay, carousel.overlay );
-				}
-			}
-
+			// Load current image immediately
 			loadFullImage( carousel.slides[ index ] );
+
+			// Preload adjacent images in background
+			preloadAdjacentImages( index );
 
 			if (
 				Number( jetpackCarouselStrings.display_background_image ) === 1 &&
@@ -805,7 +863,7 @@
 
 			if ( Number( jetpackCarouselStrings.display_comments ) === 1 ) {
 				testCommentsOpened( carousel.slides[ index ].attrs.commentsOpened );
-				fetchComments( attachmentId );
+				showCommentsForSlide( current );
 				domUtil.hide( carousel.info.querySelector( '#jp-carousel-comment-post-results' ) );
 			}
 
@@ -817,7 +875,7 @@
 			}
 
 			// Record pageview in WP Stats, for each new image loaded full-screen.
-			if ( jetpackCarouselStrings.stats ) {
+			if ( jetpackCarouselStrings.stats && carousel.isOpen ) {
 				new Image().src =
 					document.location.protocol +
 					'//pixel.wp.com/g.gif?' +
@@ -828,9 +886,12 @@
 					Math.random();
 			}
 
-			pageview( attachmentId );
+			if ( carousel.isOpen ) {
+				pageview( attachmentId );
+			}
 
-			window.location.hash = lastKnownLocationHash = '#jp-carousel-' + attachmentId;
+			lastKnownLocationHash = '#jp-carousel-' + attachmentId;
+			window.location.hash = lastKnownLocationHash;
 		}
 
 		function restoreScroll() {
@@ -847,10 +908,12 @@
 
 			domUtil.emitEvent( carousel.overlay, 'jp_carousel.beforeClose' );
 			restoreScroll();
-			swiper.destroy();
 			carousel.isOpen = false;
+			swiper.destroy();
 			// Clear slide data for DOM garbage collection.
 			carousel.slides = [];
+			commentsCache = {};
+			commentsFetching = {};
 			carousel.currentSlide = undefined;
 			carousel.gallery.innerHTML = '';
 
@@ -866,6 +929,41 @@
 			};
 		}
 
+		function sanitizePhotonUrl( url ) {
+			var urlObj;
+			try {
+				urlObj = new URL( url );
+				// eslint-disable-next-line no-unused-vars
+			} catch ( e ) {
+				return url;
+			}
+
+			var whitelistedPhotonArgs = [
+				'quality',
+				'ssl',
+				'filter',
+				'brightness',
+				'contrast',
+				'colorize',
+				'smooth',
+			];
+
+			// Get all search params
+			var searchParams = Array.from( urlObj.searchParams.entries() );
+
+			// Clear all existing params
+			urlObj.search = '';
+
+			// Only add back whitelisted params
+			searchParams.forEach( ( [ key, value ] ) => {
+				if ( whitelistedPhotonArgs.includes( key ) ) {
+					urlObj.searchParams.append( key, value );
+				}
+			} );
+
+			return urlObj;
+		}
+
 		function selectBestImageUrl( args ) {
 			if ( typeof args !== 'object' ) {
 				args = {};
@@ -879,7 +977,12 @@
 				return args.origFile;
 			}
 
-			if ( typeof args.mediumFile === 'undefined' || typeof args.largeFile === 'undefined' ) {
+			// When there's no large file to fall back on (e.g. images that weren't enriched with
+			// Jetpack's data-large-file attribute), use the original file. A missing attribute is
+			// read as an empty string, so we can't only guard against `undefined` here: otherwise a
+			// narrow (portrait, mobile) viewport would return that empty string as the image source,
+			// leaving the carousel with a blank slide.
+			if ( ! args.largeFile ) {
 				return args.origFile;
 			}
 
@@ -890,13 +993,10 @@
 
 			var isPhotonUrl = /^i[0-2]\.wp\.com$/i.test( imageLinkParser.hostname );
 
-			var mediumSizeParts = getImageSizeParts( args.mediumFile, args.origWidth, isPhotonUrl );
 			var largeSizeParts = getImageSizeParts( args.largeFile, args.origWidth, isPhotonUrl );
 
 			var largeWidth = parseInt( largeSizeParts[ 0 ], 10 );
 			var largeHeight = parseInt( largeSizeParts[ 1 ], 10 );
-			var mediumWidth = parseInt( mediumSizeParts[ 0 ], 10 );
-			var mediumHeight = parseInt( mediumSizeParts[ 1 ], 10 );
 
 			args.origMaxWidth = args.maxWidth;
 			args.origMaxHeight = args.maxHeight;
@@ -907,31 +1007,44 @@
 				args.maxHeight = args.maxHeight * window.devicePixelRatio;
 			}
 
-			if ( largeWidth >= args.maxWidth || largeHeight >= args.maxHeight ) {
-				return args.largeFile;
+			/*
+			`maxWidth`/`maxHeight` now describe the device resolution. Anything beyond that is
+			headroom for zooming, so only the zoom request asks for it. The multiplier is folded
+			in here -- ahead of the size checks below -- so the zoom rendition keeps its extra
+			resolution even when the unzoomed one is already covered by `data-large-file`.
+			Without it, every slide would fetch ~4x the pixels the screen can show.
+			*/
+			var headroom = args.zoomHeadroom || 1;
+			if ( headroom > 1 ) {
+				args.maxWidth = args.maxWidth * headroom;
+				args.maxHeight = args.maxHeight * headroom;
 			}
 
-			if ( mediumWidth >= args.maxWidth || mediumHeight >= args.maxHeight ) {
-				return args.mediumFile;
+			if ( largeWidth >= args.maxWidth || largeHeight >= args.maxHeight ) {
+				return args.largeFile;
 			}
 
 			if ( isPhotonUrl ) {
 				// args.origFile doesn't point to a Photon url, so in this case we use args.largeFile
 				// to return the photon url of the original image.
-				var largeFileIndex = args.largeFile.lastIndexOf( '?' );
-				var origPhotonUrl = args.largeFile;
-				if ( largeFileIndex !== -1 ) {
-					origPhotonUrl = args.largeFile.substring( 0, largeFileIndex );
-					// If we have a really large image load a smaller version
-					// that is closer to the viewable size
-					if ( args.origWidth > args.maxWidth || args.origHeight > args.maxHeight ) {
-						// @2x the max sizes so we get a high enough resolution for zooming.
-						args.origMaxWidth = args.maxWidth * 2;
-						args.origMaxHeight = args.maxHeight * 2;
-						origPhotonUrl += '?fit=' + args.origMaxWidth + '%2C' + args.origMaxHeight;
-					}
+				if ( args.largeFile.lastIndexOf( '?' ) === -1 ) {
+					return args.largeFile;
 				}
-				return origPhotonUrl;
+
+				// Sanitize the URL to remove non-cosmetic changes like resize, fit, etc.
+				var sanitizedUrl = sanitizePhotonUrl( args.largeFile );
+
+				// If we have a really large image load a smaller version
+				// that is closer to the viewable size
+				if ( args.origWidth > args.maxWidth || args.origHeight > args.maxHeight ) {
+					args.origMaxWidth = args.maxWidth;
+					args.origMaxHeight = args.maxHeight;
+					// Add the fit arg to the list of Photon args.
+					sanitizedUrl.searchParams.set( 'fit', args.origMaxWidth + ',' + args.origMaxHeight );
+				}
+
+				// Return a Photon URL image that's better fitted for the viewport.
+				return sanitizedUrl.toString();
 			}
 
 			return args.origFile;
@@ -942,12 +1055,12 @@
 				? file.replace( /.*=([\d]+%2C[\d]+).*$/, '$1' )
 				: file.replace( /.*-([\d]+x[\d]+)\..+$/, '$1' );
 
-			var sizeParts =
-				size !== file
-					? isPhotonUrl
-						? size.split( '%2C' )
-						: size.split( 'x' )
-					: [ origWidth, 0 ];
+			var sizeParts;
+			if ( size !== file ) {
+				sizeParts = isPhotonUrl ? size.split( '%2C' ) : size.split( 'x' );
+			} else {
+				sizeParts = [ origWidth, 0 ];
+			}
 
 			// If one of the dimensions is set to 9999, then the actual value of that dimension can't be retrieved from the url.
 			// In that case, we set the value to 0.
@@ -993,9 +1106,9 @@
 		}
 
 		function updateTitleCaptionAndDesc( data ) {
-			var caption = '';
-			var title = '';
-			var desc = '';
+			var caption;
+			var title;
+			var desc;
 			var captionMainElement;
 			var captionInfoExtraElement;
 			var titleElement;
@@ -1042,18 +1155,18 @@
 					domUtil.show( descriptionElement );
 
 					if ( ! title && ! caption ) {
-						captionMainElement.innerHTML = domUtil.stripHTML( desc );
+						captionMainElement.textContent = domUtil.stripHTML( desc );
 						domUtil.show( captionMainElement );
 					}
 				}
 
 				if ( title ) {
 					var plainTitle = domUtil.stripHTML( title );
-					titleElement.innerHTML = plainTitle;
+					titleElement.textContent = plainTitle;
 
 					if ( ! caption ) {
-						captionMainElement.innerHTML = plainTitle;
-						captionInfoExtraElement.innerHTML = plainTitle;
+						captionMainElement.textContent = plainTitle;
+						captionInfoExtraElement.textContent = plainTitle;
 
 						domUtil.show( captionMainElement );
 					}
@@ -1069,7 +1182,12 @@
 				return false;
 			}
 
-			var ul = carousel.info.querySelector( '.jp-carousel-image-meta ul.jp-carousel-image-exif' );
+			// Locate the parent container for the metadata.
+			var metaContainer = carousel.info.querySelector( '.jp-carousel-image-meta' );
+			if ( ! metaContainer ) {
+				return false;
+			}
+
 			var html = '';
 
 			for ( var key in meta ) {
@@ -1095,8 +1213,29 @@
 				html += '<li><h5>' + jetpackCarouselStrings[ key ] + '</h5>' + val + '</li>';
 			}
 
-			ul.innerHTML = html;
-			ul.style.removeProperty( 'display' );
+			// Handle the UL element dynamically to ensure valid markup.
+			var ul = metaContainer.querySelector( 'ul.jp-carousel-image-exif' );
+
+			if ( html !== '' ) {
+				// If there is data to display and the UL doesn't exist, create it.
+				if ( ! ul ) {
+					ul = document.createElement( 'ul' );
+					ul.className = 'jp-carousel-image-exif';
+
+					// Insert right after the title/caption container if it exists, otherwise prepend
+					var titleAndCaption = metaContainer.querySelector( '.jp-carousel-title-and-caption' );
+					if ( titleAndCaption && titleAndCaption.nextSibling ) {
+						metaContainer.insertBefore( ul, titleAndCaption.nextSibling );
+					} else {
+						metaContainer.insertBefore( ul, metaContainer.firstChild );
+					}
+				}
+				ul.innerHTML = html;
+				ul.style.removeProperty( 'display' );
+			} else if ( ul ) {
+				// If the data is empty but the UL exists in the DOM, remove it.
+				ul.parentNode.removeChild( ul );
+			}
 		}
 
 		// Update the contents of the jp-carousel-image-download link
@@ -1129,7 +1268,7 @@
 		}
 
 		function testCommentsOpened( opened ) {
-			var commentForm = carousel.container.querySelector( '.jp-carousel-comment-form-container' );
+			var commentForm = carousel.info.querySelector( '#jp-carousel-comment-form-container' );
 			var isOpened = parseInt( opened, 10 ) === 1;
 
 			if ( isOpened ) {
@@ -1139,17 +1278,106 @@
 			}
 		}
 
-		function fetchComments( attachmentId, offset ) {
-			var shouldClear = offset === undefined;
-			var commentsIndicator = carousel.info.querySelector(
+		function isCommentsPanelOpen() {
+			var wrapper = carousel.info.querySelector( '.jp-carousel-comments-wrapper' );
+			return !! wrapper && wrapper.classList.contains( 'jp-carousel-show' );
+		}
+
+		function updateCommentsIndicator( count ) {
+			var indicator = carousel.info.querySelector(
 				'.jp-carousel-icon-comments .jp-carousel-has-comments-indicator'
 			);
 
-			commentsIndicator.classList.remove( 'jp-carousel-show' );
+			if ( ! indicator ) {
+				return;
+			}
+
+			if ( count > 0 ) {
+				indicator.innerText = count;
+				indicator.classList.add( 'jp-carousel-show' );
+			} else {
+				indicator.classList.remove( 'jp-carousel-show' );
+			}
+		}
+
+		/**
+		 * Show what we already know about a slide's comments, and fetch the rest only if the
+		 * comments panel is actually on screen. The comment list used to be re-fetched from
+		 * admin-ajax on every single slide change, even though it is hidden by default.
+		 * @param {object} slide - The slide being shown.
+		 */
+		function showCommentsForSlide( slide ) {
+			var attachmentId = slide.attrs.attachmentId;
+			var comments = carousel.info.querySelector( '.jp-carousel-comments' );
+			var cached = commentsCache[ attachmentId ];
+
+			clearInterval( commentInterval );
+			domUtil.hide( carousel.info.querySelector( '#jp-carousel-comments-loading' ) );
+
+			if ( cached ) {
+				comments.innerHTML = cached.html;
+				updateCommentsIndicator( cached.count );
+				domUtil.show( comments );
+				/*
+				Resume paging if the cached run ended on a full page, so returning to a slide
+				does not strand the comments past the first page. Only while the panel is on
+				screen, mirroring the fresh-fetch path below.
+				*/
+				if ( cached.hasMore && isCommentsPanelOpen() ) {
+					scheduleNextCommentsPage( attachmentId, cached.nextOffset );
+				}
+				return;
+			}
+
+			comments.innerHTML = '';
+			domUtil.hide( comments );
+			// The server tells us the count up front, so the badge costs no request.
+			updateCommentsIndicator( parseInt( slide.attrs.commentsCount, 10 ) || 0 );
+
+			if ( isCommentsPanelOpen() ) {
+				fetchComments( attachmentId );
+			}
+		}
+
+		/**
+		 * Fetch the next page of comments once the reader scrolls near the bottom.
+		 * @param {string} attachmentId - The attachment whose comments are shown.
+		 * @param {number} nextOffset   - Offset of the page to load next.
+		 */
+		function scheduleNextCommentsPage( attachmentId, nextOffset ) {
+			clearInterval( commentInterval );
+			commentInterval = setInterval( function () {
+				if ( carousel.container.scrollTop + 150 > window.innerHeight ) {
+					clearInterval( commentInterval );
+					fetchComments( attachmentId, nextOffset );
+				}
+			}, 300 );
+		}
+
+		function fetchComments( attachmentId, offset, force ) {
+			var shouldClear = offset === undefined;
 
 			clearInterval( commentInterval );
 
 			if ( ! attachmentId ) {
+				return;
+			}
+
+			/*
+			The comments UI is shared and only ever shows the current slide, so a request for
+			any other slide (e.g. a post-submit refetch after the reader has navigated on) must
+			not touch it.
+			*/
+			if ( ! carousel.currentSlide || carousel.currentSlide.attrs.attachmentId !== attachmentId ) {
+				return;
+			}
+
+			/*
+			One request per attachment at a time, so a reopen mid-flight can't double-load.
+			`force` (a post-submit refresh) supersedes instead: the newest request is recorded
+			below and any older one's response bails on the identity check.
+			*/
+			if ( commentsFetching[ attachmentId ] && ! force ) {
 				return;
 			}
 
@@ -1167,6 +1395,14 @@
 			}
 
 			var xhr = new XMLHttpRequest();
+			// Record this as the live request for the attachment; a later `force` fetch replaces it.
+			commentsFetching[ attachmentId ] = xhr;
+
+			// True while `xhr` is still the attachment's live request (not superseded).
+			var isLiveRequest = function () {
+				return commentsFetching[ attachmentId ] === xhr;
+			};
+
 			var url =
 				jetpackCarouselStrings.ajaxurl +
 				'?action=get_attachment_comments' +
@@ -1179,12 +1415,38 @@
 			xhr.open( 'GET', url );
 			xhr.setRequestHeader( 'X-Requested-With', 'XMLHttpRequest' );
 
-			var onError = function () {
+			// Reveal the comments and clear the loading state; callers gate this themselves.
+			var revealComments = function () {
 				domUtil.fadeIn( comments );
 				domUtil.fadeOut( commentsLoading );
 			};
 
+			// Network-level failure (fires without onload); guard it like a late response.
+			var onError = function () {
+				// A newer (forced) request has superseded this one; leave the UI to it.
+				if ( ! isLiveRequest() ) {
+					return;
+				}
+				delete commentsFetching[ attachmentId ];
+
+				// Only touch the shared UI if this attachment is still on screen.
+				if (
+					! carousel.currentSlide ||
+					carousel.currentSlide.attrs.attachmentId !== attachmentId
+				) {
+					return;
+				}
+				revealComments();
+			};
+
 			xhr.onload = function () {
+				// A newer (forced) request has superseded this one; drop its result.
+				if ( ! isLiveRequest() ) {
+					return;
+				}
+				// The request is done, whatever the outcome below.
+				delete commentsFetching[ attachmentId ];
+
 				// Ignore the results if they arrive late and we're now on a different slide.
 				if (
 					! carousel.currentSlide ||
@@ -1197,12 +1459,14 @@
 				var data;
 				try {
 					data = JSON.parse( xhr.responseText );
-				} catch ( e ) {
+				} catch {
 					// Do nothing.
 				}
 
 				if ( ! isSuccess || ! data || ! Array.isArray( data ) ) {
-					return onError();
+					// Already past the identity/current-slide guards above.
+					revealComments();
+					return;
 				}
 
 				if ( shouldClear ) {
@@ -1211,6 +1475,11 @@
 
 				for ( var i = 0; i < data.length; i++ ) {
 					var entry = data[ i ];
+					// Skip anything already on screen: a page can be requested twice if the
+					// reader re-opens a slide while its previous request is still in flight.
+					if ( comments.querySelector( '#jp-carousel-comment-' + entry.id ) ) {
+						continue;
+					}
 					var comment = document.createElement( 'div' );
 					comment.classList.add( 'jp-carousel-comment' );
 					comment.setAttribute( 'id', 'jp-carousel-comment-' + entry.id );
@@ -1228,22 +1497,43 @@
 						entry.content +
 						'</div>';
 					comments.appendChild( comment );
-
-					// Set the interval to check for a new page of comments.
-					clearInterval( commentInterval );
-					commentInterval = setInterval( function () {
-						if ( carousel.container.scrollTop + 150 > window.innerHeight ) {
-							fetchComments( attachmentId, offset + 10 );
-							clearInterval( commentInterval );
-						}
-					}, 300 );
 				}
+
+				/*
+				A full page back means there may be more; watch for a scroll to the bottom to
+				load the next one. A short page means we have reached the end.
+				*/
+				var hasMore = data.length >= COMMENTS_PER_PAGE;
+				var nextOffset = offset + COMMENTS_PER_PAGE;
+				if ( hasMore ) {
+					scheduleNextCommentsPage( attachmentId, nextOffset );
+				}
+
+				/*
+				The endpoint returns at most one page, so prefer the server's total where we
+				have it and only count what we rendered as a fallback.
+				*/
+				var rendered = comments.querySelectorAll( '.jp-carousel-comment' ).length;
+				var count = Math.max(
+					parseInt( carousel.currentSlide.attrs.commentsCount, 10 ) || 0,
+					rendered
+				);
 
 				if ( data.length > 0 ) {
 					domUtil.show( comments );
-					commentsIndicator.innerText = data.length;
-					commentsIndicator.classList.add( 'jp-carousel-show' );
+					updateCommentsIndicator( count );
 				}
+
+				/*
+				Keep what we rendered for as long as the overlay is open, so going back to a
+				slide costs nothing -- including where to resume paging from.
+				*/
+				commentsCache[ attachmentId ] = {
+					html: comments.innerHTML,
+					count: count,
+					hasMore: hasMore,
+					nextOffset: nextOffset,
+				};
 
 				domUtil.hide( commentsLoading );
 			};
@@ -1254,50 +1544,163 @@
 		}
 
 		function loadFullImage( slide ) {
-			var el = slide.el;
 			var attrs = slide.attrs;
-			var image = el.querySelector( 'img' );
+			var image = slide.el.querySelector( 'img' );
 
-			if ( ! image.hasAttribute( 'data-loaded' ) ) {
-				var hasPreview = !! attrs.previewImage;
-				var thumbSize = attrs.thumbSize;
-
-				if ( ! hasPreview || ( thumbSize && el.offsetWidth > thumbSize.width ) ) {
-					image.src = attrs.src;
-				} else {
-					image.src = attrs.previewImage;
-				}
-
-				image.setAttribute( 'itemprop', 'image' );
-				image.setAttribute( 'data-loaded', 1 );
-			}
-		}
-
-		function loadBackgroundImage( slide ) {
-			var currentSlide = slide.el;
-
-			if ( swiper && swiper.slides ) {
-				currentSlide = swiper.slides[ swiper.activeIndex ];
-			}
-
-			var image = slide.attrs.originalElement;
-			var isLoaded = image.complete && image.naturalHeight !== 0;
-
-			if ( isLoaded ) {
-				applyBackgroundImage( slide, currentSlide, image );
+			if ( image.hasAttribute( 'data-loaded' ) ) {
 				return;
 			}
 
-			image.onload = function () {
-				applyBackgroundImage( slide, currentSlide, image );
-			};
+			image.setAttribute( 'itemprop', 'image' );
+			image.setAttribute( 'data-loaded', 1 );
+
+			var hasPreview = attrs.previewImage && attrs.previewImage !== attrs.src;
+
+			if ( ! hasPreview ) {
+				// No usable in-page thumbnail (e.g. a lazy-loading plugin swapped the
+				// gallery src for a placeholder). Load the full-size image straight
+				// into the visible element so the slide is never left without a src.
+				image.src = attrs.src;
+				return;
+			}
+
+			// Show the thumbnail the browser has already decoded for this image in the
+			// post itself. Without it the slide stays empty until the full-size image
+			// arrives, which reads as a black screen whenever the reader moves through
+			// the gallery faster than the images can download.
+			image.src = attrs.previewImage;
+			// The thumbnail is much smaller than the slide, so soften the upscale
+			// until the full-size image replaces it.
+			image.style.filter = 'blur(8px)';
+
+			// Load the full-size image off-DOM, then swap it in over the preview. On
+			// error the (blurred) preview stays put rather than reverting to blank.
+			var fullImage = new window.Image();
+
+			fullImage.addEventListener(
+				'load',
+				function () {
+					/*
+					If the visitor zoomed while this was still downloading, a larger rendition
+					is already in place -- don't downgrade it back to the fit-to-screen src.
+					*/
+					if ( ! image.hasAttribute( 'data-zoom-loaded' ) ) {
+						// Cached by this point, so swapping it in is effectively instant.
+						image.src = attrs.src;
+					}
+					image.style.filter = '';
+				},
+				{ once: true }
+			);
+
+			fullImage.addEventListener(
+				'error',
+				function () {
+					image.style.filter = '';
+				},
+				{ once: true }
+			);
+
+			fullImage.src = attrs.src;
 		}
 
-		function applyBackgroundImage( slide, currentSlide, image ) {
+		/**
+		 * Swap in a higher-resolution rendition now that the visitor is zoomed in.
+		 *
+		 * The zoomed-out slide only ever loads what the screen can actually show. The browser
+		 * keeps painting the image it already has until this one decodes, so the picture
+		 * sharpens rather than blanking.
+		 * @param {object} slide - The slide being zoomed.
+		 */
+		function loadZoomImage( slide ) {
+			if ( ! slide || ! slide.attrs.zoomSrc || slide.attrs.zoomSrc === slide.attrs.src ) {
+				return;
+			}
+
+			var image = slide.el.querySelector( 'img' );
+			if ( ! image || image.hasAttribute( 'data-zoom-loaded' ) ) {
+				return;
+			}
+
+			image.setAttribute( 'data-zoom-loaded', 1 );
+			image.src = slide.attrs.zoomSrc;
+		}
+
+		function preloadAdjacentImages( currentIndex ) {
+			var indicesToPreload = [];
+			var totalSlides = carousel.slides.length;
+
+			// Only preload adjacent images if we have more than one slide (matching loop condition)
+			if ( totalSlides > 1 ) {
+				// Previous image (with loop handling)
+				var prevIndex = currentIndex > 0 ? currentIndex - 1 : totalSlides - 1;
+				indicesToPreload.push( prevIndex );
+
+				// Next image (with loop handling)
+				var nextIndex = currentIndex < totalSlides - 1 ? currentIndex + 1 : 0;
+				indicesToPreload.push( nextIndex );
+			}
+
+			indicesToPreload.forEach( function ( index ) {
+				var slide = carousel.slides[ index ];
+				if ( slide ) {
+					// Load in background without showing
+					loadFullImage( slide );
+
+					// Also load background image if enabled
+					if (
+						Number( jetpackCarouselStrings.display_background_image ) === 1 &&
+						! slide.backgroundImage
+					) {
+						loadBackgroundImage( slide );
+					}
+				}
+			} );
+		}
+
+		function loadBackgroundImage( slide ) {
+			var image = slide.attrs.originalElement;
+
+			if ( ! image ) {
+				return;
+			}
+
+			if ( image.complete && image.naturalHeight !== 0 ) {
+				applyBackgroundImage( slide, image );
+				return;
+			}
+
+			// The thumbnail in the post may still be loading, or may be lazy-loaded.
+			// Use an event listener rather than `onload`, which would overwrite any
+			// handler the page has already attached to its own image. Pair the load
+			// handler with an error handler so a thumbnail that never loads doesn't
+			// leave a listener (and its reference to the slide) attached for good.
+			var onLoad = function () {
+				image.removeEventListener( 'error', onError );
+				applyBackgroundImage( slide, image );
+			};
+			var onError = function () {
+				image.removeEventListener( 'load', onLoad );
+			};
+			image.addEventListener( 'load', onLoad, { once: true } );
+			image.addEventListener( 'error', onError, { once: true } );
+		}
+
+		function applyBackgroundImage( slide, image ) {
 			var url = util.getBackgroundImage( image );
+
+			if ( ! url ) {
+				return;
+			}
+
+			// Always paint onto the slide the image belongs to. Preloading runs this
+			// for the neighbouring slides too, so painting onto whichever slide happens
+			// to be active would put the wrong image behind it and leave the slide it
+			// was meant for with no placeholder at all.
 			slide.backgroundImage = url;
-			currentSlide.style.backgroundImage = 'url(' + url + ')';
-			currentSlide.style.backgroundSize = 'cover';
+			slide.el.style.backgroundImage = 'url(' + url + ')';
+			slide.el.style.backgroundSize = 'cover';
+			slide.el.style.backgroundPosition = 'center';
 		}
 
 		function clearCommentTextAreaValue() {
@@ -1312,14 +1715,12 @@
 			if ( size ) {
 				var parts = size.split( ',' );
 				return { width: parseInt( parts[ 0 ], 10 ), height: parseInt( parts[ 1 ], 10 ) };
-			} else {
-				return {
-					width:
-						el.getAttribute( 'data-original-width' ) || el.getAttribute( 'width' ) || undefined,
-					height:
-						el.getAttribute( 'data-original-height' ) || el.getAttribute( 'height' ) || undefined,
-				};
 			}
+			return {
+				width: el.getAttribute( 'data-original-width' ) || el.getAttribute( 'width' ) || undefined,
+				height:
+					el.getAttribute( 'data-original-height' ) || el.getAttribute( 'height' ) || undefined,
+			};
 		}
 
 		function initCarouselSlides( items, startIndex ) {
@@ -1328,12 +1729,10 @@
 			var max = calculateMaxSlideDimensions();
 
 			// If the startIndex is not 0 then preload the clicked image first.
-			if ( startIndex !== 0 ) {
+			if ( startIndex !== 0 && items[ startIndex ].getAttribute( 'data-gallery-src' ) !== null ) {
 				var img = new Image();
 				img.src = items[ startIndex ].getAttribute( 'data-gallery-src' );
 			}
-
-			var useInPageThumbnails = !! domUtil.closest( items[ 0 ], '.tiled-gallery.type-rectangular' );
 
 			// create the 'slide'
 			Array.prototype.forEach.call( items, function ( item, i ) {
@@ -1355,10 +1754,10 @@
 					originalElement: item,
 					attachmentId: attrID,
 					commentsOpened: item.getAttribute( 'data-comments-opened' ) || '0',
+					commentsCount: item.getAttribute( 'data-comments-count' ) || '0',
 					imageMeta: domUtil.getJSONAttribute( item, 'data-image-meta' ) || {},
 					title: item.getAttribute( 'data-image-title' ) || '',
 					desc: item.getAttribute( 'data-image-description' ) || '',
-					mediumFile: item.getAttribute( 'data-medium-file' ) || '',
 					largeFile: item.getAttribute( 'data-large-file' ) || '',
 					origFile: origFile || '',
 					thumbSize: { width: item.naturalWidth, height: item.naturalHeight },
@@ -1383,15 +1782,26 @@
 				if ( typeof wpcom !== 'undefined' && wpcom.carousel && wpcom.carousel.generateImgSrc ) {
 					attrs.src = wpcom.carousel.generateImgSrc( item, max );
 				} else {
-					attrs.src = selectBestImageUrl( {
-						origFile: attrs.src,
-						origWidth: attrs.origWidth,
-						origHeight: attrs.origHeight,
-						maxWidth: max.width,
-						maxHeight: max.height,
-						mediumFile: attrs.mediumFile,
-						largeFile: attrs.largeFile,
-					} );
+					var urlArgs = function ( zoomHeadroom ) {
+						// A fresh object each time: selectBestImageUrl() mutates what it is given.
+						return {
+							origFile: attrs.src,
+							origWidth: attrs.origWidth,
+							origHeight: attrs.origHeight,
+							maxWidth: max.width,
+							maxHeight: max.height,
+							largeFile: attrs.largeFile,
+							zoomHeadroom: zoomHeadroom,
+						};
+					};
+
+					/*
+					The zoom rendition is kept aside until the visitor actually zooms. On sources
+					that cannot serve a larger one it comes back identical to `src`, and nothing
+					ever happens.
+					*/
+					attrs.zoomSrc = selectBestImageUrl( urlArgs( 2 ) );
+					attrs.src = selectBestImageUrl( urlArgs( 1 ) );
 				}
 
 				// Set the final src.
@@ -1405,7 +1815,6 @@
 					// Initially, the image is a 1x1 transparent gif.
 					// The preview is shown as a background image on the slide itself.
 					var image = new Image();
-					image.src = attrs.src;
 
 					var slideEl = document.createElement( 'div' );
 					slideEl.classList.add( 'swiper-slide' );
@@ -1423,10 +1832,10 @@
 					slideEl.setAttribute( 'data-permalink', attrs.permalink );
 					slideEl.setAttribute( 'data-orig-file', attrs.origFile );
 
-					if ( useInPageThumbnails ) {
-						// Use the image already loaded in the gallery as a preview.
-						attrs.previewImage = attrs.src;
-					}
+					// Reuse the thumbnail the browser has already decoded for this image
+					// in the post. It costs nothing to display and gives the slide
+					// something to show while the full-size image is downloading.
+					attrs.previewImage = item.currentSrc || item.getAttribute( 'src' ) || '';
 
 					var slide = { el: slideEl, attrs: attrs, index: i };
 					carousel.slides.push( slide );
@@ -1435,7 +1844,7 @@
 		}
 
 		function loadSwiper( gallery, options ) {
-			if ( ! window.Swiper670 ) {
+			if ( ! window.JetpackSwiper ) {
 				var loader = document.querySelector( '#jp-carousel-loading-overlay' );
 				domUtil.show( loader );
 				var jsScript = document.createElement( 'script' );
@@ -1469,6 +1878,11 @@
 				return; // don't run if the default gallery functions weren't used
 			}
 
+			const images = gallery.querySelectorAll( settings.imgSelector );
+			if ( ! images.length ) {
+				return; // don't run if we found no images in the gallery (somehow it has images that aren't in the media library?)
+			}
+
 			initializeCarousel();
 
 			if ( carousel.isOpen ) {
@@ -1500,15 +1914,22 @@
 
 			domUtil.emitEvent( carousel.overlay, 'jp_carousel.beforeOpen' );
 			carousel.gallery.innerHTML = '';
+			commentsCache = {};
+			commentsFetching = {};
 
 			// Need to set the overlay manually to block or swiper does't initialise properly.
 			carousel.overlay.style.opacity = 1;
 			carousel.overlay.style.display = 'block';
 
-			initCarouselSlides( gallery.querySelectorAll( settings.imgSelector ), settings.startIndex );
+			initCarouselSlides( images, settings.startIndex );
 
-			swiper = new window.Swiper670( '.jp-carousel-swiper-container', {
+			swiper = new window.JetpackSwiper( '.jp-carousel-swiper-container', {
 				centeredSlides: true,
+				/*
+				Swiper's 300ms default is most of what makes slide-to-slide feel slow. Keep a
+				visible movement -- the slide is a real affordance on touch -- but a shorter one.
+				*/
+				speed: domUtil.prefersReducedMotion() ? 0 : 250,
 				zoom: true,
 				loop: carousel.slides.length > 1,
 				// Turn off interactions and hide navigation arrows if there is only one slide.
@@ -1534,24 +1955,16 @@
 			} );
 
 			swiper.on( 'slideChange', function ( swiper ) {
-				var index;
-				// Swiper indexes slides from 1, plus when looping to left last slide ends up
-				// as 0 and looping to right first slide as total slides + 1. These are adjusted
-				// here to match index of carousel.slides.
-				if ( swiper.activeIndex === 0 ) {
-					index = carousel.slides.length - 1;
-				} else if ( swiper.activeIndex === carousel.slides.length + 1 ) {
-					index = 0;
-				} else {
-					index = swiper.activeIndex - 1;
+				if ( ! carousel.isOpen ) {
+					return;
 				}
-				selectSlideAtIndex( index );
-
+				selectSlideAtIndex( swiper.realIndex );
 				carousel.overlay.classList.remove( 'jp-carousel-hide-controls' );
 			} );
 
 			swiper.on( 'zoomChange', function ( swiper, scale ) {
 				if ( scale > 1 ) {
+					loadZoomImage( carousel.currentSlide );
 					carousel.overlay.classList.add( 'jp-carousel-hide-controls' );
 				}
 
@@ -1583,8 +1996,84 @@
 			} );
 		}
 
-		// Register the event listener for starting the gallery
-		document.body.addEventListener( 'click', function ( e ) {
+		// Register the event listeners for starting the gallery
+		document.body.addEventListener( 'click', handleInteraction );
+		document.body.addEventListener( 'keydown', handleInteraction );
+		document.querySelectorAll( galleryItemSelector + 'img' ).forEach( function ( galleryImage ) {
+			if ( shouldOpenModal( galleryImage ) ) {
+				makeGalleryImageAccessible( galleryImage );
+			}
+		} );
+
+		function handleInteraction( e ) {
+			if ( e.type === 'click' ) {
+				handleClick( e );
+				return;
+			}
+
+			if ( e.type === 'keydown' ) {
+				const parentElement = document.activeElement.parentElement;
+				const isParentCarouselContainer =
+					parentElement && parentElement.classList.contains( 'tiled-gallery__item' );
+
+				if ( ( e.key === ' ' || e.key === 'Enter' ) && isParentCarouselContainer ) {
+					handleClick( e );
+				}
+			}
+		}
+
+		function normalizeUrl( url ) {
+			return ( url || '' ).split( '?' )[ 0 ].replace( /\/$/, '' );
+		}
+
+		function shouldOpenModal( el ) {
+			if ( el.tagName === 'A' ) {
+				el = el.querySelector( 'img' ) || el;
+			}
+
+			var parent = el.parentElement;
+			var grandparent = parent ? parent.parentElement : null;
+
+			// If Gallery is made up of individual Image blocks check for custom link before
+			// loading carousel. The custom link may be the parent or could be a descendant
+			// of the parent if the image has rounded corners.
+			var parentHref = null;
+			if ( grandparent && grandparent.classList.contains( 'wp-block-image' ) ) {
+				parentHref = parent.getAttribute( 'href' );
+			} else if (
+				parent &&
+				parent.classList.contains( 'wp-block-image' ) &&
+				parent.querySelector( ':scope > a' )
+			) {
+				parentHref = parent.querySelector( ':scope > a' ).getAttribute( 'href' );
+			}
+
+			// If the link does not point to the attachment or media file then assume Image has
+			// a custom link so don't load the carousel.
+			if ( parentHref ) {
+				var cleanHref = normalizeUrl( parentHref );
+				var cleanOrig = normalizeUrl( el.getAttribute( 'data-orig-file' ) );
+				var cleanPerm = normalizeUrl( el.getAttribute( 'data-permalink' ) );
+
+				if ( cleanHref !== cleanOrig && cleanHref !== cleanPerm ) {
+					return false;
+				}
+			}
+
+			// Do not open the modal if we are looking at a gallery caption from before WP5, which may contain a link.
+			if ( parent && parent.classList.contains( 'gallery-caption' ) ) {
+				return false;
+			}
+
+			// Do not open the modal if we are looking at a caption of a gallery block, which may contain a link.
+			if ( domUtil.matches( parent, 'figcaption' ) ) {
+				return false;
+			}
+
+			return true;
+		}
+
+		function handleClick( e ) {
 			var isCompatible =
 				window.CSS && window.CSS.supports && window.CSS.supports( 'display', 'grid' );
 
@@ -1602,32 +2091,7 @@
 					return;
 				}
 
-				var parent = target.parentElement;
-				var grandparent = parent.parentElement;
-
-				// If Gallery is made up of individual Image blocks check for custom link before
-				// loading carousel.
-				if ( grandparent && grandparent.classList.contains( 'wp-block-image' ) ) {
-					var parentHref = parent.getAttribute( 'href' );
-
-					// If the link does not point to the attachment or media file then assume Image has
-					// a custom link so don't load the carousel.
-					if (
-						parentHref.split( '?' )[ 0 ] !==
-							target.getAttribute( 'data-orig-file' ).split( '?' )[ 0 ] &&
-						parentHref !== target.getAttribute( 'data-permalink' )
-					) {
-						return;
-					}
-				}
-
-				// Do not open the modal if we are looking at a gallery caption from before WP5, which may contain a link.
-				if ( parent.classList.contains( 'gallery-caption' ) ) {
-					return;
-				}
-
-				// Do not open the modal if we are looking at a caption of a gallery block, which may contain a link.
-				if ( domUtil.matches( parent, 'figcaption' ) ) {
+				if ( ! shouldOpenModal( target ) ) {
 					return;
 				}
 
@@ -1645,7 +2109,7 @@
 				var index = Array.prototype.indexOf.call( gallery.querySelectorAll( itemSelector ), item );
 				loadSwiper( gallery, { startIndex: index } );
 			}
-		} );
+		}
 
 		// Handle lightbox (single image gallery) for images linking to 'Attachment Page'.
 		if ( Number( jetpackCarouselStrings.single_image_gallery ) === 1 ) {

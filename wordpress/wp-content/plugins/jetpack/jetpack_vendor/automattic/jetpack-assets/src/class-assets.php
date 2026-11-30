@@ -8,6 +8,7 @@
 namespace Automattic\Jetpack;
 
 use Automattic\Jetpack\Assets\Semver;
+use Automattic\Jetpack\Assets\Shared_Stores_Assets;
 use Automattic\Jetpack\Constants as Jetpack_Constants;
 use InvalidArgumentException;
 
@@ -32,9 +33,32 @@ class Assets {
 	/**
 	 * The registered textdomain mappings.
 	 *
-	 * @var array `array( mapped_domain => array( string target_domain, string target_type, string semver, string path_prefix ) )`.
+	 * @var array `array( mapped_domain => array( string target_domain, string target_type, string semver ) )`.
 	 */
 	private static $domain_map = array();
+
+	/**
+	 * The registered package paths, by textdomain.
+	 *
+	 * Separate from `$domain_map` because the two answer different questions:
+	 * the map says which domain a package's strings are translated under, while
+	 * this says where the package's files live — the prefix WordPress hashes to
+	 * name a JS translation file. A package whose textdomain is already its
+	 * plugin's has nothing to alias but still needs the path.
+	 *
+	 * Note the entries are keyed by domain, not by script: `downloadI18n()`
+	 * prepends a domain's prefix to every bundle path looked up under it. That
+	 * is only ever one package's path, so a plugin must not both bundle a
+	 * package whose textdomain is the plugin's own and load its own
+	 * `wp-jp-i18n-loader` bundles under that same domain — the package's prefix
+	 * would be applied to the plugin's catalogs too, and they would all 404. No
+	 * plugin does both today. One that needs to should give the package a
+	 * distinct textdomain, the way `jetpack-backup-pkg` and
+	 * `jetpack-videopress-pkg` do.
+	 *
+	 * @var array `array( domain => array( string semver, string path_prefix ) )`.
+	 */
+	private static $domain_paths = array();
 
 	/**
 	 * Constructor.
@@ -54,45 +78,42 @@ class Assets {
 	public static function instance() {
 		if ( ! isset( self::$instance ) ) {
 			self::$instance = new Assets();
-			self::$instance->init_hooks();
 		}
 
 		return self::$instance;
 	}
 
 	/**
-	 * Initalize the hooks as needed.
-	 */
-	private function init_hooks() {
-		/*
-		 * Load some scripts asynchronously.
-		 */
-		add_filter( 'script_loader_tag', array( $this, 'script_add_async' ), 10, 2 );
-	}
-
-	/**
 	 * A public method for adding the async script.
+	 *
+	 * @deprecated Since 2.1.0, the `strategy` feature should be used instead, with the "defer" setting.
 	 *
 	 * @param string $script_handle Script handle.
 	 */
-	public function add_async_script( $script_handle ) {
-		$this->defer_script_handles[] = $script_handle;
+	public static function add_async_script( $script_handle ) {
+		_deprecated_function( __METHOD__, '2.1.0' );
+
+		wp_script_add_data( $script_handle, 'strategy', 'defer' );
 	}
 
 	/**
 	 * Add an async attribute to scripts that can be loaded deferred.
 	 * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/script
 	 *
+	 * @deprecated Since 2.1.0, the `strategy` feature should be used instead.
+	 *
 	 * @param string $tag    The <script> tag for the enqueued script.
 	 * @param string $handle The script's registered handle.
 	 */
 	public function script_add_async( $tag, $handle ) {
+		_deprecated_function( __METHOD__, '2.1.0' );
 		if ( empty( $this->defer_script_handles ) ) {
 			return $tag;
 		}
 
 		if ( in_array( $handle, $this->defer_script_handles, true ) ) {
-			return preg_replace( '/^<script /i', '<script defer ', $tag );
+			// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript
+			return preg_replace( '/<script( [^>]*)? src=/i', '<script defer$1 src=', $tag );
 		}
 
 		return $tag;
@@ -100,6 +121,8 @@ class Assets {
 
 	/**
 	 * A helper function that lets you enqueue scripts in an async fashion.
+	 *
+	 * @deprecated Since 2.1.0 - use the strategy feature instead.
 	 *
 	 * @param string $handle        Name of the script. Should be unique.
 	 * @param string $min_path      Minimized script path.
@@ -109,9 +132,9 @@ class Assets {
 	 * @param bool   $in_footer       Should the script be included in the footer.
 	 */
 	public static function enqueue_async_script( $handle, $min_path, $non_min_path, $deps = array(), $ver = false, $in_footer = true ) {
-		$assets_instance = self::instance();
-		$assets_instance->add_async_script( $handle );
+		_deprecated_function( __METHOD__, '2.1.0' );
 		wp_enqueue_script( $handle, self::get_file_url_for_environment( $min_path, $non_min_path ), $deps, $ver, $in_footer );
+		wp_script_add_data( $handle, 'strategy', 'defer' );
 	}
 
 	// endregion .
@@ -258,11 +281,11 @@ class Assets {
 		$ret  = '';
 		$ret .= isset( $parts['scheme'] ) ? $parts['scheme'] . '://' : '';
 		if ( isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
-			$ret .= isset( $parts['user'] ) ? $parts['user'] : '';
+			$ret .= $parts['user'] ?? '';
 			$ret .= isset( $parts['pass'] ) ? ':' . $parts['pass'] : '';
 			$ret .= '@';
 		}
-		$ret .= isset( $parts['host'] ) ? $parts['host'] : '';
+		$ret .= $parts['host'] ?? '';
 		$ret .= isset( $parts['port'] ) ? ':' . $parts['port'] : '';
 
 		$pp = explode( '/', $parts['path'] );
@@ -277,10 +300,10 @@ class Assets {
 			} elseif ( '..' === $pp[ $i ] ) {
 				array_splice( $pp, --$i, 2 );
 			} else {
-				$i++;
+				++$i;
 			}
 		}
-		$ret .= join( '/', $pp );
+		$ret .= implode( '/', $pp );
 
 		$ret .= isset( $parts['query'] ) ? '?' . $parts['query'] : '';
 		$ret .= isset( $parts['fragment'] ) ? '#' . $parts['fragment'] : '';
@@ -305,12 +328,13 @@ class Assets {
 	 * This wrapper handles all of that.
 	 *
 	 * @since 1.12.0
+	 * @since 2.1.0 Add a new `strategy` option to leverage WP >= 6.3 script strategy feature. The `async` option is deprecated.
 	 * @param string $handle      Name of the script. Should be unique across both scripts and styles.
 	 * @param string $path        Minimized script path.
 	 * @param string $relative_to File that `$path` is relative to. Pass `__FILE__`.
 	 * @param array  $options     Additional options:
 	 *  - `asset_path`:       (string|null) `.asset.php` to load. Default is to base it on `$path`.
-	 *  - `async`:            (bool) Set true to register the script as async, like `Assets::enqueue_async_script()`
+	 *  - `async`:            (bool) Set true to register the script as deferred, like `Assets::enqueue_async_script()`. Deprecated in favor of `strategy`.
 	 *  - `css_dependencies`: (string[]) Additional style dependencies to queue.
 	 *  - `css_path`:         (string|null) `.css` to load. Default is to base it on `$path`.
 	 *  - `dependencies`:     (string[]) Additional script dependencies to queue.
@@ -319,13 +343,19 @@ class Assets {
 	 *  - `media`:            (string) Media for the css file. Default 'all'.
 	 *  - `minify`:           (bool|null) Set true to pass `minify=true` in the query string, or `null` to suppress the normal `minify=false`.
 	 *  - `nonmin_path`:      (string) Non-minified script path.
+	 *  - `strategy`:         (string) Specify a script strategy to use, eg. `defer` or `async`. Default is `""`.
 	 *  - `textdomain`:       (string) Text domain for the script. Required if the script depends on wp-i18n.
 	 *  - `version`:          (string) Override the version from the `asset_path` file.
+	 * @phan-param array{asset_path?:?string,async?:bool,css_dependencies?:string[],css_path?:?string,dependencies?:string[],enqueue?:bool,in_footer?:bool,media?:string,minify?:?bool,nonmin_path?:string,strategy?:string,textdomain?:string,version?:string} $options
 	 * @throws \InvalidArgumentException If arguments are invalid.
 	 */
 	public static function register_script( $handle, $path, $relative_to, array $options = array() ) {
 		if ( substr( $path, -3 ) !== '.js' ) {
 			throw new \InvalidArgumentException( '$path must end in ".js"' );
+		}
+
+		if ( isset( $options['async'] ) ) {
+			_deprecated_argument( __METHOD__, '2.1.0', 'The `async` option is deprecated in favor of `strategy`' );
 		}
 
 		$dir      = dirname( $relative_to );
@@ -340,10 +370,12 @@ class Assets {
 			'in_footer'        => false,
 			'media'            => 'all',
 			'minify'           => false,
+			'strategy'         => '',
 			'textdomain'       => null,
 		);
+		'@phan-var array{asset_path:?string,async:bool,css_dependencies:string[],css_path:?string,dependencies:string[],enqueue:bool,in_footer:bool,media:string,minify:?bool,nonmin_path?:string,strategy:string,textdomain:string,version?:string} $options'; // Phan gets confused by the array addition.
 
-		if ( $options['css_path'] && substr( $options['css_path'], -4 ) !== '.css' ) {
+		if ( is_string( $options['css_path'] ) && $options['css_path'] !== '' && substr( $options['css_path'], -4 ) !== '.css' ) {
 			throw new \InvalidArgumentException( '$options[\'css_path\'] must end in ".css"' );
 		}
 
@@ -358,7 +390,7 @@ class Assets {
 		}
 
 		if ( $options['asset_path'] && file_exists( "$dir/{$options['asset_path']}" ) ) {
-			$asset                       = require "$dir/{$options['asset_path']}";
+			$asset                       = require "$dir/{$options['asset_path']}"; // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.NotAbsolutePath
 			$options['dependencies']     = array_merge( $asset['dependencies'], $options['dependencies'] );
 			$options['css_dependencies'] = array_merge(
 				array_filter(
@@ -369,15 +401,26 @@ class Assets {
 				),
 				$options['css_dependencies']
 			);
-			$ver                         = isset( $options['version'] ) ? $options['version'] : $asset['version'];
+			$ver                         = $options['version'] ?? $asset['version'];
 		} else {
-			$ver = isset( $options['version'] ) ? $options['version'] : filemtime( "$dir/$path" );
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			$ver = $options['version'] ?? @filemtime( "$dir/$path" );
 		}
 
-		wp_register_script( $handle, $url, $options['dependencies'], $ver, $options['in_footer'] );
-		if ( $options['async'] ) {
-			self::instance()->add_async_script( $handle );
+		if ( $options['async'] && '' === $options['strategy'] ) { // Handle the deprecated `async` option
+			$options['strategy'] = 'defer';
 		}
+		wp_register_script(
+			$handle,
+			$url,
+			$options['dependencies'],
+			$ver,
+			array(
+				'in_footer' => $options['in_footer'],
+				'strategy'  => $options['strategy'],
+			)
+		);
+
 		if ( $options['textdomain'] ) {
 			// phpcs:ignore Jetpack.Functions.I18n.DomainNotLiteral
 			wp_set_script_translations( $handle, $options['textdomain'] );
@@ -390,7 +433,7 @@ class Assets {
 			);
 		}
 
-		if ( $options['css_path'] && file_exists( "$dir/{$options['css_path']}" ) ) {
+		if ( is_string( $options['css_path'] ) && $options['css_path'] !== '' && file_exists( "$dir/{$options['css_path']}" ) ) {
 			$csspath = $options['css_path'];
 			if ( is_rtl() ) {
 				$rtlcsspath = substr( $csspath, 0, -4 ) . '.rtl.css';
@@ -428,6 +471,19 @@ class Assets {
 	}
 
 	/**
+	 * Re-hook the bootstraps an older copy's `actions.php` did not know about. See JETPACK-2649.
+	 *
+	 * Static callables only: `add_action()` dedupes those, but closures and object callables would
+	 * register twice. Callers must run before `wp_loaded`.
+	 *
+	 * @access private
+	 * @since 5.0.5
+	 */
+	public static function ensure_package_bootstrap() {
+		Shared_Stores_Assets::configure();
+	}
+
+	/**
 	 * 'wp_default_scripts' action handler.
 	 *
 	 * This registers the `wp-jp-i18n-loader` script for use by Webpack bundles built with
@@ -448,14 +504,17 @@ class Assets {
 		$content_dir = Jetpack_Constants::get_constant( 'WP_CONTENT_DIR' );
 		$abspath     = Jetpack_Constants::get_constant( 'ABSPATH' );
 
+		// Note: str_starts_with() is not used here, as wp-includes/compat.php may not be loaded at this point.
 		if ( strpos( $lang_dir, $content_dir ) === 0 ) {
 			$data['baseUrl'] = content_url( substr( trailingslashit( $lang_dir ), strlen( trailingslashit( $content_dir ) ) ) );
 		} elseif ( strpos( $lang_dir, $abspath ) === 0 ) {
 			$data['baseUrl'] = site_url( substr( trailingslashit( $lang_dir ), strlen( untrailingslashit( $abspath ) ) ) );
 		}
 
-		foreach ( self::$domain_map as $from => list( $to, $type, , $path ) ) {
+		foreach ( self::$domain_map as $from => list( $to, $type ) ) {
 			$data['domainMap'][ $from ] = ( 'core' === $type ? '' : "{$type}/" ) . $to;
+		}
+		foreach ( self::$domain_paths as $from => list( , $path ) ) {
 			if ( '' !== $path ) {
 				$data['domainPaths'][ $from ] = trailingslashit( $path );
 			}
@@ -490,24 +549,31 @@ class Assets {
 		}
 		$url = self::normalize_path( plugins_url( $path, __FILE__ ) );
 		$url = add_query_arg( 'minify', 'true', $url );
-		$wp_scripts->add( 'wp-jp-i18n-loader', $url, $asset['dependencies'], $asset['version'] );
+
+		$handle = 'wp-jp-i18n-loader';
+
+		$wp_scripts->add( $handle, $url, $asset['dependencies'], $asset['version'] );
+
+		// Ensure the script is loaded in the footer and deferred.
+		$wp_scripts->add_data( $handle, 'group', 1 );
+
 		if ( ! is_array( $data ) ||
 			! isset( $data['baseUrl'] ) || ! ( is_string( $data['baseUrl'] ) || false === $data['baseUrl'] ) ||
 			! isset( $data['locale'] ) || ! is_string( $data['locale'] ) ||
 			! isset( $data['domainMap'] ) || ! is_array( $data['domainMap'] ) ||
 			! isset( $data['domainPaths'] ) || ! is_array( $data['domainPaths'] )
 		) {
-			$wp_scripts->add_inline_script( 'wp-jp-i18n-loader', 'console.warn( "I18n state deleted by jetpack_i18n_state hook" );' );
+			$wp_scripts->add_inline_script( $handle, 'console.warn( "I18n state deleted by jetpack_i18n_state hook" );' );
 		} elseif ( ! $data['baseUrl'] ) {
-			$wp_scripts->add_inline_script( 'wp-jp-i18n-loader', 'console.warn( "Failed to determine languages base URL. Is WP_LANG_DIR in the WordPress root?" );' );
+			$wp_scripts->add_inline_script( $handle, 'console.warn( "Failed to determine languages base URL. Is WP_LANG_DIR in the WordPress root?" );' );
 		} else {
 			$data['domainMap']   = (object) $data['domainMap']; // Ensure it becomes a json object.
 			$data['domainPaths'] = (object) $data['domainPaths']; // Ensure it becomes a json object.
-			$wp_scripts->add_inline_script( 'wp-jp-i18n-loader', 'wp.jpI18nLoader.state = ' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES ) . ';' );
+			$wp_scripts->add_inline_script( $handle, 'wp.jpI18nLoader.state = ' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ) . ';' );
 		}
 
 		// Deprecated state module: Depend on wp-i18n to ensure global `wp` exists and because anything needing this will need that too.
-		$wp_scripts->add( 'wp-jp-i18n-state', null, array( 'wp-deprecated', 'wp-jp-i18n-loader' ) );
+		$wp_scripts->add( 'wp-jp-i18n-state', false, array( 'wp-deprecated', $handle ) );
 		$wp_scripts->add_inline_script( 'wp-jp-i18n-state', 'wp.deprecated( "wp-jp-i18n-state", { alternative: "wp-jp-i18n-loader" } );' );
 		$wp_scripts->add_inline_script( 'wp-jp-i18n-state', 'wp.jpI18nState = wp.jpI18nLoader.state;' );
 	}
@@ -558,11 +624,28 @@ class Assets {
 			);
 		}
 
+		// Where the package lives is needed for JS translation files whether or
+		// not its domain is aliased, so it is recorded before the self-alias
+		// check below.
+		if (
+			empty( self::$domain_paths[ $from ] ) ||
+			Semver::compare( $ver, self::$domain_paths[ $from ][0] ) > 0
+		) {
+			self::$domain_paths[ $from ] = array( $ver, $path );
+		}
+
+		// A self-alias would make filter_gettext() re-translate into the same
+		// domain, recursing infinitely on any untranslated string (a package
+		// textdomain can collide with its containing plugin's slug).
+		if ( $from === $to ) {
+			return;
+		}
+
 		if ( empty( self::$domain_map[ $from ] ) ) {
 			self::init_domain_map_hooks( $from, array() === self::$domain_map );
-			self::$domain_map[ $from ] = array( $to, $totype, $ver, $path );
+			self::$domain_map[ $from ] = array( $to, $totype, $ver );
 		} elseif ( Semver::compare( $ver, self::$domain_map[ $from ][2] ) > 0 ) {
-			self::$domain_map[ $from ] = array( $to, $totype, $ver, $path );
+			self::$domain_map[ $from ] = array( $to, $totype, $ver );
 		}
 	}
 
@@ -574,6 +657,9 @@ class Assets {
 	 *  - 'domain': String, `$to`
 	 *  - 'type': String, `$totype`
 	 *  - 'packages': Array, mapping `$from` to `array( 'path' => $path, 'ver' => $ver )` (or to the string `$ver` for back compat).
+	 *  - 'paths': Array, same shape, for packages whose textdomain is already
+	 *    `$to`. Those must not be aliased — that would recurse — but their
+	 *    paths are still needed to locate their JavaScript translations.
 	 *
 	 * @since 1.15.0
 	 * @param string $file Mapping file.
@@ -588,6 +674,11 @@ class Assets {
 				);
 			}
 			self::alias_textdomain( $from, $data['domain'], $data['type'], $fromdata['ver'], $fromdata['path'] );
+		}
+		// Aliasing a domain to itself is a no-op that `alias_textdomain()`
+		// declines, leaving just the path registration these entries are for.
+		foreach ( $data['paths'] ?? array() as $from => $fromdata ) {
+			self::alias_textdomain( $from, $from, $data['type'], $fromdata['ver'], $fromdata['path'] );
 		}
 	}
 
@@ -633,7 +724,7 @@ class Assets {
 	 */
 	public static function filter_gettext( $translation, $text, $domain ) {
 		if ( $translation === $text ) {
-			// phpcs:ignore WordPress.WP.I18n
+			// phpcs:ignore WordPress.WP.I18n -- This is a filter hook to map the text domains from our Composer packages to the domain for a containing plugin. See https://wp.me/p2gHKz-oRh#problem-6-text-domains-in-composer-packages
 			$newtext = __( $text, self::$domain_map[ $domain ][0] );
 			if ( $newtext !== $text ) {
 				return $newtext;
@@ -649,13 +740,13 @@ class Assets {
 	 * @param string $translation Translated text.
 	 * @param string $single The text to be used if the number is singular.
 	 * @param string $plural The text to be used if the number is plural.
-	 * @param string $number The number to compare against to use either the singular or plural form.
+	 * @param int    $number The number to compare against to use either the singular or plural form.
 	 * @param string $domain Text domain.
 	 * @return string Translated text.
 	 */
 	public static function filter_ngettext( $translation, $single, $plural, $number, $domain ) {
 		if ( $translation === $single || $translation === $plural ) {
-			// phpcs:ignore WordPress.WP.I18n
+			// phpcs:ignore WordPress.WP.I18n -- This is a filter hook to map the text domains from our Composer packages to the domain for a containing plugin. See https://wp.me/p2gHKz-oRh#problem-6-text-domains-in-composer-packages
 			$translation = _n( $single, $plural, $number, self::$domain_map[ $domain ][0] );
 		}
 		return $translation;
@@ -673,7 +764,7 @@ class Assets {
 	 */
 	public static function filter_gettext_with_context( $translation, $text, $context, $domain ) {
 		if ( $translation === $text ) {
-			// phpcs:ignore WordPress.WP.I18n
+			// phpcs:ignore WordPress.WP.I18n -- This is a filter hook to map the text domains from our Composer packages to the domain for a containing plugin. See https://wp.me/p2gHKz-oRh#problem-6-text-domains-in-composer-packages
 			$translation = _x( $text, $context, self::$domain_map[ $domain ][0] );
 		}
 		return $translation;
@@ -686,14 +777,14 @@ class Assets {
 	 * @param string $translation Translated text.
 	 * @param string $single The text to be used if the number is singular.
 	 * @param string $plural The text to be used if the number is plural.
-	 * @param string $number The number to compare against to use either the singular or plural form.
+	 * @param int    $number The number to compare against to use either the singular or plural form.
 	 * @param string $context Context information for the translators.
 	 * @param string $domain Text domain.
 	 * @return string Translated text.
 	 */
 	public static function filter_ngettext_with_context( $translation, $single, $plural, $number, $context, $domain ) {
 		if ( $translation === $single || $translation === $plural ) {
-			// phpcs:ignore WordPress.WP.I18n
+			// phpcs:ignore WordPress.WP.I18n -- This is a filter hook to map the text domains from our Composer packages to the domain for a containing plugin. See https://wp.me/p2gHKz-oRh#problem-6-text-domains-in-composer-packages
 			$translation = _nx( $single, $plural, $number, $context, self::$domain_map[ $domain ][0] );
 		}
 		return $translation;
@@ -729,7 +820,6 @@ class Assets {
 	}
 
 	// endregion .
-
 }
 
 // Enable section folding in vim:

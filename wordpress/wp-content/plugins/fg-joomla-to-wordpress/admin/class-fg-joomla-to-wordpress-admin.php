@@ -1,5 +1,4 @@
 <?php
-
 /**
  * The admin-specific functionality of the plugin.
  *
@@ -44,6 +43,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Admin', false) ) {
 		public $plugin_options;				// Plug-in options
 		public $download_manager;			// Download Manager
 		public $progressbar;
+		public $imported_media = array();
 		public $imported_categories = array();
 		public $skipped_categories = array();
 		public $chunks_size = 10;
@@ -74,8 +74,10 @@ if ( !class_exists('FG_Joomla_to_WordPress_Admin', false) ) {
 			$this->version = $version;
 			$this->faq_url = 'https://wordpress.org/plugins/fg-joomla-to-wordpress/faq/';
 			$upload_dir = wp_upload_dir();
-			$this->log_file = $upload_dir['basedir'] . '/' . $this->plugin_name . '.logs';
-			$this->log_file_url = $upload_dir['baseurl'] . '/' . $this->plugin_name . '.logs';
+			$log_filename = $this->get_log_filename();
+			$this->log_file = $upload_dir['basedir'] . '/' . $log_filename;
+			$this->rename_old_log_file($upload_dir);
+			$this->log_file_url = $upload_dir['baseurl'] . '/' . $log_filename;
 			// Replace the protocol if the WordPress address is wrong in the WordPress General settings
 			if ( is_ssl() ) {
 				$this->log_file_url = preg_replace('/^https?/', 'https', $this->log_file_url);
@@ -85,7 +87,39 @@ if ( !class_exists('FG_Joomla_to_WordPress_Admin', false) ) {
 			$this->progressbar = new FG_Joomla_to_WordPress_ProgressBar($this);
 
 		}
+		
+		/**
+		 * Get the log filename
+		 * 
+		 * @since 4.21.0
+		 * 
+		 * @return string Log filename
+		 */
+		private function get_log_filename() {
+			$option_key = 'fgj2wp_log_filename';
+			$log_filename = get_option($option_key, '');
+			if ( empty($log_filename) ) {
+				$random_string = substr(md5(wp_rand()), 0, 8);
+				$log_filename = 'fgj2wp-' . $random_string . '.logs';
+				add_option($option_key, $log_filename);
+			}
+			return $log_filename;
+		}
 
+		/**
+		 * Rename the old log file
+		 * 
+		 * @since 4.21.0
+		 * 
+		 * @param string $upload_dir WP upload directory
+		 */
+		private function rename_old_log_file($upload_dir) {
+			$old_log_filename = $upload_dir['basedir'] . '/' . $this->plugin_name . '.logs';
+			if ( file_exists($old_log_filename) ) {
+				rename($old_log_filename, $this->log_file);
+			}
+		}
+		
 		/**
 		 * The name of the plugin used to uniquely identify it within the context of
 		 * WordPress and to define internationalization functionality.
@@ -231,7 +265,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Admin', false) ) {
 		public function ajax_importer() {
 			$current_user = wp_get_current_user();
 			if ( !empty($current_user) && $current_user->has_cap('import') ) {
-				$action = filter_input(INPUT_POST, 'plugin_action', FILTER_SANITIZE_STRING);
+				$action = filter_input(INPUT_POST, 'plugin_action', FILTER_SANITIZE_SPECIAL_CHARS);
 
 				$this->set_plugin_options();
 			
@@ -243,7 +277,8 @@ if ( !class_exists('FG_Joomla_to_WordPress_Admin', false) ) {
 					ini_set('display_errors', true); // Display the errors that may happen (ex: Allowed memory size exhausted)
 
 					// Empty the log file if we empty the WordPress content
-					if ( ($action == 'empty') || (($action == 'import') && filter_input(INPUT_POST, 'automatic_empty', FILTER_VALIDATE_BOOLEAN)) ) {
+					if ( (($action == 'empty') && check_admin_referer('empty', 'fgj2wp_nonce_empty'))
+					  || (($action == 'import') && filter_input(INPUT_POST, 'automatic_empty', FILTER_VALIDATE_BOOLEAN) && check_admin_referer( 'parameters_form', 'fgj2wp_nonce')) ) {
 						$this->empty_log_file();
 					}
 
@@ -252,7 +287,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Admin', false) ) {
 					$this->display_admin_notice("=== START $action $time_start ===");
 					$result = $this->dispatch($action);
 					if ( !empty($result) ) {
-						echo json_encode($result); // Send the result to the AJAX caller
+						echo wp_json_encode($result); // Send the result to the AJAX caller
 					}
 					$time_end = date('Y-m-d H:i:s');
 					$this->display_admin_notice("=== END $action $time_end ===\n");
@@ -356,7 +391,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Admin', false) ) {
 					
 					// Delete content
 					case 'empty':
-						if ( defined('WP_CLI') || check_admin_referer( 'empty', 'fgj2wp_nonce' ) ) { // Security check
+						if ( defined('WP_CLI') || check_admin_referer( 'empty', 'fgj2wp_nonce_empty' ) ) { // Security check
 							if ($this->empty_database($_POST['empty_action'])) { // Empty WP database
 								$this->display_admin_notice(__('WordPress content removed', 'fg-joomla-to-wordpress'));
 							} else {
@@ -448,7 +483,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Admin', false) ) {
 					
 					// Modify internal links
 					case 'modify_links':
-						if ( defined('WP_CLI') || check_admin_referer( 'modify_links', 'fgj2wp_nonce' ) ) { // Security check
+						if ( defined('WP_CLI') || check_admin_referer( 'modify_links', 'fgj2wp_nonce_modify_links' ) ) { // Security check
 							$this->modify_links();
 							$this->display_admin_notice(sprintf(_n('%d internal link modified', '%d internal links modified', $this->links_count, 'fg-joomla-to-wordpress'), $this->links_count));
 						}
@@ -474,7 +509,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Admin', false) ) {
 			$data['description'] .= "<br />\n" . sprintf(__('For any issue, please read the <a href="%s" target="_blank">FAQ</a> first.', 'fg-joomla-to-wordpress'), $this->faq_url);
 			$data['database_info'] = $this->get_database_info();
 			
-			$data['tab'] = filter_input(INPUT_GET, 'tab', FILTER_SANITIZE_STRING);
+			$data['tab'] = filter_input(INPUT_GET, 'tab', FILTER_SANITIZE_SPECIAL_CHARS);
 			
 			// Hook for modifying the admin page
 			$data = apply_filters('fgj2wp_pre_display_admin_page', $data);
@@ -512,8 +547,8 @@ if ( !class_exists('FG_Joomla_to_WordPress_Admin', false) ) {
 			$posts_count = $this->count_posts('post');
 			$pages_count = $this->count_posts('page');
 			$media_count = $this->count_posts('attachment');
-			$cat_count = wp_count_terms('category', array('hide_empty' => 0));
-			$tags_count = wp_count_terms('post_tag', array('hide_empty' => 0));
+			$cat_count = wp_count_terms('category');
+			$tags_count = wp_count_terms('post_tag');
 
 			$database_info =
 				sprintf(_n('%d category', '%d categories', $cat_count, 'fg-joomla-to-wordpress'), $cat_count) . "<br />" .
@@ -595,7 +630,8 @@ if ( !class_exists('FG_Joomla_to_WordPress_Admin', false) ) {
 				return false;
 			}
 			try {
-				$joomla_db = new PDO('mysql:host=' . $this->plugin_options['hostname'] . ';port=' . $this->plugin_options['port'] . ';dbname=' . $this->plugin_options['database'], $this->plugin_options['username'], $this->plugin_options['password'], array(PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES \'UTF8\''));
+				$mysql_attr_init_command = version_compare(PHP_VERSION, '8.4', '<')? PDO::MYSQL_ATTR_INIT_COMMAND : Pdo\Mysql::ATTR_INIT_COMMAND;
+				$joomla_db = new PDO('mysql:host=' . $this->plugin_options['hostname'] . ';port=' . $this->plugin_options['port'] . ';dbname=' . $this->plugin_options['database'], $this->plugin_options['username'], $this->plugin_options['password'], array($mysql_attr_init_command => 'SET NAMES \'UTF8\''));
 				$joomla_db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); // Display SQL errors
 			} catch ( PDOException $e ) {
 				$this->display_admin_error(__('Couldn\'t connect to the Joomla database. Please check your parameters. And be sure the WordPress server can access the Joomla database.', 'fg-joomla-to-wordpress') . "<br />\n" . $e->getMessage() . "<br />\n" . sprintf(__('Please read the <a href="%s" target="_blank">FAQ for the solution</a>.', 'fg-joomla-to-wordpress'), $this->faq_url));
@@ -810,6 +846,9 @@ SQL;
 			update_option('fgj2wp_last_category_id', 0);
 			update_option('fgj2wp_last_section_id', 0);
 
+			// Delete the sticky posts
+			delete_option('sticky_posts');
+			
 			// Re-count categories and tags items
 			$this->terms_count();
 
@@ -1092,23 +1131,23 @@ SQL;
 				if ( $extension == 'com_content' ) {
 					$sql = "
 						SELECT COUNT(*) AS nb
-						FROM ${prefix}categories c
+						FROM {$prefix}categories c
 					";
 					if ( $this->table_exists('sections') ) {
-						$sql .= "INNER JOIN ${prefix}sections AS s ON s.id = c.section\n";
+						$sql .= "INNER JOIN {$prefix}sections AS s ON s.id = c.section\n";
 					}
 					$sql .= "WHERE 1 = 1\n";
 				} else {
 					$sql = "
 						SELECT COUNT(*) AS nb
-						FROM ${prefix}categories c
+						FROM {$prefix}categories c
 						WHERE c.section = '$extension'
 					";
 				}
 			} else { // Joomla > 1.5
 				$sql = "
 					SELECT COUNT(*) AS nb
-					FROM ${prefix}categories c
+					FROM {$prefix}categories c
 					WHERE c.extension = '$extension'
 				";
 			}
@@ -1131,7 +1170,7 @@ SQL;
 				$prefix = $this->plugin_options['prefix'];
 				$sql = "
 					SELECT COUNT(*) AS nb
-					FROM ${prefix}sections s
+					FROM {$prefix}sections s
 				";
 				$result = $this->joomla_query($sql);
 				$sections_count = isset($result[0]['nb'])? $result[0]['nb'] : 0;
@@ -1154,7 +1193,7 @@ SQL;
 			}
 			$sql = "
 				SELECT COUNT(*) AS nb
-				FROM ${prefix}categories c
+				FROM {$prefix}categories c
 				WHERE $extension_field = '$component'
 			";
 			$result = $this->joomla_query($sql);
@@ -1172,7 +1211,7 @@ SQL;
 			$extra_criteria = '';
 			$sql = "
 				SELECT COUNT(*) AS nb
-				FROM ${prefix}content p
+				FROM {$prefix}content p
 				WHERE 1 = 1
 			";
 			if ( $this->column_exists('content', 'state') ) {
@@ -1181,9 +1220,9 @@ SQL;
 					$extra_criteria .= "AND p.state != 2\n";
 				}
 			}
-			$this->skipped_categories = $this->get_skipped_categories();
-			if ( !empty($this->skipped_categories) ) {
-				$extra_criteria .= "AND p.catid NOT IN(" . implode(',', $this->skipped_categories) . ")\n";
+			$skipped_categories = $this->get_skipped_categories();
+			if ( !empty($skipped_categories) ) {
+				$extra_criteria .= "AND p.catid NOT IN(" . implode(',', $skipped_categories) . ")\n";
 			}
 			$sql .= $extra_criteria;
 			$sql = apply_filters('fgj2wp_get_posts_count_sql', $sql, $prefix);
@@ -1206,7 +1245,7 @@ SQL;
 			}
 			$sql = "
 				SELECT COUNT(*) AS nb
-				FROM ${prefix}weblinks l
+				FROM {$prefix}weblinks l
 				WHERE l.$published_field = 1
 			";
 			$result = $this->joomla_query($sql);
@@ -1240,20 +1279,20 @@ SQL;
 			return array(
 				'automatic_empty'		=> filter_input(INPUT_POST, 'automatic_empty', FILTER_VALIDATE_BOOLEAN),
 				'url'					=> $url,
-				'download_protocol'		=> filter_input(INPUT_POST, 'download_protocol', FILTER_SANITIZE_STRING),
-				'base_dir'				=> filter_input(INPUT_POST, 'base_dir', FILTER_SANITIZE_STRING),
-				'hostname'				=> filter_input(INPUT_POST, 'hostname', FILTER_SANITIZE_STRING),
+				'download_protocol'		=> filter_input(INPUT_POST, 'download_protocol', FILTER_SANITIZE_SPECIAL_CHARS),
+				'base_dir'				=> filter_input(INPUT_POST, 'base_dir', FILTER_SANITIZE_SPECIAL_CHARS),
+				'hostname'				=> filter_input(INPUT_POST, 'hostname', FILTER_SANITIZE_SPECIAL_CHARS),
 				'port'					=> filter_input(INPUT_POST, 'port', FILTER_SANITIZE_NUMBER_INT),
-				'database'				=> filter_input(INPUT_POST, 'database', FILTER_SANITIZE_STRING),
+				'database'				=> filter_input(INPUT_POST, 'database', FILTER_SANITIZE_SPECIAL_CHARS),
 				'username'				=> filter_input(INPUT_POST, 'username'),
 				'password'				=> filter_input(INPUT_POST, 'password'),
-				'prefix'				=> filter_input(INPUT_POST, 'prefix', FILTER_SANITIZE_STRING),
-				'introtext'				=> filter_input(INPUT_POST, 'introtext', FILTER_SANITIZE_STRING),
-				'archived_posts'		=> filter_input(INPUT_POST, 'archived_posts', FILTER_SANITIZE_STRING),
-				'archived_categories'	=> filter_input(INPUT_POST, 'archived_categories', FILTER_SANITIZE_STRING),
-				'unpublished_categories'=> filter_input(INPUT_POST, 'unpublished_categories', FILTER_SANITIZE_STRING),
+				'prefix'				=> filter_input(INPUT_POST, 'prefix', FILTER_SANITIZE_SPECIAL_CHARS),
+				'introtext'				=> filter_input(INPUT_POST, 'introtext', FILTER_SANITIZE_SPECIAL_CHARS),
+				'archived_posts'		=> filter_input(INPUT_POST, 'archived_posts', FILTER_SANITIZE_SPECIAL_CHARS),
+				'archived_categories'	=> filter_input(INPUT_POST, 'archived_categories', FILTER_SANITIZE_SPECIAL_CHARS),
+				'unpublished_categories'=> filter_input(INPUT_POST, 'unpublished_categories', FILTER_SANITIZE_SPECIAL_CHARS),
 				'skip_media'			=> filter_input(INPUT_POST, 'skip_media', FILTER_VALIDATE_BOOLEAN),
-				'featured_image'		=> filter_input(INPUT_POST, 'featured_image', FILTER_SANITIZE_STRING),
+				'featured_image'		=> filter_input(INPUT_POST, 'featured_image', FILTER_SANITIZE_SPECIAL_CHARS),
 				'only_featured_image'	=> filter_input(INPUT_POST, 'only_featured_image', FILTER_VALIDATE_BOOLEAN),
 				'remove_first_image'	=> filter_input(INPUT_POST, 'remove_first_image', FILTER_VALIDATE_BOOLEAN),
 				'remove_accents'		=> filter_input(INPUT_POST, 'remove_accents', FILTER_VALIDATE_BOOLEAN),
@@ -1309,6 +1348,8 @@ SQL;
 				$this->download_manager = new FG_Joomla_to_WordPress_Download($this, $this->plugin_options['download_protocol']);
 				$this->download_manager->test_connection();
 				
+				$this->imported_media = $this->get_imported_joomla_posts($meta_key = '_fgj2wp_old_file');
+				
 				// Hook for doing other actions before the import
 				do_action('fgj2wp_pre_import');
 
@@ -1354,7 +1395,7 @@ SQL;
 				do_action('fgj2wp_import_notices');
 
 				// Debug info
-				if ( function_exists('wp_get_environment_type') && (wp_get_environment_type() == 'development') ) {
+				if ( function_exists('wp_get_environment_type') && in_array(wp_get_environment_type(), array('local', 'development')) ) {
 					$this->display_admin_notice(sprintf("Memory used: %s bytes<br />\n", number_format(memory_get_peak_usage())));
 					$time_end = microtime(true);
 					$this->display_admin_notice(sprintf("Duration: %d sec<br />\n", $time_end - $time_start));
@@ -1383,8 +1424,15 @@ SQL;
 		 */
 		public function pre_import_check($import_doable) {
 			if ( $import_doable ) {
+				// Check the URL field
 				if ( !$this->plugin_options['skip_media'] && empty($this->plugin_options['url']) ) {
 					$this->display_admin_error(__('The URL field is required to import the media.', 'fg-joomla-to-wordpress'));
+					$import_doable = false;
+				}
+				
+				// Check the allow_url_fopen PHP variable
+				if ( !ini_get('allow_url_fopen') ) {
+					$this->display_admin_error(__('The PHP variable "allow_url_fopen" must be set to "On" in the php.ini file.', 'fg-joomla-to-wordpress'));
 					$import_doable = false;
 				}
 			}
@@ -1469,22 +1517,38 @@ SQL;
 				} while ( !is_null($sections) && (count($sections) > 0) );
 			}
 			
-			do {
-				if ( $this->import_stopped() ) {
-					break;
-				}
-				$categories = $this->get_categories($this->chunks_size); // Get the Joomla categories
-				
+			if ( $this->exists_duplicate_categories() ) {
+				// Import all the categories starting by the parent categories
+				$categories = $this->get_categories(0); // Get all the categories
 				if ( !is_null($categories) && (count($categories) > 0) ) {
 					$all_categories = array_merge($all_categories, $categories);
 					// Insert the categories
 					$cat_count += $this->insert_categories($categories);
 				}
-				
+
 				if ( defined('WP_CLI') ) {
-					$progress_cli->tick($this->chunks_size);
+					$progress_cli->tick(count($categories));
 				}
-			} while ( !is_null($categories) && (count($categories) > 0) );
+				
+			} else {
+				// Import the categories by batch
+				do {
+					if ( $this->import_stopped() ) {
+						break;
+					}
+					$categories = $this->get_categories($this->chunks_size); // Get the Joomla categories
+
+					if ( !is_null($categories) && (count($categories) > 0) ) {
+						$all_categories = array_merge($all_categories, $categories);
+						// Insert the categories
+						$cat_count += $this->insert_categories($categories);
+					}
+
+					if ( defined('WP_CLI') ) {
+						$progress_cli->tick($this->chunks_size);
+					}
+				} while ( !is_null($categories) && (count($categories) > 0) );
+			}
 			
 			$all_categories = apply_filters('fgj2wp_import_categories', $all_categories);
 			
@@ -1498,6 +1562,32 @@ SQL;
 			}
 
 			return $cat_count;
+		}
+		
+		/**
+		 * Are there categories with the same name?
+		 * 
+		 * @since 4.13.0
+		 * 
+		 * @return boolean
+		 */
+		private function exists_duplicate_categories() {
+			$prefix = $this->plugin_options['prefix'];
+			if ( version_compare($this->joomla_version, '1.5', '>') ) {
+				$extension_criteria = "AND c.extension = 'com_content'";
+			} else {
+				$extension_criteria = '';
+			}
+			$sql = "
+				SELECT c.title, COUNT(*) AS nb
+				FROM {$prefix}categories c
+				WHERE c.published >= 0 -- Don't import the deleted categories
+				$extension_criteria
+				GROUP BY c.title
+				HAVING nb > 1
+			";
+			$duplicate_categories = $this->joomla_query($sql);
+			return count($duplicate_categories) > 0;
 		}
 		
 		/**
@@ -1731,9 +1821,7 @@ SQL;
 				
 				// Import media
 				if ( !$this->plugin_options['only_featured_image'] ) {
-					$result = $this->import_media_from_content($post['introtext'] . $post['fulltext'], $post_date);
-					$post_media = $result['media'];
-					$this->media_count += $result['media_count'];
+					$post_media = $this->import_media_from_content($post['introtext'] . $post['fulltext'], $post_date);
 				}
 			}
 
@@ -1814,6 +1902,13 @@ SQL;
 				if ( !empty($featured_image_id) ) {
 					set_post_thumbnail($new_post_id, $featured_image_id);
 				}
+				
+				// Sticky post
+				if ( isset($post['featured']) && ($post['featured'] == 1) ) {
+					$sticky_posts = get_option('sticky_posts', array());
+					$sticky_posts[] = $new_post_id;
+					update_option('sticky_posts', $sticky_posts);
+				}
 
 				// Add the Joomla ID as a post meta in order to modify links after
 				add_post_meta($new_post_id, '_fgj2wp_old_id', $post['id'], true);
@@ -1839,11 +1934,27 @@ SQL;
 		public function import_tags($tags, $taxonomy) {
 			$imported_tags_count = 0;
 			foreach ( $tags as $tag ) {
-				$new_term = wp_insert_term($tag, $taxonomy);
+				if ( is_array($tag) ) {
+					// Tag with ID, title, description and alias
+					$tag_id = $tag['id'];
+					$tag_title = $tag['title'];
+					$tag_description = $tag['description'];
+					$tag_slug = $tag['alias'];
+				} else {
+					// Only the tag title
+					$tag_id = $tag;
+					$tag_title = $tag;
+					$tag_description = '';
+					$tag_slug = $tag;
+				}
+				$new_term = wp_insert_term($tag_title, $taxonomy, array(
+					'description' => $tag_description,
+					'slug' => $tag_slug,
+				));
 				if ( !is_wp_error($new_term) ) {
 					$imported_tags_count++;
 					$this->tags_count++;
-					add_term_meta($new_term['term_id'], '_fgj2wp_imported', 1, true);
+					add_term_meta($new_term['term_id'], '_fgj2wp_old_tag_id', $tag_id, true);
 				}
 			}
 			return $imported_tags_count;
@@ -1879,14 +1990,9 @@ SQL;
 
 				// Import the featured image
 				if ( !empty($featured_image) ) {
-					$result = $this->import_media_from_content($featured_image, $post['date']);
-					if ( !empty($result['media']) ) {
-						foreach ( $result['media'] as $featured_image_id ) {
-							if ( $this->plugin_options['remove_first_image'] || $this->plugin_options['only_featured_image'] ) {
-								$this->media_count++;
-							}
-							break;
-						}
+					$media = $this->import_media_from_content($featured_image, $post['date']);
+					if ( count($media) > 0 ) {
+						$featured_image_id = array_shift($media);
 					}
 				}
 			}
@@ -1965,7 +2071,7 @@ SQL;
 				$last_section_id = (int)get_option('fgj2wp_last_section_id'); // to restore the import where it left
 				$sql = "
 					SELECT CONCAT('s', s.id) AS id, s.title, IF(s.alias <> '', s.alias, s.name) AS name, s.description, 0 AS parent_id, '' AS date
-					FROM ${prefix}sections s
+					FROM {$prefix}sections s
 					WHERE s.id > '$last_section_id'
 					ORDER BY s.id
 					LIMIT $limit
@@ -1979,10 +2085,10 @@ SQL;
 		/**
 		 * Get Joomla categories
 		 *
-		 * @param int $limit Number of categories max
+		 * @param int $chunks Number of categories max (0: get all the categories)
 		 * @return array of Categories
 		 */
-		protected function get_categories($limit=1000) {
+		protected function get_categories($chunks=1000) {
 			$categories = array();
 
 			$prefix = $this->plugin_options['prefix'];
@@ -1992,32 +2098,46 @@ SQL;
 			$extra_cols = apply_filters('fgj2wp_get_categories_add_extra_cols', '');
 			$extra_joins = apply_filters('fgj2wp_get_categories_add_extra_joins', '');
 			$extra_criteria = $this->get_categories_extra_criteria();
-
+			
+			if ( $chunks == 0 ) {
+				// Get all the categories
+				$id_criteria = '';
+				if ( $this->column_exists('categories', 'lft') ) {
+					$order = 'ORDER BY c.lft';
+				} else {
+					$order = 'ORDER BY c.parent_id, c.id';
+				}
+				$limit = '';
+			} else {
+				$id_criteria = "AND c.id > '$last_category_id'";
+				$order = 'ORDER BY c.id';
+				$limit = "LIMIT $chunks";
+			}
 			if ( version_compare($this->joomla_version, '1.5', '<=') ) {
 				$sql = "
 					SELECT c.id, c.title, IF(c.alias <> '', c.alias, c.name) AS name, c.description, CONCAT('s', s.id) AS parent_id, '' AS date
 					$extra_cols
-					FROM ${prefix}categories c
-					INNER JOIN ${prefix}sections AS s ON s.id = c.section
+					FROM {$prefix}categories c
+					INNER JOIN {$prefix}sections AS s ON s.id = c.section
 					$extra_joins
-					WHERE c.id > '$last_category_id'
-					AND c.published >= 0 -- Don't import the deleted categories
+					WHERE c.published >= 0 -- Don't import the deleted categories
+					$id_criteria
 					$extra_criteria
-					ORDER BY c.id
-					LIMIT $limit
+					$order
+					$limit
 				";
 			} else {
 				$sql = "
 					SELECT c.id, c.title, c.alias AS name, c.description, c.parent_id, c.created_time AS date
 					$extra_cols
-					FROM ${prefix}categories c
+					FROM {$prefix}categories c
 					$extra_joins
 					WHERE c.extension = 'com_content'
 					AND c.published >= 0 -- Don't import the deleted categories
-					AND c.id > '$last_category_id'
+					$id_criteria
 					$extra_criteria
-					ORDER BY c.id
-					LIMIT $limit
+					$order
+					$limit
 				";
 			}
 			$sql = apply_filters('fgj2wp_get_categories_sql', $sql, $prefix);
@@ -2067,7 +2187,7 @@ SQL;
 			}
 			$sql = "
 				SELECT c.id
-				FROM ${prefix}categories c
+				FROM {$prefix}categories c
 				WHERE c.published < 0 -- Deleted categories
 				$extra_criteria
 			";
@@ -2101,8 +2221,8 @@ SQL;
 				$date_field = 'c.created_time AS date';
 			}
 			$sql = "
-				SELECT c.id, c.title, $name_field AS name, c.description, c.parent_id, $date_field
-				FROM ${prefix}categories c
+				SELECT c.id, c.title, $name_field AS name, c.description, c.parent_id, $date_field, $extension_field, c.params
+				FROM {$prefix}categories c
 				WHERE $extension_field = '$component'
 				AND c.id > '$last_category_metakey'
 				ORDER BY c.id
@@ -2132,14 +2252,19 @@ SQL;
 				$extra_criteria .= "AND p.catid NOT IN(" . implode(',', $this->skipped_categories) . ")\n";
 			}
 			
+			$extra_cols = '';
+			if ( $this->column_exists('content', 'featured') ) {
+				$extra_cols .= ', p.featured';
+			}
+			
 			// Hooks for adding extra cols and extra joins
-			$extra_cols = apply_filters('fgj2wp_get_posts_add_extra_cols', '');
+			$extra_cols = apply_filters('fgj2wp_get_posts_add_extra_cols', $extra_cols);
 			$extra_joins = apply_filters('fgj2wp_get_posts_add_extra_joins', '');
 
 			$sql = "
 				SELECT DISTINCT p.id, 'content' AS type, p.title, p.alias, p.introtext, p.`fulltext`, p.state, p.catid, p.modified, p.created AS `date`, p.attribs, p.metakey, p.metadesc, p.access, p.ordering
 				$extra_cols
-				FROM ${prefix}content p
+				FROM {$prefix}content p
 				$extra_joins
 				WHERE p.state >= -1 -- don't get the trash
 				$extra_criteria
@@ -2216,18 +2341,15 @@ SQL;
 		 * @param string $content post content
 		 * @param date $post_date Post date (for storing media)
 		 * @param array $options Options
-		 * @return array:
-		 * 		array media: Medias imported
-		 * 		int media_count:   Medias count
+		 * @return array Medias imported
 		 */
 		public function import_media_from_content($content, $post_date, $options=array()) {
 			$media = array();
-			$media_count = 0;
 			$matches = array();
 			$alt_matches = array();
 			$title_matches = array();
 			
-			if ( preg_match_all('#<(img|a)(.*?) (src|href)="(.*?)"(.*?)>#s', $content, $matches, PREG_SET_ORDER) > 0 ) {
+			if ( preg_match_all('#<(img|a|iframe|object)(.*?) (src|href|data)="(.*?)"(.*?)>#s', $content, $matches, PREG_SET_ORDER) > 0 ) {
 				if ( is_array($matches) ) {
 					foreach ($matches as $match ) {
 						$filename = $match[4];
@@ -2243,17 +2365,13 @@ SQL;
 							$image_caption = $title_matches[1];
 						}
 						$attachment_id = $this->import_media($image_alt, $filename, $post_date, $options, $image_caption);
-						if ( $attachment_id !== false ) {
-							$media_count++;
+						if ( $attachment_id ) {
 							$media[$filename] = $attachment_id;
 						}
 					}
 				}
 			}
-			return array(
-				'media'			=> $media,
-				'media_count'	=> $media_count
-			);
+			return $media;
 		}
 		
 		/**
@@ -2264,9 +2382,10 @@ SQL;
 		 * @param date $date Date
 		 * @param array $options Options
 		 * @param string $image_caption Image caption
+		 * @param string $image_description Image description
 		 * @return int attachment ID or false
 		 */
-		public function import_media($name, $filename, $date, $options=array(), $image_caption='') {
+		public function import_media($name, $filename, $date, $options=array(), $image_caption='', $image_description='') {
 			if ( $date == '0000-00-00 00:00:00' ) {
 				$date = date('Y-m-d H:i:s');
 			}
@@ -2274,12 +2393,14 @@ SQL;
 			
 			$filename = trim($filename); // for filenames with extra spaces at the beginning or at the end
 			$filename = preg_replace('/[?#].*/', '', $filename); // Remove the attributes and anchors
+			$filename = str_replace('\\', '/', $filename); // Replace the backslash by a slash
 			$filename = rawurldecode($filename); // for filenames with spaces or accents
 			$filename = html_entity_decode($filename); // for filenames with HTML entities
 			// Filenames starting with //
 			if ( preg_match('#^//#', $filename) ) {
 				$filename = 'http:' . $filename;
 			}
+			$filename = apply_filters('fgj2wp_import_media_filename', $filename, $name);
 			
 			$filetype = wp_check_filetype($filename);
 			if ( empty($filetype['type']) || ($filetype['type'] == 'text/html') ) { // Unrecognized file type
@@ -2301,6 +2422,11 @@ SQL;
 				} else {
 					$old_filename = trailingslashit($this->plugin_options['url']) . $filename;
 				}
+			}
+			
+			// Don't re-import the already imported media
+			if ( array_key_exists($old_filename, $this->imported_media) ) {
+				return $this->imported_media[$old_filename];
 			}
 			
 			// Get the upload path
@@ -2327,10 +2453,10 @@ SQL;
 			
 			if ( $this->plugin_options['import_duplicates'] == 1 ) {
 				// Images with duplicate names
-				$new_filename = preg_replace('#.*images/stories/#', '', $new_filename);
-				$new_filename = preg_replace('#.*media/k2#', 'k2', $new_filename);
 				$new_filename = preg_replace('#^https?://#', '', $new_filename);
-				$new_filename = str_replace('/', '_', $new_filename);
+				$crc = hash("crc32b", $new_filename);
+				$short_crc = substr($crc, 0, 3); // Keep only the 3 first characters of the CRC (should be enough)
+				$new_filename = preg_replace('/(.*)\.(.+?)$/', "$1-" . $short_crc . ".$2", $new_filename); // Insert the CRC before the file extension
 			}
 
 			$basename = basename($new_filename);
@@ -2339,7 +2465,7 @@ SQL;
 
 			// GUID
 			$upload_dir = wp_upload_dir();
-			$guid = str_replace($upload_dir['basedir'], $upload_dir['baseurl'], $new_full_filename);
+			$guid = substr(str_replace($upload_dir['basedir'], $upload_dir['baseurl'], $new_full_filename), 0, 255);
 			$attachment_id = $this->get_post_id_from_guid($guid);
 			
 			if ( empty($attachment_id) ) {
@@ -2358,7 +2484,12 @@ SQL;
 					$image_alt = wp_strip_all_tags(stripslashes($name), true);
 				}
 
-				$attachment_id = $this->insert_attachment($post_title, $basename, $new_full_filename, $guid, $date, $filetype['type'], $image_alt, $image_caption);
+				$attachment_id = $this->insert_attachment($post_title, $basename, $new_full_filename, $guid, $date, $filetype['type'], $image_alt, $image_caption, $image_description);
+				if ( $attachment_id ) {
+					update_post_meta($attachment_id, '_fgj2wp_old_file', $old_filename);
+					$this->imported_media[$old_filename] = $attachment_id;
+					$this->media_count++;
+				}
 			}
 			return $attachment_id;
 		}
@@ -2374,7 +2505,7 @@ SQL;
 		 * @return string Upload directory
 		 */
 		public function upload_dir($filename, $date, $use_yearmonth_folders=true) {
-			$upload_dir = wp_upload_dir(strftime('%Y/%m', strtotime($date)));
+			$upload_dir = wp_upload_dir(date('Y/m', strtotime($date)));
 			if ( $use_yearmonth_folders ) {
 				$upload_path = $upload_dir['path'];
 			} else {
@@ -2445,8 +2576,6 @@ SQL;
 				$attachment_id = wp_insert_attachment($attachment_data, $new_full_filename);
 				
 				if ( $attachment_id ) {
-					add_post_meta($attachment_id, '_fgj2wp_imported', 1, true); // To be able to delete the imported attachments
-					
 					// Resize the image and add its meta data
 					if ( preg_match('/(image|audio|video)/', $filetype) ) { // Image, audio or video
 						if ( !$this->plugin_options['skip_thumbnails'] ) {
@@ -2503,9 +2632,8 @@ SQL;
 		public function process_category_description($description, $date) {
 			// Import medias
 			if ( !$this->plugin_options['skip_media'] ) {
-				$result = $this->import_media_from_content($description, $date);
-				$this->media_count += $result['media_count'];
-				$description = $this->process_content_media_links($description, $result['media']);
+				$media = $this->import_media_from_content($description, $date);
+				$description = $this->process_content_media_links($description, $media);
 			}
 			return $description;
 		}
@@ -2519,7 +2647,9 @@ SQL;
 		 */
 		public function process_content($content, $post_media) {
 
-			if ( !empty($content) ) {
+			if ( empty($content) ) {
+				$content = ''; // to avoid NULL
+			} else {
 				// Replace page breaks
 				$content = preg_replace("#<hr([^>]*?)class=\"system-pagebreak\"(.*?)/>#", "<!--nextpage-->", $content);
 
@@ -2535,6 +2665,7 @@ SQL;
 				// For importing backslashes
 				$content = addslashes($content);
 			}
+			$content = apply_filters('fgj2wp_process_content', $content, $post_media);
 
 			return $content;
 		}
@@ -2577,8 +2708,10 @@ SQL;
 					// Remove the links from the content
 					$this->post_link_count = 0;
 					$this->post_link = array();
-					$content = preg_replace_callback('#<(a) (.*?)(href)?=(.*?)</a>#i', array($this, 'remove_links'), $content);
-					$content = preg_replace_callback('#<(img) (.*?)(src)=(.*?)>#i', array($this, 'remove_links'), $content);
+					$content = preg_replace_callback('#<(a) (.*?)(href)?=(.*?)</a>#is', array($this, 'remove_links'), $content);
+					$content = preg_replace_callback('#<(img) (.*?)(src)=(.*?)>#is', array($this, 'remove_links'), $content);
+					$content = preg_replace_callback('#<(iframe) (.*?)(src)=(.*?)>#is', array($this, 'remove_links'), $content);
+					$content = preg_replace_callback('#<(object) (.*?)(data)=(.*?)>#is', array($this, 'remove_links'), $content);
 
 					// Process the stored medias links
 					foreach ($this->post_link as &$link) {
@@ -2592,11 +2725,11 @@ SQL;
 						} else {
 							$width = '';
 						}
-						if ( preg_match_all('#(src|href)="(.*?)"#i', $new_link, $matches, PREG_SET_ORDER) ) {
+						if ( preg_match_all('#(img|a|iframe|object).*?(src|href|data)="(.*?)"#i', $new_link, $matches, PREG_SET_ORDER) ) {
 							$caption = '';
 							foreach ( $matches as $match ) {
-								$old_filename = $match[2];
-								$link_type = ($match[1] == 'src')? 'img': 'a';
+								$link_type = $match[1];
+								$old_filename = $match[3];
 								if ( array_key_exists($old_filename, $medias) ) {
 									$media = $medias[$old_filename];
 									if ( array_key_exists('new_url', $media) ) {
@@ -2605,7 +2738,7 @@ SQL;
 											$new_filename = basename($media['new_url']);
 											$encoded_new_filename = rawurlencode($new_filename);
 											$new_url = str_replace($new_filename, $encoded_new_filename, $media['new_url']);
-											$new_link = preg_replace('#(' . preg_quote($old_filename) . '|' . preg_quote($media['url_old_filename']) . ')#', $new_url, $new_link, 1);
+											$new_link = preg_replace('#(' . preg_quote($old_filename) . '|' . preg_quote($media['url_old_filename']) . ')#', $new_url, $new_link);
 
 											if ( $link_type == 'img' ) { // images only
 												// Define the width and the height of the image if it isn't defined yet
@@ -2628,6 +2761,7 @@ SQL;
 
 												$align_class = ($alignment != '')? $alignment . ' ' : '';
 												$new_link = preg_replace('#<img(.*?)( class="(.*?)")?(.*) />#', "<img$1 class=\"$3 " . $align_class . 'size-full wp-image-' . $media['attachment_id'] . "\"$4" . $width_assertion . $height_assertion . ' />', $new_link);
+												$new_link = apply_filters('fgj2wp_process_content_media_links_new_link', $new_link, $link['old_link']);
 											}
 										}
 									}
@@ -2669,6 +2803,7 @@ SQL;
 		private function restore_links($matches) {
 			$link = $this->post_link[$matches[1]];
 			$new_link = array_key_exists('new_link', $link)? $link['new_link'] : $link['old_link'];
+			$new_link = preg_replace('#srcset=".*?"#is', '', $new_link); // Remove the srcset that could break the image display
 			return $new_link;
 		}
 
@@ -2742,12 +2877,12 @@ SQL;
 			$this->modify_links_in_posts($progress_cli);
 			$this->modify_links_in_categories($progress_cli);
 			
+			// Hook for doing other actions after modifying the links
+			do_action('fgj2wp_post_modify_links', $progress_cli);
+			
 			if ( defined('WP_CLI') ) {
 				$progress_cli->finish();
 			}
-			
-			// Hook for doing other actions after modifying the links
-			do_action('fgj2wp_post_modify_links');
 		}
 
 		/**
@@ -2838,7 +2973,7 @@ SQL;
 		 */
 		public function modify_links_in_string($content) {
 			$matches = array();
-			if ( preg_match_all('#<a(.*?)href="(.*?)"(.*?)>#', $content, $matches, PREG_SET_ORDER) > 0 ) {
+			if ( !empty($content) && (preg_match_all('#<a(.*?)href="(.*?)"(.*?)>#', $content, $matches, PREG_SET_ORDER) > 0) ) {
 				if ( is_array($matches) ) {
 					foreach ( $matches as $match ) {
 						$link = $match[2];
@@ -2960,7 +3095,7 @@ SQL;
 			$matches = array();
 
 			// Try to find a category in the URL
-			if ( preg_match('#view=category.*cid=(\d+)#', $url, $matches) ) {
+			if ( preg_match('#view=category.*\Wc?id=(\d+)#', $url, $matches) ) {
 				$cat_id = $matches[1];
 				$term_id = $this->get_wp_term_id_from_meta('_fgj2wp_old_category_id', $cat_id);
 				if ( !empty($term_id) ) {
@@ -3065,7 +3200,9 @@ SQL;
 		 * @return boolean
 		 */
 		private function terms_tax_count($taxonomy) {
-			$terms = get_terms(array($taxonomy));
+			$terms = get_terms(array(
+				'taxonomy' => $taxonomy,
+			));
 			// Get the term taxonomies
 			$terms_taxonomies = array();
 			foreach ( $terms as $term ) {
@@ -3140,14 +3277,14 @@ SQL;
 			if ( $this->table_exists('extensions') ) {
 				$sql = "
 					SELECT `params`
-					FROM ${prefix}extensions
+					FROM {$prefix}extensions
 					WHERE `element` = '$extension'
 					ORDER BY `extension_id`
 				";
 			} elseif ( $this->table_exists('components') ) {
 				$sql = "
 					SELECT `params`
-					FROM ${prefix}components
+					FROM {$prefix}components
 					WHERE `option` = '$extension'
 					ORDER BY `id`
 				";
@@ -3177,7 +3314,7 @@ SQL;
 				$prefix = $this->plugin_options['prefix'];
 				$sql = "
 					SELECT `manifest_cache`
-					FROM ${prefix}extensions
+					FROM {$prefix}extensions
 					WHERE `element` = '$extension'
 					AND `type` = '$type'
 					ORDER BY `extension_id`
@@ -3217,7 +3354,7 @@ SQL;
 			global $wpdb;
 			$posts = array();
 
-			$sql = "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '$meta_key'";
+			$sql = $wpdb->prepare("SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = %s", $meta_key);
 			$results = $wpdb->get_results($sql);
 			foreach ( $results as $result ) {
 				$posts[$result->meta_value] = $result->post_id;
@@ -3236,12 +3373,12 @@ SQL;
 			global $wpdb;
 			$posts = array();
 
-			$sql = "
+			$sql = $wpdb->prepare("
 				SELECT pm.post_id, pm.meta_value, p.post_type
 				FROM {$wpdb->postmeta} pm
 				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-				WHERE pm.meta_key = '$meta_key'
-			";
+				WHERE pm.meta_key = %s
+			", $meta_key);
 			$results = $wpdb->get_results($sql);
 			foreach ( $results as $result ) {
 				$posts[$result->meta_value] = array(
@@ -3274,9 +3411,26 @@ SQL;
 		public function get_wp_post_id_from_meta($meta_key, $meta_value) {
 			global $wpdb;
 
-			$sql = "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '$meta_key' AND meta_value = '$meta_value' LIMIT 1";
+			$sql = $wpdb->prepare("SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s LIMIT 1", $meta_key, $meta_value);
 			$post_id = $wpdb->get_var($sql);
 			return $post_id;
+		}
+
+		/**
+		 * Returns the imported post IDs corresponding to a meta key and value
+		 *
+		 * @since 4.10.0
+		 * 
+		 * @param string $meta_key Meta key
+		 * @param string $meta_value Meta value
+		 * @return array WordPress post IDs
+		 */
+		public function get_wp_post_ids_from_meta($meta_key, $meta_value) {
+			global $wpdb;
+
+			$sql = $wpdb->prepare("SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s", $meta_key, $meta_value);
+			$post_ids = $wpdb->get_col($sql);
+			return $post_ids;
 		}
 
 		/**
@@ -3305,9 +3459,26 @@ SQL;
 		public function get_wp_term_id_from_meta($meta_key, $meta_value) {
 			global $wpdb;
 
-			$sql = "SELECT term_id FROM {$wpdb->termmeta} WHERE meta_key = '$meta_key' AND meta_value = '$meta_value' LIMIT 1";
+			$sql = $wpdb->prepare("SELECT term_id FROM {$wpdb->termmeta} WHERE meta_key = %s AND meta_value = %s LIMIT 1", $meta_key, $meta_value);
 			$term_id = $wpdb->get_var($sql);
 			return $term_id;
+		}
+
+		/**
+		 * Returns the imported term IDs corresponding to a meta key and value
+		 *
+		 * @since 4.10.0
+		 * 
+		 * @param string $meta_key Meta key
+		 * @param string $meta_value Meta value
+		 * @return array WordPress category IDs
+		 */
+		public function get_wp_term_ids_from_meta($meta_key, $meta_value) {
+			global $wpdb;
+
+			$sql = $wpdb->prepare("SELECT term_id FROM {$wpdb->termmeta} WHERE meta_key = %s AND meta_value = %s", $meta_key, $meta_value);
+			$term_ids = $wpdb->get_col($sql);
+			return $term_ids;
 		}
 
 		/**
@@ -3378,7 +3549,7 @@ SQL;
 				try {
 					$prefix = $this->plugin_options['prefix'];
 
-					$sql = "SHOW COLUMNS FROM ${prefix}${table} LIKE '$column'";
+					$sql = "SHOW COLUMNS FROM `{$prefix}{$table}` LIKE '$column'";
 					$query = $joomla_db->query($sql, PDO::FETCH_ASSOC);
 					if ( $query !== false ) {
 						$result = $query->fetch();
@@ -3409,7 +3580,7 @@ SQL;
 				try {
 					$prefix = $this->plugin_options['prefix'];
 
-					$sql = "SHOW TABLES LIKE '${prefix}${table}'";
+					$sql = "SHOW TABLES LIKE '{$prefix}{$table}'";
 					$query = $joomla_db->query($sql, PDO::FETCH_ASSOC);
 					if ( $query !== false ) {
 						$result = $query->fetch();
@@ -3435,7 +3606,7 @@ SQL;
 			global $wpdb;
 			
 			$table_name = $wpdb->prefix . $table;
-			return $wpdb->get_var("SHOW TABLES LIKE '$table_name'") == $table_name;
+			return $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) == $table_name;
 		}
 
 		/**
@@ -3455,6 +3626,9 @@ SQL;
 				)
 			));
 			$headers = @get_headers($url);
+			if ( !is_array($headers) ) {
+				return false;
+			}
 			$result = preg_match("/200/", $headers[0]);
 			
 			if ( !$result && strpos($filePath, 'https:') !== 0 ) {
@@ -3501,7 +3675,7 @@ SQL;
 			global $wpdb;
 			$metas = array();
 			
-			$sql = "SELECT term_id, meta_value FROM {$wpdb->termmeta} WHERE meta_key = '$meta_key'";
+			$sql = $wpdb->prepare("SELECT term_id, meta_value FROM {$wpdb->termmeta} WHERE meta_key = %s", $meta_key);
 			$results = $wpdb->get_results($sql);
 			foreach ( $results as $result ) {
 				$metas[$result->meta_value] = $result->term_id;
@@ -3518,10 +3692,10 @@ SQL;
 		 */
 		public function get_term_id_by_slug($slug) {
 			global $wpdb;
-			return $wpdb->get_var("
-				SELECT term_id FROM $wpdb->terms
-				WHERE slug LIKE '$slug'
-			");
+			return $wpdb->get_var($wpdb->prepare("
+				SELECT term_id FROM {$wpdb->terms}
+				WHERE slug LIKE %s
+			", $slug));
 		}
 		
 		/**
@@ -3552,6 +3726,74 @@ SQL;
 				}
 			}
 			return $content;
+		}
+		
+		/**
+		 * Same as get_post_meta() but query the key with LIKE
+		 * 
+		 * @since 4.3.0
+		 * 
+		 * @param int $post_id Post ID
+		 * @param string $meta_key Meta key
+		 * @return string Meta value
+		 */
+		public function get_post_meta_like($post_id, $meta_key) {
+			global $wpdb;
+			$sql = $wpdb->prepare("
+				SELECT meta_value FROM {$wpdb->postmeta}
+				WHERE post_id = %d
+				AND meta_key LIKE %s
+			", $post_id, $meta_key);
+			$result = $wpdb->get_col($sql);
+			return $result;
+		}
+		
+		/**
+		 * Map a taxonomy
+		 * 
+		 * @since 4.27.0
+		 * 
+		 * @param string $taxonomy Taxonomy
+		 * @return string Taxonomy
+		 */
+		public function map_taxonomy($taxonomy) {
+			$wp_taxonomy = '';
+			switch ( $taxonomy ) {
+				case 'categories':
+					$wp_taxonomy = 'category';
+					break;
+				case 'tags':
+					$wp_taxonomy = 'post_tag';
+					break;
+				case 'post_type': // The taxonomy "post_type" prevents the posts to display on the backend with ACF
+					$wp_taxonomy = 'posttype';
+					break;
+				case 'type': // "type" is reserved
+				case 'terms': // "terms" is reserved
+				case 'year': // "year" is reserved
+					$wp_taxonomy = $taxonomy . '_tax';
+					break;
+				default:
+					$wp_taxonomy = $this->build_taxonomy_slug($taxonomy);
+			}
+			$wp_taxonomy = apply_filters('fgj2wp_map_taxonomy', $wp_taxonomy, $taxonomy);
+			return $wp_taxonomy;
+		}
+		
+		/**
+		 * Build the taxonomy slug
+		 * 
+		 * @since 4.27.0
+		 * 
+		 * @param string $taxonomy Taxonomy name
+		 * @return string Taxonomy slug
+		 */
+		public function build_taxonomy_slug($taxonomy) {
+			if ( is_numeric($taxonomy) ) {
+				$taxonomy = '_' . $taxonomy; // Avoid only numeric taxonomy slug
+			}
+			$taxonomy = substr(sanitize_key(FG_Joomla_to_WordPress_Tools::convert_to_latin(remove_accents($taxonomy))), 0, 30); // The taxonomy is limited to 30 characters in Types
+			return $taxonomy;
 		}
 		
 	}

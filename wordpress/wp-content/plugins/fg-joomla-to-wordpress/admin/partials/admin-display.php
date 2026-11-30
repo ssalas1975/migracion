@@ -13,7 +13,7 @@
  */
 ?>
 <div id="fgj2wp_admin_page" class="wrap">
-	<h2><?php print $data['title'] ?></h2>
+	<h1><?php print $data['title'] ?></h1>
 	
 	<p><?php print $data['description'] ?></p>
 	

@@ -7,8 +7,13 @@
 
 namespace Automattic\Jetpack\Search;
 
-use GP_Locales; // TODO: Migrate this to the package, or find an alternative.
+use Automattic\Jetpack\Status;
+use GP_Locales;
 use Jetpack; // TODO: Remove this once migrated.
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit( 0 );
+}
 
 /**
  * Various helper functions for reuse throughout the Jetpack Search code.
@@ -176,11 +181,55 @@ class Helper {
 					$widget_filter['name'] = self::generate_widget_filter_name( $widget_filter );
 				}
 
-				$type = ( isset( $widget_filter['type'] ) ) ? $widget_filter['type'] : '';
-				$key  = sprintf( '%s_%d', $type, count( $filters ) );
+				$type = $widget_filter['type'] ?? '';
 
-				$filters[ $key ] = $widget_filter;
+				// If this is a product_attribute filter with no specific attribute, expand it to all global attributes.
+				if ( 'product_attribute' === $type && empty( $widget_filter['attribute'] ) ) {
+					$filters = self::expand_product_attribute_filters( $widget_filter, $filters );
+				} else {
+					$key             = sprintf( '%s_%d', $type, count( $filters ) );
+					$filters[ $key ] = $widget_filter;
+				}
 			}
+		}
+
+		return $filters;
+	}
+
+	/**
+	 * Expands a product_attribute filter into individual filters for each attribute.
+	 *
+	 * @since 5.8.0
+	 *
+	 * @param array $widget_filter The filter configuration.
+	 * @param array $filters The existing filters array.
+	 * @return array The filters array with expanded product attribute filters.
+	 */
+	private static function expand_product_attribute_filters( $widget_filter, $filters ) {
+		if ( ! function_exists( 'wc_get_attribute_taxonomies' ) || ! function_exists( 'wc_attribute_taxonomy_name' ) ) {
+			return $filters;
+		}
+
+		$product_attributes  = wc_get_attribute_taxonomies();
+		$included_attributes = isset( $widget_filter['included_attributes'] ) ? (array) $widget_filter['included_attributes'] : array();
+
+		// If no attributes are explicitly included, show all attributes (backward compatibility).
+		// Also optimize by treating "all selected" the same as "none selected" to avoid O(n²) in_array() checks.
+		$show_all = empty( $included_attributes ) || count( $included_attributes ) === count( $product_attributes );
+
+		foreach ( $product_attributes as $attribute ) {
+			$attribute_name = wc_attribute_taxonomy_name( $attribute->attribute_name );
+
+			if ( ! $show_all && ! in_array( $attribute_name, $included_attributes, true ) ) {
+				continue;
+			}
+
+			$key                          = sprintf( 'product_attribute_%d', count( $filters ) );
+			$expanded_filter              = $widget_filter;
+			$expanded_filter['attribute'] = $attribute_name;
+			$expanded_filter['name']      = $attribute->attribute_label;
+			unset( $expanded_filter['included_attributes'] );
+			$filters[ $key ] = $expanded_filter;
 		}
 
 		return $filters;
@@ -235,6 +284,14 @@ class Helper {
 				$name = _x( 'Post Types', 'label for filtering posts', 'jetpack-search-pkg' );
 				break;
 
+			case 'author':
+				$name = _x( 'Authors', 'label for filtering posts', 'jetpack-search-pkg' );
+				break;
+
+			case 'blog_id':
+				$name = _x( 'Blogs', 'label for filtering posts', 'jetpack-search-pkg' );
+				break;
+
 			case 'date_histogram':
 				$modified_fields = array(
 					'post_modified',
@@ -269,6 +326,11 @@ class Helper {
 					$name = $tax->labels->name;
 				}
 				break;
+
+			case 'product_attribute':
+				$name = _x( 'Product Attributes', 'label for filtering posts', 'jetpack-search-pkg' );
+				break;
+
 		}
 
 		return $name;
@@ -348,18 +410,18 @@ class Helper {
 			return false;
 		}
 
-		// WordPress search doesn't use nonces.
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- WordPress search doesn't use nonces.
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput -- Sanitization happens at the end.
 		if ( empty( $_GET['post_type'] ) ) {
 			$post_types_from_query = array();
 		} elseif ( is_array( $_GET['post_type'] ) ) {
 			$post_types_from_query = $_GET['post_type'];
 		} else {
-			$post_types_from_query = (array) explode( ',', $_GET['post_type'] );
+			$post_types_from_query = explode( ',', $_GET['post_type'] );
 		}
-		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput
 
-		$post_types_from_query = array_map( 'trim', $post_types_from_query );
+		$post_types_from_query = array_map( 'sanitize_key', $post_types_from_query );
 
 		$diff_query = self::array_diff( (array) $post_types, $post_types_from_query );
 
@@ -429,6 +491,10 @@ class Helper {
 					}
 
 					if ( 'filters' === $k ) {
+						if ( ! is_countable( $new_instance['filters'] ) || ! is_countable( $old_instance['filters'] ) ) {
+							continue;
+						}
+
 						if ( count( $new_instance['filters'] ) !== count( $old_instance['filters'] ) ) {
 							$widget = $new_instance;
 							break;
@@ -446,7 +512,7 @@ class Helper {
 			}
 		}
 
-		if ( empty( $action ) || empty( $widget ) ) {
+		if ( empty( $widget ) ) {
 			return false;
 		}
 
@@ -512,7 +578,7 @@ class Helper {
 
 			$key = sprintf( 'widget_filter_type_%s', $filter['type'] );
 			if ( isset( $filters_properties[ $key ] ) ) {
-				$filters_properties[ $key ] ++;
+				++$filters_properties[ $key ];
 			} else {
 				$filters_properties[ $key ] = 1;
 			}
@@ -673,6 +739,26 @@ class Helper {
 	}
 
 	/**
+	 * Resolves the effective results-per-page value for the Search 3.0 blocks.
+	 *
+	 * `$override` is the author-set `resultsPerPage` block attribute; `0` (or
+	 * any non-positive value) means "use the site's `posts_per_page` Reading
+	 * setting." A non-positive Reading setting (e.g. `-1`, "show all") falls
+	 * back to 10 rather than clamping down to a single result. Either way the
+	 * result is capped at `get_max_posts_per_page()`.
+	 *
+	 * @param int $override Author override, or 0 to use the site default.
+	 * @return int Clamped, always-positive results-per-page value.
+	 */
+	public static function resolve_results_per_page( $override = 0 ) {
+		$value = $override > 0 ? (int) $override : (int) get_option( 'posts_per_page' );
+		if ( $value <= 0 ) {
+			$value = 10;
+		}
+		return min( $value, self::get_max_posts_per_page() );
+	}
+
+	/**
 	 * Returns the maximum offset for a search query.
 	 *
 	 * @since 5.8.0
@@ -692,14 +778,9 @@ class Helper {
 	 * @return bool
 	 */
 	public static function is_valid_locale( $locale ) {
-		// TODO: Replace JETPACK__GLOTPRESS_LOCALES_PATH.
 		if ( ! class_exists( 'GP_Locales' ) ) {
-			if ( defined( 'JETPACK__GLOTPRESS_LOCALES_PATH' ) && file_exists( JETPACK__GLOTPRESS_LOCALES_PATH ) ) {
-				require JETPACK__GLOTPRESS_LOCALES_PATH;
-			} else {
-				// Assume locale to be valid if we can't check with GlotPress.
-				return true;
-			}
+			// Assume locale to be valid if we can't check with GlotPress.
+			return true;
 		}
 		return false !== GP_Locales::by_field( 'wp_locale', $locale );
 	}
@@ -712,11 +793,9 @@ class Helper {
 	 * @return string $script_version Version number.
 	 */
 	public static function get_asset_version( $file ) {
-		// TODO: Replace Jetpack:: invocation.
-		// TODO: Replace JETPACK__PLUGIN_DIR and JETPACK__VERSION.
-		return Jetpack::is_development_version() && file_exists( JETPACK__PLUGIN_DIR . $file )
-			? filemtime( JETPACK__PLUGIN_DIR . $file )
-			: JETPACK__VERSION;
+		return Package::is_development_version() && file_exists( Package::get_installed_path() . $file )
+			? filemtime( Package::get_installed_path() . $file )
+			: Package::VERSION;
 	}
 
 	/**
@@ -748,7 +827,7 @@ class Helper {
 	 *
 	 * @since 8.9.0
 	 *
-	 * @param any $value from the customizer form.
+	 * @param mixed $value from the customizer form.
 	 * @return string either '0' or '1'.
 	 */
 	public static function sanitize_checkbox_value( $value ) {
@@ -760,7 +839,7 @@ class Helper {
 	 *
 	 * @since 8.9.0
 	 *
-	 * @param any $value from the database.
+	 * @param mixed $value from the database.
 	 * @return boolean
 	 */
 	public static function sanitize_checkbox_value_for_js( $value ) {
@@ -776,8 +855,8 @@ class Helper {
 			$widget_options = end( $widget_options );
 		}
 
-		$overlay_widget_ids      = is_active_sidebar( 'jetpack-instant-search-sidebar' ) ?
-			wp_get_sidebars_widgets()['jetpack-instant-search-sidebar'] : array();
+		$overlay_widget_ids      = is_active_sidebar( Instant_Search::INSTANT_SEARCH_SIDEBAR ) ?
+			wp_get_sidebars_widgets()[ Instant_Search::INSTANT_SEARCH_SIDEBAR ] : array();
 		$filters                 = self::get_filters_from_widgets();
 		$widgets                 = array();
 		$widgets_outside_overlay = array();
@@ -834,49 +913,86 @@ class Helper {
 		);
 		$unexcluded_post_types = array_diff( $post_types, $excluded_post_types );
 		// NOTE: If all post types are being excluded, ignore the option value.
-		if ( count( $unexcluded_post_types ) === 0 ) {
+		if ( array() === $unexcluded_post_types ) {
 			$excluded_post_types = array();
 		}
 
-		$is_wpcom                  = defined( 'IS_WPCOM' ) && constant( 'IS_WPCOM' );
-		$is_private_site           = '-1' === get_option( 'blog_public' );
+		$is_wpcom                  = static::is_wpcom();
+		$is_private_site           = ( new Status() )->is_private_site();
 		$is_jetpack_photon_enabled = method_exists( 'Jetpack', 'is_module_active' ) && Jetpack::is_module_active( 'photon' );
 
 		$options = array(
-			'overlayOptions'        => array(
-				'colorTheme'        => get_option( $prefix . 'color_theme', 'light' ),
-				'enableInfScroll'   => get_option( $prefix . 'inf_scroll', '1' ) === '1',
-				'enableSort'        => get_option( $prefix . 'enable_sort', '1' ) === '1',
-				'highlightColor'    => get_option( $prefix . 'highlight_color', '#FFC' ),
-				'overlayTrigger'    => get_option( $prefix . 'overlay_trigger', 'immediate' ),
-				'resultFormat'      => get_option( $prefix . 'result_format', Options::RESULT_FORMAT_MINIMAL ),
-				'showPoweredBy'     => get_option( $prefix . 'show_powered_by', '1' ) === '1',
+			'overlayOptions'              => array(
+				'colorTheme'                  => get_option( $prefix . 'color_theme', 'light' ),
+				'enableInfScroll'             => get_option( $prefix . 'inf_scroll', '1' ) === '1',
+				'enableFilteringOpensOverlay' => get_option( $prefix . 'filtering_opens_overlay', '1' ) === '1',
+				'enablePostDate'              => get_option( $prefix . 'show_post_date', '1' ) === '1',
+				'enableProductPrice'          => get_option( $prefix . 'show_product_price', '1' ) === '1',
+				'enableSort'                  => get_option( $prefix . 'enable_sort', '1' ) === '1',
+				'highlightColor'              => get_option( $prefix . 'highlight_color', '#FFC' ),
+				'overlayTrigger'              => get_option( $prefix . 'overlay_trigger', Options::DEFAULT_OVERLAY_TRIGGER ),
+				'resultFormat'                => get_option( $prefix . 'result_format', Options::RESULT_FORMAT_MINIMAL ),
+				'showPoweredBy'               => ( new Plan() )->is_free_plan() || ( get_option( $prefix . 'show_powered_by', '1' ) === '1' ),
 
 				// These options require kicking off a new search.
-				'defaultSort'       => get_option( $prefix . 'default_sort', 'relevance' ),
-				'excludedPostTypes' => $excluded_post_types,
+				'defaultSort'                 => get_option( $prefix . 'default_sort', 'relevance' ),
+				'excludedPostTypes'           => $excluded_post_types,
+
+				// Fallback image options
+				'fallbackImageUrl'            => get_option( $prefix . 'fallback_image_url', '' ),
+				'enableFallbackImage'         => get_option( $prefix . 'enable_fallback_image', '0' ) === '1',
 			),
 
 			// core config.
-			'homeUrl'               => home_url(),
-			'locale'                => str_replace( '_', '-', self::is_valid_locale( get_locale() ) ? get_locale() : 'en_US' ),
-			'postsPerPage'          => $posts_per_page,
-			'siteId'                => class_exists( 'Jetpack' ) && method_exists( 'Jetpack', 'get_option' ) ? Jetpack::get_option( 'id' ) : get_current_blog_id(),
-			'postTypes'             => $post_type_labels,
-			'webpackPublicPath'     => plugins_url( '/build/instant-search/', __DIR__ ),
-			'isPhotonEnabled'       => ( $is_wpcom || $is_jetpack_photon_enabled ) && ! $is_private_site,
+			'homeUrl'                     => home_url(),
+			'locale'                      => str_replace( '_', '-', self::is_valid_locale( get_locale() ) ? get_locale() : 'en_US' ),
+			'postsPerPage'                => $posts_per_page,
+			'siteId'                      => self::get_wpcom_site_id(),
+			'searchSuggestionsEnabled'    => (bool) get_option( 'jetpack_search_suggestions_enabled', false ),
+			'postTypes'                   => $post_type_labels,
+			'webpackPublicPath'           => plugins_url( '/build/instant-search/', __DIR__ ),
+			'isPhotonEnabled'             => ( $is_wpcom || $is_jetpack_photon_enabled ) && ! $is_private_site,
+			'isFreePlan'                  => ( new Plan() )->is_free_plan(),
 
 			// config values related to private site support.
-			'apiRoot'               => esc_url_raw( rest_url() ),
-			'apiNonce'              => wp_create_nonce( 'wp_rest' ),
-			'isPrivateSite'         => $is_private_site,
-			'isWpcom'               => $is_wpcom,
+			'apiRoot'                     => esc_url_raw( rest_url() ),
+			'apiNonce'                    => wp_create_nonce( 'wp_rest' ),
+			'isPrivateSite'               => $is_private_site,
+			'isWpcom'                     => $is_wpcom,
 
 			// widget info.
-			'hasOverlayWidgets'     => count( $overlay_widget_ids ) > 0,
-			'widgets'               => array_values( $widgets ),
-			'widgetsOutsideOverlay' => array_values( $widgets_outside_overlay ),
-			'hasNonSearchWidgets'   => $has_non_search_widgets,
+			'hasOverlayWidgets'           => is_countable( $overlay_widget_ids ) && count( $overlay_widget_ids ) > 0,
+			'widgets'                     => array_values( $widgets ),
+			'widgetsOutsideOverlay'       => array_values( $widgets_outside_overlay ),
+			'hasNonSearchWidgets'         => $has_non_search_widgets,
+			/**
+			 * Whether to prevent tracking cookie reset. More information `pbmxuV-39H-p2`.
+			 *
+			 * @module search
+			 *
+			 * @since 0.41.0
+			 *
+			 * @param bool Prevent cookie reset for automattic sites as default value.
+			 */
+			'preventTrackingCookiesReset' => apply_filters( 'jetpack_instant_search_prevent_tracking_cookies_reset', function_exists( 'is_automattic' ) && is_automattic() ),
+
+			/**
+			 * Whether to disable Tracks and TrainTracks analytics.
+			 *
+			 * This can be enabled via URL parameter (?disable_tracking=1) for testing,
+			 * or via the filter for permanent configuration. Useful for debugging issues
+			 * where tracking may interfere with search functionality, such as Safari's
+			 * advanced tracking protection.
+			 *
+			 * @module search
+			 *
+			 * @since 0.56.0
+			 *
+			 * @param bool $disable_tracking Whether to disable tracking. Default false.
+			 */
+			'disableTracking'             => self::is_tracking_disabled() || apply_filters( 'jetpack_instant_search_disable_tracking', false ),
+			'aiAnswersEnabled'            => AI_Answers::is_enabled(),
+			'aiMasterEnabled'             => AI_Answers::is_master_enabled(),
 		);
 
 		/**
@@ -892,13 +1008,236 @@ class Helper {
 	}
 
 	/**
+	 * Default highlight fields when `highlightFields` is unset in
+	 * `jetpack_instant_search_options`. Matches instant search's JS default.
+	 *
+	 * @since 7.4.0
+	 */
+	const DEFAULT_INSTANT_SEARCH_HIGHLIGHT_FIELDS = array( 'title', 'content', 'comments' );
+
+	/**
+	 * Fields added to API `fields` when searching additional blogs.
+	 *
+	 * @since 7.4.0
+	 */
+	const MULTISITE_SEARCH_FIELD_NAMES = array( 'author', 'blog_name', 'blog_icon_url', 'blog_id' );
+
+	/**
+	 * Read Instant Search query-customization options from a filtered options array.
+	 *
+	 * @since 7.4.0
+	 *
+	 * @param array $options Raw `jetpack_instant_search_options` value.
+	 * @return array Query options with keys:
+	 *               `highlightPhraseOnly`, `highlightFilterStopwords`, `highlightFields`,
+	 *               `additionalBlogIds`, `adminQueryFilter`, and `customResults`.
+	 */
+	public static function parse_instant_search_query_options( array $options ): array {
+		$highlight_phrase_only = ! empty( $options['highlightPhraseOnly'] );
+
+		// The v1.3 API rejects requests combining `highlight_filter_stopwords` with
+		// `highlight_phrase_only` (phrase-only wins server-side) — drop the stopword
+		// list so requests stay valid when a filter sets both.
+		$stopwords = array();
+		if ( ! $highlight_phrase_only && ! empty( $options['highlightFilterStopwords'] ) && is_array( $options['highlightFilterStopwords'] ) ) {
+			$stopwords = array_values(
+				array_filter(
+					$options['highlightFilterStopwords'],
+					static function ( $word ) {
+						return is_string( $word ) && '' !== $word;
+					}
+				)
+			);
+		}
+
+		$highlight_fields = null;
+		if ( ! empty( $options['highlightFields'] ) && is_array( $options['highlightFields'] ) ) {
+			$highlight_fields = array_values(
+				array_filter(
+					$options['highlightFields'],
+					static function ( $field ) {
+						return is_string( $field ) && '' !== $field;
+					}
+				)
+			);
+			if ( array() === $highlight_fields ) {
+				$highlight_fields = null;
+			}
+		}
+
+		$additional_blog_ids = array();
+		if ( ! empty( $options['additionalBlogIds'] ) && is_array( $options['additionalBlogIds'] ) ) {
+			$additional_blog_ids = array_values( $options['additionalBlogIds'] );
+		}
+
+		$admin_query_filter = null;
+		if ( ! empty( $options['adminQueryFilter'] ) && is_array( $options['adminQueryFilter'] ) ) {
+			$admin_query_filter = $options['adminQueryFilter'];
+		}
+
+		$custom_results = array();
+		if ( ! empty( $options['customResults'] ) && is_array( $options['customResults'] ) ) {
+			foreach ( $options['customResults'] as $rule ) {
+				if ( ! is_array( $rule ) ) {
+					continue;
+				}
+				$pattern = isset( $rule['pattern'] ) && is_string( $rule['pattern'] ) ? $rule['pattern'] : '';
+				$ids     = isset( $rule['ids'] ) && is_array( $rule['ids'] ) ? array_values( $rule['ids'] ) : array();
+				if ( '' === $pattern || array() === $ids ) {
+					continue;
+				}
+				$custom_results[] = array(
+					'pattern' => $pattern,
+					'ids'     => $ids,
+				);
+			}
+		}
+
+		return array(
+			'highlightPhraseOnly'      => $highlight_phrase_only,
+			'highlightFilterStopwords' => $stopwords,
+			'highlightFields'          => $highlight_fields,
+			'additionalBlogIds'        => $additional_blog_ids,
+			'adminQueryFilter'         => $admin_query_filter,
+			'customResults'            => $custom_results,
+		);
+	}
+
+	/**
+	 * Read Instant Search query-customization options via `jetpack_instant_search_options`.
+	 *
+	 * Passing an empty array into the filter matches `Filter_Static::read_raw_entries()`
+	 * — callbacks only add keys.
+	 *
+	 * @since 7.4.0
+	 *
+	 * @return array Query options with keys:
+	 *               `highlightPhraseOnly`, `highlightFilterStopwords`, `highlightFields`,
+	 *               `additionalBlogIds`, `adminQueryFilter`, and `customResults`.
+	 */
+	public static function get_instant_search_query_options(): array {
+		$options = apply_filters( 'jetpack_instant_search_options', array() );
+		if ( ! is_array( $options ) ) {
+			$options = array();
+		}
+
+		return self::parse_instant_search_query_options( $options );
+	}
+
+	/**
+	 * Merge Instant Search query-customization options into v1.3 API args.
+	 *
+	 * Shared by Inline Search (Theme) and any server-side v1.3 callers.
+	 *
+	 * @since 7.4.0
+	 *
+	 * @param array      $api_query_args API query arguments.
+	 * @param array|null $options        Filtered `jetpack_instant_search_options` value. Defaults to `generate_initial_javascript_state()`.
+	 * @return array
+	 */
+	public static function apply_instant_search_query_options_to_api_args( array $api_query_args, ?array $options = null ): array {
+		if ( null === $options ) {
+			$options = self::generate_initial_javascript_state();
+		}
+		if ( ! is_array( $options ) ) {
+			return $api_query_args;
+		}
+
+		$query_options = self::parse_instant_search_query_options( $options );
+
+		if ( null !== $query_options['adminQueryFilter'] ) {
+			$api_query_args['filter'] = array(
+				'bool' => array(
+					'filter' => $api_query_args['filter'] ?? array(),
+					'must'   => $query_options['adminQueryFilter'],
+				),
+			);
+		}
+
+		if ( $query_options['highlightPhraseOnly'] ) {
+			$api_query_args['highlight_phrase_only'] = true;
+		}
+
+		if ( ! empty( $query_options['highlightFilterStopwords'] ) ) {
+			$api_query_args['highlight_filter_stopwords'] = $query_options['highlightFilterStopwords'];
+		}
+
+		if ( null !== $query_options['highlightFields'] ) {
+			$api_query_args['highlight_fields'] = $query_options['highlightFields'];
+			$api_query_args['highlight']        = array(
+				'fields' => $query_options['highlightFields'],
+			);
+		}
+
+		if ( ! empty( $query_options['additionalBlogIds'] ) ) {
+			$api_query_args['additional_blog_ids'] = $query_options['additionalBlogIds'];
+			$fields                                = isset( $api_query_args['fields'] ) && is_array( $api_query_args['fields'] )
+				? $api_query_args['fields']
+				: array();
+			$api_query_args['fields']              = array_values(
+				array_unique( array_merge( $fields, self::MULTISITE_SEARCH_FIELD_NAMES ) )
+			);
+		}
+
+		$matched_custom_results = self::resolve_instant_search_custom_results(
+			(string) ( $api_query_args['query'] ?? '' ),
+			$query_options['customResults']
+		);
+		if ( null !== $matched_custom_results ) {
+			$api_query_args['custom_results'] = $matched_custom_results;
+		}
+
+		return $api_query_args;
+	}
+
+	/**
+	 * Resolve `customResults` post IDs for a search query.
+	 *
+	 * Mirrors instant search's exact / `regex:` pattern matching.
+	 *
+	 * @since 7.4.0
+	 *
+	 * @param string $query          Current search query.
+	 * @param array  $custom_results Normalized custom-results rules.
+	 * @return array<int, int|string>|null
+	 */
+	public static function resolve_instant_search_custom_results( string $query, array $custom_results ): ?array {
+		if ( array() === $custom_results ) {
+			return null;
+		}
+
+		foreach ( $custom_results as $rule ) {
+			$pattern = $rule['pattern'];
+			$ids     = $rule['ids'];
+			if ( 0 === strpos( $pattern, 'regex:' ) ) {
+				// Escape the delimiter so patterns containing `/` (e.g. `regex:docs/.*`) stay valid PCRE.
+				$regex = '/^' . str_replace( '/', '\/', substr( $pattern, strlen( 'regex:' ) ) ) . '$/';
+				if ( @preg_match( $regex, $query ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Invalid user regex should be skipped, not fatal.
+					return $ids;
+				}
+			} elseif ( $query === $pattern ) {
+				return $ids;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns true if the site is a WordPress.com simple site, i.e. the code runs on WPCOM.
+	 */
+	public static function is_wpcom() {
+		return defined( 'IS_WPCOM' ) && constant( 'IS_WPCOM' );
+	}
+
+	/**
 	 * Prints the Instant Search sidebar.
 	 */
 	public static function print_instant_search_sidebar() {
 		?>
 		<div class="jetpack-instant-search__widget-area" style="display: none">
-			<?php if ( is_active_sidebar( 'jetpack-instant-search-sidebar' ) ) { ?>
-				<?php dynamic_sidebar( 'jetpack-instant-search-sidebar' ); ?>
+			<?php if ( is_active_sidebar( Instant_Search::INSTANT_SEARCH_SIDEBAR ) ) { ?>
+				<?php dynamic_sidebar( Instant_Search::INSTANT_SEARCH_SIDEBAR ); ?>
 			<?php } ?>
 		</div>
 		<?php
@@ -924,5 +1263,59 @@ class Helper {
 
 		sort( $active_plugins );
 		return array_unique( $active_plugins );
+	}
+
+	/**
+	 * Get the current site's WordPress.com ID.
+	 *
+	 * @return int Blog ID.
+	 */
+	public static function get_wpcom_site_id() {
+		// Returns local blog ID for a multi-site network.
+		if ( defined( 'IS_WPCOM' ) && constant( 'IS_WPCOM' ) ) {
+			return \get_current_blog_id();
+		}
+
+		// Returns cache site ID.
+		return \Jetpack_Options::get_option( 'id' );
+	}
+
+	/**
+	 * Returns true if the free_plan is set to not empty in URL, which is used for testing purpose.
+	 */
+	public static function is_forced_free_plan() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+		return isset( $_GET['free_plan'] ) && $_GET['free_plan'];
+	}
+
+	/**
+	 * Returns true if the new_pricing_202210 is set to not empty in URL for testing purpose.
+	 */
+	public static function is_forced_new_pricing_202208() {
+		$referrer = wp_get_referer();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+		return ( isset( $_GET['new_pricing_202208'] ) && $_GET['new_pricing_202208'] ) || $referrer && strpos( $referrer, 'new_pricing_202208=1' ) !== false;
+	}
+
+	/**
+	 * Returns true if tracking should be disabled via URL parameter, which is used for testing purposes.
+	 *
+	 * @since 0.56.0
+	 *
+	 * @return bool
+	 */
+	public static function is_tracking_disabled() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+		return isset( $_GET['disable_tracking'] ) && $_GET['disable_tracking'];
+	}
+
+	/**
+	 * Enqueue the WordPress.com Tracks library that drains `window._tkq` and
+	 * sends the queued events. Shared by Instant Search and the Search blocks so
+	 * the handle, src, and cache-busting version live in one place. Callers own
+	 * the decision of whether to load it (e.g. the `is_tracking_disabled()` gate).
+	 */
+	public static function enqueue_tracks_script() {
+		wp_enqueue_script( 'jp-tracks', '//stats.wp.com/w.js', array(), gmdate( 'YW' ), true );
 	}
 }

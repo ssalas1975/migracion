@@ -1,0 +1,640 @@
+# Translation of Plugins - Call Now Button &#8211; The Free Click to Call Button for WordPress - Stable (latest release) in Spanish (Spain)
+# This file is distributed under the same license as the Plugins - Call Now Button &#8211; The Free Click to Call Button for WordPress - Stable (latest release) package.
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2026-11-12 09:23:21+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: GlotPress/4.1.0\n"
+"Language: es\n"
+"Project-Id-Version: Plugins - Call Now Button &#8211; The Free Click to Call Button for WordPress - Stable (latest release)\n"
+
+#: src/admin/partials/CnbHeaderNotices.php:208
+msgid "We filled in this site's admin email. Change it if your account should be on a different address."
+msgstr "Hemos rellenado el correo electrónico de administrador de este sitio. Cámbialo si tu cuenta debe estar en una dirección diferente."
+
+#: src/admin/partials/CnbHeaderNotices.php:199
+msgid "Connect account"
+msgstr "Conectar cuenta"
+
+#: src/admin/onboarding/CnbOnboardingActions.php:103
+msgid "Also on your buttons"
+msgstr "También en tus botones"
+
+#: src/admin/onboarding/CnbOnboardingActions.php:100
+msgid "Ways to reach you"
+msgstr "Maneras de llegar a ti"
+
+#: src/admin/onboarding/CnbOnboardingActions.php:46
+msgid "Scroll"
+msgstr "Desplazamiento"
+
+#: src/admin/onboarding/CnbOnboardingActions.php:45
+msgid "URLs"
+msgstr "URLs"
+
+#: src/admin/onboarding/CnbOnboardingActions.php:44
+msgid "Location"
+msgstr "Ubicación"
+
+#: src/admin/onboarding/CnbOnboardingActions.php:43
+msgid "Email"
+msgstr "Correo electrónico"
+
+#: src/admin/onboarding/CnbOnboardingActions.php:42
+msgid "SMS/Text"
+msgstr "SMS/Texto"
+
+#: src/admin/legacy/CnbLegacyUpgrade.php:70
+msgid "Right now your visitors can call you, and that's it. A free NowButtons account adds up to 5 buttons and all the channels below."
+msgstr "Ahora tus visitantes pueden llamarte y eso es todo. Una cuenta gratuita de NowButtons añade hasta 5 botones y todos los canales a continuación."
+
+#: src/admin/legacy/CnbLegacyUpgrade.php:69
+msgid "Give your customers more options to contact you"
+msgstr "Ofrece a tus clientes más opciones para contactar contigo"
+
+#: src/admin/getting-started/class-getting-started-view.php:579
+msgid "No thanks, take me to my button"
+msgstr "No, gracias, llévame a mi botón"
+
+#: src/admin/getting-started/class-getting-started-view.php:574
+msgid "See what PRO adds"
+msgstr "Ver qué añade PRO"
+
+#: src/admin/getting-started/class-getting-started-view.php:572
+msgid "Need 200 buttons, a WhatsApp chat window, opening-hours scheduling or your own icons? That's our paid PRO plan. A year of it costs less than a coffee a month, and one new customer pays for years of it. Nothing to decide today."
+msgstr "¿Necesitas 200 botones, una ventana de chat de WhatsApp, programación de horarios de apertura o sus propios iconos? Ese es nuestro plan PRO pagado. Un año cuesta menos que un café al mes y un nuevo cliente paga por años de él. Nada que decidir hoy."
+
+#: src/admin/getting-started/class-getting-started-view.php:571
+msgid "There's more when you're ready."
+msgstr "Hay más cuando estás listo."
+
+#: src/admin/getting-started/class-getting-started-view.php:570
+msgid "PRO"
+msgstr "PRO"
+
+#: src/admin/getting-started/class-getting-started-view.php:566
+msgid "WhatsApp, email and the other channels above are managed from nowbuttons.com rather than inside this plugin. That's what makes them possible, and it also means your buttons move with you if you ever change website platforms. You can manage them from this dashboard or from the web app."
+msgstr "WhatsApp, correo electrónico y los otros canales anteriores se gestionan desde nowbuttons.com en lugar de dentro de este plugin. Eso es lo que los hace posibles y también significa que tus botones se mueven contigo si alguna vez cambias las plataformas de los sitios web. Puedes gestionarlos desde este escritorio o desde la aplicación web."
+
+#: src/admin/getting-started/class-getting-started-view.php:565
+msgid "The extra buttons do need one."
+msgstr "Los botones extra necesitan uno."
+
+#: src/admin/getting-started/class-getting-started-view.php:564
+msgid "It works on its own, and it keeps working whether or not you ever sign up."
+msgstr "Funciona por sí solo y sigue funcionando si alguna vez te registras o no."
+
+#: src/admin/getting-started/class-getting-started-view.php:563
+msgid "Not for your call button."
+msgstr "No para el botón de la llamada."
+
+#: src/admin/getting-started/class-getting-started-view.php:562
+msgid "Do I need an account?"
+msgstr "¿Necesito una cuenta?"
+
+#: src/admin/getting-started/class-getting-started-view.php:550
+msgid "WhatsApp, text, email and more, on up to 5 buttons. All of these are included in a NowButtons account."
+msgstr "WhatsApp, texto, correo electrónico y más, en hasta 5 botones. Todos estos se incluyen en una cuenta de NowButtons."
+
+#: src/admin/getting-started/class-getting-started-view.php:546
+msgid "Free."
+msgstr "Gratis."
+
+#. translators: %s: the word "Free.", emphasised
+#: src/admin/getting-started/class-getting-started-view.php:545
+msgid "Add more ways to reach you. %s"
+msgstr "Añade más formas de llegar a ti. %s"
+
+#: src/admin/getting-started/class-getting-started-view.php:487
+msgid "open your website on your phone and tap the button. Your phone should offer to call the number above."
+msgstr "abre tu sitio web en tu teléfono y toca el botón. Tu teléfono debe ofrecer llamar al número de arriba."
+
+#: src/admin/getting-started/class-getting-started-view.php:486
+msgid "Try it yourself:"
+msgstr "Pruébalo tú mismo:"
+
+#. translators: %s: the phone number the call button calls, as a link to change
+#. it
+#: src/admin/getting-started/class-getting-started-view.php:479
+msgid "Anyone visiting your website on a phone can now call %s in a single tap!"
+msgstr "¡Cualquier persona que visite tu sitio web en un teléfono ahora puede llamar %s en un solo toque!"
+
+#: src/admin/getting-started/class-getting-started-view.php:475
+msgid "(change number)"
+msgstr "(cambiar número)"
+
+#: src/admin/getting-started/class-getting-started-view.php:473
+msgid "Change number"
+msgstr "Cambiar número"
+
+#. translators: %s: the plugin name, emphasised
+#: src/admin/getting-started/class-getting-started-view.php:460
+msgid "Your %s is live!"
+msgstr "¡Tu %s está activo!"
+
+#: src/admin/getting-started/class-getting-started-view.php:448
+msgid "Count clicks in Google Analytics and set the button size."
+msgstr "Contar clics en Google Analytics y establecer el tamaño del botón."
+
+#: src/admin/getting-started/class-getting-started-view.php:447
+msgid "Tracking & size"
+msgstr "Seguimiento y tamaño"
+
+#: src/admin/getting-started/class-getting-started-view.php:442
+msgid "Move it, recolor it, or make it a full-width bar."
+msgstr "Muévelo, recoloralo o haz que sea una barra de ancho completo."
+
+#: src/admin/getting-started/class-getting-started-view.php:441
+msgid "Placement & colors"
+msgstr "Colocación y colores"
+
+#: src/admin/getting-started/class-getting-started-view.php:436
+msgid "Show text like \"Call us\" next to the button."
+msgstr "Muestra texto como «Llámanos» junto al botón."
+
+#: src/admin/getting-started/class-getting-started-view.php:435
+msgid "Add a label"
+msgstr "Añadir una etiqueta"
+
+#: src/admin/getting-started/class-getting-started-view.php:383
+msgid "You'll find it under Call Now Button in the menu."
+msgstr "Lo encontrarás en el botón llamar ahora en el menú."
+
+#: src/admin/getting-started/class-getting-started-view.php:382
+msgid "Skip for now, I'll set it up later"
+msgstr "Omitir por ahora, lo arreglaré más tarde"
+
+#: src/admin/getting-started/class-getting-started-view.php:374
+msgid "Visitors who tap the button will see this number on their phone. You can change the color, position and when it shows at any time."
+msgstr "Los visitantes que toquen el botón verán este número en su teléfono. Puede cambiar el color, la posición y cuando se muestra en cualquier momento."
+
+#: src/admin/getting-started/class-getting-started-view.php:371
+msgid "More about phone numbers"
+msgstr "Más acerca de números de teléfono"
+
+#: src/admin/getting-started/class-getting-started-view.php:368
+msgid "Start with your country code (+1, +44, +31…) so the button also works for visitors from abroad."
+msgstr "Comience con su código de país (+1, +44, +31...) para que el botón también funcione para los visitantes del extranjero."
+
+#. translators: %s: a country calling code, e.g. +31
+#: src/admin/getting-started/class-getting-started-view.php:364
+msgid "Start with your country code, like %s, so the button also works for visitors from abroad."
+msgstr "Comience con su código de país, como %s, por lo que el botón también funciona para los visitantes del extranjero."
+
+#: src/admin/getting-started/class-getting-started-view.php:357
+msgid "Add my call button"
+msgstr "Añadir mi botón de llamada"
+
+#: src/admin/getting-started/class-getting-started-view.php:352
+msgid "Your phone number"
+msgstr "Tu número de teléfono"
+
+#: src/admin/getting-started/class-getting-started-view.php:342
+msgid "Enable more contact options"
+msgstr "Activar mas opciones de contacto"
+
+#: src/admin/getting-started/class-getting-started-view.php:339
+msgid "Change the number or how it looks"
+msgstr "Cambiar el número o cómo se ve"
+
+#. translators: %s: the phone number the call button calls
+#: src/admin/getting-started/class-getting-started-view.php:333
+msgid "Your call button is live, calling %s."
+msgstr "Tu botón de llamada está en vivo, llamando %s."
+
+#: src/admin/getting-started/class-getting-started-view.php:323
+msgid "Enter the number you want customers to call. We'll add a tap-to-call button to the corner of your website, so anyone on a phone can reach you in one tap."
+msgstr "Introduce el número al que desea que llamen los clientes. Agregaremos un botón de toque a llamada en la esquina de su sitio web, para que cualquier persona en un teléfono pueda comunicarse contigo en un toque."
+
+#: src/admin/getting-started/class-getting-started-view.php:322
+msgid "Add a call button to your website"
+msgstr "Añade un botón de llamada a tu sitio web"
+
+#: src/admin/getting-started/class-getting-started-view.php:321
+msgid "One step · about 30 seconds"
+msgstr "Un paso · unos 30 segundos"
+
+#: src/admin/getting-started/class-getting-started-view.php:319
+msgid "Anyone visiting your website on a phone can now reach you in one tap."
+msgstr "Cualquier persona que visite tu sitio web en un teléfono ahora puede comunicarse contigo en un solo toque."
+
+#: src/admin/getting-started/class-getting-started-view.php:318
+msgid "Your call button is up"
+msgstr "Tu botón de llamada está arriba"
+
+#: src/admin/getting-started/class-getting-started-view.php:310
+msgid "Nothing on your website has changed yet. Visitors won't see anything until you add your number."
+msgstr "Nada en tu sitio web ha cambiado todavía. Los visitantes no verán nada hasta que añadas tu número."
+
+#: src/admin/getting-started/class-getting-started-view.php:309
+msgid "Call Now Button is installed and active."
+msgstr "El botón de llamar ahora está instalado y activo."
+
+#: src/admin/getting-started/class-getting-started-view.php:263
+msgid "What visitors on a phone will see"
+msgstr "Lo que los visitantes de un teléfono verán"
+
+#: src/admin/getting-started/class-getting-started-view.php:261
+msgid "Live on your website now"
+msgstr "En vivo en tu sitio web ahora"
+
+#: src/admin/getting-started/class-getting-started-view.php:127
+msgid "Use the same box above. Enter the email address your account is on and we send you a link that connects this website to it. No second account, and nothing to copy across by hand."
+msgstr "Utiliza el mismo cuadro de arriba. Introduce la dirección de correo electrónico en la que se encuentra tu cuenta y te enviaremos un enlace que conecte este sitio web. Sin una segunda cuenta y nada que copiar a mano."
+
+#: src/admin/getting-started/class-getting-started-view.php:124
+#: src/admin/getting-started/class-getting-started-view.php:126
+msgid "Already have a NowButtons account?"
+msgstr "¿Ya tienes una cuenta de NowButtons?"
+
+#: src/admin/button/Cnb_Button_List_Table.php:66
+msgid "Status"
+msgstr "Estado"
+
+#: src/admin/action/CnbActionController.php:79
+#: src/admin/action/CnbActionController.php:125
+#: src/admin/action/CnbActionController.php:205
+#: src/admin/action/CnbActionController.php:293
+#: src/admin/api-key/class-ott-controller.php:33
+#: src/admin/api-key/CnbApiKeyController.php:25
+#: src/admin/api-key/CnbApiKeyController.php:77
+#: src/admin/api-key/CnbApiKeyController.php:156
+#: src/admin/api-key/CnbApiKeyController.php:195
+#: src/admin/button/CnbButtonController.php:30
+#: src/admin/button/CnbButtonController.php:153
+#: src/admin/button/CnbButtonController.php:269
+#: src/admin/button/CnbButtonController.php:336
+#: src/admin/button/CnbButtonController.php:377
+#: src/admin/condition/CnbConditionController.php:48
+#: src/admin/condition/CnbConditionController.php:186
+#: src/admin/condition/CnbConditionController.php:235
+#: src/admin/condition/CnbConditionController.php:279
+#: src/admin/domain/CnbDomainController.php:25
+#: src/admin/domain/CnbDomainController.php:88
+#: src/admin/domain/CnbDomainController.php:142
+#: src/admin/domain/CnbDomainController.php:254
+#: src/admin/profile/CnbProfileController.php:288
+#: src/admin/settings/CnbSettingsController.php:305
+#: src/admin/settings/CnbSettingsController.php:349
+#: src/admin/settings/CnbSettingsController.php:369
+msgid "Unauthorized"
+msgstr "No autorizado"
+
+#: src/admin/action/CnbActionController.php:78
+#: src/admin/action/CnbActionController.php:124
+#: src/admin/action/CnbActionController.php:204
+#: src/admin/action/CnbActionController.php:292
+#: src/admin/api-key/class-ott-controller.php:32
+#: src/admin/api-key/CnbApiKeyController.php:24
+#: src/admin/api-key/CnbApiKeyController.php:76
+#: src/admin/api-key/CnbApiKeyController.php:155
+#: src/admin/api-key/CnbApiKeyController.php:194
+#: src/admin/button/CnbButtonController.php:29
+#: src/admin/button/CnbButtonController.php:152
+#: src/admin/button/CnbButtonController.php:268
+#: src/admin/button/CnbButtonController.php:335
+#: src/admin/button/CnbButtonController.php:376
+#: src/admin/condition/CnbConditionController.php:47
+#: src/admin/condition/CnbConditionController.php:185
+#: src/admin/condition/CnbConditionController.php:234
+#: src/admin/condition/CnbConditionController.php:278
+#: src/admin/domain/CnbDomainController.php:24
+#: src/admin/domain/CnbDomainController.php:87
+#: src/admin/domain/CnbDomainController.php:141
+#: src/admin/domain/CnbDomainController.php:253
+#: src/admin/profile/CnbProfileController.php:287
+#: src/admin/settings/CnbSettingsController.php:304
+#: src/admin/settings/CnbSettingsController.php:348
+#: src/admin/settings/CnbSettingsController.php:368
+msgid "You do not have sufficient permissions to access this page."
+msgstr "No tienes permisos suficientes para acceder a esta página."
+
+#: src/notices/CnbAdminNotices.php:62
+msgid "Dismissed notice"
+msgstr "Aviso descartado"
+
+#: src/CallNowButton.php:258
+msgid "Support"
+msgstr "Soporte"
+
+#: src/CallNowButton.php:257
+msgid "Settings"
+msgstr "Ajustes"
+
+#: src/CallNowButton.php:254
+msgid "My button"
+msgstr "Mi botón"
+
+#: src/CallNowButton.php:254
+msgid "All buttons"
+msgstr "Todos los botones"
+
+#: src/CallNowButton.php:217
+msgid "Welcome to Call Now Button"
+msgstr "Te damos la bienvenida al botón «Llama ahora»"
+
+#: src/admin/settings/CnbSettingsViewEdit.php:182
+#: src/admin/settings/CnbSettingsViewEdit.php:194
+msgid "Disconnect account"
+msgstr "Desconectar la cuenta"
+
+#: src/admin/partials/CnbHeaderNotices.php:228
+msgid "Store API key"
+msgstr "Clave de la API de la tienda"
+
+#: src/admin/partials/CnbHeaderNotices.php:192
+#: src/admin/partials/CnbHeaderNotices.php:198
+msgid "Create account"
+msgstr "Crea una cuenta"
+
+#: src/admin/domain/Cnb_Domain_List_Table.php:249
+msgid "No domains found."
+msgstr "No se han encontrado dominios."
+
+#: src/admin/domain/Cnb_Domain_List_Table.php:143
+msgid "Disabled"
+msgstr "Desactivado"
+
+#: src/admin/domain/Cnb_Domain_List_Table.php:143
+msgid "Enabled"
+msgstr "Activado"
+
+#: src/admin/domain/Cnb_Domain_List_Table.php:53
+msgid "Google Ads"
+msgstr "Google Ads"
+
+#: src/admin/domain/Cnb_Domain_List_Table.php:52
+msgid "Google Analytics"
+msgstr "Google Analytics"
+
+#: src/admin/domain/Cnb_Domain_List_Table.php:51
+msgid "Timezone"
+msgstr "Zona horaria"
+
+#: src/admin/domain/Cnb_Domain_List_Table.php:50
+msgid "Renew automatically"
+msgstr "Renovar automáticamente"
+
+#: src/admin/domain/Cnb_Domain_List_Table.php:49
+msgid "Expires"
+msgstr "Caduca"
+
+#: src/admin/domain/CnbDomainViewEdit.php:23
+msgid "Add domain"
+msgstr "Añadir un dominio"
+
+#: src/admin/domain/CnbDomainViewEdit.php:21
+msgid "Editing domain"
+msgstr "Edición de dominios"
+
+#: src/admin/condition/Cnb_Condition_List_Table.php:380
+msgid "No display rules found."
+msgstr "No se han encontrado reglas de visualización."
+
+#: src/admin/condition/Cnb_Condition_List_Table.php:65
+msgid "Match type"
+msgstr "Tipo de coincidencia"
+
+#: src/admin/condition/Cnb_Condition_List_Table.php:66
+msgid "Match value"
+msgstr "Valor de la coincidencia"
+
+#: src/admin/condition/Cnb_Condition_List_Table.php:63
+msgid "Filter type"
+msgstr "Tipo de filtro"
+
+#: src/admin/condition/CnbConditionViewEdit.php:28
+msgid "Add display rule"
+msgstr "Añadir una regla de visualización"
+
+#: src/admin/condition/CnbConditionViewEdit.php:26
+msgid "Editing display rule"
+msgstr "Editar la regla de visualización"
+
+#: src/admin/CnbAdminAjax.php:136 src/admin/CnbAdminAjax.php:138
+msgid "Please enter a valid e-mail address."
+msgstr "Por favor, introduce una dirección de correo electrónico válida."
+
+#: src/admin/button/Cnb_Button_List_Table.php:497
+msgid "No buttons found. "
+msgstr "No se han encontrado botones. "
+
+#: src/admin/button/Cnb_Button_List_Table.php:471
+msgid "Inactive"
+msgstr "Inactivos"
+
+#: src/admin/button/Cnb_Button_List_Table.php:434
+#: src/admin/button/Cnb_Button_List_Table.php:490
+msgid "Enable"
+msgstr "Activar"
+
+#: src/admin/button/Cnb_Button_List_Table.php:432
+#: src/admin/button/Cnb_Button_List_Table.php:491
+msgid "Disable"
+msgstr "Desactivar"
+
+#: src/admin/button/Cnb_Button_List_Table.php:418
+#: src/admin/domain/Cnb_Domain_List_Table.php:210
+msgid "Edit"
+msgstr "Editar"
+
+#: src/admin/button/Cnb_Button_List_Table.php:157
+#: src/admin/button/Cnb_Button_List_Table.php:470
+msgid "Active"
+msgstr "Activo"
+
+#: src/admin/button/Cnb_Button_List_Table.php:156
+msgid "All"
+msgstr "Todo"
+
+#: src/admin/button/Cnb_Button_List_Table.php:70
+msgid "Display"
+msgstr "Visualizar"
+
+#: src/admin/button/Cnb_Button_List_Table.php:69
+msgid "Actions"
+msgstr "Acciones"
+
+#: src/admin/button/CnbButtonViewEdit.php:36
+msgid "Editing "
+msgstr "Editando "
+
+#: src/admin/button/CnbButtonView.php:61
+msgid "Let's create one!"
+msgstr "¡Vamos a crear uno!"
+
+#: src/admin/button/CnbButtonView.php:44 src/admin/button/CnbButtonView.php:60
+msgid "Choose a Button type"
+msgstr "Elige un tipo de botón"
+
+#: src/admin/button/CnbButtonView.php:42 src/admin/button/CnbButtonView.php:59
+msgid "Create new button"
+msgstr "Crear un nuevo botón"
+
+#: src/admin/api/class-cnb-user-controller.php:33
+msgid "Invalid storage type"
+msgstr "Tipo de almacenamiento no válido"
+
+#: src/admin/api-key/Cnb_Apikey_List_Table.php:189
+msgid "No API keys found."
+msgstr "No se han encontrado claves de API."
+
+#: src/admin/api-key/Cnb_Apikey_List_Table.php:50
+msgid "Last updated"
+msgstr "Última actualización"
+
+#: src/admin/api-key/Cnb_Apikey_List_Table.php:49
+msgid "Last used"
+msgstr "Usado por última vez"
+
+#: src/admin/api-key/Cnb_Apikey_List_Table.php:48
+msgid "Created"
+msgstr "Creado"
+
+#: src/admin/api-key/Cnb_Apikey_List_Table.php:47
+#: src/admin/button/Cnb_Button_List_Table.php:67
+#: src/admin/domain/Cnb_Domain_List_Table.php:47
+msgid "Name"
+msgstr "Nombre"
+
+#: src/admin/api-key/CnbApiKeyView.php:28 src/admin/button/CnbButtonView.php:45
+msgid "Add New"
+msgstr "Añadir nueva"
+
+#: src/admin/api-key/CnbApiKeyView.php:26
+#: src/admin/api-key/CnbApiKeyView.php:27
+msgid "Create new API key"
+msgstr "Crear una nueva clave de API"
+
+#: src/admin/action/partials/class-action-icon-picker.php:250
+#: src/admin/button/partials/class-button-icon-picker.php:317
+msgid "Select image"
+msgstr "Seleccionar una imagen"
+
+#: src/admin/action/Cnb_Action_List_Table.php:469
+msgid "This button has no actions yet. Let's add one!"
+msgstr "Este botón aún no tiene ninguna acción. ¡Vamos a añadirle una!"
+
+#: src/admin/action/Cnb_Action_List_Table.php:418
+#: src/admin/action/Cnb_Action_List_Table.php:429
+#: src/admin/api-key/Cnb_Apikey_List_Table.php:184
+#: src/admin/button/Cnb_Button_List_Table.php:444
+#: src/admin/button/Cnb_Button_List_Table.php:492
+#: src/admin/condition/Cnb_Condition_List_Table.php:333
+#: src/admin/condition/Cnb_Condition_List_Table.php:344
+#: src/admin/domain/Cnb_Domain_List_Table.php:220
+#: src/admin/domain/Cnb_Domain_List_Table.php:244
+msgid "Delete"
+msgstr "Borrar"
+
+#: src/admin/action/Cnb_Action_List_Table.php:365
+msgid "All day"
+msgstr "Todo el día"
+
+#: src/admin/action/Cnb_Action_List_Table.php:327
+msgid "Weekend only"
+msgstr "Solo el fin de semana"
+
+#: src/admin/action/Cnb_Action_List_Table.php:325
+msgid "Weekdays only"
+msgstr "Solo entre semana"
+
+#: src/admin/action/Cnb_Action_List_Table.php:314
+msgid "No days"
+msgstr "Ningún día"
+
+#: src/admin/action/Cnb_Action_List_Table.php:311
+msgid "All days"
+msgstr "Todos los días"
+
+#: src/admin/action/Cnb_Action_List_Table.php:299
+msgid "Always visible"
+msgstr "Siempre visible"
+
+#: src/admin/action/Cnb_Action_List_Table.php:81
+#: src/admin/condition/Cnb_Condition_List_Table.php:75
+msgid "Button"
+msgstr "Botón"
+
+#: src/admin/action/Cnb_Action_List_Table.php:68
+msgid "Schedule"
+msgstr "Programar"
+
+#: src/admin/action/Cnb_Action_List_Table.php:67
+msgid "Label"
+msgstr "Etiqueta"
+
+#: src/admin/action/Cnb_Action_List_Table.php:66
+msgid "Value"
+msgstr "Valor"
+
+#: src/admin/action/Cnb_Action_List_Table.php:65
+#: src/admin/button/Cnb_Button_List_Table.php:68
+#: src/admin/condition/Cnb_Condition_List_Table.php:64
+#: src/admin/domain/Cnb_Domain_List_Table.php:48
+msgid "Type"
+msgstr "Tipo"
+
+#: src/admin/action/Cnb_Action_List_Table.php:64
+#: src/admin/api-key/Cnb_Apikey_List_Table.php:46
+#: src/admin/button/Cnb_Button_List_Table.php:65
+#: src/admin/condition/Cnb_Condition_List_Table.php:62
+#: src/admin/domain/Cnb_Domain_List_Table.php:46
+msgid "ID"
+msgstr "ID"
+
+#: src/admin/action/CnbActionViewEdit.php:39
+msgid "Add action"
+msgstr "Añadir una acción"
+
+#: src/admin/action/CnbActionViewEdit.php:37
+msgid "Editing action"
+msgstr "Acción de edición"
+
+#: src/admin/action/CnbActionViewEdit.php:27
+msgid "An error occurred"
+msgstr "Se ha producido un error"
+
+#: src/admin/action/CnbActionController.php:331
+#: src/admin/api-key/CnbApiKeyController.php:233
+#: src/admin/condition/CnbConditionController.php:317
+#: src/admin/domain/CnbDomainController.php:180
+msgid "Cannot process Bulk action"
+msgstr "No se puede procesar la acción por lotes"
+
+#: src/admin/action/CnbActionController.php:330
+#: src/admin/api-key/CnbApiKeyController.php:232
+#: src/admin/condition/CnbConditionController.php:316
+#: src/admin/domain/CnbDomainController.php:179
+msgid "Unknown Bulk action specified"
+msgstr "Se ha especificado una acción por lotes desconocida"
+
+#. Author URI of the plugin
+#: call-now-button.php
+msgid "https://nowbuttons.com"
+msgstr "https://nowbuttons.com"
+
+#. Author of the plugin
+#: call-now-button.php
+msgid "NowButtons.com"
+msgstr "NowButtons.com"
+
+#. Plugin URI of the plugin
+#: call-now-button.php
+msgid "https://callnowbutton.com"
+msgstr "https://callnowbutton.com"
+
+#. Plugin Name of the plugin
+#: call-now-button.php
+#: src/admin/getting-started/class-getting-started-view.php:461
+#: src/CallNowButton.php:218
+msgid "Call Now Button"
+msgstr "Botón «Llama ahora»"
+
+#. Description of the plugin
+#: call-now-button.php
+msgid "Shows a <strong>Call Now Button</strong> to your mobile visitors. Easy to use but flexible to meet more demanding requirements. Change placement and color, hide on specific pages, track how many people click them or conversions of your Google Ads campaigns. Create an account to enable extra actions such as <strong>WhatsApp</strong>, <strong>Messenger</strong>, <strong>Telegram</strong>, <strong>Signal</strong>, <strong>Viber</strong>, <strong>Line</strong>, <strong>WeChat</strong>, <strong>Zalo</strong>, <strong>Email</strong>, <strong>SMS</strong>, <strong>Maps</strong> and <strong>links</strong>. Also offers additional functionality such as advanced display rules, scheduling, geo rules, appear after scrolling, button animations and much more."
+msgstr "Muestra un <strong>botón «Llamar ahora»</strong> a los visitantes que te visitan desde el móvil. Es fácil de usar, pero lo suficientemente flexible como para adaptarse a requisitos más exigentes. Puedes cambiar su ubicación y color, ocultarlo en páginas especificas, y hacer un seguimiento de cuántas personas hacen clic en él o de las conversiones de tus campañas de Google Ads. Crea una cuenta para activar acciones adicionales como <strong>WhatsApp</strong>, <strong>Messenger</strong>, <strong>Telegram</strong>, <strong>Signal</strong>, <strong>Viber</strong>, <strong>Line</strong>, <strong>WeChat</strong>, <strong>Zalo</strong>, <strong>correo electrónico</strong>, <strong>SMS</strong>, <strong>mapas</strong> y <strong>enlaces</strong>. También ofrece funcionalidades adicionales como reglas de visualización avanzadas, programación, reglas geográficas, aparición tras desplazarse por la página, animaciones de botones y mucho más."

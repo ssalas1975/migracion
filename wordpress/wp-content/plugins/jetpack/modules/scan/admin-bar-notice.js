@@ -1,6 +1,6 @@
 ( function ( localized ) {
 	function ready( fn ) {
-		if ( document.readyState != 'loading' ) {
+		if ( document.readyState !== 'loading' ) {
 			fn();
 		} else {
 			document.addEventListener( 'DOMContentLoaded', fn );
@@ -11,7 +11,7 @@
 		var xhrRequest = new XMLHttpRequest();
 		xhrRequest.open( 'GET', localized.scan_endpoint, true );
 		xhrRequest.onload = function () {
-			if ( this.status == 200 ) {
+			if ( this.status === 200 ) {
 				// Success!
 				var body = JSON.parse( this.response );
 				if ( body && body.data ) {
@@ -30,6 +30,21 @@
 		xhrRequest.send();
 	}
 
+	// The Protect dashboard's threat count script fetches the count for both the admin bar and its menu item.
+	if ( localized.count_event ) {
+		document.addEventListener( localized.count_event, function ( event ) {
+			ready( function () {
+				update_threats_link( event.detail.count );
+			} );
+		} );
+		if ( typeof window.jetpackProtectThreatCount === 'number' ) {
+			ready( function () {
+				update_threats_link( window.jetpackProtectThreatCount );
+			} );
+		}
+		return;
+	}
+
 	ready( function () {
 		fetch_scan_treats_and_add_link();
 	} );
@@ -40,12 +55,13 @@
 			return;
 		}
 
+		// Hidden rather than removed, as an unignored threat on the Protect page can bring the count back.
+		element.classList.toggle( 'is-hidden', ! numberOfThreats );
 		if ( ! numberOfThreats ) {
-			element.parentNode.removeChild( element );
 			return;
 		}
 
-		var textLabel = numberOfThreats == 1 ? localized.singular : localized.multiple;
+		var textLabel = numberOfThreats === 1 ? localized.singular : localized.multiple;
 		element.innerHTML =
 			'<a href="' + localized.scan_dashboard_url + '" class="ab-item">' + textLabel + '</a>';
 	}

@@ -1,1 +1,13 @@
-<?php return array('dependencies' => array('lodash', 'react', 'react-dom', 'wp-components', 'wp-element', 'wp-i18n', 'wp-polyfill', 'wp-url'), 'version' => 'b5ede70ac4f1fa8ed36e77a511479e0a');
+<?php return array(
+	'dependencies' => array(
+		'jetpack-connection',
+		'lodash',
+		'react',
+		'react-dom',
+		'react-jsx-runtime',
+		'wp-element',
+		'wp-i18n',
+		'wp-url'
+	),
+	'version' => 'faafe275fac4887c0227'
+);

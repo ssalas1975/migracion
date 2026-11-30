@@ -6,23 +6,45 @@ function cnb_dismissables_listener() {
     jQuery( '.notice-call-now-button').on( 'click', '.notice-dismiss',
         function() {
         const $notice = jQuery(this).parent('.is-dismissible');
-        const dismiss_url = $notice.attr('data-dismiss-url');
-        if ( dismiss_url ) {
-            jQuery.get( dismiss_url );
+        const dismiss_option = $notice.attr('data-dismiss-option');
+        if ( dismiss_option ) {
+            const data = {
+                action: 'cnb_hide_notice',
+                dismiss_option: dismiss_option,
+                _ajax_nonce: cnb_hide_notice_data.nonce,
+            };
+
+            jQuery.post(ajaxurl, data)
         }
     });
 }
 
+/**
+ * Since "Call Now Button" is just a small width too much to fit
+ * when there is ALSO counter, we replace it the last bit with "...",
+ * so that the line in the menu does not break.
+ *
+ * @param node object HtmlNode
+ * @param hasCounter boolean true if there is content in the counter, false otherwise
+ */
+function cnb_set_sidenav_counter_text(node, hasCounter) {
+    if (!hasCounter && node.text() === 'Call Now Bu...') {
+        node.replaceWith('Call Now Button')
+    }
+    if (hasCounter && node.text() === 'Call Now Button') {
+        node.replaceWith('Call Now Bu...')
+    }
+}
+
+/**
+ *
+ * @param value string Value for the counter next to the plugin title
+ */
 function cnb_set_sidenav_counter(value) {
     const counter = jQuery('#cnb-nav-counter');
     counter.text(value)
-    if (value) {
-        counter.parent().textNodes().first().replaceWith('Call Now Bu...')
-        counter.show();
-    } else {
-        counter.parent().textNodes().first().replaceWith('Call Now Button')
-        counter.hide()
-    }
+    cnb_set_sidenav_counter_text(counter.parent().textNodes().first(), !!value)
+    counter.toggle(!!value)
 }
 
 function cnb_decrease_sidenav_counter() {

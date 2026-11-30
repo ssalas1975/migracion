@@ -7,5 +7,9 @@
 
 namespace WP_CLI\Utils;
 
-function get_flag_value($array, $value, $default) { return ''; }
-function format_items($format, $items, $fields) {}
+function get_flag_value( $array, $value, $default ) {
+    return '';
+}
+
+function format_items( $format, $items, $fields ) {
+}

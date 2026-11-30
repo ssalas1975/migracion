@@ -1,26 +1,41 @@
-<?php
+<?php //phpcs:ignore WordPress.Files.FileName.InvalidClassFileName
+/**
+ * Jetpack comments admin menu file.
+ *
+ * @package automattic/jetpack
+ */
 
+use Automattic\Jetpack\Comments\Comments;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit( 0 );
+}
+
+/**
+ * Class Jetpack_Comments_Settings
+ * This class represents the comments settings functionality.
+ */
 class Jetpack_Comments_Settings {
 
 	/** Variables *************************************************************/
 
 	/**
-	 * The Jetpack Coments singleton
+	 * The Jetpack Comments singleton
+	 *
+	 * @var Highlander_Comments_Base
 	 */
 	public $jetpack_comments;
 
 	/**
-	 * The default comment form greeting
+	 * The default comment form greeting - blank to start with
+	 *
 	 * @var string
 	 */
-	public $default_greeting = ''; // Set in constructor
+	public $default_greeting = ''; // Set in constructor.
 
 	/**
-	 * The default comment form color scheme
-	 * @var string
+	 * Initialize class
 	 */
-	public $color_schemes = array();
-
 	public static function init() {
 		static $instance = false;
 
@@ -31,42 +46,41 @@ class Jetpack_Comments_Settings {
 		return $instance;
 	}
 
+	/**
+	 * Constructor
+	 *
+	 * @param Highlander_Comments_Base $jetpack_comments The Jetpack Comments singleton.
+	 */
 	public function __construct( Highlander_Comments_Base $jetpack_comments ) {
 		$this->jetpack_comments = $jetpack_comments;
 
-		// Setup settings
+		// Setup settings.
 		add_action( 'admin_init', array( $this, 'add_settings' ) );
 		$this->setup_globals();
 	}
 
-	/** Private Methods *******************************************************/
+	/** Private Methods ****************************************************** */
 
 	/**
 	 * Set any global variables or class variables
-	 * @since JetpackComments (1.4)
+	 *
+	 * @since 1.4
 	 */
 	protected function setup_globals() {
-		// Default option values
+		// Default option values.
 		$this->default_greeting = __( 'Leave a Reply', 'jetpack' );
-
-		// Possible color schemes
-		$this->color_schemes = array(
-			'light'       => __( 'Light', 'jetpack' ),
-			'dark'        => __( 'Dark', 'jetpack' ),
-			'transparent' => __( 'Transparent', 'jetpack' ),
-		);
 	}
 
-	/** Settings **************************************************************/
+	/** Settings ************************************************************* */
 
 	/**
 	 * Add the Jetpack settings to WordPress's discussions page
 	 *
-	 * @since JetpackComments (1.4)
+	 * @since 1.4
 	 */
 	public function add_settings() {
 
-		// Create the section
+		// Create the section.
 		add_settings_section(
 			'jetpack_comment_form',
 			__( 'Comments', 'jetpack' ),
@@ -74,8 +88,9 @@ class Jetpack_Comments_Settings {
 			'discussion'
 		);
 
-		/** Clever Greeting ***************************************************/
-
+		/**
+		 * Clever Greeting
+		 */
 		add_settings_field(
 			'highlander_comment_form_prompt',
 			__( 'Greeting Text', 'jetpack' ),
@@ -90,120 +105,95 @@ class Jetpack_Comments_Settings {
 			array( $this, 'comment_form_greeting_sanitize' )
 		);
 
-		/** Color Scheme ******************************************************/
+		if ( ! Comments::is_enabled() ) {
+			return;
+		}
 
 		add_settings_field(
-			'jetpack_comment_form_color_scheme',
-			__( 'Color Scheme', 'jetpack' ),
-			array( $this, 'comment_form_color_scheme_setting' ),
+			'enable_blocks_comments',
+			__( 'Allow Blocks', 'jetpack' ),
+			array( $this, 'allow_blocks_field' ),
 			'discussion',
 			'jetpack_comment_form'
 		);
 
 		register_setting(
 			'discussion',
-			'jetpack_comment_form_color_scheme',
-			array( $this, 'comment_form_color_scheme_sanitize' )
+			'enable_blocks_comments',
+			array( $this, 'allow_blocks_sanitize' )
 		);
+	}
+
+	/**
+	 * Blocks in comments setting.
+	 */
+	public function allow_blocks_field() {
+		?>
+
+		<label>
+			<input name="enable_blocks_comments" type="checkbox" value="1" <?php checked( (bool) get_option( 'enable_blocks_comments', true ) ); ?>>
+			<?php esc_html_e( 'Enable blocks in comments', 'jetpack' ); ?>
+		</label>
+
+		<?php
+	}
+
+	/**
+	 * Sanitize the blocks in comments setting.
+	 *
+	 * @param mixed $val The submitted value.
+	 * @return string
+	 */
+	public function allow_blocks_sanitize( $val ) {
+		return $val ? '1' : '0';
 	}
 
 	/**
 	 * Discussions setting section blurb
 	 *
-	 * @since JetpackComments (1.4)
+	 * @since 1.4
 	 */
 	public function comment_form_settings_section() {
-	?>
+		?>
 
-		<p id="jetpack-comments-settings"><?php _e( 'Adjust your Comments form with a clever greeting and color-scheme.', 'jetpack' ); ?></p>
+		<p id="jetpack-comments-settings"><?php esc_html_e( 'Adjust your Comments form with a clever greeting.', 'jetpack' ); ?></p>
 
-	<?php
+		<?php
 	}
 
 	/**
 	 * Custom Comment Greeting Text
 	 *
-	 * @since JetpackComments (1.4)
+	 * @since 1.4
 	 */
 	public function comment_form_greeting_setting() {
 
-		// The greeting
+		// The greeting.
 		$greeting = get_option( 'highlander_comment_form_prompt', $this->default_greeting );
 		?>
 
 		<input type="text" name="highlander_comment_form_prompt" id="jetpack-comment-form-greeting" value="<?php echo esc_attr( $greeting ); ?>" class="regular-text">
-		<p class="description"><?php _e( 'A few catchy words to motivate your readers to comment', 'jetpack' ); ?></p>
+		<p class="description"><?php esc_html_e( 'A few catchy words to motivate your readers to comment', 'jetpack' ); ?></p>
 
-	<?php
+		<?php
 	}
 
 	/**
 	 * Sanitize the clever comment greeting
 	 *
-	 * @since JetpackComments (1.4)
-	 * @param type $val
+	 * @since 1.4
+	 * @param string $val The contact form greeting string.
 	 * @return string
 	 */
-	function comment_form_greeting_sanitize( $val ) {
+	public function comment_form_greeting_sanitize( $val ) {
 
-		// Delete if empty or the default
-		if ( empty( $val ) || ( $this->default_greeting == $val ) ) {
+		// Delete if empty or the default.
+		if ( empty( $val ) || ( $this->default_greeting === $val ) ) {
 			delete_option( 'highlander_comment_form_prompt' );
 			return false;
 		}
 
 		return wp_kses( $val, array() );
-	}
-
-	/**
-	 * Color Scheme Setting
-	 *
-	 * @since JetpackComments (1.4)
-	 */
-	public function comment_form_color_scheme_setting() {
-
-		// The color scheme
-		$scheme = get_option( 'jetpack_comment_form_color_scheme', $this->jetpack_comments->default_color_scheme );
-		?>
-
-		<fieldset>
-			<legend class="screen-reader-text"><?php _e( 'Color Scheme', 'jetpack' ); ?></legend>
-
-			<?php foreach ( $this->color_schemes as $key => $label ) : ?>
-
-				<label>
-					<input type="radio" name="jetpack_comment_form_color_scheme" id="jetpack-comment-form-color-scheme" value="<?php echo $key; ?>" <?php checked( $scheme, $key ); ?>>
-					<?php echo $label; ?>
-				</label>
-				<br />
-
-			<?php endforeach; ?>
-
-		</fieldset>
-
-	<?php
-	}
-
-	/**
-	 * Sanitize the color scheme
-	 *
-	 * @since JetpackComments (1.4)
-	 * @param type $val
-	 * @return string
-	 */
-	public function comment_form_color_scheme_sanitize( $val ) {
-
-		// Delete the option if it's...
-		if (
-			empty( $val ) || ! in_array( $val, array_keys( $this->color_schemes ) ) // ... unknown
-		||
-			$val == $this->jetpack_comments->default_color_scheme // ... or the default
-		) {
-			delete_option( 'jetpack_comment_form_color_scheme' );
-			return false;
-		}
-
-		return $val;
 	}
 }
 

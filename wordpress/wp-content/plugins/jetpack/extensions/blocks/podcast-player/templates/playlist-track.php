@@ -2,10 +2,17 @@
 /**
  * Podcast Title template.
  *
+ * @html-template Automattic\Jetpack\Extensions\Podcast_Player\render
  * @package automattic/jetpack
  */
 
+// phpcs:disable VariableAnalysis.CodeAnalysis.VariableAnalysis.UndefinedVariable -- HTML template, let Phan handle it.
+
 namespace Automattic\Jetpack\Extensions\Podcast_Player;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit( 0 );
+}
 
 /**
  * Template variables.

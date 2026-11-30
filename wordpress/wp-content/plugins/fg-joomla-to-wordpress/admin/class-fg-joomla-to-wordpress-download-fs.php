@@ -52,6 +52,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Download_FS', false) ) {
 			$full_dir = trailingslashit($this->plugin->plugin_options['base_dir']) . $directory;
 			if ( is_dir($full_dir) ) {
 				$files = scandir($full_dir);
+				sort($files, SORT_NATURAL);
 			}
 			return $files;
 		}

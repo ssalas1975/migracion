@@ -1,21 +1,37 @@
-<?php
+<?php // phpcs:ignore eWordPress.Files.FileName.InvalidClassFileName
+/**
+ * Module Name: Gallery widget
+ *
+ * @package automattic/jetpack
+ */
 
-/*
-Plugin Name: Gallery
-Description: Gallery widget
-Author: Automattic Inc.
-Version: 1.0
-Author URI: https://automattic.com
-*/
+// phpcs:disable Universal.Files.SeparateFunctionsFromOO.Mixed -- TODO: Move classes to appropriately-named class files.
 
 use Automattic\Jetpack\Assets;
+use Automattic\Jetpack\Image_CDN\Image_CDN_Core;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit( 0 );
+}
+
+/**
+ * Jetpack_Gallery_Widget main class.
+ */
 class Jetpack_Gallery_Widget extends WP_Widget {
 	const THUMB_SIZE    = 45;
 	const DEFAULT_WIDTH = 265;
 
-	protected $_instance_width;
+	/**
+	 * The width of the gallery widget.
+	 * May be customized by the 'gallery_widget_content_width' filter.
+	 *
+	 * @var int
+	 */
+	protected $instance_width;
 
+	/**
+	 * Jetpack_Gallery_Widget constructor.
+	 */
 	public function __construct() {
 		$widget_ops = array(
 			'classname'                   => 'widget-gallery',
@@ -62,10 +78,10 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 
 		$this->enqueue_frontend_scripts();
 
-		$before_widget = isset( $args['before_widget'] ) ? $args['before_widget'] : '';
-		$before_title  = isset( $args['before_title'] ) ? $args['before_title'] : '';
-		$after_title   = isset( $args['after_title'] ) ? $args['after_title'] : '';
-		$after_widget  = isset( $args['after_widget'] ) ? $args['after_widget'] : '';
+		$before_widget = $args['before_widget'] ?? '';
+		$before_title  = $args['before_title'] ?? '';
+		$after_title   = $args['after_title'] ?? '';
+		$after_widget  = $args['after_widget'] ?? '';
 
 		$instance['attachments'] = $this->get_attachments( $instance );
 
@@ -96,8 +112,7 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 				// of logic in that method that shouldn't be duplicated.
 				$carousel = new Jetpack_Carousel();
 
-				// First parameter is $output, which comes from filters, and causes bypass of the asset enqueuing. Passing null is correct.
-				$carousel->enqueue_assets( null );
+				$carousel->enqueue_assets();
 			}
 		}
 
@@ -125,7 +140,7 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 		 * @param string $args Display arguments including before_title, after_title, before_widget, and after_widget.
 		 * @param array $instance The settings for the particular instance of the widget.
 		 */
-		$this->_instance_width = apply_filters( 'gallery_widget_content_width', self::DEFAULT_WIDTH, $args, $instance );
+		$this->instance_width = apply_filters( 'gallery_widget_content_width', self::DEFAULT_WIDTH, $args, $instance );
 
 		// Register a filter to modify the tiled_gallery_content_width, so Jetpack_Tiled_Gallery
 		// can appropriately size the tiles.
@@ -135,8 +150,8 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 			echo $this->$method( $args, $instance ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 
-		// Remove the stored $_instance_width, as it is no longer needed.
-		$this->_instance_width = null;
+		// Remove the stored $instance_width, as it is no longer needed.
+		$this->instance_width = null;
 
 		// Remove the filter, so any Jetpack_Tiled_Gallery in a post is not affected.
 		remove_filter( 'tiled_gallery_content_width', array( $this, 'tiled_gallery_content_width' ) );
@@ -152,13 +167,13 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 	/**
 	 * Fetch the images attached to the gallery Widget
 	 *
-	 * @param array $instance The Widget instance for which you'd like attachments
+	 * @param array $instance The Widget instance for which you'd like attachments.
 	 * @return array Array of attachment objects for the Widget in $instance
 	 */
 	public function get_attachments( $instance ) {
 		$ids = explode( ',', $instance['ids'] );
 
-		if ( isset( $instance['random'] ) && 'on' == $instance['random'] ) {
+		if ( isset( $instance['random'] ) && 'on' === $instance['random'] ) {
 			shuffle( $ids );
 		}
 
@@ -184,7 +199,7 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 	 * Generate HTML for a rectangular, tiled Widget
 	 *
 	 * @param array $args Display arguments including before_title, after_title, before_widget, and after_widget.
-	 * @param array $instance The Widget instance to generate HTML for
+	 * @param array $instance The Widget instance to generate HTML for.
 	 * @return string String of HTML representing a rectangular gallery
 	 */
 	public function rectangular_widget( $args, $instance ) {
@@ -203,7 +218,7 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 	 * Generate HTML for a square (grid style) Widget
 	 *
 	 * @param array $args Display arguments including before_title, after_title, before_widget, and after_widget.
-	 * @param array $instance The Widget instance to generate HTML for
+	 * @param array $instance The Widget instance to generate HTML for.
 	 * @return string String of HTML representing a square gallery
 	 */
 	public function square_widget( $args, $instance ) {
@@ -222,7 +237,7 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 	 * Generate HTML for a circular (grid style) Widget
 	 *
 	 * @param array $args Display arguments including before_title, after_title, before_widget, and after_widget.
-	 * @param array $instance The Widget instance to generate HTML for
+	 * @param array $instance The Widget instance to generate HTML for.
 	 * @return string String of HTML representing a circular gallery
 	 */
 	public function circle_widget( $args, $instance ) {
@@ -240,14 +255,16 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 	/**
 	 * Generate HTML for a slideshow Widget
 	 *
+	 * @todo Is slideshow_widget() still used?
+	 *
 	 * @param array $args Display arguments including before_title, after_title, before_widget, and after_widget.
-	 * @param array $instance The Widget instance to generate HTML for
+	 * @param array $instance The Widget instance to generate HTML for.
 	 * @return string String of HTML representing a slideshow gallery
 	 */
 	public function slideshow_widget( $args, $instance ) {
 		global $content_width;
 
-		require_once plugin_dir_path( realpath( dirname( __FILE__ ) . '/../shortcodes/slideshow.php' ) ) . 'slideshow.php';
+		require_once plugin_dir_path( realpath( __DIR__ . '/../shortcodes/slideshow.php' ) ) . 'slideshow.php';
 
 		if ( ! class_exists( 'Jetpack_Slideshow_Shortcode' ) ) {
 			return;
@@ -267,9 +284,9 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 
 		foreach ( $instance['attachments'] as $attachment ) {
 			$attachment_image_src = wp_get_attachment_image_src( $attachment->ID, 'full' );
-			$attachment_image_src = jetpack_photon_url( $attachment_image_src[0], array( 'w' => $this->_instance_width ) ); // [url, width, height]
+			$attachment_image_src = Image_CDN_Core::cdn_url( $attachment_image_src[0], array( 'w' => $this->instance_width ) ); /** [url, width, height] */
 
-			$caption = wptexturize( strip_tags( $attachment->post_excerpt ) );
+			$caption = wptexturize( wp_strip_all_tags( $attachment->post_excerpt ) );
 
 			$gallery[] = (object) array(
 				'src'     => (string) esc_url_raw( $attachment_image_src ),
@@ -285,9 +302,7 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 			$max_width = min( (int) $content_width, $max_width );
 		}
 
-		$color     = Jetpack_Options::get_option( 'slideshow_background_color', 'black' );
-		$autostart = isset( $attr['autostart'] ) ? $attr['autostart'] : true;
-
+		$color   = Jetpack_Options::get_option( 'slideshow_background_color', 'black' );
 		$js_attr = array(
 			'gallery'   => $gallery,
 			'selector'  => $gallery_instance,
@@ -295,7 +310,7 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 			'height'    => $max_height,
 			'trans'     => 'fade',
 			'color'     => $color,
-			'autostart' => $autostart,
+			'autostart' => true,
 		);
 
 		$html = $slideshow->slideshow_js( $js_attr );
@@ -304,29 +319,42 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 	}
 
 	/**
-	 * tiled_gallery_content_width filter
-	 *
 	 * Used to adjust the content width of Jetpack_Tiled_Gallery's in sidebars
 	 *
-	 * $this->_instance_width is filtered in widget() and this filter is added then removed in widget()
+	 * $this->instance_width is filtered in widget() and this filter is added then removed in widget()
 	 *
-	 * @param int $width int The original width value
 	 * @return int The filtered width
 	 */
-	public function tiled_gallery_content_width( $width ) {
-		return $this->_instance_width;
+	public function tiled_gallery_content_width() {
+		return $this->instance_width;
 	}
 
+	/**
+	 * Outputs the widget settings form.
+	 *
+	 * @html-template-var array $instance
+	 * @html-template-var array<string,array<string|int,string|int>> $allowed_values
+	 *
+	 * @param array $instance Current settings.
+	 * @return string|void
+	 */
 	public function form( $instance ) {
 		$defaults       = $this->defaults();
-		$allowed_values = $this->allowed_values();
+		$allowed_values = $this->allowed_values(); // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable -- Used in included form template.
 
 		$instance = wp_parse_args( (array) $instance, $defaults );
 
-		include dirname( __FILE__ ) . '/gallery/templates/form.php';
+		include __DIR__ . '/gallery/templates/form.php';
 	}
 
-	public function update( $new_instance, $old_instance ) {
+	/**
+	 * Save the widget options.
+	 *
+	 * @param array $new_instance The new instance options.
+	 * @param array $old_instance The old instance options.
+	 * @return array The saved options.
+	 */
+	public function update( $new_instance, $old_instance ) { // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable
 		$instance = $this->sanitize( $new_instance );
 
 		return $instance;
@@ -338,7 +366,7 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 	 *
 	 * Helps keep things nice and secure by listing only allowed values.
 	 *
-	 * @param array $instance The Widget instance to sanitize values for
+	 * @param array $instance The Widget instance to sanitize values for.
 	 * @return array $instance The Widget instance with values sanitized
 	 */
 	public function sanitize( $instance ) {
@@ -346,6 +374,11 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 		$defaults       = $this->defaults();
 
 		foreach ( $instance as $key => $value ) {
+			if ( ! is_scalar( $value ) ) {
+				// $instance may hold an Array value type for the Jetpack widget visibility feature.
+				continue;
+			}
+
 			$value = trim( $value );
 
 			if ( isset( $allowed_values[ $key ] ) && $allowed_values[ $key ] && ! array_key_exists( $value, $allowed_values[ $key ] ) ) {
@@ -370,7 +403,7 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 		$max_columns = 5;
 
 		// Create an associative array of allowed column values. This just automates the generation of
-		// column <option>s, from 1 to $max_columns
+		// column <option>s, from 1 to $max_columns.
 		$allowed_columns = array_combine( range( 1, $max_columns ), range( 1, $max_columns ) );
 
 		return array(
@@ -407,22 +440,31 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 		);
 	}
 
+	/**
+	 * Enqueue frontend scripts.
+	 */
 	public function enqueue_frontend_scripts() {
 		wp_register_script(
 			'gallery-widget',
 			Assets::get_file_url_for_environment(
 				'_inc/build/widgets/gallery/js/gallery.min.js',
 				'modules/widgets/gallery/js/gallery.js'
-			)
+			),
+			array( 'jquery' ),
+			JETPACK__VERSION,
+			false
 		);
 
 		wp_enqueue_script( 'gallery-widget' );
 	}
 
+	/**
+	 * Enqueue admin scripts and styles.
+	 */
 	public function enqueue_admin_scripts() {
 		global $pagenow;
 
-		if ( 'widgets.php' == $pagenow || 'customize.php' == $pagenow ) {
+		if ( 'widgets.php' === $pagenow || 'customize.php' === $pagenow ) {
 			wp_enqueue_media();
 
 			wp_enqueue_script(
@@ -432,10 +474,12 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 					'modules/widgets/gallery/js/admin.js'
 				),
 				array(
+					'jquery',
 					'media-models',
 					'media-views',
 				),
-				'20150501'
+				'20150501',
+				false
 			);
 
 			$js_settings = array(
@@ -443,7 +487,12 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 			);
 
 			wp_localize_script( 'gallery-widget-admin', '_wpGalleryWidgetAdminSettings', $js_settings );
-			wp_enqueue_style( 'gallery-widget-admin', plugins_url( '/gallery/css/admin.css', __FILE__ ) );
+			wp_enqueue_style(
+				'gallery-widget-admin',
+				plugins_url( '/gallery/css/admin.css', __FILE__ ),
+				array(),
+				JETPACK__VERSION
+			);
 			wp_style_add_data( 'gallery-widget-admin', 'rtl', 'replace' );
 		}
 	}
@@ -451,6 +500,9 @@ class Jetpack_Gallery_Widget extends WP_Widget {
 
 add_action( 'widgets_init', 'jetpack_gallery_widget_init' );
 
+/**
+ * Jetpack Gallery widget init; the widget is conditionally registered.
+ */
 function jetpack_gallery_widget_init() {
 	/**
 	 * Allow the Gallery Widget to be enabled even when Core supports the Media Gallery Widget

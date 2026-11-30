@@ -35,6 +35,30 @@ class Jetpack_Post_By_Email {
 	}
 
 	/**
+	 * Name of the option holding a user's local copy of their Post by Email address.
+	 *
+	 * @since 16.4
+	 *
+	 * @param int $user_id Local user ID.
+	 *
+	 * @return string
+	 */
+	public static function address_copy_option_name( $user_id ) {
+		return 'post_by_email_address' . (int) $user_id;
+	}
+
+	/**
+	 * Delete a user's local copy of their Post by Email address.
+	 *
+	 * @since 16.4
+	 *
+	 * @param int $user_id Local user ID.
+	 */
+	public static function delete_address_copy( $user_id ) {
+		delete_option( self::address_copy_option_name( $user_id ) );
+	}
+
+	/**
 	 * Adds hooks for PBE.
 	 */
 	public function action_init() {
@@ -63,7 +87,12 @@ class Jetpack_Post_By_Email {
 			)
 		);
 		wp_enqueue_style( 'post-by-email', plugins_url( 'post-by-email.css', __FILE__ ), array(), JETPACK__VERSION );
-		wp_style_add_data( 'post-by-email', 'jetpack-inline', true );
+		// Inline styles. @see wp_maybe_inline_styles()
+		if ( is_rtl() ) {
+			wp_style_add_data( 'post-by-email', 'path', plugin_dir_path( __FILE__ ) . 'post-by-email-rtl.min.css' );
+		} else {
+			wp_style_add_data( 'post-by-email', 'path', plugin_dir_path( __FILE__ ) . 'post-by-email.min.css' );
+		}
 	}
 
 	/**
@@ -138,7 +167,7 @@ class Jetpack_Post_By_Email {
 								<?php echo esc_html( wptexturize( __( "If you don't have a WordPress.com account yet, you can sign up for free in just a few seconds.", 'jetpack' ) ) ); ?>
 							</p>
 							<p>
-								<a href="<?php echo esc_url( $jetpack->build_connect_url( false, get_edit_profile_url( get_current_user_id() ) . '#post-by-email', 'unlinked-user-pbe' ) ); ?>" class="button button-connector" id="wpcom-connect"><?php esc_html_e( 'Link account with WordPress.com', 'jetpack' ); ?></a>
+								<a href="<?php echo esc_url( $jetpack->build_connect_url( true, get_edit_profile_url( get_current_user_id() ) . '#post-by-email', 'unlinked-user-pbe' ) ); ?>" class="button button-connector" id="wpcom-connect"><?php esc_html_e( 'Link account with WordPress.com', 'jetpack' ); ?></a>
 							</p>
 							<?php
 						}
@@ -234,8 +263,12 @@ class Jetpack_Post_By_Email {
 			return array( 'message' => $error );
 		}
 
-		// Used only in Jetpack_Core_Json_Api_Endpoints::get_remote_value.
-		update_option( 'post_by_email_address' . get_current_user_id(), $response );
+		// Read by Jetpack_Core_Json_Api_Endpoints::get_remote_value. A delete answers `true`, which is not an address.
+		if ( is_string( $response ) ) {
+			update_option( self::address_copy_option_name( get_current_user_id() ), $response );
+		} else {
+			self::delete_address_copy( get_current_user_id() );
+		}
 
 		return $response;
 	}

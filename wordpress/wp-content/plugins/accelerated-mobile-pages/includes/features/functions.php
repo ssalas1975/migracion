@@ -23,25 +23,53 @@ function ampforwp_include_aqresizer(){
     }
 }
  //  Some Extra Styling for Admin area
-add_action( 'admin_enqueue_scripts', 'ampforwp_add_admin_styling' );
+
+ add_action( 'admin_enqueue_scripts', 'ampforwp_add_admin_styling_amp' );
+ function ampforwp_add_admin_styling_amp($hook_suffix){
+    global $pagenow,$redux_builder_amp;
+    if ('plugins.php' == $pagenow) {
+        add_action('admin_notices', 'ampforwp_tpd_notice' );
+    }
+    if($hook_suffix!='toplevel_page_amp_options' ){
+        $redux_data['frontpage']='';
+        if( current_user_can("manage_options") && $pagenow == 'options-reading.php' && 0 == $redux_builder_amp['amp-frontpage-select-option']) {
+            $redux_data['frontpage'] = 'false';
+            $redux_data['admin_url'] = esc_url(admin_url("admin.php?page=amp_options&tabid=opt-text-subsection#redux_builder_amp-ampforwp-homepage-on-off-support"));
+        }
+        $redux_data['ampforwp-amp-takeover'] =  ampforwp_get_setting('ampforwp-amp-takeover');
+        wp_register_style( 'ampforwp_admin_css', untrailingslashit(AMPFORWP_PLUGIN_DIR_URI) . '/includes/admin-style-global.css', false, AMPFORWP_VERSION );
+        wp_enqueue_style( 'ampforwp_admin_css' );
+        wp_register_script( 'ampforwp_admin_js', untrailingslashit(AMPFORWP_PLUGIN_DIR_URI) . '/includes/admin-script-global.js', array('wp-color-picker'), AMPFORWP_VERSION, false );  
+        wp_localize_script( 'ampforwp_admin_js', 'ampforwp_nonce',
+        array( 
+            'security' => wp_create_nonce( 'ampforwp-verify-request' )
+        )
+    );
+      
+        $redux_data = apply_filters("ampforwp_custom_localize_data", $redux_data);
+        wp_localize_script( 'ampforwp_admin_js', 'redux_data', $redux_data );
+        wp_enqueue_script( 'wp-color-picker' );
+        wp_enqueue_script( 'ampforwp_admin_js' );
+    }
+ }
+add_action( 'redux/page/redux_builder_amp/enqueue', 'ampforwp_add_admin_styling' );
 function ampforwp_add_admin_styling($hook_suffix){
     global $redux_builder_amp, $amp_ux_fields;
     // Style file to add or modify css inside admin area
     wp_register_style( 'ampforwp_admin_css', untrailingslashit(AMPFORWP_PLUGIN_DIR_URI) . '/includes/admin-style.css', false, AMPFORWP_VERSION );
     wp_enqueue_style( 'ampforwp_admin_css' );
-
     // Admin area scripts file
     $dep = array('wp-color-picker');
     $dep = apply_filters('ampforwp_modify_script_dependency', $dep);
-    wp_register_script( 'ampforwp_admin_js', untrailingslashit(AMPFORWP_PLUGIN_DIR_URI) . '/includes/admin-script.js', $dep , AMPFORWP_VERSION );
+    wp_register_script( 'ampforwp_admin_js', untrailingslashit(AMPFORWP_PLUGIN_DIR_URI) . '/includes/admin-script.js', $dep , AMPFORWP_VERSION, false );
 
     // Localize the script with new data
     $redux_data = array();
     global $pagenow;
-    if ('plugins.php' == $pagenow) {
-        add_action('admin_notices', 'ampforwp_adpushup_notice' );
-    }
-    if( current_user_can("manage_options") && $hook_suffix=='toplevel_page_amp_options' ){
+    // if ('plugins.php' == $pagenow) {
+    //     add_action('admin_notices', 'ampforwp_tpd_notice' );
+    // }
+    if( current_user_can("manage_options")){
         $redux_data = $redux_builder_amp;
         wp_dequeue_script( 'insert-post-adschart-admin' );
         if(function_exists('brokers_page_template_redirect')){
@@ -65,6 +93,9 @@ function ampforwp_add_admin_styling($hook_suffix){
         if (function_exists('aeccglobal_setup')) {
             remove_action( 'admin_footer', 'js_update_show_in_slider' );
         }
+        if (function_exists('appsero_init_tracker_tour_booking_manager')) {
+           add_action( 'wp_print_scripts', 'ampforwp_dequeue_tour_booking_script', 100 );
+        }
         add_action('admin_notices', 'ampforwp_dev_mode_notice');
         add_action('admin_notices', 'ampforwp_plugins_manager_notice');
         add_action('admin_notices', 'ampforwp_ampwptheme_notice');
@@ -74,7 +105,8 @@ function ampforwp_add_admin_styling($hook_suffix){
         add_action('admin_notices', 'ampforwp_mobile_redirection_notice' );
         add_action('admin_notices', 'ampforwp_category_base_remove_notice' );
         add_action('admin_notices', 'ampforwp_internal_feedback_notice' );
-        add_action('admin_notices', 'ampforwp_adpushup_notice' );
+        add_action('admin_notices', 'ampforwp_tpd_notice' );
+        add_action('admin_notices', 'ampforwp_bfcm_2026_banner' );
         if ( defined('AMPFORWPPRO_PLUGIN_DIR')  ) {     
             $license_info = get_option( 'ampforwppro_license_info');
             if (!$license_info) {
@@ -99,7 +131,7 @@ function ampforwp_add_admin_styling($hook_suffix){
         $redux_data['frontpage'] = 'false';
         $redux_data['admin_url'] = esc_url(admin_url("admin.php?page=amp_options&tabid=opt-text-subsection#redux_builder_amp-ampforwp-homepage-on-off-support"));
     }
-    $amp_fields = json_encode($amp_ux_fields, true);
+    $amp_fields = wp_json_encode($amp_ux_fields, true);
     $screen = get_current_screen();
     if ( 'toplevel_page_amp_options' == $screen->base ) {
         $opt = get_option("ampforwp_option_panel_view_type");
@@ -123,6 +155,9 @@ function ampforwp_add_admin_styling($hook_suffix){
     );
     wp_enqueue_script( 'wp-color-picker' );
     wp_enqueue_script( 'ampforwp_admin_js' );
+}
+function ampforwp_dequeue_tour_booking_script() {
+    wp_dequeue_script( 'ttbm_mp_script' );
 }
 // 96. ampforwp_is_front_page() ampforwp_is_home() and ampforwp_is_blog is created
 function ampforwp_is_front_page(){
@@ -235,11 +270,9 @@ function ampforwp_the_content_filter_full( $content_buffer ) {
     if ((!is_plugin_active('amp/amp.php') && function_exists( 'ampforwp_is_amp_endpoint' ) && ampforwp_is_amp_endpoint() ) 
         || 
         (function_exists('amp_activate') && function_exists( 'is_amp_endpoint' ) && is_amp_endpoint() )) {
-        $content_buffer = preg_replace("/' defer='defer/", "", $content_buffer);
-        $content_buffer = preg_replace("/' defer onload='/", "", $content_buffer);
-        $content_buffer = preg_replace("/' defer /", "", $content_buffer);
-        $content_buffer = preg_replace("/onclick=[^>]*/", "", $content_buffer);
-        $content_buffer = preg_replace("/<\\/?thrive_headline(.|\\s)*?>/",'',$content_buffer);
+        // CVE-2026-120686: remove defer/onclick and disallowed tags by token,
+        // not by a quote-blind scan of the whole page.
+        $content_buffer = ampforwp_sanitize_amp_output_buffer( $content_buffer );
         // Remove Extra styling added by other Themes/ Plugins
         preg_match('/(<style(.*?)>(.*?)<\/style>)<!doctype html>/', $content_buffer, $m1);
         if($m1){
@@ -249,19 +282,12 @@ function ampforwp_the_content_filter_full( $content_buffer ) {
         if($m2){
             $content_buffer = preg_replace('/(<style(.*?)>(.*?)<\/style>)(\/\*)/','$4',$content_buffer);
         }
-        $content_buffer = preg_replace("/<\\/?g(.|\\s)*?>/",'',$content_buffer);
-        $content_buffer = preg_replace('/(<[^>]+) spellcheck="false"/', '$1', $content_buffer);
-        $content_buffer = preg_replace('/(<[^>]+) spellcheck="true"/', '$1', $content_buffer);
         $content_buffer = preg_replace("/about:blank/", "#", $content_buffer);
-        $content_buffer = preg_replace("/<script data-cfasync[^>]*>.*?<\/script>/", "", $content_buffer);
-        $content_buffer = preg_replace('/<font(.*?)>(.*?)<\/font>/', '$2', $content_buffer);
-        $content_buffer = preg_replace('/<ta([^a-z]*|\s(.*?))>(.*?)<\/ta>/', '$3', $content_buffer);
         //$content_buffer = preg_replace('/<style type=(.*?)>|\[.*?\]\s\{(.*)\}|<\/style>(?!(<\/noscript>)|(\n<\/head>)|(<noscript>))/','',$content_buffer);
 
         // xlink attribute causes Validatation Issues #1149
         $content_buffer = preg_replace('/xlink="href"/','',$content_buffer);
         $content_buffer = preg_replace('/!important/', '' , $content_buffer);
-        $content_buffer = preg_replace('/<area(.*?)>/', '', $content_buffer);
         //  Compatibility with the footnotes plugin. #2447
         if(class_exists('MCI_Footnotes')){
         $footnote_collapse_link = '';
@@ -287,6 +313,488 @@ function ampforwp_the_content_filter_full( $content_buffer ) {
 }
 add_action('wp', function(){ ob_start('ampforwp_the_content_filter_full'); }, 999);
 
+/**
+ * Strip defer/onclick/spellcheck and a few invalid tags without reading inside attribute values.
+ *
+ * Quote-blind replacements in this buffer turned kses-legal title text into live attributes.
+ *
+ * @param string $html Full AMP page buffer.
+ * @return string
+ */
+function ampforwp_sanitize_amp_output_buffer( $html ) {
+    if ( ! is_string( $html ) || '' === $html ) {
+        return $html;
+    }
+    $html = ampforwp_amp_buffer_strip_attributes( $html );
+    return ampforwp_amp_buffer_drop_tags( $html );
+}
+
+/**
+ * Drop onclick, defer, and spellcheck only when they are real attribute names.
+ *
+ * @param string $html HTML string.
+ * @return string
+ */
+function ampforwp_amp_buffer_strip_attributes( $html ) {
+    $length = strlen( $html );
+    $out    = '';
+    $i      = 0;
+
+    while ( $i < $length ) {
+        if ( '<' !== $html[ $i ] ) {
+            $next = strpos( $html, '<', $i );
+            if ( false === $next ) {
+                $out .= substr( $html, $i );
+                break;
+            }
+            $out .= substr( $html, $i, $next - $i );
+            $i = $next;
+        }
+
+        $rewritten = ampforwp_amp_buffer_rewrite_tag_at( $html, $i, $length );
+        $out      .= $rewritten['html'];
+        if ( $rewritten['next'] <= $i ) {
+            $out .= $html[ $i ];
+            $i++;
+            continue;
+        }
+        $i = $rewritten['next'];
+    }
+
+    return $out;
+}
+
+/**
+ * Rewrite one tag starting at $offset, leaving quoted values untouched.
+ *
+ * @param string $html   HTML string.
+ * @param int    $offset Offset of a '<'.
+ * @param int    $length Byte length of $html.
+ * @return array{html:string,next:int}
+ */
+function ampforwp_amp_buffer_rewrite_tag_at( $html, $offset, $length ) {
+    $drop = array(
+        'onclick'    => true,
+        'defer'      => true,
+        'spellcheck' => true,
+    );
+
+    if ( $offset + 4 <= $length && '<!--' === substr( $html, $offset, 4 ) ) {
+        $end = strpos( $html, '-->', $offset + 4 );
+        if ( false === $end ) {
+            return array(
+                'html' => substr( $html, $offset ),
+                'next' => $length,
+            );
+        }
+        $end += 3;
+        return array(
+            'html' => substr( $html, $offset, $end - $offset ),
+            'next' => $end,
+        );
+    }
+
+    if ( $offset + 9 <= $length && '<![CDATA[' === substr( $html, $offset, 9 ) ) {
+        $end = strpos( $html, ']]>', $offset + 9 );
+        if ( false === $end ) {
+            return array(
+                'html' => substr( $html, $offset ),
+                'next' => $length,
+            );
+        }
+        $end += 3;
+        return array(
+            'html' => substr( $html, $offset, $end - $offset ),
+            'next' => $end,
+        );
+    }
+
+    if ( $offset + 1 < $length && ( '!' === $html[ $offset + 1 ] || '?' === $html[ $offset + 1 ] ) ) {
+        $end = strpos( $html, '>', $offset + 2 );
+        if ( false === $end ) {
+            return array(
+                'html' => substr( $html, $offset ),
+                'next' => $length,
+            );
+        }
+        $end++;
+        return array(
+            'html' => substr( $html, $offset, $end - $offset ),
+            'next' => $end,
+        );
+    }
+
+    $i = $offset + 1;
+    if ( $i < $length && '/' === $html[ $i ] ) {
+        $i++;
+    }
+    $name_start = $i;
+    while ( $i < $length && ampforwp_amp_buffer_is_name_char( $html[ $i ] ) ) {
+        $i++;
+    }
+    if ( $i === $name_start ) {
+        return array(
+            'html' => '<',
+            'next' => $offset + 1,
+        );
+    }
+
+    $out = substr( $html, $offset, $i - $offset );
+
+    while ( $i < $length ) {
+        $ws_start = $i;
+        while ( $i < $length && ampforwp_amp_buffer_is_ws( $html[ $i ] ) ) {
+            $i++;
+        }
+        if ( $i >= $length ) {
+            $out .= substr( $html, $ws_start );
+            return array(
+                'html' => $out,
+                'next' => $length,
+            );
+        }
+
+        $char = $html[ $i ];
+        if ( '>' === $char || '/' === $char ) {
+            $end = strpos( $html, '>', $i );
+            if ( false === $end ) {
+                $out .= substr( $html, $ws_start );
+                return array(
+                    'html' => $out,
+                    'next' => $length,
+                );
+            }
+            $end++;
+            $out .= substr( $html, $ws_start, $end - $ws_start );
+            return array(
+                'html' => $out,
+                'next' => $end,
+            );
+        }
+
+        $attr_start = $i;
+        while ( $i < $length && ! ampforwp_amp_buffer_is_attr_stop( $html[ $i ] ) ) {
+            $i++;
+        }
+        $attr_name = strtolower( substr( $html, $attr_start, $i - $attr_start ) );
+        if ( '' === $attr_name ) {
+            $out .= substr( $html, $ws_start, $i - $ws_start + 1 );
+            $i++;
+            continue;
+        }
+
+        $after_name = $i;
+        while ( $i < $length && ampforwp_amp_buffer_is_ws( $html[ $i ] ) ) {
+            $i++;
+        }
+        if ( $i < $length && '=' === $html[ $i ] ) {
+            $i++;
+            while ( $i < $length && ampforwp_amp_buffer_is_ws( $html[ $i ] ) ) {
+                $i++;
+            }
+            if ( $i < $length && ( '"' === $html[ $i ] || "'" === $html[ $i ] ) ) {
+                $quote = $html[ $i ];
+                $i++;
+                while ( $i < $length && $html[ $i ] !== $quote ) {
+                    $i++;
+                }
+                if ( $i < $length && $html[ $i ] === $quote ) {
+                    $i++;
+                }
+            } else {
+                while ( $i < $length && ! ampforwp_amp_buffer_is_ws( $html[ $i ] ) && '>' !== $html[ $i ] ) {
+                    $i++;
+                }
+            }
+        } else {
+            $i = $after_name;
+        }
+
+        if ( ! isset( $drop[ $attr_name ] ) ) {
+            $out .= substr( $html, $ws_start, $i - $ws_start );
+        }
+    }
+
+    return array(
+        'html' => $out,
+        'next' => $length,
+    );
+}
+
+/**
+ * Remove disallowed tags using tag tokens so attribute values are never scanned.
+ *
+ * @param string $html HTML string.
+ * @return string
+ */
+function ampforwp_amp_buffer_drop_tags( $html ) {
+    $parts = ampforwp_amp_buffer_split( $html );
+    if ( ! is_array( $parts ) ) {
+        return $html;
+    }
+
+    $out   = '';
+    $count = count( $parts );
+    for ( $i = 0; $i < $count; $i++ ) {
+        $part = $parts[ $i ];
+        if ( ! is_string( $part ) || '' === $part || '<' !== $part[0] ) {
+            $out .= $part;
+            continue;
+        }
+
+        $info = ampforwp_amp_buffer_tag_info( $part );
+        if ( null === $info ) {
+            $out .= $part;
+            continue;
+        }
+
+        if ( ampforwp_amp_buffer_should_drop_tag( $info['name'] ) ) {
+            continue;
+        }
+
+        if ( ! $info['closing'] && 'script' === $info['name'] && ampforwp_amp_buffer_token_has_attribute( $part, 'data-cfasync' ) ) {
+            $end = null;
+            for ( $j = $i + 1; $j < $count; $j++ ) {
+                $inner = ampforwp_amp_buffer_tag_info( isset( $parts[ $j ] ) ? $parts[ $j ] : '' );
+                if ( $inner && $inner['closing'] && 'script' === $inner['name'] ) {
+                    $end = $j;
+                    break;
+                }
+            }
+            if ( null !== $end ) {
+                $i = $end;
+                continue;
+            }
+        }
+
+        $out .= $part;
+    }
+
+    return $out;
+}
+
+/**
+ * Split HTML into text and tag tokens.
+ *
+ * @param string $html HTML string.
+ * @return array
+ */
+function ampforwp_amp_buffer_split( $html ) {
+    if ( function_exists( 'wp_html_split' ) ) {
+        $parts = wp_html_split( $html );
+        if ( is_array( $parts ) ) {
+            return $parts;
+        }
+    }
+
+    $parts = preg_split( ampforwp_amp_buffer_split_regex(), $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+    return is_array( $parts ) ? $parts : array( $html );
+}
+
+/**
+ * WordPress get_html_split_regex() equivalent for installs that predate wp_html_split().
+ *
+ * @return string
+ */
+function ampforwp_amp_buffer_split_regex() {
+    static $regex = null;
+    if ( null !== $regex ) {
+        return $regex;
+    }
+
+    $comments =
+          '!'
+        . '(?:'
+        .     '-(?!->)'
+        .     '[^\-]*+'
+        . ')*+'
+        . '(?:-->)?';
+
+    $cdata =
+          '!\[CDATA\['
+        . '[^\]]*+'
+        . '(?:'
+        .     '](?!]>)'
+        .     '[^\]]*+'
+        . ')*+'
+        . '(?:]]>)?';
+
+    $escaped =
+          '(?='
+        .    '!--'
+        . '|'
+        .    '!\[CDATA\['
+        . ')'
+        . '(?(?=!-)'
+        .     $comments
+        . '|'
+        .     $cdata
+        . ')';
+
+    $regex =
+          '/('
+        .     '<'
+        .     '(?'
+        .         $escaped
+        .     '|'
+        .         '[^>]*>?'
+        .     ')'
+        . ')/';
+
+    return $regex;
+}
+
+/**
+ * Tag name and whether the token is an end tag.
+ *
+ * @param string $token Tag token.
+ * @return array{name:string,closing:bool}|null
+ */
+function ampforwp_amp_buffer_tag_info( $token ) {
+    if ( ! is_string( $token ) || strlen( $token ) < 2 || '<' !== $token[0] ) {
+        return null;
+    }
+    if ( '!' === $token[1] || '?' === $token[1] ) {
+        return null;
+    }
+
+    $i       = 1;
+    $closing = false;
+    if ( '/' === $token[ $i ] ) {
+        $closing = true;
+        $i++;
+    }
+
+    $start  = $i;
+    $length = strlen( $token );
+    while ( $i < $length && ampforwp_amp_buffer_is_name_char( $token[ $i ] ) ) {
+        $i++;
+    }
+    if ( $i === $start ) {
+        return null;
+    }
+
+    return array(
+        'name'    => strtolower( substr( $token, $start, $i - $start ) ),
+        'closing' => $closing,
+    );
+}
+
+/**
+ * Tags the legacy buffer regexes removed or unwrapped.
+ *
+ * @param string $name Lowercase tag name.
+ * @return bool
+ */
+function ampforwp_amp_buffer_should_drop_tag( $name ) {
+    if ( 'font' === $name || 'area' === $name || 'thrive_headline' === $name ) {
+        return true;
+    }
+    if ( isset( $name[0] ) && 'g' === $name[0] ) {
+        return true;
+    }
+    if ( strlen( $name ) < 2 || 'ta' !== substr( $name, 0, 2 ) ) {
+        return false;
+    }
+    if ( 2 === strlen( $name ) ) {
+        return true;
+    }
+    // <table>, <tbody>, <textarea> stay. <ta> and <ta1> match the old <ta[^a-z] rule.
+    return ! ( $name[2] >= 'a' && $name[2] <= 'z' );
+}
+
+/**
+ * Whether a single tag token has an attribute by name.
+ *
+ * @param string $token Tag token.
+ * @param string $needle Attribute name.
+ * @return bool
+ */
+function ampforwp_amp_buffer_token_has_attribute( $token, $needle ) {
+    $needle = strtolower( $needle );
+    $length = strlen( $token );
+    $i      = 0;
+    while ( $i < $length && '>' !== $token[ $i ] && ! ampforwp_amp_buffer_is_ws( $token[ $i ] ) && '/' !== $token[ $i ] ) {
+        $i++;
+    }
+
+    while ( $i < $length ) {
+        while ( $i < $length && ampforwp_amp_buffer_is_ws( $token[ $i ] ) ) {
+            $i++;
+        }
+        if ( $i >= $length || '>' === $token[ $i ] || '/' === $token[ $i ] ) {
+            break;
+        }
+
+        $attr_start = $i;
+        while ( $i < $length && ! ampforwp_amp_buffer_is_attr_stop( $token[ $i ] ) ) {
+            $i++;
+        }
+        $attr_name = strtolower( substr( $token, $attr_start, $i - $attr_start ) );
+        if ( '' === $attr_name ) {
+            $i++;
+            continue;
+        }
+
+        $after_name = $i;
+        while ( $i < $length && ampforwp_amp_buffer_is_ws( $token[ $i ] ) ) {
+            $i++;
+        }
+        if ( $i < $length && '=' === $token[ $i ] ) {
+            $i++;
+            while ( $i < $length && ampforwp_amp_buffer_is_ws( $token[ $i ] ) ) {
+                $i++;
+            }
+            if ( $i < $length && ( '"' === $token[ $i ] || "'" === $token[ $i ] ) ) {
+                $quote = $token[ $i ];
+                $i++;
+                while ( $i < $length && $token[ $i ] !== $quote ) {
+                    $i++;
+                }
+                if ( $i < $length && $token[ $i ] === $quote ) {
+                    $i++;
+                }
+            } else {
+                while ( $i < $length && ! ampforwp_amp_buffer_is_ws( $token[ $i ] ) && '>' !== $token[ $i ] ) {
+                    $i++;
+                }
+            }
+        } else {
+            $i = $after_name;
+        }
+
+        if ( $attr_name === $needle ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @param string $char Single byte.
+ * @return bool
+ */
+function ampforwp_amp_buffer_is_name_char( $char ) {
+    return false !== strpos( 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:_-.', $char );
+}
+
+/**
+ * @param string $char Single byte.
+ * @return bool
+ */
+function ampforwp_amp_buffer_is_ws( $char ) {
+    return ' ' === $char || "\n" === $char || "\r" === $char || "\t" === $char || "\f" === $char;
+}
+
+/**
+ * @param string $char Single byte.
+ * @return bool
+ */
+function ampforwp_amp_buffer_is_attr_stop( $char ) {
+    return ampforwp_amp_buffer_is_ws( $char ) || '=' === $char || '/' === $char || '>' === $char;
+}
+
 
 // 74. Featured Image check from Custom Fields
 function ampforwp_is_custom_field_featured_image(){
@@ -305,10 +813,10 @@ function ampforwp_generate_meta_desc($json=""){
     $post_id = ampforwp_get_the_ID();
     if ( true == ampforwp_get_setting('ampforwp-seo-meta-desc') || !empty($json) ) {
         if ( ampforwp_is_home() || ampforwp_is_blog() ) {
-            $desc = addslashes( strip_tags( get_bloginfo( 'description' ) ) );
+            $desc = addslashes( wp_strip_all_tags( get_bloginfo( 'description' ) ) );
         }
         if ( is_archive() ) {
-            $desc = addslashes( strip_tags( get_the_archive_description() ) );
+            $desc = addslashes( wp_strip_all_tags( get_the_archive_description() ) );
         }
         if ( is_single() || is_page() || ampforwp_is_front_page()) {
             if ( has_excerpt() ) {
@@ -318,7 +826,7 @@ function ampforwp_generate_meta_desc($json=""){
                 $desc = $post->post_content;
             }
             $desc = preg_replace('/\[(.*?)\]/',' ', $desc);
-            $desc = addslashes( wp_trim_words( strip_tags( $desc ) , 15 ) );
+            $desc = addslashes( wp_trim_words( wp_strip_all_tags( $desc ) , 15 ) );
         }
         if ( is_search() ) {
             $desc = addslashes( ampforwp_translation($redux_builder_amp['amp-translator-search-text'], 'You searched for:') . ' ' . get_search_query() );
@@ -327,12 +835,12 @@ function ampforwp_generate_meta_desc($json=""){
         if ( class_exists('WPSEO_Frontend') && ('yoast' == ampforwp_get_setting('ampforwp-seo-selection') || 1 == ampforwp_get_setting('ampforwp-seo-selection')) && !class_exists('Yoast\\WP\\SEO\\Integrations\\Front_End_Integration')) {
             $front = $yoast_desc = '';
             $front = WPSEO_Frontend::get_instance();
-            $yoast_desc = addslashes( strip_tags( $front->metadesc( false ) ) );
+            $yoast_desc = addslashes( wp_strip_all_tags( $front->metadesc( false ) ) );
             // Static front page
             if ( ampforwp_is_front_page() ) { 
                 $post_id = ampforwp_get_frontpage_id();
                 if ( class_exists('WPSEO_Meta') ) {
-                    $yoast_desc = addslashes( strip_tags( WPSEO_Meta::get_value('metadesc', $post_id ) ) );
+                    $yoast_desc = addslashes( wp_strip_all_tags( WPSEO_Meta::get_value('metadesc', $post_id ) ) );
                 }
             }
             // for search
@@ -377,13 +885,13 @@ function ampforwp_generate_meta_desc($json=""){
                 $genesis_description = genesis_get_seo_option( 'home_description' ) ? genesis_get_seo_option( 'home_description' ) : get_bloginfo( 'description' );
             }
             elseif(ampforwp_is_front_page()){
-                $genesis_description = strip_tags(genesis_get_custom_field( '_genesis_description', intval($post_id) ));
+                $genesis_description = wp_strip_all_tags(genesis_get_custom_field( '_genesis_description', intval($post_id) ));
             }
             elseif ( is_home() && get_option( 'page_for_posts' ) && get_queried_object_id() ) {
                 $post_id = get_option( 'page_for_posts' );
                 if ( null !== $post_id || is_singular() ) {
                     if ( genesis_get_custom_field( '_genesis_description', intval($post_id) ) ) {
-                        $genesis_description = strip_tags(genesis_get_custom_field( '_genesis_description', intval($post_id) ));
+                        $genesis_description = wp_strip_all_tags(genesis_get_custom_field( '_genesis_description', intval($post_id) ));
                         if ( $genesis_description ) {
                             $desc = $genesis_description;
                         }
@@ -394,7 +902,7 @@ function ampforwp_generate_meta_desc($json=""){
                 $post_id = get_option('page_on_front');
                 if ( null !== $post_id || is_singular() ) {
                     if ( genesis_get_custom_field( '_genesis_description', intval($post_id) ) ) {
-                        $genesis_description = strip_tags(genesis_get_custom_field( '_genesis_description', intval($post_id) ));
+                        $genesis_description = wp_strip_all_tags(genesis_get_custom_field( '_genesis_description', intval($post_id) ));
                         }
                     }
                 }
@@ -511,7 +1019,7 @@ function ampforwp_translation( $redux_style_translation , $pot_style_translation
         if(!empty($redux_style_translation)){
             $pot_style_translation = $redux_style_translation;
         }
-        return __($pot_style_translation,'accelerated-mobile-pages');
+        return $pot_style_translation;
    }
 }
 
@@ -532,7 +1040,7 @@ function ampforwp_end_point_controller( $url, $check='' ) {
 
 if ( ! function_exists( 'ampforwp_isexternal ') ) {
     function ampforwp_isexternal($url) {
-        $components = parse_url($url);
+        $components = wp_parse_url($url);
 
         // we will treat url like '/relative.php' as relative
         if ( empty($components['host']) ) return false;  
@@ -541,7 +1049,11 @@ if ( ! function_exists( 'ampforwp_isexternal ') ) {
         if ( strcasecmp($components['host'], AMPFROWP_HOST_NAME) === 0 ) return false; 
         
         // check if the url host is a subdomain
-        $check =  strrpos(strtolower($components['host']), $_SERVER['HTTP_HOST']) !== strlen($components['host']) - strlen($_SERVER['HTTP_HOST']);// #3561 - it's returing empty that is why it's creating broken link. So checking empty condition and returning 1 to not create amp link.
+        $check = "";
+        if ( isset($_SERVER['HTTP_HOST']) ) {
+            $host = sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) );
+            $check =  strrpos(strtolower($components['host']), $host) !== strlen($components['host']) - strlen($host);// #3561 - it's returing empty that is why it's creating broken link. So checking empty condition and returning 1 to not create amp link.
+        }
         if($check==""){ 
             return 1;
         }else{
@@ -594,7 +1106,7 @@ if(!function_exists('ampforwp_findInternalUrl')){
         }
         if(!ampforwp_isexternal($url) && ampforwp_is_amp_inURL($url)===false){
           // Skip the URL's that have edit link to it
-          $parts = parse_url($url);
+          $parts = wp_parse_url($url);
           if ( isset($parts['query']) && $parts['query']) {
             parse_str($parts['query'], $query);
           }
@@ -681,7 +1193,7 @@ function ampforwp_url_purifier($url){
     $wpml_lang_checker          = true;
     $endpoint                   = AMPFORWP_AMP_QUERY_VAR;
     $get_permalink_structure = get_option('permalink_structure');
-    $checker = $redux_builder_amp['amp-core-end-point'];
+    $checker = isset($redux_builder_amp['amp-core-end-point']) ? $redux_builder_amp['amp-core-end-point'] : false;
     $endpointq = '?' . $endpoint;
     if ( empty( $get_permalink_structure ) ) {
         if ( is_home() || is_archive() || is_front_page() ) {
@@ -832,7 +1344,7 @@ function ampforwp_url_purifier($url){
         }
     }
     if ( is_singular() && !empty($_SERVER['QUERY_STRING']) ) {
-        $query_arg   = wp_parse_args($_SERVER['QUERY_STRING']);
+        $query_arg   = wp_parse_args( sanitize_text_field( wp_unslash($_SERVER['QUERY_STRING']) ) );
         $query_name = '';
         if(is_single()){
             $query_name = isset($wp_query->query['name'])?$wp_query->query['name']:'';  
@@ -1200,6 +1712,7 @@ if( ! function_exists( 'ampforwp_additional_gallery_style' ) ){
         $design_type = ampforwp_get_setting('ampforwp-gallery-design-type');
         
         if(isset($design_type) && $design_type!==''){
+            //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             echo $carousel_markup_all[$design_type]['gallery_css'];
         }
     }
@@ -1286,38 +1799,78 @@ if( ! function_exists( 'ampforwp_additional_style_carousel_caption' ) ){
 if(!function_exists('ampforwp_sassy_share_icons')){
     function ampforwp_sassy_share_icons($ampforwp_the_content) {
         if(function_exists('heateor_sss_run')){
-            global $heateor_sss;global $post;
+            global $heateor_sss;
+            global $post;
             $share_counts = false;
             $sassy_options = $heateor_sss->options;
             $post_url = get_the_permalink($post);
+           
             if(isset($sassy_options['horizontal_counts'])){
                 $post_id = ampforwp_get_the_ID();
-                if ( $post_id == 'custom' ) {
-                    $share_counts =  get_option( 'heateor_sss_custom_url_shares' ) ;
-                } elseif ( $post_url == home_url() ) {
-                    $share_counts = get_option( 'heateor_sss_homepage_shares' );
-                } elseif ( $post_id > 0 ) {
-                    $share_counts = get_post_meta( $post_id, '_heateor_sss_shares_meta', true );
+
+                    if ( $post_id == 'custom' ) {
+                        $share_counts = get_option('heateor_sss_custom_url_shares');
+                    } elseif ( $post_url == home_url() ) {
+                        $share_counts = get_option('heateor_sss_homepage_shares');
+                    } elseif ( $post_id > 0 ) {
+                        $share_counts = get_post_meta($post_id, '_heateor_sss_shares_meta', true);
+                    }
                 }
                 $total_share = 0;
+                $_append = '';
+                $copy_link = '';
                 if(isset($sassy_options['horizontal_re_providers'])){
                     $share_icons = $sassy_options['horizontal_re_providers'];
                     foreach($share_icons as $i){
+                        if($i === 'Copy_Link') {
+                            // Manual copy field for AMP
+                            $copy_link = '<amp-iframe 
+                            width="auto"
+                            height="40"
+                            class="sss_copy_link" 
+                            sandbox="allow-scripts allow-modals" 
+                            layout="fixed-height" 
+                            frameborder="0"
+                            scrolling="no"
+                            style="overflow: hidden; border: none;width:40px;float:left;"
+                            src="' . esc_url( AMPFORWP_PLUGIN_DIR_URI . 'includes/sassy-social-share/copy-share.html?url=' . rawurlencode($post_url) ) . '">
+                            <div placeholder></div>
+                            <div fallback></div>
+                        </amp-iframe>';
+            
+                            continue;
+                        }
+
                         if(isset($share_counts[$i])){
                             $total_share += round($share_counts[$i]);
                         }
                     }
                 }
-                $_append = '<a class="heateor_sss_amp heateor-total-share-count">
-                                <span class="sss_share_count">'.intval($total_share).'</span> <span class="sss_share_lbl">Shares</span></a>';
+
+                if(isset($sassy_options['horizontal_counts'])){
+                $_append .= '<a class="heateor_sss_amp heateor-total-share-count">
+                                <span class="sss_share_count">'.intval($total_share).'</span> 
+                                <span class="sss_share_lbl">Shares</span>
+                             </a>';
+                }
+
                 preg_match_all('/<div class="heateorSssClear"><\/div><div class="heateor_sss_sharing_container (.*)">(.*)<div class="heateorSssClear"><\/div><\/div><div class="heateorSssClear"><\/div>/', $ampforwp_the_content, $matches);
                 
                 $_actual = $matches[0];
                 if(isset($matches[1][0])){
-                $_replace = '<div class="heateorSssClear"></div><div class="heateor_sss_sharing_container '.$matches[1][0].'"></amp-img></a>'.$_append.'</div><div class="heateorSssClear"></div><div class="heateorSssClear"></div>';
-                $ampforwp_the_content = str_replace($_actual, $_replace, $ampforwp_the_content);
+                    $_replace = '<div class="heateorSssClear"></div><div class="heateor_sss_sharing_container '.$matches[1][0].'">' . $matches[2][0] . $_append . '</div><div class="heateorSssClear"></div><div class="heateorSssClear"></div>';
+                    $ampforwp_the_content = str_replace($_actual, $_replace, $ampforwp_the_content);
                 }
-            }
+                
+                if($copy_link){
+                    $ampforwp_the_content = preg_replace_callback(
+                        '/(<div[^>]*class="[^"]*heateor_sss_sharing_ul[^"]*"[^>]*>)(.*?)(<\/div>)/is',
+                        function ($matches) use ($copy_link) {
+                            return $matches[1] . $matches[2] . $copy_link . $matches[3];
+                        },
+                        $ampforwp_the_content
+                    );
+                }
         }
         return $ampforwp_the_content;
     }
@@ -1333,7 +1886,7 @@ function ampforwp_dev_mode_notice(){
             <div class="notice notice-success amp-dev-notice" style="position:relative;
             height: 40px; overflow: hidden; ">
                 <div class="ampforwp-dev-mode-message" style="margin-top: 10px;">
-                    <?php echo '<strong>'. esc_html__('AMP Dev mode is Enabled!', 'accelerated-mobile-pages').'</strong>'. esc_html__($message, 'accelerated-mobile-pages'); ?>             
+                    <?php echo '<strong>'. esc_html__('AMP Dev mode is Enabled!', 'accelerated-mobile-pages').'</strong>'. esc_html($message); ?>             
                 </div>  
             </div>
 <?php }
@@ -1397,7 +1950,7 @@ function ampforwp_seo_selection_notice() {
          $seosel = true;
     }
     if($seosel && ( '' != ampforwp_get_setting('ampforwp-seo-selection') ) ){
-        echo sprintf(('<div class="notice notice-error"><p>%s</p></div>'), esc_html__('Incorrect SEO plugin has been selected in AMPforWP SEO Settings, Please select '.esc_html($seo).' from SEO Settings.','accelerated-mobile-pages'));
+        echo sprintf(('<div class="notice notice-error"><p>%s</p></div>'), esc_html('Incorrect SEO plugin has been selected in AMPforWP SEO Settings, Please select '.$seo.' from SEO Settings.'));
     }
 
     if('' != ampforwp_get_setting('ampforwp-seo-selection')){
@@ -1405,21 +1958,36 @@ function ampforwp_seo_selection_notice() {
     }
     
     if(!empty($seo)){
-        echo sprintf(('<div class="notice notice-error"><p>%s </p></div>'), esc_html__('The configuration of AMPforWP and '.esc_html($seo).' plugin is seems incorrect. Please go to AMPforWP plugin settings -> SEO -> SEO Plugin Integration and select '.esc_html($seo).' plugin from the drop down.','accelerated-mobile-pages'));
+        echo sprintf(('<div class="notice notice-error"><p>%s </p></div>'), esc_html('The configuration of AMPforWP and '.$seo.' plugin is seems incorrect. Please go to AMPforWP plugin settings -> SEO -> SEO Plugin Integration and select '.$seo.' plugin from the drop down.'));
     }
 }
 add_action('wp_ajax_ampforwp_subscribe_newsletter','ampforwp_subscribe_for_newsletter');
 add_action('wp_ajax_nopriv_ampforwp_subscribe_newsletter','ampforwp_subscribe_for_newsletter');
 function ampforwp_subscribe_for_newsletter(){
+    if ( ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+
+    if ( ! isset( $_POST['nonce'] ) ) {
+        return;
+    }
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Reason Validating nonce so sanitization not needed
+    if ( ! wp_verify_nonce( $_POST['nonce'], 'ampforwp-verify-request' ) ) {
+        return;
+    }
     $api_url = 'http://magazine3.company/wp-json/api/central/email/subscribe';
     $api_params = array(
+         /* phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.NonceVerification.Missing */
         'name' => sanitize_text_field($_POST['name']),
-        'email'=> sanitize_text_field($_POST['email']),
+         /* phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.NonceVerification.Missing */
+        'email'=> sanitize_email($_POST['email']),
+         /* phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.NonceVerification.Missing */
         'website'=> sanitize_text_field($_POST['website']),
         'type'=> 'amp'
     );
     $response = wp_remote_post( $api_url, array( 'timeout' => 15, 'sslverify' => false, 'body' => $api_params ) );
     $response = wp_remote_retrieve_body( $response );
+    //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     echo $response;
     die;
 }
@@ -1428,7 +1996,7 @@ function ampforwp_mobile_redirection_notice(){
         return;
     }
     $plugin = $option = '';
-    if(function_exists('rocket_load_textdomain') && 0 == get_rocket_option( 'do_caching_mobile_files' )){
+    if(function_exists('rocket_load_textdomain') && (function_exists('get_rocket_option') && 0 == get_rocket_option( 'do_caching_mobile_files' ))){
         $plugin = 'WP Rocket';
         $option = 'Separate cache files for mobile devices';
     }
@@ -1445,12 +2013,12 @@ function ampforwp_mobile_redirection_notice(){
           $plugin = 'LiteSpeed Cache';
           $option = 'Cache Mobile';
     }
-    if(function_exists('wpfastestcache_activate') && 'on' != $GLOBALS["wp_fastest_cache_options"]->wpFastestCacheMobile) {
+    if(function_exists('wpfastestcache_activate') && isset($GLOBALS["wp_fastest_cache_options"]->wpFastestCacheMobile) && 'on' != $GLOBALS["wp_fastest_cache_options"]->wpFastestCacheMobile) {
           $plugin = 'WP Fastest Cache';
           $option = 'Mobile';
     }
     if(!empty($plugin) && !empty($option)){
-    echo sprintf(('<div class="notice notice-error"><p>%s <a target="_blank" href="%s">%s</a></p></div>'), esc_html__('You need to enable the option of "'.esc_html($option).'" in '.esc_html($plugin).' plugin for mobile redirection to work properly in AMP','accelerated-mobile-pages'),esc_url('https://ampforwp.com/tutorials/article/how-to-redirect-all-mobile-visitors-to-amp/'),esc_html__('Click here for more info','accelerated-mobile-pages'));  }
+    echo sprintf(('<div class="notice notice-error"><p>%s <a target="_blank" href="%s">%s</a></p></div>'), esc_html('You need to enable the option of "'.$option.'" in '.$plugin.' plugin for mobile redirection to work properly in AMP'),esc_url('https://ampforwp.com/tutorials/article/how-to-redirect-all-mobile-visitors-to-amp/'),esc_html__('Click here for more info','accelerated-mobile-pages'));  }
  }
 function ampforwp_category_base_remove_notice(){
     if(true == ampforwp_get_setting('ampforwp-category-base-removel-link')){
@@ -1463,6 +2031,144 @@ function ampforwp_category_base_remove_notice(){
         esc_html__(' to set up to make sure AMP pages work properly on category pages or ','accelerated-mobile-pages'),
         esc_url('https://ampforwp.com/tutorials/article/how-to-remove-the-category-base-in-the-amp/'),esc_html__('Click here for the tutorial','accelerated-mobile-pages'),esc_html__('Click here for the tutorial','accelerated-mobile-pages'));
     }
+}
+
+/**
+ * Custom taxonomies to show on AMP singles.
+ * Uses ampforwp-custom-taxonomies when set; otherwise public non-builtin taxonomies for the post type.
+ */
+function ampforwp_get_custom_taxonomies_for_single( $post_id = null ) {
+	if ( empty( $post_id ) ) {
+		$post_id = ampforwp_get_the_ID();
+	}
+	if ( empty( $post_id ) ) {
+		return array();
+	}
+
+	$taxonomies = ampforwp_get_setting( 'ampforwp-custom-taxonomies' );
+	if ( ! empty( $taxonomies ) && is_array( $taxonomies ) ) {
+		$taxonomies = array_values( array_filter( $taxonomies ) );
+	} else {
+		$taxonomies = array();
+		$post_type  = get_post_type( $post_id );
+		if ( $post_type ) {
+			$objects = get_object_taxonomies( $post_type, 'objects' );
+			if ( ! empty( $objects ) ) {
+				foreach ( $objects as $tax ) {
+					if ( ! empty( $tax->public ) && empty( $tax->_builtin ) ) {
+						$taxonomies[] = $tax->name;
+					}
+				}
+			}
+		}
+	}
+
+	$taxonomies = array_diff( $taxonomies, array( 'category', 'post_tag' ) );
+	return apply_filters( 'ampforwp_single_custom_taxonomies', array_values( $taxonomies ), $post_id );
+}
+
+/**
+ * Whether the post has any displayable custom taxonomy terms on AMP singles.
+ */
+function ampforwp_post_has_custom_taxonomies( $post_id = null ) {
+	if ( empty( $post_id ) ) {
+		$post_id = ampforwp_get_the_ID();
+	}
+	$taxonomies = ampforwp_get_custom_taxonomies_for_single( $post_id );
+	if ( empty( $taxonomies ) ) {
+		return false;
+	}
+	foreach ( $taxonomies as $taxonomy ) {
+		if ( ! taxonomy_exists( $taxonomy ) ) {
+			continue;
+		}
+		$terms = get_the_terms( $post_id, $taxonomy );
+		if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Render custom taxonomy terms on AMP single post/page.
+ *
+ * @param int|null $post_id Post ID.
+ * @param array    $args    Optional. wrapper_class, term_prefix, echo.
+ * @return string|bool HTML when echo is false, true when echoed, false when nothing to show.
+ */
+function ampforwp_display_custom_taxonomies( $post_id = null, $args = array() ) {
+	if ( empty( $post_id ) ) {
+		$post_id = ampforwp_get_the_ID();
+	}
+	if ( empty( $post_id ) ) {
+		return false;
+	}
+
+	$taxonomies = ampforwp_get_custom_taxonomies_for_single( $post_id );
+	if ( empty( $taxonomies ) ) {
+		return false;
+	}
+
+	$args = wp_parse_args(
+		$args,
+		array(
+			'wrapper_class' => 'amp-wp-meta amp-wp-tax-tag ampforwp-tax-tag',
+			'term_prefix'   => 'amp-tag-',
+			'echo'          => true,
+		)
+	);
+
+	$link_enabled = ( true == ampforwp_get_setting( 'ampforwp-cats-tags-links-single' ) );
+	$amp_archives = ( true == ampforwp_get_setting( 'ampforwp-archive-support' ) );
+	$selected     = ampforwp_get_setting( 'ampforwp-custom-taxonomies' );
+	if ( ! is_array( $selected ) ) {
+		$selected = array();
+	}
+	$output = '';
+
+	foreach ( $taxonomies as $taxonomy ) {
+		if ( ! taxonomy_exists( $taxonomy ) ) {
+			continue;
+		}
+		$terms = get_the_terms( $post_id, $taxonomy );
+		if ( empty( $terms ) || is_wp_error( $terms ) ) {
+			continue;
+		}
+
+		$tax_obj = get_taxonomy( $taxonomy );
+		$label   = ( isset( $tax_obj->labels->name ) && $tax_obj->labels->name ) ? $tax_obj->labels->name : $taxonomy;
+
+		$output .= '<div class="' . esc_attr( $args['wrapper_class'] ) . ' ampforwp-custom-taxonomy ampforwp-tax-' . esc_attr( $taxonomy ) . '">';
+		$output .= '<span class="ampforwp-tax-label">' . esc_html( $label ) . ': </span>';
+
+		foreach ( $terms as $term ) {
+			$term_html = esc_html( $term->name );
+			if ( $link_enabled ) {
+				$term_link = get_term_link( $term );
+				if ( ! is_wp_error( $term_link ) ) {
+					if ( $amp_archives && in_array( $taxonomy, $selected, true ) ) {
+						$term_link = ampforwp_url_controller( $term_link );
+					}
+					$term_html = '<a href="' . esc_url( $term_link ) . '" title="' . esc_attr( $term->name ) . '">' . esc_html( $term->name ) . '</a>';
+				}
+			}
+			$output .= '<span class="' . esc_attr( $args['term_prefix'] . $term->term_id ) . '">' . $term_html . '</span>';
+		}
+		$output .= '</div>';
+	}
+
+	if ( '' === $output ) {
+		return false;
+	}
+
+	if ( $args['echo'] ) {
+		//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $output;
+		return true;
+	}
+
+	return $output;
 }
 
 // HIDE/SHOW TAG AND CATEGORY #4326 
@@ -1492,11 +2198,110 @@ function ampforwp_get_taxonomy_meta($term_id,$type=''){
     }
 }
 
+function ampforwp_bfcm_2026_ends_at() {
+    $timezone = function_exists( 'wp_timezone' ) ? wp_timezone() : new DateTimeZone( 'UTC' );
+    $end      = new DateTime( '2026-12-31 23:59:59', $timezone );
+    return $end->getTimestamp();
+}
+
+function ampforwp_bfcm_2026_banner() {
+    if ( ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+
+    $end = ampforwp_bfcm_2026_ends_at();
+    if ( time() > $end ) {
+        return;
+    }
+
+    $hide_until = (int) get_user_meta( get_current_user_id(), 'ampforwp_bfcm_2026_hide_until', true );
+    if ( $hide_until && time() < $hide_until ) {
+        return;
+    }
+
+    $remaining = max( 0, $end - time() );
+    $days      = (int) floor( $remaining / DAY_IN_SECONDS );
+    $hours     = (int) floor( ( $remaining % DAY_IN_SECONDS ) / HOUR_IN_SECONDS );
+    $mins      = (int) floor( ( $remaining % HOUR_IN_SECONDS ) / MINUTE_IN_SECONDS );
+    $secs      = (int) ( $remaining % MINUTE_IN_SECONDS );
+    $offer_url = 'https://ampforwp.com/bfcm-2026';
+    ?>
+    <div class="ampforwp-bfcm-banner" data-end="<?php echo esc_attr( $end ); ?>" role="region" aria-label="<?php echo esc_attr__( 'Black Friday sale', 'accelerated-mobile-pages' ); ?>">
+        <button type="button" class="ampforwp-bfcm-dismiss" aria-label="<?php echo esc_attr__( 'Dismiss for 7 days', 'accelerated-mobile-pages' ); ?>">&times;</button>
+        <div class="ampforwp-bfcm-inner">
+            <div class="ampforwp-bfcm-main">
+                <span class="ampforwp-bfcm-pill">
+                    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13 2L4 14h7l-1 8 10-14h-7z"/></svg>
+                    <?php echo esc_html__( 'Black Friday / Cyber Monday / Christmas Sale', 'accelerated-mobile-pages' ); ?>
+                </span>
+                <div class="ampforwp-bfcm-offer">
+                    <span class="ampforwp-bfcm-off">60%<small><?php echo esc_html__( 'OFF', 'accelerated-mobile-pages' ); ?></small></span>
+                    <div class="ampforwp-bfcm-copy">
+                        <strong class="ampforwp-bfcm-headline"><?php echo esc_html__( 'Biggest sale in our history — never before seen!', 'accelerated-mobile-pages' ); ?></strong>
+                        <span class="ampforwp-bfcm-sub"><?php echo esc_html__( 'Sale is here! 60% off on Everything for a very limited time!!!', 'accelerated-mobile-pages' ); ?></span>
+                        <button type="button" class="ampforwp-bfcm-code" data-code="BFCM2026" data-copied="<?php echo esc_attr__( 'Copied', 'accelerated-mobile-pages' ); ?>">
+                            <span class="ampforwp-bfcm-code-label"><?php echo esc_html__( 'CODE: BFCM2026', 'accelerated-mobile-pages' ); ?></span>
+                            <svg class="ampforwp-bfcm-copy-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 1H6c-1.1 0-2 .9-2 2v12h2V3h10V1zm3 4H10c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h9c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H10V7h9v14z"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="ampforwp-bfcm-side">
+                <div class="ampforwp-bfcm-expires">
+                    <span class="ampforwp-bfcm-expires-label">
+                        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13 2L4 14h7l-1 8 10-14h-7z"/></svg>
+                        <?php echo esc_html__( 'Offer expires in:', 'accelerated-mobile-pages' ); ?>
+                    </span>
+                    <div class="ampforwp-bfcm-timer">
+                        <span><b class="ampforwp-bfcm-days"><?php echo esc_html( sprintf( '%02d', $days ) ); ?></b><small><?php echo esc_html__( 'Days', 'accelerated-mobile-pages' ); ?></small></span>
+                        <i aria-hidden="true">:</i>
+                        <span><b class="ampforwp-bfcm-hours"><?php echo esc_html( sprintf( '%02d', $hours ) ); ?></b><small><?php echo esc_html__( 'Hours', 'accelerated-mobile-pages' ); ?></small></span>
+                        <i aria-hidden="true">:</i>
+                        <span><b class="ampforwp-bfcm-mins"><?php echo esc_html( sprintf( '%02d', $mins ) ); ?></b><small><?php echo esc_html__( 'Mins', 'accelerated-mobile-pages' ); ?></small></span>
+                        <i aria-hidden="true">:</i>
+                        <span><b class="ampforwp-bfcm-secs"><?php echo esc_html( sprintf( '%02d', $secs ) ); ?></b><small><?php echo esc_html__( 'Secs', 'accelerated-mobile-pages' ); ?></small></span>
+                    </div>
+                </div>
+                <div class="ampforwp-bfcm-cta-wrap">
+                    <a class="ampforwp-bfcm-cta" href="<?php echo esc_url( $offer_url ); ?>" target="_blank" rel="noopener noreferrer">
+                        <?php echo esc_html__( 'Claim The Offer Now', 'accelerated-mobile-pages' ); ?>
+                        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13 2L4 14h7l-1 8 10-14h-7z"/></svg>
+                    </a>
+                    <span class="ampforwp-bfcm-guarantee">
+                        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"/></svg>
+                        <?php echo esc_html__( '30-Day Money Back Guarantee', 'accelerated-mobile-pages' ); ?>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php
+}
+
+function ampforwp_bfcm_2026_dismiss() {
+    if ( ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+
+    if ( ! isset( $_POST['nonce'] ) ) {
+        return;
+    }
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Reason Validating nonce so sanitization not needed
+    if ( ! wp_verify_nonce( $_POST['nonce'], 'ampforwp-verify-request' ) ) {
+        return;
+    }
+
+    update_user_meta( get_current_user_id(), 'ampforwp_bfcm_2026_hide_until', time() + ( 7 * DAY_IN_SECONDS ) );
+    echo wp_json_encode( array( 'status' => 't' ) );
+    wp_die();
+}
+add_action( 'wp_ajax_ampforwp_bfcm_2026_dismiss', 'ampforwp_bfcm_2026_dismiss' );
+
 function ampforwp_internal_feedback_notice(){
     $install_date = get_option('ampforwp_plugin_info');
     if (isset($install_date["activation_data"])) {
        $install_date = $install_date["activation_data"];
-       $install_date = date("m-d-Y", $install_date);
+       $install_date = gmdate("m-d-Y", $install_date);
     }
     $activation_never =  get_option("ampforwp_feedback_remove_notice");
     if (strtotime($install_date) < strtotime('-30 days') && $activation_never !='remove') {?>
@@ -1512,42 +2317,26 @@ function ampforwp_internal_feedback_notice(){
 <?php    }
 }
 function ampforwp_feedback_remove_notice(){     
-    $result = update_option( "ampforwp_feedback_remove_notice", 'remove');
+    if ( ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+
+    if ( ! isset( $_POST['nonce'] ) ) {
+        return;
+    }
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Reason Validating nonce so sanitization not needed
+    if ( ! wp_verify_nonce( $_POST['nonce'], 'ampforwp-verify-request' ) ) {
+        return;
+    }
+    $result = update_option( "ampforwp_feedback_remove_notice", 'remove', false);
     if($result){
-        echo json_encode(array('status'=>'t'));            
+        echo wp_json_encode(array('status'=>'t'));            
     }else{    
-        echo json_encode(array('status'=>'f'));                
+        echo wp_json_encode(array('status'=>'f'));                
     }   
     wp_die();                
 }
 add_action('wp_ajax_ampforwp_feedback_remove_notice', 'ampforwp_feedback_remove_notice');
-
-function ampforwp_adpushup_notice(){
-    $remove_notice =  get_option("ampforwp_adpushup_remove_notice");
-    if ($remove_notice !='remove' && !ampforwp_get_setting('ampforwp-ads-adpushup')) {?>
-        <div class="updated notice ampforwp_remove_notice" style="box-shadow: 0 1px 1px 0 rgba(0,0,0,.1);background-color:white;">
-            <p> 
-            <?php echo sprintf( 'We have integrated <a href="https://ampforwp.com/tutorials/article/how-to-add-adpushup-ads-in-amp" target="_blank">%s</a> in our AMP plugin, it is a revenue optimization platform that helps publishers increase their ad revenue with fast fetch ad delivery and publishers can get upto 2x of the revenue compared to non-optimized pages',esc_html__('AdPushup ads','accelerated-mobile-pages' ));?></p>
-            <a href="<?php echo esc_url('admin.php?page=amp_options&tab=4') ?>" class="button-primary" target="_self" style="font-weight:bold;" title="Ok, you deserved it"> <?php echo esc_html__('Setup AdPushup in AMP', 'accelerated-mobile-pages') ?></a>
-            <a class="button-primary" id="ampforwp-close-ad-notice" style="font-weight:bold;"><?php echo esc_html__('Dismiss', 'accelerated-mobile-pages') ?></a>
-            </p>
-        </div>
-<?php    }
-}
-
-function ampforwp_adpushup_remove_notice(){    
-    $result = '';
-    if(current_user_can( 'manage_options' )){
-       $result = update_option( "ampforwp_adpushup_remove_notice", 'remove');
-    }
-    if($result){
-        echo json_encode(array('status'=>'t'));            
-    }else{    
-        echo json_encode(array('status'=>'f'));                
-    }   
-    wp_die();                
-}
-add_action('wp_ajax_ampforwp_adpushup_remove_notice', 'ampforwp_adpushup_remove_notice');
 
 function ampforwp_pro_extension_manager_notice(){?>
     <div class="updated notice ampforwp_remove_notice" style="box-shadow: 0 1px 1px 0 rgba(0,0,0,.1);background-color:white;">
@@ -1565,3 +2354,113 @@ function ampforwp_incomplate_setup_notice(){?>
     </p>
     </div>
 <?php }
+
+function ampforwp_tpd_notice(){
+    $remove_notice =  get_option("ampforwp_tpd_remove_notice");
+    if ($remove_notice !='remove' && !ampforwp_get_setting('ampforwp-ads-publisherdesk')) { ?>
+        <div class="updated notice ampforwp_remove_notice" style="box-shadow: 0 1px 1px 0 rgba(0,0,0,.1);background-color:white;">
+            <p> 
+            <?php echo sprintf( 'We have integrated <a href="https://www.publisherdesk.com/amp-for-wp/" target="_blank">%s</a> in our AMP plugin, it is a revenue optimization platform that helps publishers increase their ad revenue with fast fetch ad delivery and publishers can get upto 2x of the revenue compared to non-optimized pages',esc_html__('The Publisher Desk','accelerated-mobile-pages' ));?></p>
+            <a href="<?php echo esc_url('admin.php?page=amp_options&tab=4') ?>" class="button-primary" target="_self" style="font-weight:bold;" title="Ok, you deserved it"> <?php echo esc_html__('Setup The Publisher Desk in AMP', 'accelerated-mobile-pages') ?></a>
+            <a class="button-primary" id="ampforwp-close-ad-notice" style="font-weight:bold;"><?php echo esc_html__('Dismiss', 'accelerated-mobile-pages') ?></a>
+            </p>
+        </div>
+<?php    }
+}
+// added ajax hook here.
+add_action( 'wp_ajax_ampforwp_tpd_remove_notice', 'ampforwp_tpd_remove_notice' ); 
+function ampforwp_tpd_remove_notice(){   
+    if ( ! isset( $_POST['nonce'] ) ) {
+        return;
+    }
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Reason Validating nonce so sanitization not needed
+    if ( ! wp_verify_nonce( $_POST['nonce'], 'ampforwp-verify-request' ) ) {
+        return;
+    }
+    $result = '';
+    if(current_user_can( 'manage_options' )){
+       $result = update_option( "ampforwp_tpd_remove_notice", 'remove', false);
+    }
+    if($result){
+        echo wp_json_encode(array('status'=>'t'));            
+    }else{    
+        echo wp_json_encode(array('status'=>'f'));                
+    }   
+    wp_die();                
+}
+/*
+* AMP Visibility Shortcode
+* @since 1.0.94
+* It is used to display or hide the page content based on parameters passed to the shortcode.
+*/
+function ampforwp_visibility_shortcode($atts, $content = null) {
+    // Extract shortcode attributes
+    $atts = shortcode_atts(
+        array(
+            'mode' => 'amp',       // Default mode is AMP
+            'visibility' => 'show' // Default visibility is show
+        ),
+        $atts,
+        'ampforwp_visibility'
+    );
+
+    // Check if AMP mode is enabled
+    if ((function_exists('is_amp_endpoint') && is_amp_endpoint()) || (function_exists('ampforwp_is_amp_endpoint') && ampforwp_is_amp_endpoint())) {
+        // If in AMP mode and mode attribute is set to amp, check visibility attribute
+        if ($atts['mode'] === 'amp') {
+            // If visibility attribute is set to show, return the content
+            if ($atts['visibility'] === 'show') {
+                return do_shortcode($content);
+            } else {
+                // If visibility attribute is set to hide, return an empty string
+                return '';
+            }
+        } else {
+            // If in AMP mode and mode attribute is set to non-amp, return an empty string
+            return '';
+        }
+    } else {
+        // If not in AMP mode and mode attribute is set to non-amp, check visibility attribute
+        if ($atts['mode'] === 'non-amp') {
+            // If visibility attribute is set to show, return the content
+            if ($atts['visibility'] === 'show') {
+                return do_shortcode($content);
+            } else {
+                // If visibility attribute is set to hide, return an empty string
+                return '';
+            }
+        } else {
+            // If not in AMP mode and mode attribute is set to amp, return an empty string
+            return '';
+        }
+    }
+}
+add_shortcode('ampforwp_visibility', 'ampforwp_visibility_shortcode');
+function ampforwp_get_infinite_scroll_post_on_id(){
+    $filter_ids = get_post_meta(ampforwp_get_the_ID(), 'ampforwp_filtered_post_ids', true);
+    $in_ids = array();
+    if(!empty($filter_ids)){
+        $filter_ids = json_decode($filter_ids);
+        foreach ($filter_ids as $key => $value) {
+            $in_ids[] = $value;
+        }
+    }
+    return $in_ids;
+}
+
+/**
+ * Print AMP-sanitized archive description.
+ * Author bio is editable by Subscriber+; never execute shortcodes there (CVE-2026-103908).
+ * Category/tag/tax descriptions may still run shortcodes (#3653).
+ *
+ * @param string $arch_desc Already AMP-sanitized HTML from AMPFORWP_Content.
+ */
+function ampforwp_print_archive_description( $arch_desc ) {
+	if ( is_author() ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- amphtml content, no kses
+		echo $arch_desc;
+		return;
+	}
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- amphtml content, no kses
+	echo do_shortcode( $arch_desc );
+}

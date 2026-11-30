@@ -9,10 +9,14 @@ function amp_gdpr_output(){
     $accept   = $redux_builder_amp['amp-gdpr-compliance-accept-text'];
     $reject   = $redux_builder_amp['amp-gdpr-compliance-reject-text'];
     $settings   = $redux_builder_amp['amp-gdpr-compliance-settings-text'];
-    $user_data  = $redux_builder_amp['amp-gdpr-compliance-textarea'];
+    $user_data  = !empty($redux_builder_amp['amp-gdpr-compliance-textarea'])?$redux_builder_amp['amp-gdpr-compliance-textarea']:'You can control the ways in which we improve and personalize your experience. Please choose whether you wish to allow the following:';
     $form_url   = admin_url('admin-ajax.php?action=amp_consent_submission&verify_nonce='.wp_create_nonce('amp_consent'));
     $form_url   = preg_replace('#^https?:#', '', $form_url);
     $more_info  = $redux_builder_amp['amp-gdpr-compliance-for-more-privacy-info'];
+	$cookie_enable  = isset($redux_builder_amp['amp-gdpr-compliance-enable-options'])? $redux_builder_amp['amp-gdpr-compliance-enable-options'] :null;
+	$cookie_options  = isset($redux_builder_amp['amp-gdpr-compliance-options'])? $redux_builder_amp['amp-gdpr-compliance-options'] :null;
+	$cookie_toggle  = isset($redux_builder_amp['amp-gdpr-compliance-enable-toggle'])? $redux_builder_amp['amp-gdpr-compliance-enable-toggle'] :null;
+	
     $privacy_page = '';
     $privacy_button_text = '';
     if(isset($redux_builder_amp['amp-gdpr-compliance-select-privacy-page']) && $redux_builder_amp['amp-gdpr-compliance-select-privacy-page']){
@@ -32,53 +36,99 @@ function amp_gdpr_output(){
 	$settings = $gdpr_text['settings'];
 	$more_info = isset($gdpr_text['more_info']) ? $gdpr_text['more_info'] : "";
 	$privacy_button_text = $gdpr_text['privacy_button_text'];
+	$gpc_enabled = function_exists( 'ampforwp_is_gpc_enabled' ) && ampforwp_is_gpc_enabled();
+	$gpc_check_url = $gpc_enabled && function_exists( 'ampforwp_get_gpc_check_consent_url' ) ? ampforwp_get_gpc_check_consent_url() : '';
     ?>
     <amp-geo layout="nodisplay">
         <script type="application/json">
             {
                "ISOCountryGroups": {
-               		"eea":[ <?php echo '"'.implode('","', array_values($gdpr_countries)).'"';?> ]
+				"eea": [ "preset-eea", "unknown" ]
                 }
             }
         </script>
-    </amp-geo>      
+    </amp-geo>
     <amp-consent id="ampforwpConsent" layout="nodisplay">
-	    <script type="application/json">{
-	        "consents": {
-	          "consent1": {
-	            "promptIfUnknownForGeoGroup": "eea",
-	            "promptUI": "gdpr_c"
-	          }
-	        },
-	        "postPromptUI": "post-consent-ui"
-	    }</script>
+		<script type="application/json"><?php
+		$consent_config = array(
+			'consentInstanceId' => 'ampforwp-consent',
+			'consentRequired'   => false,
+			'geoOverride'       => array(
+				'eea' => array(
+					'promptUI'        => 'gdpr_c',
+					'consentRequired' => true,
+				),
+			),
+			'postPromptUI'      => 'post-consent-ui',
+		);
+		if ( $gpc_enabled && $gpc_check_url ) {
+			// Remote check handles GPC opt-out and EEA prompting via matchedGeoGroup.
+			$consent_config['consentRequired']  = 'remote';
+			$consent_config['checkConsentHref'] = $gpc_check_url;
+			$consent_config['promptUI']         = 'gdpr_c';
+		}
+		/**
+		 * Filter amp-consent JSON config for the built-in GDPR / GPC UI.
+		 *
+		 * @param array $consent_config Consent configuration.
+		 */
+		$consent_config = apply_filters( 'ampforwp_amp_consent_config', $consent_config );
+		echo "\n\t\t";
+		echo wp_json_encode( $consent_config );
+		echo "\n\t\t";
+		?></script>
           <div class="gdpr" id="gdpr_c">
             <div class="gdpr_w">
               <div class="gdpr_x" role="button" tabindex="0" on="tap:ampforwpConsent.dismiss">X</div>
               <div class="gdpr-l">
 	              	<div class="gdpr_t">
-		                <h3><?php echo esc_html__($headline,'accelerated-mobile-pages'); ?></h3>
-		                <p><?php echo esc_html__($user_data,'accelerated-mobile-pages'); ?></p>
+		                <h3><?php echo esc_html( $headline ); ?></h3>
+		                <p><?php echo esc_html( $user_data ); ?></p>
+						<?php $cookie_options = is_array($cookie_options)?$cookie_options:null;?>
+		                <?php if (ampforwp_get_setting('amp-gdpr-newguidelines-switch') || $cookie_enable) { ?>
+		          		<div class="choices">
+						  <?php if ($cookie_options==null || (isset($cookie_options['marketing']) && $cookie_options['marketing'] ==1)) { ?>
+				            <label class="consentLabel" for="consent-purpose-marketing">
+				              <input id="consent-purpose-marketing" type="checkbox" on="change:ampforwpConsent.setPurpose(purpose-marketing=event.checked)">
+				              <?php echo esc_html__('Marketing cookies','accelerated-mobile-pages'); ?>
+				            </label>
+							<?php } ?>
+							<?php if ($cookie_options==null || (isset($cookie_options['conversion']) && $cookie_options['conversion'] ==1)) { ?>
+				            <label class="consentLabel" for="consent-purpose-conversion">
+				              <input id="consent-purpose-conversion" type="checkbox" on="change:ampforwpConsent.setPurpose(purpose-conversion=event.checked)">
+				              <?php echo esc_html__('Conversion tracking cookies','accelerated-mobile-pages'); ?>
+				            </label>
+							<?php } ?>
+							<?php if ($cookie_options==null || (isset($cookie_options['analytics']) && $cookie_options['analytics'] ==1)) { ?>
+				            <label class="consentLabel" for="consent-purpose-analytics">
+				              <input id="consent-purpose-analytics" type="checkbox" on="change:ampforwpConsent.setPurpose(purpose-analytics=event.checked)">
+							  <?php echo esc_html__('Analytics','accelerated-mobile-pages'); ?> 
+				            </label>
+							<?php } ?>
+		        		</div>
+		        	<?php } ?>
 	                </div><?php if(isset($redux_builder_amp['amp-gdpr-compliance-select-privacy-page']) && $redux_builder_amp['amp-gdpr-compliance-select-privacy-page']){?>
 	                <div class="gdpr_fmi">
-	                   <span><?php echo esc_html__($more_info,'accelerated-mobile-pages'); ?></span>
-	                  <a class="gdpr_fmi pri_page_link" href="<?php echo esc_attr($privacy_page); ?>" target="_blank"><?php echo esc_html__($privacy_button_text,'accelerated-mobile-pages'); ?></a> 
+	                   <span><?php echo esc_html( $more_info ); ?></span>
+	                  <a class="gdpr_fmi pri_page_link" href="<?php echo esc_attr($privacy_page); ?>" target="_blank"><?php echo esc_html( $privacy_button_text ); ?></a> 
 	                </div><?php } ?>
 	            </div>
               <div id="gdpr_yn" class="gdpr_yn">
               	<div class="gdpr-btns">
 	                <form class="acp" action-xhr="<?php echo esc_url($form_url); ?>" method="post" target="_top">
-	                  <button type="submit" on="tap:ampforwpConsent.accept" class="btn gdpr_y btn"><?php echo esc_html__($accept,'accelerated-mobile-pages'); ?></button>
+	                  <button type="submit" on="tap:ampforwpConsent.accept(purposeConsentDefault=false)" class="btn gdpr_y btn"><?php echo esc_html( $accept ); ?></button>
 	                </form>
 	                <form class="rej" action-xhr="<?php echo esc_url($form_url); ?>" method="post" target="_top">
-	                  <button type="submit" on="tap:ampforwpConsent.reject" class="btn gdpr_n"><?php echo esc_html__($reject,'accelerated-mobile-pages'); ?></button>
+	                  <button type="submit" on="tap:ampforwpConsent.reject" class="btn gdpr_n"><?php echo esc_html( $reject ); ?></button>
 	                 </form>
 	             </div>
               </div>
             </div>
           </div>
           <div id="post-consent-ui">
-            <a href="#" on="tap:ampforwpConsent.prompt()" class="btn"><?php echo esc_html__($settings,'accelerated-mobile-pages'); ?></a> 
+			<?php if($cookie_toggle ==null || $cookie_toggle == 1){ ?>
+            <a href="#" on="tap:ampforwpConsent.prompt()" class="btn"><?php echo esc_html( $settings ); ?></a> 
+			<?php } ?>
           </div>
       </amp-consent>
 <?php 
@@ -136,7 +186,10 @@ function ampforwp_gdpr_css(){
 		    display: inline-block;
 		}
 		#footer .gdpr_fmi a{
-			color: <?php echo ampforwp_sanitize_color( ampforwp_get_setting('swift-color-scheme','color') ); ?>;
+			color: <?php 
+			//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo ampforwp_sanitize_color( ampforwp_get_setting('swift-color-scheme','color') ); 
+			?>;
 		}
 	
 		@media(max-width:768px){
@@ -275,17 +328,18 @@ function ampforwp_gdpr_css(){
 <?php }
 
 function amp_consent_submission(){
-	if(wp_verify_nonce( $_REQUEST['verify_nonce'], 'amp_consent' ) ) {
-		setcookie('ampforwp_gdpr_action','true', time() + (86400 * 30), "/");
+	/* phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized */
+	if(isset($_REQUEST['verify_nonce']) && wp_verify_nonce( wp_unslash($_REQUEST['verify_nonce']), 'amp_consent' ) ) {
+		//setcookie('ampforwp_gdpr_action','true', time() + (86400 * 30), "/");
        	$current_url = $site_url = $site_host = $amp_site = '';
 		$current_url 	= wp_get_referer();
-		$site_url 		= parse_url( get_site_url() );
+		$site_url 		= wp_parse_url( get_site_url() );
 		$site_host 		= $site_url['host'];
 		$amp_site 		= $site_url['scheme'] . '://' . $site_url['host'];
 		header("AMP-Access-Control-Allow-Source-Origin: ".esc_url($amp_site));
 		header("AMP-Redirect-To: ".esc_url($current_url));
     }else{
-    	echo json_encode(array("status"=>300,"message"=>'Request not valid'));
+    	echo wp_json_encode(array("status"=>300,"message"=>esc_html__('Request not valid','accelerated-mobile-pages')));
         die;
     }
 	

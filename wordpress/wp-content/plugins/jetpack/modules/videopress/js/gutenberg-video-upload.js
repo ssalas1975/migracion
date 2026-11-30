@@ -1,15 +1,86 @@
-/* globals wp, lodash */
-window.videoPressUploadTrack = function ( guid, kind, srcLang, label, vttFile ) {
-	// eslint-disable-next-line no-undef
+window.videoPressUploadPoster = function ( guid, data ) {
+	return new Promise( function ( resolve, reject ) {
+		wp.media.ajax( 'videopress-get-upload-token', { async: true } ).done( function ( response ) {
+			// Set auth header with upload token.
+			var headers = {},
+				options = {};
+			var body = new FormData();
+			headers.Authorization =
+				'X_UPLOAD_TOKEN token="' +
+				response.upload_token +
+				'" blog_id="' +
+				response.upload_blog_id +
+				'"';
+			options.headers = headers;
+			options.method = 'POST';
+			options.url = 'https://public-api.wordpress.com/rest/v1.1/videos/' + guid + '/poster';
+
+			// Handle CORS.
+			options.credentials = 'omit';
+
+			Object.keys( data ).forEach( key => {
+				body.append( key, data[ key ] );
+			} );
+
+			options.body = body;
+
+			wp.apiFetch( options )
+				.then( function ( res ) {
+					resolve( res );
+				} )
+				.catch( function ( error ) {
+					reject( error );
+				} );
+		} );
+	} );
+};
+
+window.videoPressGetPoster = function ( guid ) {
+	const getPosterRequest = ( resolve, reject, jwt = null ) => {
+		let url = 'https://public-api.wordpress.com/rest/v1.1/videos/' + guid + '/poster';
+		if ( jwt && jwt.length ) {
+			url += '?metadata_token=' + jwt;
+		}
+
+		wp.apiFetch( {
+			url: url,
+			method: 'GET',
+			credentials: 'omit',
+		} )
+			.then( function ( res ) {
+				resolve( res );
+			} )
+			.catch( function ( error ) {
+				reject( error );
+			} );
+	};
+
+	return new Promise( function ( resolve, reject ) {
+		wp.ajax
+			.post( 'videopress-get-playback-jwt', {
+				async: true,
+				guid: guid,
+			} )
+			.done( function ( response ) {
+				getPosterRequest( resolve, reject, response.jwt );
+			} )
+			.fail( () => {
+				// Also try on ajax failure if the video doesn't need a jwt anyway
+				getPosterRequest( resolve, reject );
+			} );
+	} );
+};
+
+window.videoPressUploadTrack = function ( guid, kind, srcLang, label, tmpFile ) {
 	return new Promise( function ( resolve, reject ) {
 		wp.media
-			.ajax( 'videopress-get-upload-token', { async: true, data: { filename: vttFile.name } } )
+			.ajax( 'videopress-get-upload-token', { async: true, data: { filename: tmpFile.name } } ) // todo: maybe remove filename from here (not needed)
 			.done( function ( response ) {
 				// Set auth header with upload token.
 				var headers = {},
 					options = {};
 				var body = new FormData();
-				headers[ 'Authorization' ] =
+				headers.Authorization =
 					'X_UPLOAD_TOKEN token="' +
 					response.upload_token +
 					'" blog_id="' +
@@ -25,7 +96,7 @@ window.videoPressUploadTrack = function ( guid, kind, srcLang, label, vttFile ) 
 				body.append( 'kind', kind );
 				body.append( 'srclang', srcLang );
 				body.append( 'label', label );
-				body.append( 'vtt', vttFile );
+				body.append( 'vtt', tmpFile );
 
 				options.body = body;
 
@@ -41,14 +112,13 @@ window.videoPressUploadTrack = function ( guid, kind, srcLang, label, vttFile ) 
 };
 
 window.videoPressDeleteTrack = function ( guid, kind, srcLang ) {
-	// eslint-disable-next-line no-undef
 	return new Promise( function ( resolve, reject ) {
 		wp.media.ajax( 'videopress-get-upload-token', { async: true } ).done( function ( response ) {
 			// Set auth header with upload token.
 			var headers = {},
 				options = {};
 			var body = new FormData();
-			headers[ 'Authorization' ] =
+			headers.Authorization =
 				'X_UPLOAD_TOKEN token="' +
 				response.upload_token +
 				'" blog_id="' +
@@ -77,10 +147,13 @@ window.videoPressDeleteTrack = function ( guid, kind, srcLang ) {
 };
 
 wp.apiFetch.use( function ( options, next ) {
+	if ( window.videoPressGutenbergUploadEnabled === false ) {
+		return next( options );
+	}
+
 	var path = options.path;
 	var method = options.method;
 	var body = options.body;
-	var file = body ? body.get( 'file' ) : null;
 
 	// Override only requests to the WP REST API media endpoint uploading new videos.
 	if ( ! path || path.indexOf( '/wp/v2/media' ) === -1 ) {
@@ -89,14 +162,21 @@ wp.apiFetch.use( function ( options, next ) {
 	if ( ! method || 'post' !== method.toLowerCase() ) {
 		return next( options );
 	}
+	var file = body ? body.get( 'file' ) : null;
 	if ( ! file || file.type.indexOf( 'video/' ) !== 0 ) {
 		return next( options );
 	}
+
+	var isVideoPressUpload = false;
 
 	// Get upload token.
 	wp.media
 		.ajax( 'videopress-get-upload-token', { async: false, data: { filename: file.name } } )
 		.done( function ( response ) {
+			if ( ! response.upload_token || ! response.upload_blog_id || ! response.upload_action_url ) {
+				return;
+			}
+
 			// Set auth header with upload token.
 			var headers = options.headers || {};
 			headers.Authorization =
@@ -118,7 +198,12 @@ wp.apiFetch.use( function ( options, next ) {
 			body.set( 'media[]', file );
 			body.delete( 'file' );
 			options.body = body;
+			isVideoPressUpload = true;
 		} );
+
+	if ( ! isVideoPressUpload ) {
+		return next( options );
+	}
 
 	var result = next( options );
 
@@ -132,8 +217,8 @@ wp.apiFetch.use( function ( options, next ) {
 				return response; // if not a response object, then its our parsed body so return that
 			} )
 			.then( function ( data ) {
-				var wpcomMediaObject = lodash.get( data, 'media[0]' );
-				var id = lodash.get( wpcomMediaObject, 'ID' );
+				var wpcomMediaObject = data?.media?.[ 0 ];
+				var id = wpcomMediaObject?.ID;
 				var gutenbergMediaObject = wp.apiFetch( {
 					path: '/wp/v2/media/' + id,
 				} );

@@ -486,7 +486,7 @@ class PodsUpgrade_2_0_0 extends PodsUpgrade {
 				if ( 0 < $pod_id ) {
 					$last_id = $pod_type->id;
 				} else {
-					pods_error( 'Error: ' . $pod_id );
+					return pods_error( 'Error: ' . $pod_id );
 				}
 			}//end foreach
 		}//end if
@@ -740,7 +740,7 @@ class PodsUpgrade_2_0_0 extends PodsUpgrade {
 		$old_roles = get_option( 'pods_roles' );
 
 		if ( ! is_array( $old_roles ) && ! empty( $old_roles ) ) {
-			$old_roles = @unserialize( $old_roles );
+			$old_roles = pods_maybe_safely_unserialize( $old_roles );
 		}
 
 		if ( ! is_array( $old_roles ) ) {

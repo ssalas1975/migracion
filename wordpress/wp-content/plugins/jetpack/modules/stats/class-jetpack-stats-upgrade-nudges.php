@@ -6,11 +6,11 @@
  */
 
 use Automattic\Jetpack\Connection\Manager;
+use Automattic\Jetpack\Current_Plan as Jetpack_Plan;
 use Automattic\Jetpack\Jetpack_CRM_Data;
+use Automattic\Jetpack\Plugins_Installer;
 use Automattic\Jetpack\Redirect;
 use Automattic\Jetpack\Tracking;
-
-jetpack_require_lib( 'plugins' );
 
 /**
  * Class that adds a new section to the Stats Report page
@@ -65,7 +65,7 @@ class Jetpack_Stats_Upgrade_Nudges {
 	 * @return boolean
 	 */
 	private static function is_plugin_installed( $plugin_file ) {
-		$plugins = Jetpack_Plugins::get_plugins();
+		$plugins = Plugins_Installer::get_plugins();
 		return isset( $plugins[ $plugin_file ] );
 	}
 
@@ -76,7 +76,7 @@ class Jetpack_Stats_Upgrade_Nudges {
 	 * @return boolean
 	 */
 	private static function is_plugin_active( $plugin_file ) {
-		$plugins = Jetpack_Plugins::get_plugins();
+		$plugins = Plugins_Installer::get_plugins();
 		return isset( $plugins[ $plugin_file ] ) && isset( $plugins[ $plugin_file ]['active'] ) && $plugins[ $plugin_file ]['active'];
 	}
 
@@ -128,6 +128,19 @@ class Jetpack_Stats_Upgrade_Nudges {
 		$plan_data = Jetpack_Plan::get();
 		if ( is_array( $plan_data ) && isset( $plan_data['product_slug'] ) ) {
 			return wp_startswith( $plan_data['product_slug'], 'jetpack_complete' );
+		}
+		return false;
+	}
+
+	/**
+	 * Determines whether the Site is on the Pro Plan, which also includes every product nudged here.
+	 *
+	 * @return boolean
+	 */
+	private static function has_pro_plan() {
+		$plan_data = Jetpack_Plan::get();
+		if ( is_array( $plan_data ) && isset( $plan_data['product_slug'] ) ) {
+			return wp_startswith( $plan_data['product_slug'], 'jetpack_pro_' );
 		}
 		return false;
 	}
@@ -240,18 +253,18 @@ class Jetpack_Stats_Upgrade_Nudges {
 				height: 100%;
 			}
 			.dops-banner.dops-card.is-product.jp-stats-report-upgrade-item {
-				margin-bottom: 0px;
-				border-left: 0px;
+				margin-bottom: 0;
+				border-left: 0;
 				box-shadow: none;
 				border-top: 1px solid #c3c4c7;
 				padding: 12px 24px;
 			}
 			.dops-banner.dops-card.jp-stats-report-upgrade-item.jp-stats-report-upgrade-subitem {
 				margin-left: 72px;
-				padding-left: 0px;
+				padding-left: 0;
 			}
 			.jp-stats-report-upgrade-item .dops-banner__action {
-				margin-right: 0px;
+				margin-right: 0;
 			}
 			#jp-stats-report-upgrade-wrap .dops-card::after {
 				content: "";
@@ -296,7 +309,7 @@ class Jetpack_Stats_Upgrade_Nudges {
 							method: 'post',
 							body: JSON.stringify( { collapse_nudges: collapseValue } ),
 							headers: {
-								'X-WP-Nonce': "<?php echo esc_js( wp_create_nonce( 'wp_rest' ) ); ?>",
+								'X-WP-Nonce': <?php echo wp_json_encode( wp_create_nonce( 'wp_rest' ), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ); ?>,
 								'Content-type': 'application/json' }
 						} );
 					};
@@ -364,7 +377,7 @@ class Jetpack_Stats_Upgrade_Nudges {
 		$additional_classes = $subitem ? 'jp-stats-report-upgrade-subitem' : '';
 		$button_class       = $subitem ? 'is-secondary' : 'is-primary';
 		$icon_url           = plugins_url( '', JETPACK__PLUGIN_FILE ) . '/images/products/' . $icon;
-		$button_label       = is_null( $button_label ) ? __( 'Upgrade', 'jetpack' ) : $button_label;
+		$button_label       = $button_label === null ? _x( 'Upgrade', 'Call to action to buy a new plan', 'jetpack' ) : $button_label;
 		$view_event         = "stats_nudges_view_$tracks_id";
 		$click_event        = "stats_nudges_click_$tracks_id";
 		$learn_more_event   = "stats_nudges_learn_more_$tracks_id";
@@ -406,7 +419,7 @@ class Jetpack_Stats_Upgrade_Nudges {
 		$link       = self::get_product_description_link( 'security' );
 		$learn_link = self::get_upgrade_link( 'stats-nudges-security-learn' );
 		$text       = __( 'Comprehensive protection for your site, including Backup, Scan, and Anti-spam.', 'jetpack' );
-		self::print_item( __( 'Security', 'jetpack' ), $text, 'product-jetpack-security-bundle.svg', $link, 'security', $learn_link );
+		self::print_item( _x( 'Security', 'Jetpack product name', 'jetpack' ), $text, 'product-jetpack.svg', $link, 'security', $learn_link );
 	}
 
 	/**
@@ -418,7 +431,7 @@ class Jetpack_Stats_Upgrade_Nudges {
 		$link       = self::get_product_description_link( 'backup' );
 		$learn_link = self::get_upgrade_link( 'stats-nudges-backup-learn' );
 		$text       = __( 'Save every change and get back online quickly with one-click restores.', 'jetpack' );
-		self::print_item( __( 'Backup', 'jetpack' ), $text, 'product-jetpack-backup.svg', $link, 'backup', $learn_link, true );
+		self::print_item( __( 'VaultPress Backup', 'jetpack' ), $text, 'product-jetpack-backup.svg', $link, 'backup', $learn_link, true );
 	}
 
 	/**
@@ -452,7 +465,7 @@ class Jetpack_Stats_Upgrade_Nudges {
 		$link       = self::get_product_description_link( 'akismet' );
 		$learn_link = self::get_upgrade_link( 'stats-nudges-akismet-learn' );
 		$text       = __( 'Automatically clear spam from comments and forms.', 'jetpack' );
-		self::print_item( __( 'Anti-spam', 'jetpack' ), $text, 'product-jetpack-anti-spam.svg', $link, 'akismet', $learn_link, true );
+		self::print_item( __( 'Akismet Anti-spam', 'jetpack' ), $text, 'product-jetpack-anti-spam.svg', $link, 'akismet', $learn_link, true );
 	}
 
 	/**
@@ -529,7 +542,7 @@ class Jetpack_Stats_Upgrade_Nudges {
 		}
 		if ( $print ) {
 			$learn_link = self::get_upgrade_link( 'stats-nudges-crm-learn' );
-			$text       = __( 'Sell more and get more leads with the Jetpack CRM plugin built specifically for WordPress.', 'jetpack' );
+			$text       = __( 'Sell more and get more leads with the free Jetpack CRM plugin built specifically for WordPress.', 'jetpack' );
 			self::print_item( __( 'CRM', 'jetpack' ), $text, 'product-jetpack-crm.svg', $link, 'crm', $learn_link, false, $label );
 		}
 		return true;
@@ -547,7 +560,7 @@ class Jetpack_Stats_Upgrade_Nudges {
 			return;
 		}
 
-		if ( self::has_complete_plan() ) {
+		if ( self::has_complete_plan() || self::has_pro_plan() ) {
 			return;
 		}
 
@@ -580,5 +593,4 @@ class Jetpack_Stats_Upgrade_Nudges {
 		self::get_crm_output();
 		self::print_footer();
 	}
-
 }

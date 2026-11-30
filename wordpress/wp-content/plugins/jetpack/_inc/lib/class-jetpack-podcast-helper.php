@@ -10,11 +10,49 @@
  */
 class Jetpack_Podcast_Helper {
 	/**
+	 * How long to wait before retrying a feed that failed to load. Kept out of step with
+	 * the five minutes WordPress.com caches a feed at the edge, so retries don't keep
+	 * landing on a cold entry.
+	 *
+	 * @var int
+	 */
+	const ERROR_CACHE_TIMEOUT = 90;
+
+	/**
+	 * How long to keep the last successful response as a fallback.
+	 *
+	 * @var int
+	 */
+	const FALLBACK_CACHE_TIMEOUT = WEEK_IN_SECONDS;
+
+	/**
+	 * Feed errors that describe the feed's contents rather than our failure to reach it.
+	 *
+	 * @var string[]
+	 */
+	const AUTHORITATIVE_ERROR_CODES = array( 'no_tracks' );
+
+	/**
 	 * The RSS feed of the podcast.
 	 *
 	 * @var string
 	 */
 	protected $feed = null;
+
+	/**
+	 * The number of seconds to cache the podcast feed data.
+	 * This value defaults to 1 hour specifically for podcast feeds.
+	 * The value can be overridden specifically for podcasts using the
+	 * `jetpack_podcast_feed_cache_timeout` filter. Note that the cache timeout value
+	 * for all RSS feeds can be modified using the `wp_feed_cache_transient_lifetime`
+	 * filter from WordPress core.
+	 *
+	 * @see https://developer.wordpress.org/reference/hooks/wp_feed_cache_transient_lifetime/
+	 * @see WP_Feed_Cache_Transient
+	 *
+	 * @var int|null
+	 */
+	protected $cache_timeout = HOUR_IN_SECONDS;
 
 	/**
 	 * Initialize class.
@@ -23,12 +61,30 @@ class Jetpack_Podcast_Helper {
 	 */
 	public function __construct( $feed ) {
 		$this->feed = esc_url_raw( $feed );
+
+		/**
+		 * Filter the number of seconds to cache a specific podcast URL for. The returned value will be ignored if it is null or not a valid integer.
+		 * Note that this timeout will only work if the site is using the default `WP_Feed_Cache_Transient` cache implementation for RSS feeds,
+		 * or their cache implementation relies on the `wp_feed_cache_transient_lifetime` filter.
+		 *
+		 * @since 11.3
+		 * @see https://developer.wordpress.org/reference/hooks/wp_feed_cache_transient_lifetime/
+		 *
+		 * @param int|null $cache_timeout The number of seconds to cache the podcast data. Default value is null, so we don't override any defaults from existing filters.
+		 * @param string   $podcast_url   The URL of the podcast feed.
+		 */
+		$podcast_cache_timeout = apply_filters( 'jetpack_podcast_feed_cache_timeout', $this->cache_timeout, $this->feed );
+
+		// Make sure we force new values for $this->cache_timeout to be integers.
+		if ( is_numeric( $podcast_cache_timeout ) ) {
+			$this->cache_timeout = (int) $podcast_cache_timeout;
+		}
 	}
 
 	/**
 	 * Retrieves tracks quantity.
 	 *
-	 * @returns int number of tracks
+	 * @return int number of tracks
 	 */
 	public static function get_tracks_quantity() {
 		/**
@@ -46,11 +102,16 @@ class Jetpack_Podcast_Helper {
 	 * Gets podcast data formatted to be used by the Podcast Player block in both server-side
 	 * block rendering and in API `WPCOM_REST_API_V2_Endpoint_Podcast_Player`.
 	 *
-	 * The result is cached for one hour.
+	 * A successful response is cached for one hour, and kept for a week as a fallback to serve
+	 * while the feed is unreachable. Callers that need the feed's true state can opt out of
+	 * both with the `report_errors` argument.
 	 *
 	 * @param array $args {
 	 *    Optional array of arguments.
-	 *    @type string|int $guid  The ID of a specific episode to return rather than a list.
+	 *    @type array $guids           The IDs of specific episodes to return rather than a list.
+	 *    @type bool  $episode-options Whether to include the episode list for the selection UI.
+	 *    @type bool  $report_errors   Whether to return feed errors as-is rather than falling
+	 *                                 back to the last successful response. Default false.
 	 * }
 	 *
 	 * @return array|WP_Error  The player data or a error object.
@@ -58,10 +119,16 @@ class Jetpack_Podcast_Helper {
 	public function get_player_data( $args = array() ) {
 		$guids           = isset( $args['guids'] ) && $args['guids'] ? $args['guids'] : array();
 		$episode_options = isset( $args['episode-options'] ) && $args['episode-options'];
+		$report_errors   = isset( $args['report_errors'] ) && $args['report_errors'];
 
 		// Try loading data from the cache.
 		$transient_key = 'jetpack_podcast_' . md5( $this->feed . implode( ',', $guids ) . "-$episode_options" );
 		$player_data   = get_transient( $transient_key );
+
+		// A remembered failure would outlive the fix it is asking the author to make.
+		if ( $report_errors && is_wp_error( $player_data ) ) {
+			$player_data = false;
+		}
 
 		// Fetch data if we don't have any cached.
 		if ( false === $player_data || ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ) {
@@ -69,7 +136,7 @@ class Jetpack_Podcast_Helper {
 			$rss = $this->load_feed();
 
 			if ( is_wp_error( $rss ) ) {
-				return $rss;
+				return $this->handle_failure( $transient_key, $rss, $report_errors );
 			}
 
 			// Get a list of episodes by guid or all tracks in feed.
@@ -85,8 +152,16 @@ class Jetpack_Podcast_Helper {
 				$tracks = $this->get_track_list();
 			}
 
+			if ( is_wp_error( $tracks ) ) {
+				return $this->handle_failure( $transient_key, $tracks, $report_errors );
+			}
+
 			if ( empty( $tracks ) ) {
-				return new WP_Error( 'no_tracks', __( 'Your Podcast couldn\'t be embedded as it doesn\'t contain any tracks. Please double check your URL.', 'jetpack' ) );
+				return $this->handle_failure(
+					$transient_key,
+					new WP_Error( 'no_tracks', __( 'Your Podcast couldn\'t be embedded as it doesn\'t contain any tracks. Please double check your URL.', 'jetpack' ) ),
+					$report_errors
+				);
 			}
 
 			// Get podcast meta.
@@ -125,11 +200,112 @@ class Jetpack_Podcast_Helper {
 				}
 			}
 
-			// Cache for 1 hour.
 			set_transient( $transient_key, $player_data, HOUR_IN_SECONDS );
+
+			// Callers that asked for errors never read a fallback, so don't pay to write one.
+			if ( ! $report_errors ) {
+				$this->store_fallback( $transient_key, $player_data );
+			}
+
+			return $player_data;
+		}
+
+		// Only a remembered failure reaches here; a fresh one returns via handle_failure().
+		if ( is_wp_error( $player_data ) ) {
+			return $this->fallback_for( $transient_key, $player_data );
+		}
+
+		// A response cached before this feed had a fallback still deserves to cover the next
+		// outage, rather than leaving a gap until the cache next turns over.
+		if ( ! $report_errors ) {
+			$this->store_fallback( $transient_key, $player_data, true );
 		}
 
 		return $player_data;
+	}
+
+	/**
+	 * Keeps a successful response around to serve while the feed is unreachable.
+	 *
+	 * @param string $transient_key   Cache key for this feed/args combination.
+	 * @param array  $player_data     The response to keep.
+	 * @param bool   $only_if_missing Whether to leave an existing fallback in place.
+	 */
+	protected function store_fallback( $transient_key, $player_data, $only_if_missing = false ) {
+		$fallback_key = static::fallback_key( $transient_key );
+
+		if ( $only_if_missing && false !== get_transient( $fallback_key ) ) {
+			return;
+		}
+
+		set_transient( $fallback_key, $player_data, static::FALLBACK_CACHE_TIMEOUT );
+	}
+
+	/**
+	 * Decides what to serve for a failed fetch, and whether to remember the failure.
+	 *
+	 * @param string   $transient_key Cache key for this feed/args combination.
+	 * @param WP_Error $error         The error to fall back from.
+	 * @param bool     $report_errors Whether the caller asked for the error itself.
+	 * @return array|WP_Error The last successful response, or the error.
+	 */
+	protected function handle_failure( $transient_key, $error, $report_errors = false ) {
+		if ( $report_errors ) {
+			return $error;
+		}
+
+		$fallback = $this->fallback_for( $transient_key, $error );
+
+		// Remembering a failure we can't paper over only delays the retry that would earn us
+		// a fallback. An authoritative one is worth remembering either way.
+		if ( is_array( $fallback ) || static::is_authoritative( $error ) ) {
+			// The error, never the fallback: the editor shares this key and would take stale
+			// episodes as a working feed.
+			set_transient( $transient_key, $error, static::ERROR_CACHE_TIMEOUT );
+		}
+
+		return $fallback;
+	}
+
+	/**
+	 * What to serve for a failed fetch: the last successful response, or the error itself.
+	 *
+	 * @param string   $transient_key Cache key for this feed/args combination.
+	 * @param WP_Error $error         The error to fall back from.
+	 * @return array|WP_Error The last successful response, or the error.
+	 */
+	protected function fallback_for( $transient_key, $error ) {
+		// The feed's own answer, so stale episodes have no business standing in for it. They
+		// stay stored rather than being deleted: a feed can report itself empty mid-migration,
+		// and one such read shouldn't cost the week of cover only a success can restore.
+		if ( static::is_authoritative( $error ) ) {
+			return $error;
+		}
+
+		$fallback = get_transient( static::fallback_key( $transient_key ) );
+
+		return is_array( $fallback ) ? $fallback : $error;
+	}
+
+	/**
+	 * Whether the error reflects the feed's real contents rather than our failure to
+	 * reach it.
+	 *
+	 * @param WP_Error $error The error to classify.
+	 * @return bool
+	 */
+	protected static function is_authoritative( $error ) {
+		return in_array( $error->get_error_code(), static::AUTHORITATIVE_ERROR_CODES, true );
+	}
+
+	/**
+	 * Cache key holding the last successful response for a feed/args combination.
+	 *
+	 * @param string $transient_key The regular cache key.
+	 * @return string
+	 */
+	protected static function fallback_key( $transient_key ) {
+		return $transient_key . '_last';
 	}
 
 	/**
@@ -191,7 +367,7 @@ class Jetpack_Podcast_Helper {
 			return $rss;
 		}
 
-		$tracks_quantity = $this->get_tracks_quantity();
+		$tracks_quantity = static::get_tracks_quantity();
 
 		/**
 		 * Allow requesting a specific number of tracks from SimplePie's `get_items` call.
@@ -210,7 +386,7 @@ class Jetpack_Podcast_Helper {
 		$track_list = array_map( array( __CLASS__, 'setup_tracks_callback' ), $rss->get_items( 0, $tracks_quantity ) );
 
 		// Filter out any tracks that are empty.
-		// Reset the array indicies.
+		// Reset the array indices.
 		return array_values( array_filter( $track_list ) );
 	}
 
@@ -267,7 +443,7 @@ class Jetpack_Podcast_Helper {
 	 * Loads an RSS feed using `fetch_feed`.
 	 *
 	 * @param boolean $force_refresh Clear the feed cache.
-	 * @return SimplePie|WP_Error The RSS object or error.
+	 * @return SimplePie\SimplePie|WP_Error The RSS object or error.
 	 */
 	public function load_feed( $force_refresh = false ) {
 		// Add action: clear the SimplePie Cache if $force_refresh param is true.
@@ -277,6 +453,23 @@ class Jetpack_Podcast_Helper {
 		// Add action: detect the podcast feed from the provided feed URL.
 		add_action( 'wp_feed_options', array( __CLASS__, 'set_podcast_locator' ) );
 
+		$cache_timeout_filter_added = false;
+		if ( $this->cache_timeout !== null ) {
+			// If we have a custom cache timeout, apply the custom timeout value.
+			add_filter( 'wp_feed_cache_transient_lifetime', array( $this, 'filter_podcast_cache_timeout' ), 20 );
+			$cache_timeout_filter_added = true;
+		}
+
+		/**
+		 * Allow callers to set up any desired hooks when we fetch the content for a podcast.
+		 * The `jetpack_podcast_post_fetch` action can be used to perform cleanup.
+		 *
+		 * @param string $podcast_url URL for the podcast's RSS feed.
+		 *
+		 * @since 11.2
+		 */
+		do_action( 'jetpack_podcast_pre_fetch', $this->feed );
+
 		// Fetch the feed.
 		$rss = fetch_feed( $this->feed );
 
@@ -285,6 +478,25 @@ class Jetpack_Podcast_Helper {
 		if ( true === $force_refresh ) {
 			remove_action( 'wp_feed_options', array( __CLASS__, 'reset_simplepie_cache' ) );
 		}
+
+		if ( $cache_timeout_filter_added ) {
+			// Remove the cache timeout filter we added.
+			remove_filter( 'wp_feed_cache_transient_lifetime', array( $this, 'filter_podcast_cache_timeout' ), 20 );
+		}
+
+		/**
+		 * Allow callers to identify when we have completed fetching a specified podcast feed.
+		 * This makes it possible to clean up any actions or filters that were set up using the
+		 * `jetpack_podcast_pre_fetch` action.
+		 *
+		 * Note that this action runs after other hooks added by Jetpack have been removed.
+		 *
+		 * @param string             $podcast_url URL for the podcast's RSS feed.
+		 * @param SimplePie\SimplePie|SimplePie|WP_Error $rss Either the SimplePie RSS object or an error.
+		 *
+		 * @since 11.2
+		 */
+		do_action( 'jetpack_podcast_post_fetch', $this->feed, $rss );
 
 		if ( is_wp_error( $rss ) ) {
 			return new WP_Error( 'invalid_url', __( 'Your podcast couldn\'t be embedded. Please double check your URL.', 'jetpack' ) );
@@ -298,16 +510,33 @@ class Jetpack_Podcast_Helper {
 	}
 
 	/**
+	 * Filter to override the default number of seconds to cache RSS feed data for the current feed.
+	 * Note that we don't use the feed's URL because some of the SimplePie feed caches trigger this
+	 * filter with a feed identifier and not a URL.
+	 *
+	 * @param int $cache_timeout_in_seconds Number of seconds to cache the podcast feed.
+	 *
+	 * @return int The number of seconds to cache the podcast feed.
+	 */
+	public function filter_podcast_cache_timeout( $cache_timeout_in_seconds ) {
+		if ( $this->cache_timeout !== null ) {
+			return $this->cache_timeout;
+		}
+
+		return $cache_timeout_in_seconds;
+	}
+
+	/**
 	 * Action handler to set our podcast specific feed locator class on the SimplePie object.
 	 *
-	 * @param SimplePie $feed The SimplePie object, passed by reference.
+	 * @param SimplePie\SimplePie $feed The SimplePie object, passed by reference.
 	 */
 	public static function set_podcast_locator( &$feed ) {
 		if ( ! class_exists( 'Jetpack_Podcast_Feed_Locator' ) ) {
-			jetpack_require_lib( 'class-jetpack-podcast-feed-locator' );
+			require_once JETPACK__PLUGIN_DIR . '/_inc/lib/class-jetpack-podcast-feed-locator.php';
 		}
 
-		$feed->set_locator_class( 'Jetpack_Podcast_Feed_Locator' );
+		$feed->get_registry()->register( SimplePie\Locator::class, 'Jetpack_Podcast_Feed_Locator' );
 	}
 
 	/**
@@ -316,12 +545,14 @@ class Jetpack_Podcast_Helper {
 	 * Note this only resets the cache for the specified url. If the feed locator finds the podcast feed
 	 * within the markup of the that url, that feed itself may still be cached.
 	 *
-	 * @param SimplePie $feed The SimplePie object, passed by reference.
+	 * @param SimplePie\SimplePie $feed The SimplePie object, passed by reference.
 	 * @return void
 	 */
 	public static function reset_simplepie_cache( &$feed ) {
 		// Retrieve the cache object for a feed url. Based on:
 		// https://github.com/WordPress/WordPress/blob/fd1c2cb4011845ceb7244a062b09b2506082b1c9/wp-includes/class-simplepie.php#L1412.
+		// @todo This method of getting the cache is deprecated, and there doesn't seem to be a real replacement. `$feed->get_cache()` is private.
+		// @phan-suppress-next-line PhanUndeclaredClassReference
 		$cache = $feed->registry->call( 'Cache', 'get_handler', array( $feed->cache_location, call_user_func( $feed->cache_name_function, $feed->feed_url ), 'spc' ) );
 
 		if ( method_exists( $cache, 'unlink' ) ) {
@@ -332,10 +563,10 @@ class Jetpack_Podcast_Helper {
 	/**
 	 * Prepares Episode data to be used by the Podcast Player block.
 	 *
-	 * @param SimplePie_Item $episode SimplePie_Item object, representing a podcast episode.
+	 * @param SimplePie\Item $episode SimplePie Item object, representing a podcast episode.
 	 * @return array
 	 */
-	protected function setup_tracks_callback( SimplePie_Item $episode ) {
+	protected function setup_tracks_callback( SimplePie\Item $episode ) {
 		$enclosure = $this->get_audio_enclosure( $episode );
 
 		// If the audio enclosure is empty then it is not playable.
@@ -355,8 +586,8 @@ class Jetpack_Podcast_Helper {
 		$track = array(
 			'id'               => wp_unique_id( 'podcast-track-' ),
 			'link'             => esc_url( $episode->get_link() ),
-			'src'              => esc_url( $enclosure->link ),
-			'type'             => esc_attr( $enclosure->type ),
+			'src'              => esc_url( (string) $enclosure->link ),
+			'type'             => esc_attr( (string) $enclosure->type ),
 			'description'      => $this->get_plain_text( $episode->get_description() ),
 			'description_html' => $this->get_html_text( $episode->get_description() ),
 			'title'            => $this->get_plain_text( $episode->get_title() ),
@@ -370,7 +601,7 @@ class Jetpack_Podcast_Helper {
 		}
 
 		if ( ! empty( $enclosure->duration ) ) {
-			$track['duration'] = esc_html( $this->format_track_duration( $enclosure->duration ) );
+			$track['duration'] = esc_html( $this->format_track_duration( (int) $enclosure->duration ) );
 		}
 
 		return $track;
@@ -379,11 +610,11 @@ class Jetpack_Podcast_Helper {
 	/**
 	 * Retrieves an episode's image URL, if it's available.
 	 *
-	 * @param SimplePie_Item $episode SimplePie_Item object, representing a podcast episode.
+	 * @param SimplePie\Item $episode SimplePie Item object, representing a podcast episode.
 	 * @param string         $itunes_ns The itunes namespace, defaulted to the standard 1.0 version.
 	 * @return string|null The image URL or null if not found.
 	 */
-	protected function get_episode_image_url( SimplePie_Item $episode, $itunes_ns = 'http://www.itunes.com/dtds/podcast-1.0.dtd' ) {
+	protected function get_episode_image_url( SimplePie\Item $episode, $itunes_ns = 'http://www.itunes.com/dtds/podcast-1.0.dtd' ) {
 		$image = $episode->get_item_tags( $itunes_ns, 'image' );
 		if ( isset( $image[0]['attribs']['']['href'] ) ) {
 			return $image[0]['attribs']['']['href'];
@@ -394,12 +625,12 @@ class Jetpack_Podcast_Helper {
 	/**
 	 * Retrieves an audio enclosure.
 	 *
-	 * @param SimplePie_Item $episode SimplePie_Item object, representing a podcast episode.
-	 * @return SimplePie_Enclosure|null
+	 * @param SimplePie\Item $episode SimplePie Item object, representing a podcast episode.
+	 * @return SimplePie\Enclosure|null
 	 */
-	protected function get_audio_enclosure( SimplePie_Item $episode ) {
+	protected function get_audio_enclosure( SimplePie\Item $episode ) {
 		foreach ( (array) $episode->get_enclosures() as $enclosure ) {
-			if ( 0 === strpos( $enclosure->type, 'audio/' ) ) {
+			if ( str_starts_with( $enclosure->type ?? '', 'audio/' ) ) {
 				return $enclosure;
 			}
 		}
@@ -410,7 +641,7 @@ class Jetpack_Podcast_Helper {
 	/**
 	 * Returns the track duration as a formatted string.
 	 *
-	 * @param number $duration of the track in seconds.
+	 * @param int|float $duration of the track in seconds.
 	 * @return string
 	 */
 	protected function format_track_duration( $duration ) {

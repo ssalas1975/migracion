@@ -6,10 +6,10 @@
 // So the IDE is "tricked" into knowing the class and functions without
 // having to include the whole WP_CLI suite during development.
 
-if (!class_exists('WP_CLI')) {
+if ( ! class_exists( 'WP_CLI' ) ) {
     class WP_CLI {
 
-        public static function error( $string, $die=true ) {
+        public static function error( $string, $die = true ) {
         }
 
         public static function colorize( $sprintf ) {
@@ -30,6 +30,7 @@ if (!class_exists('WP_CLI')) {
     }
 }
 
-if (!class_exists('WP_CLI_Command')) {
-    class WP_CLI_Command {}
+if ( ! class_exists( 'WP_CLI_Command' ) ) {
+    class WP_CLI_Command {
+    }
 }

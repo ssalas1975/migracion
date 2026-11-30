@@ -1,5 +1,5 @@
 		<form id="form_empty_wordpress_content" method="post">
-			<?php wp_nonce_field( 'empty', 'fgj2wp_nonce' ); ?>
+			<?php wp_nonce_field( 'empty', 'fgj2wp_nonce_empty' ); ?>
 			
 			<table class="form-table">
 				<tr>

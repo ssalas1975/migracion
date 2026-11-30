@@ -20,6 +20,8 @@ if ( !class_exists('FG_Joomla_to_WordPress_Modules_Check', false) ) {
 	 * @author     Frédéric GILLES
 	 */
 	class FG_Joomla_to_WordPress_Modules_Check {
+		
+		private $plugin;
 
 		/**
 		 * Initialize the class and set its properties.
@@ -148,6 +150,13 @@ if ( !class_exists('FG_Joomla_to_WordPress_Modules_Check', false) ) {
 					sprintf($message_addon, __('some JomComment comments', 'fg-joomla-to-wordpress'), $premium_url, $premium_url . 'jomcomment/', __('JomComment add-on', 'fg-joomla-to-wordpress'))
 				),
 				
+				// Komento
+				array(array($this, 'count'),
+					array('komento_comments', 10),
+					'fg-joomla-to-wordpress-premium-komento-module/fgj2wp-komento.php',
+					sprintf($message_addon, __('some Komento comments', 'fg-joomla-to-wordpress'), $premium_url, $premium_url . 'komento/', __('Komento add-on', 'fg-joomla-to-wordpress'))
+				),
+				
 				// Kunena
 				array(array($this, 'count'),
 					array('kunena_version', 0),
@@ -232,6 +241,13 @@ if ( !class_exists('FG_Joomla_to_WordPress_Modules_Check', false) ) {
 					sprintf($message_addon, __('some Simple Image Gallery Pro galleries', 'fg-joomla-to-wordpress'), $premium_url, $premium_url . 'simple-image-gallery/', __('Simple Image Gallery add-on', 'fg-joomla-to-wordpress'))
 				),
 				
+				// Simple Image Gallery Plus
+				array(array($this, 'check_extension'),
+					array('sigplus'),
+					'fg-joomla-to-wordpress-premium-simpleimagegallery-module/fgj2wp-simpleimagegallery.php',
+					sprintf($message_addon, __('some Simple Image Gallery Plus galleries', 'fg-joomla-to-wordpress'), $premium_url, $premium_url . 'simple-image-gallery/', __('Simple Image Gallery add-on', 'fg-joomla-to-wordpress'))
+				),
+				
 				// Rokbox
 				array(array($this, 'check_extension'),
 					array('rokbox'),
@@ -253,9 +269,16 @@ if ( !class_exists('FG_Joomla_to_WordPress_Modules_Check', false) ) {
 					sprintf($message_addon, __('some contacts', 'fg-joomla-to-wordpress'), $premium_url, $premium_url . 'contact-manager/', __('Contact Manager add-on', 'fg-joomla-to-wordpress'))
 				),
 				
-				// Docman
+				// Docman 1
 				array(array($this, 'count'),
 					array('docman', 0),
+					'fg-joomla-to-wordpress-premium-docman-module/fgj2wp-docman.php',
+					sprintf($message_addon, __('some Docman documents', 'fg-joomla-to-wordpress'), $premium_url, $premium_url . 'docman/', __('Docman add-on', 'fg-joomla-to-wordpress'))
+				),
+				
+				// Docman 2
+				array(array($this, 'count'),
+					array('docman_documents', 0),
 					'fg-joomla-to-wordpress-premium-docman-module/fgj2wp-docman.php',
 					sprintf($message_addon, __('some Docman documents', 'fg-joomla-to-wordpress'), $premium_url, $premium_url . 'docman/', __('Docman add-on', 'fg-joomla-to-wordpress'))
 				),
@@ -319,7 +342,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Modules_Check', false) ) {
 				// Languages (and not Joom!Fish)
 				array(array($this, 'check_languages_and_not_joomfish'),
 					array(2),
-					'fg-joomla-to-wordpress-premium-wpml-module/fgj2wp-wpml.php',
+					'fg-joomla-to-wordpress-premium-internationalization-module/fgj2wp-internationalization.php',
 					sprintf($message_addon, __('several languages', 'fg-joomla-to-wordpress'), $premium_url, $premium_url . 'internationalization/', __('Internationalization add-on', 'fg-joomla-to-wordpress'))
 				),
 				
@@ -393,7 +416,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Modules_Check', false) ) {
 		 */
 		private function count($table, $min_value) {
 			$prefix = $this->plugin->plugin_options['prefix'];
-			$sql = "SELECT COUNT(*) AS nb FROM ${prefix}${table}";
+			$sql = "SELECT COUNT(*) AS nb FROM {$prefix}{$table}";
 			return ($this->count_sql($sql) > $min_value);
 		}
 
@@ -416,7 +439,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Modules_Check', false) ) {
 		 */
 		private function count_languages() {
 			$prefix = $this->plugin->plugin_options['prefix'];
-			$sql = "SELECT COUNT(DISTINCT `language`) AS nb FROM ${prefix}content";
+			$sql = "SELECT COUNT(DISTINCT `language`) AS nb FROM {$prefix}content";
 			return $this->count_sql($sql);
 		}
 
@@ -432,9 +455,9 @@ if ( !class_exists('FG_Joomla_to_WordPress_Modules_Check', false) ) {
 			$prefix = $this->plugin->plugin_options['prefix'];
 			$sql = '';
 			if ( $this->plugin->table_exists('extensions') ) {
-				$sql = "SELECT COUNT(*) AS nb FROM ${prefix}extensions WHERE element = '$extension' AND enabled = 1";
+				$sql = "SELECT COUNT(*) AS nb FROM {$prefix}extensions WHERE element = '$extension' AND enabled = 1";
 			} elseif ( $this->plugin->table_exists('components') ) {
-				$sql = "SELECT COUNT(*) AS nb FROM ${prefix}components WHERE option = 'com_$extension' AND enabled = 1";
+				$sql = "SELECT COUNT(*) AS nb FROM {$prefix}components WHERE option = 'com_$extension' AND enabled = 1";
 			}
 			return ($this->count_sql($sql) > 0);
 		}
@@ -451,7 +474,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_Modules_Check', false) ) {
 			$prefix = $this->plugin->plugin_options['prefix'];
 			$sql = '';
 			if ( $this->plugin->table_exists('plugins') ) {
-				$sql = "SELECT COUNT(*) AS nb FROM ${prefix}plugins WHERE element = '$plugin' AND published = 1";
+				$sql = "SELECT COUNT(*) AS nb FROM {$prefix}plugins WHERE element = '$plugin' AND published = 1";
 			}
 			return ($this->count_sql($sql) > 0);
 		}

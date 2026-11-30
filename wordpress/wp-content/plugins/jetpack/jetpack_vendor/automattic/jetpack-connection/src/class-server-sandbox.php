@@ -33,7 +33,7 @@ class Server_Sandbox {
 		 * Fires when the server sandbox is initialized. This action is used to ensure that
 		 * the server sandbox action hooks are set up only once.
 		 *
-		 * @since $$next_version$$
+		 * @since 1.30.7
 		 */
 		do_action( 'jetpack_server_sandbox_init' );
 	}
@@ -68,7 +68,7 @@ class Server_Sandbox {
 			case 'jetpack.wordpress.com':
 			case 'jetpack.com':
 			case 'dashboard.wordpress.com':
-				$host         = isset( $headers['Host'] ) ? $headers['Host'] : $url_host;
+				$host         = $headers['Host'] ?? $url_host;
 				$original_url = $url;
 				$url          = preg_replace(
 					'@^(https?://)' . preg_quote( $url_host, '@' ) . '(?=[/?#].*|$)@',
@@ -146,7 +146,6 @@ class Server_Sandbox {
 		} else {
 			$this->log_new_signature_error( 'Empty Authorization Header' );
 		}
-
 	}
 
 	/**
@@ -224,7 +223,7 @@ class Server_Sandbox {
 	 *
 	 * Attached to the `admin_bar_menu` action.
 	 *
-	 * @param WP_Admin_Bar $wp_admin_bar The WP_Admin_Bar instance.
+	 * @param \WP_Admin_Bar $wp_admin_bar The WP_Admin_Bar instance.
 	 */
 	public function admin_bar_add_sandbox_item( $wp_admin_bar ) {
 		if ( ! Constants::get_constant( 'JETPACK__SANDBOX_DOMAIN' ) ) {

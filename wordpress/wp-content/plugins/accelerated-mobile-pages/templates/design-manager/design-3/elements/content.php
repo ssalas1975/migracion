@@ -1,7 +1,12 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
 <div class="amp-wp-article-content">
 	<?php 
 	if ( 'above-content' ==  ampforwp_get_setting('design-1-2-3-addthis-pos') ){
-		echo ampforwp_addThis_support(); 
+		ampforwp_addthis_support(); 
 	}	?>
 	<!--Post Content here-->
 	<div class="amp-wp-content the_content">
@@ -11,7 +16,7 @@
 	<!--Post Content Ends here-->
 	<?php 
 	if ( 'below-content' ==  ampforwp_get_setting('design-1-2-3-addthis-pos') ){
-		echo ampforwp_addThis_support();
+		ampforwp_addthis_support();
 	} ?>
 	<!--Post Next-Previous Links-->
 	<?php global $redux_builder_amp;
@@ -24,7 +29,8 @@
 						 if(true == ampforwp_get_setting('single-next-prev-to-nonamp')){
 							$next_link = get_permalink( $next_post->ID );
 						 } ?>
-                    <span><?php echo ampforwp_translation(ampforwp_get_setting('amp-translator-next-read-text'), 'Next Read' ); ?></span> <a href="<?php echo esc_url($next_link); ?>"><?php echo esc_html($next_post->post_title); ?> &raquo;</a> <?php } ?>
+                    <span><?php 
+					echo esc_attr(ampforwp_translation(ampforwp_get_setting('amp-translator-next-read-text'), 'Next Read' )); ?></span> <a href="<?php echo esc_url($next_link); ?>"><?php echo esc_html($next_post->post_title); ?> &raquo;</a> <?php } ?>
 				</div>
 			</div>
 		<?php } ?>

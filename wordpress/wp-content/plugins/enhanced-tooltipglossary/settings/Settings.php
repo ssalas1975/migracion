@@ -75,7 +75,7 @@ abstract class Settings {
     public static function set($option_name, $value) {
         $all_option = get_option(static::abbrev('_options'), []);
         $all_option[$option_name] = $value;
-        update_option(static::abbrev('_options'), $all_option);
+        update_option(static::abbrev('_options'), $all_option, false);
     }
 
     /**
@@ -113,8 +113,9 @@ abstract class Settings {
             }
 
 
-            update_option(static::abbrev('_options'), $all_options);
+            update_option(static::abbrev('_options'), $all_options, false);
             do_action(static::abbrev('_save_options_after_on_save'), $post, array(&$messages));
+
         }
 
         do_action(static::abbrev('_save_options_after'), $post, array(&$messages));
@@ -145,6 +146,10 @@ abstract class Settings {
 
         $all_option = get_option(static::abbrev('_options'), []); //array of all plugin options
 
+        if ( !is_array($all_option) ) {
+            $all_option = [];
+        }
+
         /*
          * Check if option already exists in new array
          */
@@ -164,7 +169,7 @@ abstract class Settings {
                  */
                 if (strpos($option_name, static::abbrev()) === 0) {
                     $value = $all_option[$option_name] = $old_value;
-                    update_option(static::abbrev('_options'), $all_option);
+                    update_option(static::abbrev('_options'), $all_option, false);
                     delete_option($option_name);
                 } else {
                     /*
@@ -187,7 +192,7 @@ abstract class Settings {
                  * Store the default value in DB (since version 5)
                  */
                 $all_option[$option_name] = $value;
-                update_option(static::abbrev('_options'), $all_option);
+                update_option(static::abbrev('_options'), $all_option, false);
             }
         }
         static::maybei18n($value, $option_name);
@@ -218,7 +223,7 @@ abstract class Settings {
         $optionType = static::getConfig($optionName)['type'] ?? '';
 
         if (!is_array($pre_sanitized_value) && $optionType != 'textarea' && $optionType != 'rich_text') {
-            $sanitized_value = esc_attr($pre_sanitized_value);
+            $sanitized_value = esc_attr(sanitize_text_field($pre_sanitized_value));
         } else {
             $sanitized_value = $pre_sanitized_value;
         }
@@ -388,12 +393,13 @@ abstract class Settings {
                 .onlyinpro.hide {
                     display: none !important;
                 }
+				.onlyinpro_empty.show { display: block !important; }
             </style>
             <?php
             $renderOnce = 1;
         endif;
         ?>
-        <div class="onlyinpro">Available in <?php echo esc_attr($onlyin); ?> version and above. <a href="<?php echo admin_url('admin.php?page=' . static::abbrev('_pro')); ?>" target="">UPGRADE NOW&nbsp;➤</a></div>
+        <div class="onlyinpro">Available in <?php echo esc_attr($onlyin); ?> version and above.</div>
         <?php
         $content = ob_get_clean();
         return $content;

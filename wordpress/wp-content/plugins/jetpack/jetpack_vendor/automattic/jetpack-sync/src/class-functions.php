@@ -7,8 +7,11 @@
 
 namespace Automattic\Jetpack\Sync;
 
+use Automattic\Jetpack\Connection\Manager;
 use Automattic\Jetpack\Connection\Urls;
 use Automattic\Jetpack\Constants;
+use Automattic\Jetpack\Modules as Jetpack_Modules;
+use Automattic\Jetpack\Status;
 
 /**
  * Utility functions to generate data synced to wpcom
@@ -69,10 +72,10 @@ class Functions {
 	public static function sanitize_taxonomy( $taxonomy ) {
 
 		// Lets clone the taxonomy object instead of modifing the global one.
-		$cloned_taxonomy = json_decode( wp_json_encode( $taxonomy ) );
+		$cloned_taxonomy = json_decode( wp_json_encode( $taxonomy, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
 
 		// recursive taxonomies are no fun.
-		if ( is_null( $cloned_taxonomy ) ) {
+		if ( $cloned_taxonomy === null ) {
 			return null;
 		}
 		// Remove any meta_box_cb if they are not the default wp ones.
@@ -82,7 +85,7 @@ class Functions {
 		}
 		// Remove update call back.
 		if ( isset( $cloned_taxonomy->update_count_callback ) &&
-			! is_null( $cloned_taxonomy->update_count_callback ) ) {
+			$cloned_taxonomy->update_count_callback !== null ) {
 			$cloned_taxonomy->update_count_callback = null;
 		}
 		// Remove rest_controller_class if it something other then the default.
@@ -144,7 +147,7 @@ class Functions {
 		$post_type_object->add_rewrite_rules();
 		$post_type_object->add_hooks();
 		$post_type_object->register_taxonomies();
-		return (object) $post_type_object;
+		return $post_type_object;
 	}
 
 	/**
@@ -390,7 +393,7 @@ class Functions {
 		 * Return the main network site WPCOM ID for multi-site installs
 		 */
 		$current_network = get_network();
-		switch_to_blog( $current_network->blog_id );
+		switch_to_blog( (int) $current_network->blog_id );
 		$wpcom_blog_id = \Jetpack_Options::get_option( 'id' );
 		restore_current_blog();
 		return $wpcom_blog_id;
@@ -401,8 +404,8 @@ class Functions {
 	 *
 	 * @deprecated 1.23.1
 	 *
-	 * @param callable $callable Function to retrieve URL option.
-	 * @param string   $new_value URL Protocol to set URLs to.
+	 * @param string $callable Function name that was used to retrieve URL option.
+	 * @param string $new_value URL Protocol to set URLs to.
 	 * @return string Normalized URL.
 	 */
 	public static function get_protocol_normalized_url( $callable, $new_value ) {
@@ -466,10 +469,10 @@ class Functions {
 		}
 		$plugins_action_links = get_option( 'jetpack_plugin_api_action_links', array() );
 		if ( ! empty( $plugins_action_links ) ) {
-			if ( is_null( $plugin_file_singular ) ) {
+			if ( $plugin_file_singular === null ) {
 				return $plugins_action_links;
 			}
-			return ( isset( $plugins_action_links[ $plugin_file_singular ] ) ? $plugins_action_links[ $plugin_file_singular ] : null );
+			return ( $plugins_action_links[ $plugin_file_singular ] ?? null );
 		}
 		return array();
 	}
@@ -532,7 +535,7 @@ class Functions {
 		$formatted_gmt_offset = str_replace(
 			array( '.25', '.5', '.75' ),
 			array( ':15', ':30', ':45' ),
-			(string) $formatted_gmt_offset
+			$formatted_gmt_offset
 		);
 
 		/* translators: %s is UTC offset, e.g. "+1" */
@@ -582,10 +585,30 @@ class Functions {
 	/**
 	 * Returns if the current theme is a Full Site Editing theme.
 	 *
+	 * @since 1.49.0 Uses wp_is_block_theme() instead of deprecated gutenberg_is_fse_theme().
+	 *
 	 * @return bool Theme is a Full Site Editing theme.
 	 */
 	public static function get_is_fse_theme() {
-		return function_exists( 'gutenberg_is_fse_theme' ) && gutenberg_is_fse_theme();
+		return wp_is_block_theme();
+	}
+
+	/**
+	 * Returns the site's visibility as a `blog_public` value, or -1 when Jetpack considers the site private.
+	 *
+	 * Lets `jetpack_is_private_site` report the site as private to WordPress.com without changing
+	 * the `blog_public` option itself, since core and other plugins do not expect a -1 there.
+	 *
+	 * @since 5.2.0
+	 *
+	 * @return int -1 when private, otherwise the stored `blog_public` value.
+	 */
+	public static function get_site_visibility() {
+		if ( ( new Status() )->is_private_site() ) {
+			return -1;
+		}
+
+		return (int) get_option( 'blog_public', 1 );
 	}
 
 	/**
@@ -593,14 +616,26 @@ class Functions {
 	 *
 	 * @since 1.21.0
 	 *
-	 * @param array|obj $any        Source data to be cleaned up.
-	 * @param array     $seen_nodes Built array of nodes.
+	 * @param mixed $any        Source data to be cleaned up.
+	 * @param array $seen_nodes Built array of nodes.
 	 *
 	 * @return array
 	 */
 	public static function json_wrap( &$any, $seen_nodes = array() ) {
 		if ( is_object( $any ) ) {
-			$input        = get_object_vars( $any );
+			$input = get_object_vars( $any );
+
+			// WordPress 6.9 introduced lazy-loading of WP_User `roles`, `caps`, and `allcaps` properties.
+			// It also made said properties protected, so we need to access them and set them as keys manually.
+			if ( $any instanceof \WP_User ) {
+				$roles            = $any->roles;
+				$caps             = $any->caps;
+				$allcaps          = $any->allcaps;
+				$input['roles']   = $roles;
+				$input['caps']    = $caps;
+				$input['allcaps'] = $allcaps;
+			}
+
 			$input['__o'] = 1;
 		} else {
 			$input = &$any;
@@ -626,6 +661,122 @@ class Functions {
 		}
 
 		return $any;
+	}
 
+	/**
+	 * Return the list of installed themes
+	 *
+	 * @since 1.31.0
+	 *
+	 * @return array
+	 */
+	public static function get_themes() {
+		$current_stylesheet = get_stylesheet();
+		$installed_themes   = wp_get_themes();
+		$synced_headers     = array( 'Name', 'ThemeURI', 'Author', 'Version', 'Template', 'Status', 'TextDomain', 'RequiresWP', 'RequiresPHP' );
+		$themes             = array();
+		foreach ( $installed_themes as $stylesheet => $theme ) {
+			$themes[ $stylesheet ] = array();
+			foreach ( $synced_headers as $header ) {
+				$themes[ $stylesheet ][ $header ] = $theme->get( $header );
+			}
+			$themes[ $stylesheet ]['active'] = $stylesheet === $current_stylesheet;
+			if ( method_exists( $theme, 'is_block_theme' ) ) {
+				$themes[ $stylesheet ]['is_block_theme'] = $theme->is_block_theme();
+			}
+		}
+		/**
+		 * Filters the output of Sync's get_theme callable
+		 *
+		 * @since 1.31.0
+		 *
+		 * @param array $themes The list of installed themes formatted in an array with a collection of information extracted from the Theme's headers
+		 */
+		return apply_filters( 'jetpack_sync_get_themes_callable', $themes );
+	}
+
+	/**
+	 * Return the list of active Jetpack modules.
+	 *
+	 * @since 1.34.0
+	 *
+	 * @return array
+	 */
+	public static function get_active_modules() {
+		return ( new Jetpack_Modules() )->get_active();
+	}
+
+	/**
+	 * Return a list of PHP modules that we want to track.
+	 *
+	 * @since 1.50.0
+	 *
+	 * @return array
+	 */
+	public static function get_loaded_extensions() {
+		if ( function_exists( 'get_loaded_extensions' ) ) {
+			return get_loaded_extensions();
+		}
+
+		// If a hosting provider has blocked get_loaded_extensions for any reason,
+		// we check extensions manually.
+
+		$extensions_to_check = array(
+			'libxml' => array( 'class' => 'libXMLError' ),
+			'xml'    => array( 'function' => 'xml_parse' ),
+			'dom'    => array( 'class' => 'DOMDocument' ),
+			'xdebug' => array( 'function' => 'xdebug_break' ),
+		);
+
+		$enabled_extensions = array();
+		foreach ( $extensions_to_check as $extension_name => $extension ) {
+			if (
+				( isset( $extension['function'] )
+				&& function_exists( $extension['function'] ) )
+				|| class_exists( $extension['class'] )
+			) {
+				$enabled_extensions[] = $extension_name;
+			}
+		}
+
+		return $enabled_extensions;
+	}
+
+	/**
+	 * Return the list of active connected Jetpack plugins.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return array
+	 */
+	public static function get_jetpack_connection_active_plugins() {
+		return ( new Manager() )->get_connected_plugins();
+	}
+
+	/**
+	 * Return the list of active sync modules.
+	 *
+	 * @since 3.6.0
+	 *
+	 * @return array
+	 */
+	public static function get_jetpack_sync_active_modules() {
+
+		/** This filter is documented in projects/packages/sync/src/class-modules.php */
+		$modules = apply_filters( 'jetpack_sync_modules', Modules::DEFAULT_SYNC_MODULES );
+		$modules = array_unique( $modules );
+		$modules = array_map( 'wp_normalize_path', $modules );
+		return $modules;
+	}
+
+	/**
+	 * Return the list of Jetpack package versions.
+	 *
+	 * @since 4.11.1
+	 *
+	 * @return array
+	 */
+	public static function get_jetpack_package_versions() {
+		return apply_filters( 'jetpack_package_versions', array() );
 	}
 }

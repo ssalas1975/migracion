@@ -1,5 +1,4 @@
 <?php
-
 /**
  * The plugin bootstrap file
  *
@@ -16,7 +15,7 @@
  * Plugin Name:       FG Joomla to WordPress
  * Plugin URI:        https://wordpress.org/plugins/fg-joomla-to-wordpress/
  * Description:       A plugin to migrate categories, posts, images and medias from Joomla to WordPress
- * Version:           3.93.0
+ * Version:           4.35.0
  * Author:            Frédéric GILLES
  * Author URI:        https://www.fredericgilles.net/
  * License:           GPLv2 or later
@@ -30,7 +29,7 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-define( 'FGJ2WP_PLUGIN_VERSION', '3.93.0' );
+define( 'FGJ2WP_PLUGIN_VERSION', '4.35.0' );
 
 /**
  * The code that runs during plugin activation.
@@ -74,4 +73,4 @@ function run_fg_joomla_to_wordpress() {
 	$plugin->run();
 
 }
-run_fg_joomla_to_wordpress();
+add_action('init', 'run_fg_joomla_to_wordpress');

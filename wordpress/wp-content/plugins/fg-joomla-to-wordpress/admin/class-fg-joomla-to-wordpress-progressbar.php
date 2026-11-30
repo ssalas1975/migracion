@@ -73,8 +73,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_ProgressBar', false) ) {
 		 */
 		private function read_progress() {
 			if ( file_exists($this->filename) ) {
-				$json_content = file_get_contents($this->filename);
-				return json_decode($json_content);
+				return wp_json_file_decode($this->filename);
 			} else {
 				return false;
 			}
@@ -113,7 +112,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_ProgressBar', false) ) {
 		 * @since 3.3.0
 		 */
 		private function save_progress() {
-			file_put_contents($this->filename, json_encode(array(
+			file_put_contents($this->filename, wp_json_encode(array(
 				'total'		=> $this->total_count,
 				'current'	=> $this->current_count,
 			)));

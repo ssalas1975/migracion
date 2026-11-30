@@ -11,6 +11,7 @@
 			<li><?php _e('Joomla 1.0 compatible', 'fg-joomla-to-wordpress'); ?></li>
 			<li><?php _e('Joomla 2.5+ featured images', 'fg-joomla-to-wordpress'); ?></li>
 			<li><?php _e('Joomla 3.1+ tags', 'fg-joomla-to-wordpress'); ?></li>
+			<li><?php _e('Joomla 3.7+ custom fields', 'fg-joomla-to-wordpress'); ?></li>
 			<li><?php _e('Joomla contacts', 'fg-joomla-to-wordpress'); ?><sup>*</sup></li>
 			<li><?php _e('Mambo 4.5 and 4.6 compatible', 'fg-joomla-to-wordpress'); ?></li>
 			<li><?php _e('import by cron', 'fg-joomla-to-wordpress'); ?></li>
@@ -19,7 +20,7 @@
 			<li><?php _e('Kunena forum to bbPress', 'fg-joomla-to-wordpress'); ?><sup>*</sup></li>
 			<li><?php _e('Flexicontent content', 'fg-joomla-to-wordpress'); ?><sup>*</sup></li>
 			<li><?php _e('Zoo content', 'fg-joomla-to-wordpress'); ?><sup>*</sup></li>
-			<li><?php _e('Jcomments and Jomcomment comments', 'fg-joomla-to-wordpress'); ?><sup>*</sup></li>
+			<li><?php _e('Jcomments, Jomcomment and Komento comments', 'fg-joomla-to-wordpress'); ?><sup>*</sup></li>
 			<li><?php _e('JDownloads downloads', 'fg-joomla-to-wordpress'); ?><sup>*</sup></li>
 			<li><?php _e('Joomlatags tags', 'fg-joomla-to-wordpress'); ?><sup>*</sup></li>
 			<li><?php _e('Attachments', 'fg-joomla-to-wordpress'); ?><sup>*</sup></li>

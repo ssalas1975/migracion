@@ -22,7 +22,7 @@ class Classic_Search {
 	 * @since 5.0.0
 	 * @var Classic_Search
 	 */
-	protected static $instance;
+	private static $instance;
 
 	/**
 	 * The number of found posts.
@@ -95,33 +95,33 @@ class Classic_Search {
 	}
 
 	/**
-	 * Returns the singleton of the class. Does not perform any instantiation.
-	 *
-	 * @return static The class singleton.
-	 */
-	public static function instance() {
-		return self::$instance;
-	}
-
-	/**
-	 * Instantiate and initialize a singleton instance of the class.
+	 * Returns a class singleton. Initializes with first-time setup if given a blog ID parameter.
 	 *
 	 * @param string $blog_id Blog id.
 	 * @return static The class singleton.
 	 */
-	public static function initialize( $blog_id ) {
+	public static function instance( $blog_id = null ) {
 		if ( ! isset( self::$instance ) ) {
+			if ( null === $blog_id ) {
+				$blog_id = Helper::get_wpcom_site_id();
+			}
 			self::$instance = new static();
 			self::$instance->setup( $blog_id );
 		}
-
 		return self::$instance;
+	}
+
+	/**
+	 * Alias of the instance function.
+	 */
+	public static function initialize() {
+		return call_user_func_array( array( static::class, 'instance' ), func_get_args() );
 	}
 
 	/**
 	 * Performs setup tasks for the singleton. To be used exclusively after singleton instantitaion.
 	 *
-	 * @param string $blog_id Blog id.
+	 * @param string|int $blog_id Blog id.
 	 */
 	public function setup( $blog_id ) {
 		if ( ! $blog_id ) {
@@ -309,12 +309,20 @@ class Classic_Search {
 	 * @param WP_Query $query A WP_Query instance.
 	 */
 	public function maybe_add_post_type_as_var( WP_Query $query ) {
-		$post_type = ( ! empty( $_GET['post_type'] ) ) ? $_GET['post_type'] : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( $this->should_handle_query( $query ) && $post_type ) {
-			$post_types = ( is_string( $post_type ) && false !== strpos( $post_type, ',' ) )
-				? explode( ',', $post_type )
-				: (array) $post_type;
-			$post_types = array_map( 'sanitize_key', $post_types );
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
+		if ( $this->should_handle_query( $query ) && ! empty( $_GET['post_type'] ) ) {
+			if ( is_array( $_GET['post_type'] ) ) {
+				$post_types = array_map( 'sanitize_key', $_GET['post_type'] );
+			} else {
+				$post_types = array_map(
+					'sanitize_key',
+					explode(
+						',',
+						sanitize_text_field( wp_unslash( $_GET['post_type'] ) )
+					)
+				);
+			}
+			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 			$query->set( 'post_type', $post_types );
 		}
 	}
@@ -350,7 +358,7 @@ class Classic_Search {
 			'user-agent' => 'jetpack_search',
 		);
 
-		$request_body = wp_json_encode( $es_args );
+		$request_body = wp_json_encode( $es_args, JSON_UNESCAPED_SLASHES );
 
 		$start_time = microtime( true );
 
@@ -381,6 +389,9 @@ class Classic_Search {
 		}
 
 		$response = json_decode( wp_remote_retrieve_body( $request ), true );
+		if ( isset( $response['swap_classic_to_inline_search'] ) && $response['swap_classic_to_inline_search'] === true ) {
+			update_option( Module_Control::SEARCH_MODULE_SWAP_CLASSIC_TO_INLINE_OPTION_KEY, true );
+		}
 
 		$took = is_array( $response ) && ! empty( $response['took'] )
 			? $response['took']
@@ -416,27 +427,6 @@ class Classic_Search {
 		 */
 		do_action( 'did_jetpack_search_query', $query );
 
-		if ( ! $response_code || $response_code < 200 || $response_code >= 300 ) {
-			/**
-			 * Fires after a search query request has failed
-			 *
-			 * @module search
-			 *
-			 * @since  5.6.0
-			 *
-			 * @param array Array containing the response code and response from the failed search query
-			 */
-			do_action(
-				'failed_jetpack_search_query',
-				array(
-					'response_code' => $response_code,
-					'json'          => $response,
-				)
-			);
-
-			return new WP_Error( 'invalid_search_api_response', 'Invalid response from API - ' . $response_code );
-		}
-
 		return $response;
 	}
 
@@ -461,12 +451,14 @@ class Classic_Search {
 		$this->do_search( $query );
 
 		if ( ! is_array( $this->search_result ) ) {
-			/** This action is documented in modules/search/class.jetpack-search.php */
 			do_action( 'jetpack_search_abort', 'no_search_results_array', $this->search_result );
 			return $posts;
 		}
 
 		// If no results, nothing to do.
+		if ( ! is_countable( $this->search_result['results']['hits'] ) ) {
+			return array();
+		}
 		if ( ! count( $this->search_result['results']['hits'] ) ) {
 			return array();
 		}
@@ -507,7 +499,6 @@ class Classic_Search {
 	public function do_search( WP_Query $query ) {
 		if ( ! $this->should_handle_query( $query ) ) {
 			// If we make it here, either 'filter__posts_pre_query' somehow allowed it or a different entry to do_search.
-			/** This action is documented in modules/search/class.jetpack-search.php */
 			do_action( 'jetpack_search_abort', 'search_attempted_non_search_query', $query );
 			return;
 		}
@@ -662,11 +653,9 @@ class Classic_Search {
 			return $args;
 		}
 
-		$args = array();
-
 		foreach ( $the_tax_query->queries as $tax_query ) {
 			// Right now we only support slugs...see note above.
-			if ( ! is_array( $tax_query ) || 'slug' !== $tax_query['field'] ) {
+			if ( ! is_array( $tax_query ) || ! isset( $tax_query['field'] ) || 'slug' !== $tax_query['field'] ) {
 				continue;
 			}
 
@@ -1210,8 +1199,8 @@ class Classic_Search {
 	 *
 	 * @since 5.0.0
 	 *
-	 * @param array                                        $aggregations Array of aggregations (filters) to add to the query builder.
-	 * @param Automattic\Jetpack\Search\WPES\Query_Builder $builder      The builder instance that is creating the Elasticsearch query.
+	 * @param array                                         $aggregations Array of aggregations (filters) to add to the query builder.
+	 * @param \Automattic\Jetpack\Search\WPES\Query_Builder $builder      The builder instance that is creating the Elasticsearch query.
 	 */
 	public function add_aggregations_to_es_query_builder( array $aggregations, $builder ) {
 		foreach ( $aggregations as $label => $aggregation ) {
@@ -1229,8 +1218,18 @@ class Classic_Search {
 
 					break;
 
+				case 'author':
+					$this->add_author_aggregation_to_es_query_builder( $aggregation, $label, $builder );
+
+					break;
+
 				case 'date_histogram':
 					$this->add_date_histogram_aggregation_to_es_query_builder( $aggregation, $label, $builder );
+
+					break;
+
+				case 'product_attribute':
+					$this->add_product_attribute_aggregation_to_es_query_builder( $aggregation, $label, $builder );
 
 					break;
 			}
@@ -1242,9 +1241,9 @@ class Classic_Search {
 	 *
 	 * @since 5.0.0
 	 *
-	 * @param array                                        $aggregation The aggregation to add to the query builder.
-	 * @param string                                       $label       The 'label' (unique id) for this aggregation.
-	 * @param Automattic\Jetpack\Search\WPES\Query_Builder $builder     The builder instance that is creating the Elasticsearch query.
+	 * @param array                                         $aggregation The aggregation to add to the query builder.
+	 * @param string                                        $label       The 'label' (unique id) for this aggregation.
+	 * @param \Automattic\Jetpack\Search\WPES\Query_Builder $builder     The builder instance that is creating the Elasticsearch query.
 	 */
 	public function add_taxonomy_aggregation_to_es_query_builder( array $aggregation, $label, $builder ) {
 		$field = null;
@@ -1279,9 +1278,9 @@ class Classic_Search {
 	 *
 	 * @since 5.0.0
 	 *
-	 * @param array                                        $aggregation The aggregation to add to the query builder.
-	 * @param string                                       $label       The 'label' (unique id) for this aggregation.
-	 * @param Automattic\Jetpack\Search\WPES\Query_Builder $builder     The builder instance that is creating the Elasticsearch query.
+	 * @param array                                         $aggregation The aggregation to add to the query builder.
+	 * @param string                                        $label       The 'label' (unique id) for this aggregation.
+	 * @param \Automattic\Jetpack\Search\WPES\Query_Builder $builder     The builder instance that is creating the Elasticsearch query.
 	 */
 	public function add_post_type_aggregation_to_es_query_builder( array $aggregation, $label, $builder ) {
 		$builder->add_aggs(
@@ -1296,13 +1295,34 @@ class Classic_Search {
 	}
 
 	/**
+	 * Given an individual author aggregation, add it to the query builder object for use in Elasticsearch.
+	 *
+	 * @since 0.20.0
+	 *
+	 * @param array                                         $aggregation The aggregation to add to the query builder.
+	 * @param string                                        $label       The 'label' (unique id) for this aggregation.
+	 * @param \Automattic\Jetpack\Search\WPES\Query_Builder $builder     The builder instance that is creating the Elasticsearch query.
+	 */
+	public function add_author_aggregation_to_es_query_builder( array $aggregation, $label, $builder ) {
+		$builder->add_aggs(
+			$label,
+			array(
+				'terms' => array(
+					'field' => 'author_login_slash_name',
+					'size'  => min( (int) $aggregation['count'], $this->max_aggregations_count ),
+				),
+			)
+		);
+	}
+
+	/**
 	 * Given an individual date_histogram aggregation, add it to the query builder object for use in Elasticsearch.
 	 *
 	 * @since 5.0.0
 	 *
-	 * @param array                                        $aggregation The aggregation to add to the query builder.
-	 * @param string                                       $label       The 'label' (unique id) for this aggregation.
-	 * @param Automattic\Jetpack\Search\WPES\Query_Builder $builder     The builder instance that is creating the Elasticsearch query.
+	 * @param array                                         $aggregation The aggregation to add to the query builder.
+	 * @param string                                        $label       The 'label' (unique id) for this aggregation.
+	 * @param \Automattic\Jetpack\Search\WPES\Query_Builder $builder     The builder instance that is creating the Elasticsearch query.
 	 */
 	public function add_date_histogram_aggregation_to_es_query_builder( array $aggregation, $label, $builder ) {
 		$args = array(
@@ -1325,6 +1345,72 @@ class Classic_Search {
 	}
 
 	/**
+	 * Given an individual product_attribute aggregation, add it to the query builder object for use in Elasticsearch.
+	 *
+	 * @since 0.44.0
+	 *
+	 * @param array                                         $aggregation The aggregation to add to the query builder.
+	 * @param string                                        $label       The 'label' (unique id) for this aggregation.
+	 * @param \Automattic\Jetpack\Search\WPES\Query_Builder $builder     The builder instance that is creating the Elasticsearch query.
+	 */
+	public function add_product_attribute_aggregation_to_es_query_builder( array $aggregation, $label, $builder ) {
+		// Handle a specific attribute (from expanded widget filters or direct API usage).
+		if ( ! empty( $aggregation['attribute'] ) ) {
+			$this->build_product_attribute_agg( $aggregation['attribute'], $aggregation['count'], $label, $builder );
+			return;
+		}
+
+		if ( ! function_exists( 'wc_get_attribute_taxonomies' ) || ! function_exists( 'wc_attribute_taxonomy_name' ) ) {
+			return;
+		}
+
+		$product_attributes = wc_get_attribute_taxonomies();
+
+		if ( empty( $product_attributes ) ) {
+			return;
+		}
+
+		foreach ( $product_attributes as $attribute ) {
+			$attribute_name = wc_attribute_taxonomy_name( $attribute->attribute_name );
+			$agg_label      = $label . '_' . $attribute_name;
+
+			$this->build_product_attribute_agg( $attribute_name, $aggregation['count'], $agg_label, $builder );
+
+			// Store this aggregation in the aggregations array so get_filters() can process it.
+			$this->aggregations[ $agg_label ] = array(
+				'type'      => 'product_attribute',
+				'attribute' => $attribute_name,
+				'count'     => $aggregation['count'],
+				'name'      => $aggregation['name'] ?? '',
+			);
+		}
+	}
+
+	/**
+	 * Builds and adds a product attribute aggregation to the query builder.
+	 *
+	 * @since 0.44.0
+	 *
+	 * @param string                                        $attribute_name The attribute taxonomy name.
+	 * @param int                                           $count          The maximum number of buckets to return.
+	 * @param string                                        $label          The aggregation label.
+	 * @param \Automattic\Jetpack\Search\WPES\Query_Builder $builder        The query builder instance.
+	 */
+	private function build_product_attribute_agg( $attribute_name, $count, $label, $builder ) {
+		$field = 'taxonomy.' . $attribute_name . '.slug';
+
+		$builder->add_aggs(
+			$label,
+			array(
+				'terms' => array(
+					'field' => $field,
+					'size'  => min( (int) $count, $this->max_aggregations_count ),
+				),
+			)
+		);
+	}
+
+	/**
 	 * And an existing filter object with a list of additional filters.
 	 *
 	 * Attempts to optimize the filters somewhat.
@@ -1337,7 +1423,7 @@ class Classic_Search {
 	 * @return array The resulting merged filters.
 	 */
 	public static function and_es_filters( array $curr_filter, array $filters ) {
-		if ( ! is_array( $curr_filter ) || isset( $curr_filter['match_all'] ) ) {
+		if ( isset( $curr_filter['match_all'] ) ) {
 			if ( 1 === count( $filters ) ) {
 				return $filters[0];
 			}
@@ -1369,7 +1455,7 @@ class Classic_Search {
 	 * @param array $aggregations Array of filters (aggregations) to apply to the search.
 	 */
 	public function set_filters( array $aggregations ) {
-		foreach ( (array) $aggregations as $key => $agg ) {
+		foreach ( $aggregations as $key => $agg ) {
 			if ( empty( $agg['name'] ) ) {
 				$aggregations[ $key ]['name'] = $key;
 			}
@@ -1413,7 +1499,7 @@ class Classic_Search {
 	 *
 	 * @return array Array of filters applied and info about them.
 	 */
-	public function get_filters( WP_Query $query = null ) {
+	public function get_filters( ?WP_Query $query = null ) {
 		if ( ! $query instanceof WP_Query ) {
 			global $wp_query;
 
@@ -1438,6 +1524,10 @@ class Classic_Search {
 				continue;
 			}
 
+			if ( ! isset( $this->aggregations[ $label ] ) ) {
+				continue;
+			}
+
 			$type = $this->aggregations[ $label ]['type'];
 
 			$aggregation_data[ $label ]['buckets'] = array();
@@ -1452,9 +1542,13 @@ class Classic_Search {
 
 				if ( ! empty( $query->tax_query ) && ! empty( $query->tax_query->queries ) && is_array( $query->tax_query->queries ) ) {
 					foreach ( $query->tax_query->queries as $tax_query ) {
-						if ( is_array( $tax_query ) && $this->aggregations[ $label ]['taxonomy'] === $tax_query['taxonomy'] &&
+						if (
+							is_array( $tax_query ) &&
+							isset( $tax_query['taxonomy'] ) &&
+							$this->aggregations[ $label ]['taxonomy'] === $tax_query['taxonomy'] &&
 							'slug' === $tax_query['field'] &&
-							is_array( $tax_query['terms'] ) ) {
+							is_array( $tax_query['terms'] )
+						) {
 							$existing_term_slugs = array_merge( $existing_term_slugs, $tax_query['terms'] );
 						}
 					}
@@ -1520,6 +1614,65 @@ class Classic_Search {
 
 						break;
 
+					case 'product_attribute':
+						$attribute_taxonomy = $this->aggregations[ $label ]['attribute'];
+
+						$attribute_term = get_term_by( 'slug', $item['key'], $attribute_taxonomy );
+
+						if ( ! $attribute_term ) {
+							continue 2; // switch() is considered a looping structure.
+						}
+
+						$tax_query_var = $this->get_taxonomy_query_var( $attribute_taxonomy );
+
+						if ( ! $tax_query_var ) {
+							continue 2;
+						}
+
+						// Figure out which terms are already selected for this attribute.
+						$existing_attribute_slugs = array();
+						if ( ! empty( $query->tax_query ) && ! empty( $query->tax_query->queries ) && is_array( $query->tax_query->queries ) ) {
+							foreach ( $query->tax_query->queries as $tax_query ) {
+								if ( is_array( $tax_query ) && $attribute_taxonomy === $tax_query['taxonomy'] &&
+									'slug' === $tax_query['field'] &&
+									is_array( $tax_query['terms'] ) ) {
+									$existing_attribute_slugs = array_merge( $existing_attribute_slugs, $tax_query['terms'] );
+								}
+							}
+						}
+
+						$name = $attribute_term->name;
+
+						// Let's determine if this attribute is active or not.
+						$is_active = in_array( $item['key'], $existing_attribute_slugs, true );
+
+						if ( $is_active ) {
+							$active = true;
+
+							// For active items, maintain the current state (don't redundantly add the slug again).
+							$query_vars = array(
+								$tax_query_var => implode( '+', $existing_attribute_slugs ),
+							);
+
+							$slug_count = count( $existing_attribute_slugs );
+
+							if ( $slug_count > 1 ) {
+								$remove_url = Helper::add_query_arg(
+									$tax_query_var,
+									rawurlencode( implode( '+', array_diff( $existing_attribute_slugs, array( $item['key'] ) ) ) )
+								);
+							} else {
+								$remove_url = Helper::remove_query_arg( $tax_query_var );
+							}
+						} else {
+							// For inactive items, add this slug to the existing ones.
+							$query_vars = array(
+								$tax_query_var => implode( '+', array_merge( $existing_attribute_slugs, array( $attribute_term->slug ) ) ),
+							);
+						}
+
+						break;
+
 					case 'post_type':
 						$post_type = get_post_type_object( $item['key'] );
 
@@ -1555,6 +1708,30 @@ class Classic_Search {
 								$remove_url = Helper::remove_query_arg( 'post_type' );
 							}
 						}
+
+						break;
+
+					// The `author` filter is NOT supported in Classic Search. This is used to keep the compatibility for filters outside the overlay with Instant Search.
+					case 'author':
+						$split_names = preg_split( '/\/(.?)/', $item['key'] );
+
+						$name = '';
+
+						if ( false !== $split_names ) {
+							$name = $split_names[0];
+						}
+
+						if ( empty( $name ) ) {
+							continue 2;  // switch() is considered a looping structure.
+						}
+
+						$query_vars = array(
+							'author' => $name,
+						);
+
+						$active = true;
+
+						$remove_url = Helper::remove_query_arg( 'author' );
 
 						break;
 
@@ -1811,7 +1988,7 @@ class Classic_Search {
 		$changed = false;
 
 		foreach ( $sidebars_widgets as $sidebar => $widgets ) {
-			if ( 'wp_inactive_widgets' === $sidebar || 'orphaned_widgets' === substr( $sidebar, 0, 16 ) ) {
+			if ( 'wp_inactive_widgets' === $sidebar || str_starts_with( $sidebar, 'orphaned_widgets' ) ) {
 				continue;
 			}
 
@@ -1840,6 +2017,14 @@ class Classic_Search {
 	 * @return bool
 	 */
 	public function should_handle_query( $query ) {
+		$should_handle = $query->is_main_query() && $query->is_search();
+
+		// is_search() can stay true after a pre_get_posts callback clears 's' having already
+		// used it to set post__in; defer to WP's normal query so post__in is honored.
+		if ( $should_handle && $query->get( 'post__in' ) && ! $query->get( 's' ) ) {
+			$should_handle = false;
+		}
+
 		/**
 		 * Determine whether a given WP_Query should be handled by ElasticSearch.
 		 *
@@ -1850,7 +2035,7 @@ class Classic_Search {
 		 * @param bool     $should_handle Should be handled by Jetpack Search.
 		 * @param WP_Query $query         The WP_Query object.
 		 */
-		return apply_filters( 'jetpack_search_should_handle_query', $query->is_main_query() && $query->is_search(), $query );
+		return apply_filters( 'jetpack_search_should_handle_query', $should_handle, $query );
 	}
 
 	/**

@@ -1,4 +1,13 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName
+/**
+ * Update media item info v1.1 endpoint.
+ *
+ * Endpoint: v1.1/sites/%s/media/%d
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit( 0 );
+}
 
 new WPCOM_JSON_API_Update_Media_v1_1_Endpoint(
 	array(
@@ -15,16 +24,17 @@ new WPCOM_JSON_API_Update_Media_v1_1_Endpoint(
 		),
 
 		'request_format'       => array(
-			'parent_id'      => '(int) ID of the post this media is attached to',
-			'title'          => '(string) The file name.',
-			'caption'        => '(string) File caption.',
-			'description'    => '(HTML) Description of the file.',
-			'alt'            => '(string) Alternative text for image files.',
-			'rating'         => '(string) Video only. Video rating.',
-			'display_embed'  => '(string) Video only. Whether to share or not the video.',
-			'allow_download' => '(string) Video only. Whether the video can be downloaded or not.',
-			'artist'         => '(string) Audio Only. Artist metadata for the audio track.',
-			'album'          => '(string) Audio Only. Album metadata for the audio track.',
+			'parent_id'       => '(int) ID of the post this media is attached to',
+			'title'           => '(string) The file name.',
+			'caption'         => '(string) File caption.',
+			'description'     => '(HTML) Description of the file.',
+			'alt'             => '(string) Alternative text for image files.',
+			'rating'          => '(string) Video only. Video rating.',
+			'display_embed'   => '(string) Video only. Whether to share or not the video.',
+			'allow_download'  => '(string) Video only. Whether the video can be downloaded or not.',
+			'privacy_setting' => '(int) Video only. The privacy level for the video.',
+			'artist'          => '(string) Audio Only. Artist metadata for the audio track.',
+			'album'           => '(string) Audio Only. Album metadata for the audio track.',
 		),
 
 		'response_format'      => array(
@@ -49,6 +59,7 @@ new WPCOM_JSON_API_Update_Media_v1_1_Endpoint(
 			'rating'                     => '(string) (Video only) VideoPress rating of the video',
 			'display_embed'              => '(string) Video only. Whether to share or not the video.',
 			'allow_download'             => '(string) Video only. Whether the video can be downloaded or not.',
+			'privacy_setting'            => '(int) Video only. The privacy level for the video.',
 			'videopress_guid'            => '(string) (Video only) VideoPress GUID of the video when uploaded on a blog with VideoPress',
 			'videopress_processing_done' => '(bool) (Video only) If the video is uploaded on a blog with VideoPress, this will return the status of processing on the video.',
 		),
@@ -65,15 +76,73 @@ new WPCOM_JSON_API_Update_Media_v1_1_Endpoint(
 	)
 );
 
+// phpcs:disable PEAR.NamingConventions.ValidClassName.Invalid
+/**
+ * Update media item info v1.1 class.
+ *
+ * @phan-constructor-used-for-side-effects
+ */
 class WPCOM_JSON_API_Update_Media_v1_1_Endpoint extends WPCOM_JSON_API_Endpoint {
-	function callback( $path = '', $blog_id = 0, $media_id = 0 ) {
+	/**
+	 * Whether the current user may edit the given media item.
+	 *
+	 * `upload_files` is a primitive capability and ignores any object passed to it,
+	 * so it only tells us the caller may upload something, never that they may edit
+	 * this particular item. A missing item is passed through so the caller receives
+	 * the endpoint's own 404 rather than a 403. A userless request gets no exemption:
+	 * `edit_post` fails closed for user 0 like any other caller.
+	 *
+	 * Non-attachments are refused outright. `get_post()` resolves any post type, so
+	 * without this test a media endpoint edits ordinary posts, pages and revisions.
+	 * The post-type test must stay below the missing-post passthrough: that branch
+	 * returns true, so testing there would skip `edit_post` for ordinary posts.
+	 *
+	 * A non-attachment yields 403, not the 404 a missing item gets. This is a boolean
+	 * gate, and `get_media_item*()` resolves any post type, so a passthrough would
+	 * return 200 rather than 404. Revisit if clients conflate it with an auth failure.
+	 *
+	 * Do not move this into a trait: this file instantiates the endpoint above the
+	 * class declaration, and `use Trait;` disables PHP early binding, which makes the
+	 * file fatal with "Class not found".
+	 *
+	 * @param int $media_id Media post ID.
+	 * @return bool
+	 */
+	protected function current_user_can_edit_media_item( $media_id ) {
+		if ( ! current_user_can( 'upload_files' ) ) {
+			return false;
+		}
+
+		$post = get_post( $media_id );
+
+		if ( ! $post ) {
+			return true;
+		}
+
+		if ( 'attachment' !== $post->post_type ) {
+			return false;
+		}
+
+		return current_user_can( 'edit_post', $media_id );
+	}
+
+	/**
+	 * Update media item info API v1.1 callback.
+	 *
+	 * @param string $path API path.
+	 * @param int    $blog_id Blog ID.
+	 * @param int    $media_id Media ID.
+	 *
+	 * @return object|WP_Error
+	 */
+	public function callback( $path = '', $blog_id = 0, $media_id = 0 ) {
 		$blog_id = $this->api->switch_to_blog_and_validate_user( $this->api->get_blog_id( $blog_id ) );
 		if ( is_wp_error( $blog_id ) ) {
 			return $blog_id;
 		}
 
-		if ( ! current_user_can( 'upload_files', $media_id ) ) {
-			return new WP_Error( 'unauthorized', 'User cannot view media', 403 );
+		if ( ! $this->current_user_can_edit_media_item( $media_id ) ) {
+			return new WP_Error( 'unauthorized', 'User cannot edit media', 403 );
 		}
 
 		$item = $this->get_media_item_v1_1( $media_id );
@@ -98,7 +167,21 @@ class WPCOM_JSON_API_Update_Media_v1_1_Endpoint extends WPCOM_JSON_API_Endpoint 
 		}
 
 		if ( isset( $input['parent_id'] ) ) {
-			$insert['post_parent'] = $input['parent_id'];
+			$parent_id = (int) $input['parent_id'];
+
+			/*
+			 * Attaching media to a post is an edit of that post, so it takes `edit_post` on
+			 * the target, as core's WP_REST_Attachments_Controller does for the same field.
+			 * Without this a caller attaches their own media to any post on the site.
+			 *
+			 * Zero is exempt: it detaches the item rather than naming a target, and
+			 * `edit_post` fails closed on 0, which would make detaching impossible.
+			 */
+			if ( $parent_id && ! current_user_can( 'edit_post', $parent_id ) ) {
+				return new WP_Error( 'unauthorized', 'User cannot edit the parent post', 403 );
+			}
+
+			$insert['post_parent'] = $parent_id;
 		}
 
 		if ( isset( $input['alt'] ) ) {
@@ -107,7 +190,7 @@ class WPCOM_JSON_API_Update_Media_v1_1_Endpoint extends WPCOM_JSON_API_Endpoint 
 		}
 
 		// audio only artist/album info.
-		if ( 0 === strpos( $item->mime_type, 'audio/' ) ) {
+		if ( str_starts_with( $item->mime_type, 'audio/' ) ) {
 			$changed = false;
 			$id3data = wp_get_attachment_metadata( $media_id );
 
@@ -168,12 +251,13 @@ class WPCOM_JSON_API_Update_Media_v1_1_Endpoint extends WPCOM_JSON_API_Endpoint 
 		return \Videopress_Attachment_Metadata::persist_metadata(
 			$media_id,
 			$item->videopress_guid,
-			$input['title'],
-			$input['caption'],
-			$input['description'],
-			$input['rating'],
-			$input['display_embed'],
-			$input['allow_download']
+			$input['title'] ?? null,
+			$input['caption'] ?? null,
+			$input['description'] ?? null,
+			$input['rating'] ?? null,
+			$input['display_embed'] ?? null,
+			$input['allow_download'] ?? null,
+			$input['privacy_setting'] ?? null
 		);
 	}
 }

@@ -41,8 +41,13 @@ function fromFormattedToMinutes(time) {
  * @param {string} stop Formatted 24h time ("14:50")
  */
 function cnbUpdateTime(start, stop) {
-    jQuery('#actions-schedule-start').val(start)
-    jQuery('#actions-schedule-stop').val(stop)
+    const startEle = jQuery('#actions-schedule-start')
+    const stopEle = jQuery('#actions-schedule-stop')
+    startEle.val(start)
+    stopEle.val(stop)
+
+    // This ensures that a rerender is triggered
+    startEle.trigger('change')
 }
 
 function cnbUpdateColors() {
@@ -53,23 +58,40 @@ function cnbUpdateColors() {
     jQuery('#cnb-schedule-range.ui-widget-content').css({"background": widgetColor});
 }
 
-function cnbAjaxTimeFormat(start, stop) {
-    const data = {
-        'action': 'cnb_time_format',
-        'start': start,
-        'stop': stop
-    };
+/**
+ * Formats a 24h time into the site's own time format (Settings -> General -> Time Format),
+ * entirely in the browser via the wp-date package (the JS counterpart of date_i18n).
+ *
+ * Only used for display. The <input> elements that get submitted always keep the 24h
+ * "hh:mm" notation (see cnbUpdateTime).
+ *
+ * @param {string} time Formatted 24h time ("13:00")
+ * @returns {string} Time in the site's format ("1:00 pm"), or the input unchanged if wp-date is unavailable
+ */
+function cnbFormatTimeForDisplay(time) {
+    if (typeof wp === 'undefined' || !wp.date) return time
 
-    jQuery.post(ajaxurl, data, function(response) {
-        cnbUpdateTimeText(response.start, response.stop)
-    });
+    const minutes = fromFormattedToMinutes(time)
+    // Build and format the time in UTC, so the browser's timezone can never shift it
+    const utcTime = Date.UTC(1970, 0, 1, Math.floor(minutes / 60), minutes % 60)
+    return wp.date.gmdateI18n(wp.date.getSettings().formats.time, utcTime)
 }
 
+/**
+ * @param {string} start Formatted 24h time ("13:00")
+ * @param {string} stop Formatted 24h time ("14:50")
+ */
 function cnbUpdateTimeText(start, stop) {
-    const reverse1 = jQuery('#actions_schedule_outside_hours').prop('checked') ? 'Before': 'From';
-    const reverse2 = jQuery('#actions_schedule_outside_hours').prop('checked') ? 'and after': 'till';
+    const outsideHoursEle = jQuery('#actions_schedule_outside_hours')
+    const reverse1 = outsideHoursEle.prop('checked') ? 'Before': 'From';
+    const reverse2 = outsideHoursEle.prop('checked') ? 'and after': 'till';
 
-    jQuery( "#cnb-schedule-range-text" ).html( reverse1+" <strong>" + start + "</strong> "+reverse2+" <strong>" + stop + "</strong>")
+    jQuery( "#cnb-schedule-range-text" ).empty().append(
+        reverse1 + ' ',
+        jQuery('<strong>').text(cnbFormatTimeForDisplay(start)),
+        ' ' + reverse2 + ' ',
+        jQuery('<strong>').text(cnbFormatTimeForDisplay(stop))
+    )
 }
 
 function cnbRangeInverter() {
@@ -78,41 +100,59 @@ function cnbRangeInverter() {
 
         const start = jQuery('#actions-schedule-start').val()
         const stop = jQuery('#actions-schedule-stop').val()
-        cnbAjaxTimeFormat(start, stop)
+        cnbUpdateTimeText(start, stop)
     });
 }
 
-function cnbSetupScheduleStartStopSlider(start, stop) {
+/**
+ * @param {number} start minutes from midnight
+ * @param {number} stop minutes from midnight
+ * @param {boolean} disabled When true the slider is rendered read-only (used on the
+ *                  legacy Scheduler tab, where the feature is a preview of what an
+ *                  account unlocks). jQuery UI then skips the slide handler.
+ */
+function cnbSetupScheduleStartStopSlider(start, stop, disabled) {
     jQuery( "#cnb-schedule-range" ).slider({
         range: true,
         min: 0,
         max: 24 * 60, // Do not include midnight, since "min" is inclusive
         values: [ start, stop ],
         step: 15,
+        disabled: !!disabled,
         slide: function( event, ui ) {
             const start = getFormattedTime(ui.values[ 0 ])
             let stop = getFormattedTime(ui.values[ 1 ])
             stop = stop !== "24:00" ? stop : "23:59"
 
-            cnbAjaxTimeFormat(start, stop)
+            cnbUpdateTimeText(start, stop)
             cnbUpdateTime(start, stop)
             cnbUpdateColors()
         }
     });
 }
 
-function cnbSetupActionEditScheduler(start, stop) {
+function cnbSetupActionEditScheduler(start, stop, disabled) {
+    if (disabled) {
+        // Read-only preview: there are no <input> elements to keep in sync and the time
+        // label is already rendered server side. Only draw the slider itself.
+        cnbSetupScheduleStartStopSlider(start, stop, true)
+        return
+    }
+
     // Set time
-    cnbAjaxTimeFormat(getFormattedTime(start), getFormattedTime(stop))
+    cnbUpdateTimeText(getFormattedTime(start), getFormattedTime(stop))
     cnbUpdateTime(getFormattedTime(start), getFormattedTime(stop))
-    cnbSetupScheduleStartStopSlider(start, stop)
+    cnbSetupScheduleStartStopSlider(start, stop, false)
 
     // First time setup
     cnbRangeInverter();
     cnbUpdateColors();
 }
 
-jQuery( () => {
+function cnbInitActionEditScheduler() {
+    const rangeEle = jQuery('#cnb-schedule-range')
+    if (!rangeEle.length) return
+
     // Get the current value
     const startVal = jQuery('#actions-schedule-start').val()
     let stopVal = jQuery('#actions-schedule-stop').val()
@@ -122,5 +162,20 @@ jQuery( () => {
     const start = fromFormattedToMinutes(startVal ? startVal : '08:00');
     const stop = fromFormattedToMinutes(stopVal ? stopVal : '17:00');
 
-    cnbSetupActionEditScheduler(start, stop)
-});
+    // The legacy Scheduler tab marks its read-only preview with a data-cnb-disabled attribute
+    cnbSetupActionEditScheduler(start, stop, rangeEle.is('[data-cnb-disabled]'))
+}
+
+if (typeof jQuery !== 'undefined') {
+    jQuery(cnbInitActionEditScheduler)
+}
+
+// Exposed for the unit tests, which load this file in Node (see
+// tests/js/action-edit-scheduler.test.js). No-op in the browser, where `module` is
+// undefined and this file runs as a plain global script.
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        cnbInitActionEditScheduler,
+        cnbFormatTimeForDisplay,
+    }
+}

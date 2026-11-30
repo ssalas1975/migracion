@@ -59,6 +59,7 @@ if ( !class_exists('FG_Joomla_to_WordPress_DebugInfo', false) ) {
 			echo  '  Plugin URL: '. esc_html($plugin_url) . "\n";
 			echo  '  Site URL: '. site_url() . "\n";
 			echo  '  Home URL: '. home_url() . "\n";
+			echo  '  WP path: '. get_home_path() . "\n";
 			echo  '  WP version: '. get_bloginfo('version') . "\n";
 			echo  '  WP Memory limit: '. esc_html(WP_MEMORY_LIMIT) . "\n";
 			echo  '  Multisite: '. (is_multisite()? 'yes' : 'no') . "\n";

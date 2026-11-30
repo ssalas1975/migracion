@@ -1,11 +1,15 @@
 <?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName
 /**
- * Plugin Name: Crowdsignal Polls & Ratings
- * Plugin URI: http://wordpress.org/extend/plugins/polldaddy/
+ * Plugin Name: Crowdsignal Dashboard - Polls, Surveys & more
+ * Plugin URI: https://wordpress.org/plugins/polldaddy/
  * Description: Create and manage Crowdsignal polls and ratings in WordPress
  * Author: Automattic, Inc.
  * Author URL: https://crowdsignal.com/
- * Version: 3.0.6
+ * Version: 3.1.8
+ * Text Domain: polldaddy
+ * Domain Path: /languages
+ * License:     GPL-2.0+
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.txt
  */
 
 // To hardcode your Polldaddy PartnerGUID (API Key), add the (uncommented) line below with the PartnerGUID to your `wp-config.php`
@@ -39,6 +43,15 @@ function polldaddy_add_oembed_provider() {
 }
 add_action( 'init', 'polldaddy_add_oembed_provider' );
 
+/**
+ * Get the nonce action string for polls media functionality.
+ *
+ * @return string Nonce action string specific to current user
+ */
+function get_polls_media_nonce() {
+	return 'polls_media_' . get_current_user_id();
+}
+
 class WP_Polldaddy {
 	var $errors;
 	var $base_url;
@@ -53,6 +66,8 @@ class WP_Polldaddy {
 	var $user_code;
 	var $rating_user_code;
 	var $has_feedback_menu;
+	var $is_editor;
+	var $has_crowdsignal_blocks;
 
 	public $has_items = array();
 
@@ -61,7 +76,7 @@ class WP_Polldaddy {
 		$this->log( 'Created WP_Polldaddy Object: constructor' );
 		$this->errors                 = new WP_Error;
 		$this->scheme                 = 'https';
-		$this->version                = '3.0.1';
+		$this->version                = '3.1.2';
 		$this->multiple_accounts      = ! empty( get_option( 'polldaddy_usercode_user' ) );
 		$this->polldaddy_client_class = 'api_client';
 		$this->polldaddy_clients      = array();
@@ -161,7 +176,6 @@ class WP_Polldaddy {
 			wp_safe_redirect( admin_url( 'options-general.php?page=crowdsignal-settings' ) );
 			die();
 		}
-		add_action( 'wp_enqueue_scripts', array( &$this, 'register_polldaddy_styles' ) );
 		add_action( 'admin_enqueue_scripts', array( &$this, 'menu_alter' ) );
 
 		if ( !defined( 'WP_POLLDADDY__PARTNERGUID' ) ) {
@@ -200,13 +214,11 @@ class WP_Polldaddy {
 
 		// Add settings pages.
 		foreach( array( 'crowdsignal-settings' => __( 'Crowdsignal', 'polldaddy' ), 'ratingsettings' => __( 'Ratings', 'polldaddy' ) ) as $menu_slug => $page_title ) {
-			// translators: %s placeholder is the setting page type (Poll or Rating).
-			$settings_page_title = sprintf( esc_html__( '%s', 'polldaddy' ), $page_title );
-			$hook = add_options_page( $settings_page_title, $settings_page_title, $menu_slug == 'ratings' ? 'manage_options' : $capability, $menu_slug, array( $this, 'settings_page' ) );
+			$settings_page_title = sprintf( esc_html( $page_title ) );
+			$hook = add_options_page( $settings_page_title, $settings_page_title, $menu_slug == 'ratingsettings' ? 'manage_options' : 'edit_others_posts', $menu_slug, array( $this, 'settings_page' ) );
 			add_action( "load-$hook", array( $this, 'management_page_load' ) );
 		}
 
-		add_action( 'media_buttons', array( &$this, 'media_buttons' ) );
 	}
 
 	function menu_alter() {
@@ -358,6 +370,7 @@ class WP_Polldaddy {
 		<div class="wrap">
 			<h2 id="polldaddy-header"><?php _e( 'Crowdsignal', 'polldaddy' ); ?></h2>
 
+			<?php /* translators: %s is the URL to the Crowdsignal.com account details */ ?>
 			<p><?php printf( __( 'Before you can use the Crowdsignal plugin, you need to enter your <a href="%s">Crowdsignal.com</a> account details.', 'polldaddy' ), 'https://app.crowdsignal.com/' ); ?></p>
 
 			<form action="" method="post">
@@ -391,11 +404,6 @@ class WP_Polldaddy {
 		</div>
 
 		<?php
-	}
-
-	function media_buttons() {
-		$title = __( 'Add Poll', 'polldaddy' );
-		echo " <a href='admin.php?page=polls&iframe&TB_iframe=true' onclick='return false;' id='add_poll' class='button thickbox' title='" . esc_attr( $title ) . "'><img src='{$this->base_url}img/polldaddy@2x.png' width='15' height='15' alt='" . esc_attr( $title ) . "' style='margin: -2px 0 0 -1px; padding: 0 2px 0 0; vertical-align: middle;' /> " . esc_html( $title ) . "</a>";
 	}
 
 	function get_usercode( $for_current_user = false ) {
@@ -467,7 +475,11 @@ class WP_Polldaddy {
 			die();
 		}
 
-		if ( isset( $_POST['action'] ) && $_POST['action'] === 'disconnect' ) {
+		if (
+			isset( $_POST['action'] )
+			&& $_POST['action'] === 'disconnect'
+			&& current_user_can( 'edit_others_posts' )
+		) {
 			check_admin_referer( 'disconnect-api-key' );
 			delete_option( 'polldaddy_api_key' );
 			delete_option( 'crowdsignal_api_key' );
@@ -492,6 +504,16 @@ class WP_Polldaddy {
 		wp_enqueue_script( 'polls', "{$this->base_url}js/polldaddy.js", array( 'jquery', 'jquery-ui-sortable', 'jquery-form', 'wp-components' ), $this->version );
 		wp_enqueue_script( 'polls-common', "{$this->base_url}js/common.js", array(), $this->version );
 
+		// Localize script with nonce data for secure media uploads
+		if ( $page === 'polls' && in_array( $action, array( 'edit', 'edit-poll', 'create-poll' ) ) ) {
+			$user_id = get_current_user_id();
+			$nonce_action = get_polls_media_nonce();
+			wp_localize_script( 'polls', 'pollsMediaSecurity', array(
+				'nonce' => wp_create_nonce( $nonce_action ),
+				'user_id' => $user_id,
+			) );
+		}
+
 		if ( $page == 'polls' ) {
 			if ( !$this->is_author && in_array( $action, array( 'edit', 'edit-poll', 'create-poll', 'edit-style', 'create-style', 'list-styles', 'options', 'update-options', 'import-account', 'create-block-poll' ) ) ) {//check user privileges has access to action
 				$action = '';
@@ -499,9 +521,10 @@ class WP_Polldaddy {
 
 			switch ( $action ) {
 				case 'create-block-poll':
+					check_admin_referer( 'create-block-poll' );
 					$post_id = wp_insert_post(
 						array(
-							'post_title'   => esc_html__( 'Crowdsignal blocks in WordPress' ),
+							'post_title'   => esc_html__( 'Crowdsignal blocks in WordPress', 'polldaddy' ),
 
 							'post_content' => '
 								<!-- wp:paragraph -->
@@ -562,8 +585,8 @@ class WP_Polldaddy {
 								<p>Here is a short demo video for how to set up this block, not that you would need it ;) </p>
 								<!-- /wp:paragraph -->
 
-								<!-- wp:video {"align":"center","className":"wp-block-embed is-type-video is-provider-videopress"} -->
-								<figure class="wp-block-video aligncenter wp-block-embed is-type-video is-provider-videopress"><video controls src="https://crowdsignal.files.wordpress.com/2021/11/add-poll-tutorial-720.mp4"></video></figure>
+								<!-- wp:video {"src":"https://crowdsignal.files.wordpress.com/2021/11/add-poll-tutorial-720.mp4"} -->
+								<figure class="wp-block-video"><video controls src="https://crowdsignal.files.wordpress.com/2021/11/add-poll-tutorial-720.mp4"></video></figure>
 								<!-- /wp:video -->
 
 								<!-- wp:spacer {"height":60} -->
@@ -590,8 +613,8 @@ class WP_Polldaddy {
 								<p>Don\'t miss out on your customers\' feedback. Keep your door open anytime and place a feedback button on all your pages. </p>
 								<!-- /wp:paragraph -->
 
-								<!-- wp:video {"align":"center","className":"wp-block-embed is-type-video is-provider-videopress"} -->
-								<figure class="wp-block-video aligncenter wp-block-embed is-type-video is-provider-videopress"><video controls src="https://crowdsignal.files.wordpress.com/2021/11/add-feedback-button-tutorial.mp4"></video></figure>
+								<!-- wp:video {"src":"https://crowdsignal.files.wordpress.com/2021/11/add-feedback-button-tutorial.mp4"} -->
+								<figure class="wp-block-video"><video controls src="https://crowdsignal.files.wordpress.com/2021/11/add-feedback-button-tutorial.mp4"></video></figure>
 								<!-- /wp:video -->
 
 								<!-- wp:spacer {"height":60} -->
@@ -624,8 +647,8 @@ class WP_Polldaddy {
 								<p>It’s a simple block that adds two voting buttons—thumbs up, thumbs down—to your post wherever you want to place them. Customize the block in different sizes and colors, with or without a border, and with or without a visible vote counter. Put several in a single post, next to different ideas, to see how they stack up for readers. Make the block your own!</p>
 								<!-- /wp:paragraph -->
 
-								<!-- wp:video {"align":"center","className":"wp-block-embed is-type-video is-provider-videopress"} -->
-								<figure class="wp-block-video aligncenter wp-block-embed is-type-video is-provider-videopress"><video controls src="https://crowdsignal.files.wordpress.com/2021/11/add-vote-tutorial.mp4"></video></figure>
+								<!-- wp:video {"src":"https://crowdsignal.files.wordpress.com/2021/11/add-vote-tutorial.mp4"} -->
+								<figure class="wp-block-video"><video controls src="https://crowdsignal.files.wordpress.com/2021/11/add-vote-tutorial.mp4"></video></figure>
 								<!-- /wp:video -->
 
 								<!-- wp:spacer {"height":60} -->
@@ -658,8 +681,8 @@ class WP_Polldaddy {
 								<p>The block currently comes in three different sizes, and can be customised with a button-like styling, including a border, border radius and some colour customisation options.</p>
 								<!-- /wp:paragraph -->
 
-								<!-- wp:video {"align":"center","className":"wp-block-embed is-type-video is-provider-videopress"} -->
-								<figure class="wp-block-video aligncenter wp-block-embed is-type-video is-provider-videopress"><video controls src="https://crowdsignal.files.wordpress.com/2021/11/add-applause-block-tutorial.mp4"></video></figure>
+								<!-- wp:video {"src": "https://crowdsignal.files.wordpress.com/2021/11/add-applause-block-tutorial.mp4"} -->
+								<figure class="wp-block-video"><video controls src="https://crowdsignal.files.wordpress.com/2021/11/add-applause-block-tutorial.mp4"></video></figure>
 								<!-- /wp:video -->
 
 								<!-- wp:spacer {"height":60} -->
@@ -728,8 +751,8 @@ class WP_Polldaddy {
 								<p>Here is a short demo video for you that shows you how it works in less than a minute:</p>
 								<!-- /wp:paragraph -->
 
-								<!-- wp:video {"align":"center","className":"wp-block-embed is-type-video is-provider-videopress"} -->
-								<figure class="wp-block-video aligncenter wp-block-embed is-type-video is-provider-videopress"><video controls src="https://crowdsignal.files.wordpress.com/2021/11/add-survey-tutorial-yt.mp4"></video></figure>
+								<!-- wp:video {"src": "https://crowdsignal.files.wordpress.com/2021/11/add-survey-tutorial-yt.mp4"} -->
+								<figure class="wp-block-video"><video controls src="https://crowdsignal.files.wordpress.com/2021/11/add-survey-tutorial-yt.mp4"></video></figure>
 								<!-- /wp:video -->
 
 								<!-- wp:spacer {"height":60} -->
@@ -782,8 +805,8 @@ class WP_Polldaddy {
 								<p>Here is a quick tutorial video on how it works.</p>
 								<!-- /wp:paragraph -->
 
-								<!-- wp:video {"align":"center","className":"wp-block-embed is-type-video is-provider-videopress"} -->
-								<figure class="wp-block-video aligncenter wp-block-embed is-type-video is-provider-videopress"><video controls src="https://crowdsignal.files.wordpress.com/2021/11/add-nps-tutorial-long-3.mp4"></video></figure>
+								<!-- wp:video {"src": "https://crowdsignal.files.wordpress.com/2021/11/add-nps-tutorial-long-3.mp4"} -->
+								<figure class="wp-block-video"><video controls src="https://crowdsignal.files.wordpress.com/2021/11/add-nps-tutorial-long-3.mp4"></video></figure>
 								<!-- /wp:video -->
 
 								<!-- wp:crowdsignal-forms/feedback {"surveyId":"","title":"Demo Feedback block"} /-->
@@ -890,6 +913,7 @@ class WP_Polldaddy {
 		if ( 'polls' === $page || 'crowdsignal-settings' === $page ) {
 			switch ( $action ) {
 			case 'multi-account':
+				check_admin_referer( 'polldaddy-reset' . $this->id );
 				if ( ! isset( $_POST['crowdsignal_multiuser'] ) ) {
 					delete_option( 'polldaddy_usercode_user' );
 				}
@@ -898,7 +922,7 @@ class WP_Polldaddy {
 				global $current_user;
 				check_admin_referer( 'polldaddy-reset' . $this->id );
 				$fields = array( 'polldaddy_api_key', 'pd-rating-comments', 'pd-rating-comments-id', 'pd-rating-comments-pos', 'pd-rating-exclude-post-ids', 'pd-rating-pages', 'pd-rating-pages-id', 'pd-rating-posts', 'pd-rating-posts-id', 'pd-rating-posts-index', 'pd-rating-posts-index-id', 'pd-rating-posts-index-pos', 'pd-rating-posts-pos', 'pd-rating-title-filter', 'pd-rating-usercode', 'pd-rich-snippets', 'pd-usercode-' . $current_user->ID );
-				$msg = __( "You have just reset your Polldaddy connection settings." ) . "\n\n";
+				$msg = __( "You have just reset your Polldaddy connection settings.", 'polldaddy' ) . "\n\n";
 				foreach( $fields as $field ) {
 					$value = get_option( $field );
 					if ( $value != false ) {
@@ -1591,7 +1615,9 @@ class WP_Polldaddy {
 					if ( 1 == $deleted ) {
 						$message = __( 'Poll deleted.', 'polldaddy' );
 					} else {
-						$message = sprintf( _n( '%s Poll Deleted.', '%s Polls Deleted.', $deleted, 'polldaddy' ), number_format_i18n( $deleted ) );
+						$message = sprintf(
+							/* translators: %s is the number of polls deleted */
+							_n( '%s Poll Deleted.', '%s Polls Deleted.', $deleted, 'polldaddy' ), number_format_i18n( $deleted ) );
 					}
 					break;
 				case 'opened' :
@@ -1599,7 +1625,9 @@ class WP_Polldaddy {
 					if ( 1 == $opened ) {
 						$message = __( 'Poll opened.', 'polldaddy' );
 					} else {
-						$message = sprintf( _n( '%s Poll Opened.', '%s Polls Opened.', $opened, 'polldaddy' ), number_format_i18n( $opened ) );
+						$message = sprintf(
+							/* translators: %s is the number of polls opened */
+							_n( '%s Poll Opened.', '%s Polls Opened.', $opened, 'polldaddy' ), number_format_i18n( $opened ) );
 					}
 					break;
 				case 'closed' :
@@ -1607,7 +1635,9 @@ class WP_Polldaddy {
 					if ( 1 == $closed ) {
 						$message = __( 'Poll closed.', 'polldaddy' );
 					} else {
-						$message = sprintf( _n( '%s Poll Closed.', '%s Polls Closed.', $closed, 'polldaddy' ), number_format_i18n( $closed ) );
+						$message = sprintf(
+							/* translators: %s is the number of polls closed */
+							_n( '%s Poll Closed.', '%s Polls Closed.', $closed, 'polldaddy' ), number_format_i18n( $closed ) );
 					}
 					break;
 				case 'updated' :
@@ -1630,7 +1660,9 @@ class WP_Polldaddy {
 					if ( 1 == $deleted ) {
 						$message = __( 'Custom Style deleted.', 'polldaddy' );
 					} else {
-						$message = sprintf( _n( '%s Style Deleted.', '%s Custom Styles Deleted.', $deleted, 'polldaddy' ), number_format_i18n( $deleted ) );
+						$message = sprintf(
+							/* translators: %s is the number of styles deleted */
+							_n( '%s Style Deleted.', '%s Custom Styles Deleted.', $deleted, 'polldaddy' ), number_format_i18n( $deleted ) );
 					}
 					break;
 				case 'connected' :
@@ -1648,7 +1680,9 @@ class WP_Polldaddy {
 					if ( 1 == $deleted ) {
 						$message = __( 'Rating deleted.', 'polldaddy' );
 					} else {
-						$message = sprintf( _n( '%s Rating Deleted.', '%s Ratings Deleted.', $deleted, 'polldaddy' ), number_format_i18n( $deleted ) );
+						$message = sprintf(
+							/* translators: %s is the number of ratings deleted */
+							_n( '%s Rating Deleted.', '%s Ratings Deleted.', $deleted, 'polldaddy' ), number_format_i18n( $deleted ) );
 					}
 					break;
 			}//end switch
@@ -1693,7 +1727,7 @@ class WP_Polldaddy {
 					$page = $_GET['page']; // phpcs:ignore
 				}
 				if ( 'crowdsignal-settings' === $page ) {
-					if ( ! $this->is_author ) { // check user privileges has access to action.
+					if ( ! current_user_can( 'edit_others_posts' ) ) { // check user privileges has access to action.
 						return;
 					}
 					$this->plugin_options();
@@ -1715,12 +1749,14 @@ class WP_Polldaddy {
 		$poll   = (int) $poll;
 		$style  = (int) $style;
 		$rating = esc_html( $rating );
+		$wrap_style = $page === 'polls' ? 'polls' : 'ratings';
 		?>
 
-		<div class="wrap" id="manage-polls">
+		<div class="wrap cs-dashboard__crowdsignal_<?php echo $wrap_style ; ?>_wrap" id="manage-polls">
 			<div class="cs-wrapper">
 				<?php
 				if ( 'polls' === $page ) {
+					?><div class="cs-pre-wrap"></div><?php
 					if ( ! $this->is_author && in_array( $action, array( 'edit', 'edit-poll', 'create-poll', 'edit-style', 'create-style', 'list-styles' ), true ) ) { // check user privileges has access to action.
 						$action = '';
 					}
@@ -1729,7 +1765,9 @@ class WP_Polldaddy {
 							if ( isset( $_GET['iframe'] ) ) {
 								if ( isset( $_GET['popup'] ) ) {
 									?>
-									<h2 id="poll-list-header"><?php printf( __( 'Preview Poll <a href="%s" class="add-new-h2">All Polls</a>', 'polldaddy' ), esc_url( add_query_arg( array( 'action' => 'polls', 'poll' => false, 'message' => false ) ) ) ); ?></h2>
+									<h2 id="poll-list-header"><?php
+									/* translators: %s is the URL to all polls */
+									printf( __( 'Preview Poll <a href="%s" class="add-new-h2">All Polls</a>', 'polldaddy' ), esc_url( add_query_arg( array( 'action' => 'polls', 'poll' => false, 'message' => false ) ) ) ); ?></h2>
 									<?php
 								}
 							}
@@ -1741,7 +1779,9 @@ class WP_Polldaddy {
 						case 'results':
 							?>
 							<h2 id="poll-list-header">
-								<?php printf( __( 'Poll Results <a href="%s" class="add-new-h2">All Polls</a> <a href="%s" class="add-new-h2">Edit Poll</a>', 'polldaddy' ), esc_url( add_query_arg( array( 'action' => 'polls', 'poll' => false, 'message' => false ) ) ), esc_url( add_query_arg( array( 'action' => 'edit-poll', 'poll' => $poll, 'message' => false ) ) ) ); ?>
+								<?php
+								/* translators: %s is the URL to all polls, %s is the URL to edit poll */
+								printf( __( 'Poll Results <a href="%1$s" class="add-new-h2">All Polls</a> <a href="%2$s" class="add-new-h2">Edit Poll</a>', 'polldaddy' ), esc_url( add_query_arg( array( 'action' => 'polls', 'poll' => false, 'message' => false ) ) ), esc_url( add_query_arg( array( 'action' => 'edit-poll', 'poll' => $poll, 'message' => false ) ) ) ); ?>
 							</h2>
 							<?php
 							$this->poll_results_page( $poll );
@@ -1750,7 +1790,14 @@ class WP_Polldaddy {
 						case 'edit-poll':
 							?>
 							<h2 id="poll-list-header">
-								<?php printf( __( 'Edit Poll <a href="%s" class="add-new-h2">All Polls</a> <a href="%s" class="add-new-h2">View Results</a>', 'polldaddy' ), esc_url( add_query_arg( array( 'action' => 'polls', 'poll' => false, 'message' => false ) ) ), esc_url( add_query_arg( array( 'action' => 'results', 'poll' => $poll, 'message' => false ) ) ) ); ?>
+								<?php
+								printf(
+									/* translators: %s is the URL to all polls, %s is the URL to view results */
+									__( 'Edit Poll <a href="%1$s" class="add-new-h2">All Polls</a> <a href="%2$s" class="add-new-h2">View Results</a>', 'polldaddy' ),
+									esc_url( add_query_arg( array( 'action' => 'polls', 'poll' => false, 'message' => false ) ) ),
+									esc_url( add_query_arg( array( 'action' => 'results', 'poll' => $poll, 'message' => false ) ) )
+								);
+								?>
 							</h2>
 							<?php
 
@@ -1758,7 +1805,9 @@ class WP_Polldaddy {
 							break;
 						case 'create-poll':
 							?>
-							<h2 id="poll-list-header"><?php printf( __( 'Add New Poll <a href="%s" class="add-new-h2">All Polls</a>', 'polldaddy' ), esc_url( add_query_arg( array( 'action' => 'polls', 'poll' => false, 'message' => false ) ) ) ); ?></h2>
+							<h2 id="poll-list-header"><?php
+							/* translators: %s is the URL to all polls */
+							printf( __( 'Add New Poll <a href="%s" class="add-new-h2">All Polls</a>', 'polldaddy' ), esc_url( add_query_arg( array( 'action' => 'polls', 'poll' => false, 'message' => false ) ) ) ); ?></h2>
 							<?php
 							$this->poll_edit_form();
 							break;
@@ -1766,10 +1815,12 @@ class WP_Polldaddy {
 							?>
 							<h2 id="polldaddy-header">
 								<?php
-								if ( $this->is_author )
+								if ( $this->is_author ) {
+									/* translators: %s is the URL to add new style */
 									printf( __( 'Custom Styles <a href="%s" class="add-new-h2">Add New</a>', 'polldaddy' ), esc_url( add_query_arg( array( 'action' => 'create-style', 'poll' => false, 'message' => false ) ) ) );
-								else
+								} else {
 									_e( 'Custom Styles', 'polldaddy' );
+								}
 								?>
 							</h2>
 							<?php
@@ -1778,7 +1829,9 @@ class WP_Polldaddy {
 						case 'edit-style':
 							?>
 							<h2 id="polldaddy-header">
-								<?php printf( __( 'Edit Style <a href="%s" class="add-new-h2">List Styles</a>', 'polldaddy' ), esc_url( add_query_arg( array( 'action' => 'list-styles', 'style' => false, 'message' => false, 'preload' => false ) ) ) ); ?>
+								<?php
+								/* translators: %s is the URL to list styles */
+								printf( __( 'Edit Style <a href="%s" class="add-new-h2">List Styles</a>', 'polldaddy' ), esc_url( add_query_arg( array( 'action' => 'list-styles', 'style' => false, 'message' => false, 'preload' => false ) ) ) ); ?>
 							</h2>
 							<?php
 
@@ -1787,7 +1840,9 @@ class WP_Polldaddy {
 						case 'create-style':
 							?>
 							<h2 id="polldaddy-header">
-								<?php printf( __( 'Create Style <a href="%s" class="add-new-h2">List Styles</a>', 'polldaddy' ), esc_url( add_query_arg( array( 'action' => 'list-styles', 'style' => false, 'message' => false, 'preload' => false ) ) ) ); ?>
+								<?php
+								/* translators: %s is the URL to list styles */
+								printf( __( 'Create Style <a href="%s" class="add-new-h2">List Styles</a>', 'polldaddy' ), esc_url( add_query_arg( array( 'action' => 'list-styles', 'style' => false, 'message' => false, 'preload' => false ) ) ) ); ?>
 							</h2>
 							<?php
 							$this->style_edit_form();
@@ -1832,7 +1887,6 @@ class WP_Polldaddy {
 			)
 		);
 	}
-
 
 	private function has_items_for_view( $view = 'me' ) {
 		if ( isset( $this->has_items[ $view ] ) ) {
@@ -2071,747 +2125,22 @@ class WP_Polldaddy {
 		}
 		$this->print_errors();
 
-		$delete_media_link = '<a href="#" class="delete-media delete hidden" title="' . esc_attr( __( 'delete this image' ) ) . '"><img src="' . $this->base_url . 'img/icon-clear-search.png" width="16" height="16" /></a>';
-?>
-
-<form enctype="multipart/form-data" name="send-media" action="admin-ajax.php" method="post">
-	<?php wp_nonce_field( 'send-media' ); ?>
-	<input type="hidden" value="" name="action">
-	<input type="hidden" value="<?php echo $this->user_code; ?>" name="uc">
-	<input type="hidden" value="" name="attach-id">
-	<input type="hidden" value="" name="media-id">
-	<input type="hidden" value="" name="url">
-</form>
-
-<form name="add-answer" action="admin-ajax.php" method="post">
-	<?php wp_nonce_field( 'add-answer' ); ?>
-	<input type="hidden" value="" name="action">
-	<input type="hidden" value="" name="aa">
-	<input type="hidden" value="" name="src">
-	<input type="hidden" value="<?php echo isset( $_GET['iframe'] ) ? '1': '0';?>" name="popup">
-</form>
-
-<form action="" method="post">
-<div id="poststuff"><div id="post-body" class="has-sidebar has-right-sidebar">
-
-<div class="inner-sidebar" id="side-info-column">
-	<div id="submitdiv" class="postbox">
-		<h2 class="postbox-title"><?php _e( 'Save', 'polldaddy' ); ?></h2>
-		<div class="inside">
-		<div class="minor-publishing">
-
-						<ul id="answer-options">
-
-<?php
-		foreach ( array(  'randomiseAnswers' => __( 'Randomize answer order', 'polldaddy' ), 'otherAnswer' => __( 'Allow other answers', 'polldaddy' ), 'multipleChoice' => __( 'Multiple choice', 'polldaddy' ), 'sharing' => __( 'Sharing', 'polldaddy' ) ) as $option => $label ) :
-			if ( $is_POST )
-				$checked = isset( $_POST[$option] ) && 'yes' === $_POST[$option] ? ' checked="checked"' : '';
-			else
-				$checked = 'yes' === $poll->$option ? ' checked="checked"' : '';
-?>
-
-			<li>
-				<label for="<?php echo $option; ?>"><input type="checkbox"<?php echo $checked; ?> value="yes" id="<?php echo $option; ?>" name="<?php echo $option; ?>" /> <?php echo esc_html( $label ); ?></label>
-			</li>
-
-<?php  endforeach; ?>
-
-		</ul>
-		<?php
-		if ( $is_POST )
-			$style = 'yes' === isset( $_POST[$option] ) && $_POST['multipleChoice'] ? 'display:block;' : 'display:none;';
-		else
-			$style = 'yes' === $poll->multipleChoice ? 'display:block;' : 'display:none;';
-?>
-		<div id="numberChoices" name="numberChoices" style="padding-left:15px;<?php echo $style; ?>">
-			<p><?php _e( 'Number of choices', 'polldaddy' ) ?>: <select name="choices" id="choices"><option value="1"><?php _e( 'No Limit', 'polldaddy' ) ?></option>
-				<?php
-		if ( $is_POST && isset( $_POST['choices'] ) )
-			$choices = (int) $_POST['choices'];
-		else
-			$choices = (int) $poll->choices;
-
-		$a = count( $answers ) - 1;
-
-		if ( $a > 1 ) :
-			for ( $i=2; $i<=$a; $i++ ) :
-			$selected = $i == $choices ? 'selected="selected"' : '';
-		printf( "<option value='%d' %s>%d</option>", $i, $selected, $i );
-		endfor;
-		endif; ?>
-				</select>
-			</p>
-		</div>
-	</div>
-			<div id="major-publishing-actions">
-				<div id="publishing-action">
-					<?php wp_nonce_field( $poll_id ? "edit-poll_$poll_id" : 'create-poll' ); ?>
-					<input type="hidden" name="action" value="<?php echo $poll_id ? 'edit-poll' : 'create-poll'; ?>" />
-					<input type="hidden" class="polldaddy-poll-id" name="poll" value="<?php echo $poll_id; ?>" />
-					<input type="submit" class="button-primary" value="<?php echo esc_attr( __( 'Save Poll', 'polldaddy' ) ); ?>" />
-
-<?php if ( isset( $_GET['iframe'] ) && $poll_id ) : ?>
-					<div id="delete-action">
-					<input type="button" class="button polldaddy-send-to-editor" style="margin-top:8px;" value="<?php echo esc_attr( __( 'Embed in Post', 'polldaddy' ) ); ?>" />
-					</div>
-<?php endif; ?>
-
-				</div>
-				<br class="clear" />
-			</div>
-		</div>
-	</div>
-
-	<div class="postbox">
-		<h2 class="postbox-title"><?php _e( 'Results Display', 'polldaddy' ); ?></h2>
-		<div class="inside">
-			<ul class="poll-options">
-
-<?php
-		foreach ( array( 'show' => __( 'Show results to voters', 'polldaddy' ), 'percent' => __( 'Only show percentages', 'polldaddy' ), 'hide' => __( 'Hide all results', 'polldaddy' ) ) as $value => $label ) :
-			if ( $is_POST )
-				$checked = $value === $_POST['resultsType'] ? ' checked="checked"' : '';
-			else
-				$checked = $value === $poll->resultsType ? ' checked="checked"' : '';
-?>
-
-				<li>
-				<label for="resultsType-<?php echo $value; ?>"><input type="radio"<?php echo $checked; ?> value="<?php echo $value; ?>" name="resultsType" id="resultsType-<?php echo $value; ?>" /> <?php echo esc_html( $label ); ?></label>
-				</li>
-
-<?php   endforeach; ?>
-
-			</ul>
-		</div>
-	</div>
-
-	<div class="postbox">
-		<h2 class="postbox-title"><?php _e( 'Repeat Voting', 'polldaddy' ); ?></h2>
-		<div class="inside">
-			<ul class="poll-options">
-
-<?php
-		foreach ( array( 'off' => __( "Don't block repeat voters", 'polldaddy' ), 'cookie' => __( 'Block by cookie (recommended)', 'polldaddy' ), 'cookieip' => __( 'Block by cookie and by IP address', 'polldaddy' ) ) as $value => $label ) :
-			if ( $is_POST )
-				$checked = $value === $_POST['blockRepeatVotersType'] ? ' checked="checked"' : '';
-			else
-				$checked = $value === $poll->blockRepeatVotersType ? ' checked="checked"' : '';
-?>
-
-				<li>
-					<label for="blockRepeatVotersType-<?php echo $value; ?>"><input class="block-repeat" type="radio"<?php echo $checked; ?> value="<?php echo $value; ?>" name="blockRepeatVotersType" id="blockRepeatVotersType-<?php echo $value; ?>" /> <?php echo esc_html( $label ); ?></label>
-				</li>
-
-<?php   endforeach; ?>
-
-			</ul>
-
-<?php
-		if ( $poll->blockExpiration == 0 || $poll->blockExpiration > 604800 )
-			$poll->blockExpiration = 604800;
-?>
-			<span style="margin:6px 6px 8px;<?php echo $poll->blockRepeatVotersType == 'off' ? 'display:none;' : ''; ?>" id="cookieip_expiration_label"><label><?php _e( 'Expires: ', 'polldaddy' ); ?></label></span>
-			<select id="cookieip_expiration" name="cookieip_expiration" style="width: auto;<?php echo $poll->blockRepeatVotersType == 'off' ? 'display:none;' : ''; ?>">
-				<option value="3600" <?php echo (int) $poll->blockExpiration == 3600 ? 'selected' : ''; ?>><?php printf( __( '%d hour', 'polldaddy' ), 1 ); ?></option>
-				<option value="10800" <?php echo (int) $poll->blockExpiration == 10800 ? 'selected' : ''; ?>><?php printf( __( '%d hours', 'polldaddy' ), 3 ); ?></option>
-				<option value="21600" <?php echo (int) $poll->blockExpiration == 21600 ? 'selected' : ''; ?>><?php printf( __( '%d hours', 'polldaddy' ), 6 ); ?></option>
-				<option value="43200" <?php echo (int) $poll->blockExpiration == 43200 ? 'selected' : ''; ?>><?php printf( __( '%d hours', 'polldaddy' ), 12 ); ?></option>
-				<option value="86400" <?php echo (int) $poll->blockExpiration == 86400 ? 'selected' : ''; ?>><?php printf( __( '%d day', 'polldaddy' ), 1 ); ?></option>
-				<option value="604800" <?php echo (int) $poll->blockExpiration == 604800 ? 'selected' : ''; ?>><?php printf( __( '%d week', 'polldaddy' ), 1 ); ?></option>
-			</select>
-			<p><?php _e( 'Note: Blocking by cookie and IP address can be problematic for some voters.', 'polldaddy' ); ?></p>
-		</div>
-	</div>
-
-	<div class="postbox">
-		<h2 class="postbox-title"><?php _e( 'Comments', 'polldaddy' ); ?></h2>
-		<div class="inside">
-			<ul class="poll-options">
-
-<?php
-		foreach ( array( 'allow' => __( "Allow comments", 'polldaddy' ), 'moderate' => __( 'Moderate first', 'polldaddy' ), 'off' => __( 'No comments', 'polldaddy' ) ) as $value => $label ) :
-			if ( $is_POST )
-				$checked = $value === $_POST['comments'] ? ' checked="checked"' : '';
-			else
-				$checked = $value === $poll->comments->___content ? ' checked="checked"' : '';
-?>
-
-				<li>
-					<label for="comments-<?php echo $value; ?>"><input type="radio"<?php echo $checked; ?> value="<?php echo $value; ?>" name="comments" id="comments-<?php echo $value; ?>" /> <?php echo esc_html( $label ); ?></label>
-				</li>
-
-<?php   endforeach; ?>
-
-			</ul>
-		</div>
-	</div>
-</div>
-
-
-<div id="post-body-content" class="has-sidebar-content">
-
-	<div id="titlediv" style="margin-top:0px;">
-		<div id="titlewrap">
-
-			<table class="question">
-
-				<tr>
-					<td class="question-input">
-						<input type="text" autocomplete="off" id="title" placeholder="<?php _e( 'Enter Question Here', 'polldaddy' ); ?>" value="<?php echo $question; ?>" tabindex="1" size="30" name="question" />
-					</td>
-					<td class="answer-media-icons" <?php echo isset( $_GET['iframe'] ) ? 'style="width: 55px !important;"' : '';?>>
-					<ul class="answer-media" <?php echo isset( $_GET['iframe'] ) ? 'style="min-width: 30px;"' : '';?>>
-<?php  if ( isset( $mediaType[999999999] ) && $mediaType[999999999] == 2 ) { ?>
-				<li class="media-preview image-added" style="width: 20px; height: 16px; padding-left: 5px;"><img height="16" width="16" src="<?php echo $this->base_url; ?>img/icon-report-ip-analysis.png" alt="Video Embed"><?php echo $delete_media_link;?></li>
-<?php   } else {
-			$url = '';
-			if ( isset($media[999999999]) ) {
-				$url = urldecode( $media[999999999]->img_small );
-
-				if ( is_ssl() )
-					$url = preg_replace( '/http\:/', 'https:', $url );
-			}?>
-			<li class="media-preview <?php echo !empty( $url ) ? 'image-added' : ''; ?>" style="width: 20px; height: 16px; padding-left: 5px;"><?php echo $url; ?><?php echo $delete_media_link;?></li>
-<?php   }
-
-		if ( !isset( $_GET['iframe'] ) ) : ?>
-				<li><a title="<?php echo esc_attr( __( 'Add an Image', 'polldaddy' ) ); ?>" class="thickbox media image" id="add_poll_image999999999" href="#"><img style="vertical-align:middle;" alt="<?php echo esc_attr( __( 'Add an Image', 'polldaddy' ) ); ?>" src="images/media-button-image.gif"></a></li>
-				<li><a title="<?php echo esc_attr( __( 'Add Audio', 'polldaddy' ) ); ?>" class="thickbox media video" id="add_poll_video999999999" href="#"><img style="vertical-align:middle;" alt="<?php echo esc_attr( __( 'Add Audio', 'polldaddy' ) ); ?>" src="images/media-button-video.gif"></a></li>
-				<li><a title="<?php echo esc_attr( __( 'Add Video', 'polldaddy' ) ); ?>" class="thickbox media audio" id="add_poll_audio999999999" href="#"><img style="vertical-align:middle;" alt="<?php echo esc_attr( __( 'Add Video', 'polldaddy' ) ); ?>" src="images/media-button-music.gif"></a></li>
-<?php   endif; ?>
-			</ul>
-
-				<input type="hidden" value="<?php echo isset( $media[999999999] ) ? $media[999999999]->_id : ''; ?>" id="hMC999999999" name="media[999999999]">
-				<input type="hidden" value="<?php echo isset( $mediaType[999999999] ) ? $mediaType[999999999] : ''; ?>" id="hMT999999999" name="mediaType[999999999]">
-
-					</td>
-				</tr>
-			</table>
-
-			<?php if ( isset( $poll->_id ) && !isset( $_GET['iframe']) ): ?>
-				<div class="inside">
-					<div id="edit-slug-box" style="margin-bottom:30px;">
-						<strong><?php _e( 'WordPress Shortcode:', 'polldaddy' ); ?></strong>
-						<input type="text" style="color:#999;" value="[crowdsignal poll=<?php echo $poll->_id; ?>]" id="shortcode-field" readonly="readonly" />
-						<span><a href="post-new.php?content=[crowdsignal poll=<?php echo $poll->_id; ?>]" class="button"><?php _e( 'Embed Poll in New Post' ); ?></a></span>
-					</div>
-				</div>
-			<?php endif; ?>
-
-		</div>
-	</div>
-
-	<div id="answersdiv" class="postbox">
-		<h2 class="postbox-title"><?php _e( 'Answers', 'polldaddy' ); ?></h2>
-
-		<div id="answerswrap" class="inside">
-		<ul id="answers">
-<?php
-		$a = 0;
-		foreach ( $answers as $answer_id => $answer ) :
-			$a++;
-		$delete_link = esc_url( wp_nonce_url( add_query_arg( array( 'action' => 'delete-answer', 'poll' => $poll_id, 'answer' => $answer_id, 'message' => false ) ), "delete-answer_$answer_id" ) );
-?>
-			<li>
-				<table class="answer">
-
-						<tr>
-							<th>
-								<span class="handle" title="<?php echo esc_attr( __( 'click and drag to reorder' ) ); ?>"><img src="<?php echo $this->base_url; ?>img/icon-reorder.png" alt="click and drag to reorder" width="6" height="9" /></span>
-							</th>
-							<td class="answer-input">
-								<input type="text" autocomplete="off" placeholder="<?php echo esc_attr( __( 'Enter an answer here', 'polldaddy' ) ); ?>" id="answer-<?php echo $answer_id; ?>" value="<?php echo $answer; ?>" tabindex="2" size="30" name="answer[<?php echo $answer_id; ?>]" />
-							</td>
-							<td class="answer-media-icons" <?php echo isset( $_GET['iframe'] ) ? 'style="width: 55px !important;"' : '';?>>
-							<ul class="answer-media" <?php echo isset( $_GET['iframe'] ) ? 'style="min-width: 30px;"' : '';?>>
-<?php  if ( isset( $mediaType[$answer_id] ) && $mediaType[$answer_id] == 2 ) { ?>
-						<li class="media-preview image-added" style="width: 20px; height: 16px; padding-left: 5px;"><img height="16" width="16" src="<?php echo $this->base_url; ?>img/icon-report-ip-analysis.png" alt="Video Embed"><?php echo $delete_media_link;?></li>
-<?php   } else {
-			$url = '';
-			if ( isset($media[$answer_id]) ) {
-				$url = urldecode( $media[$answer_id]->img_small );
-
-				if ( is_ssl() )
-					$url = preg_replace( '/http\:/', 'https:', $url );
-			}?>
-						<li class="media-preview <?php echo !empty( $url ) ? 'image-added' : ''; ?>" style="width: 20px; height: 16px; padding-left: 5px;"><?php echo $url; ?><?php echo $delete_media_link;?></li>
-<?php   }
-
-		if ( !isset( $_GET['iframe'] ) ) : ?>
-						<li><a title="<?php echo esc_attr( __( 'Add an Image', 'polldaddy' ) ); ?>" class="thickbox media image" id="add_poll_image<?php echo $answer_id; ?>" href="#"><img style="vertical-align:middle;" alt="<?php echo esc_attr( __( 'Add an Image', 'polldaddy' ) ); ?>" src="images/media-button-image.gif"></a></li>
-						<li><a title="<?php echo esc_attr( __( 'Add Audio', 'polldaddy' ) ); ?>" class="thickbox media video" id="add_poll_video<?php echo $answer_id; ?>" href="#"><img style="vertical-align:middle;" alt="<?php echo esc_attr( __( 'Add Audio', 'polldaddy' ) ); ?>" src="images/media-button-video.gif"></a></li>
-						<li><a title="<?php echo esc_attr( __( 'Add Video', 'polldaddy' ) ); ?>" class="thickbox media audio" id="add_poll_audio<?php echo $answer_id; ?>" href="#"><img style="vertical-align:middle;" alt="<?php echo esc_attr( __( 'Add Video', 'polldaddy' ) ); ?>" src="images/media-button-music.gif"></a></li>
-<?php   endif; ?>
-						<li><a href="<?php echo $delete_link; ?>" class="delete-answer delete" title="<?php echo esc_attr( __( 'delete this answer' ) ); ?>"><img src="<?php echo $this->base_url; ?>img/icon-clear-search.png" width="16" height="16" /></a></li>
-
-					</ul>
-
-						<input type="hidden" value="<?php echo isset( $media[$answer_id] ) ? $media[$answer_id]->_id : ''; ?>" id="hMC<?php echo $answer_id; ?>" name="media[<?php echo $answer_id; ?>]">
-						<input type="hidden" value="<?php echo isset( $mediaType[$answer_id] ) ? $mediaType[$answer_id] : ''; ?>" id="hMT<?php echo $answer_id; ?>" name="mediaType[<?php echo $answer_id; ?>]">
-
-							</td>
-						</tr>
-					</table>
-
-								</li>
-
-<?php
-		endforeach;
-
-		while ( 3 - $a > 0 ) :
-			$a++;
-?>
-
-			<li>
-				<table class="answer">
-
-						<tr>
-							<th>
-								<span class="handle" title="<?php echo esc_attr( __( 'click and drag to reorder' ) ); ?>"><img src="<?php echo $this->base_url; ?>img/icon-reorder.png" alt="click and drag to reorder" width="6" height="9" /></span>
-							</th>
-							<td class="answer-input">
-								<input type="text" autocomplete="off" placeholder="<?php echo esc_attr( __( 'Enter an answer here', 'polldaddy' ) ); ?>" value="" tabindex="2" size="30" name="answer[new<?php echo $a; ?>]" />
-							</td>
-							<td class="answer-media-icons" <?php echo isset( $_GET['iframe'] ) ? 'style="width:55px !important;"' : '';?>>
-								<ul class="answer-media" <?php echo isset( $_GET['iframe'] ) ? 'style="min-width: 30px;"' : '';?>>
-									<li class="media-preview" style="width: 20px; height: 16px; padding-left: 5px;"></li>
-<?php
-		if ( !isset( $_GET['iframe'] ) ) : ?>
-									<li><a title="<?php echo esc_attr( __( 'Add an Image', 'polldaddy' ) ); ?>" class="thickbox media image" id="add_poll_image<?php echo $a; ?>" href="#"><img style="vertical-align:middle;" alt="<?php echo esc_attr( __( 'Add an Image', 'polldaddy' ) ); ?>" src="images/media-button-image.gif"></a></a></li>
-									<li><a title="<?php echo esc_attr( __( 'Add Audio', 'polldaddy' ) ); ?>" class="thickbox media video" id="add_poll_video<?php echo $a; ?>" href="#"><img style="vertical-align:middle;" alt="<?php echo esc_attr( __( 'Add Audio', 'polldaddy' ) ); ?>" src="images/media-button-video.gif"></a></a></li>
-									<li><a title="<?php echo esc_attr( __( 'Add Video', 'polldaddy' ) ); ?>" class="thickbox media audio" id="add_poll_audio<?php echo $a; ?>" href="#"><img style="vertical-align:middle;" alt="<?php echo esc_attr( __( 'Add Video', 'polldaddy' ) ); ?>" src="images/media-button-music.gif"></a></li>
-<?php   endif; ?>
-									<li><a href="#" class="delete-answer delete" title="<?php echo esc_attr( __( 'delete this answer' ) ); ?>"><img src="<?php echo $this->base_url; ?>img/icon-clear-search.png" width="16" height="16" /></a></li>
-								</ul>
-
-									<input type="hidden" value="" id="hMC<?php echo $a; ?>" name="media[<?php echo $a; ?>]">
-									<input type="hidden" value="" id="hMT<?php echo $a; ?>" name="mediaType[<?php echo $a; ?>]">
-
-							</td>
-						</tr>
-
-
-				</table>
-
-
-
-
-
-			</li>
-
-<?php
-		endwhile;
-?>
-
-		</ul>
-
-		<p id="add-answer-holder" class="<?php echo $this->base_url; ?>">
-			<button class="button"><?php echo esc_html( __( 'Add New Answer', 'polldaddy' ) ); ?></button>
-		</p>
-
-		</div>
-	</div>
-
-	<div class="hidden-links"><div class="delete-media-link"><?php echo $delete_media_link;?></div></div>
-
-	<div id="design" class="postbox">
-
-<?php $style_ID = (int) ( $is_POST ? $_POST['styleID'] : $poll->styleID );
-
-		$iframe_view = false;
-		if ( isset( $_GET['iframe'] ) )
-			$iframe_view = true;
-
-		$options = array(
-			101 => __( 'Aluminum Narrow', 'polldaddy' ),
-			102 => __( 'Aluminum Medium', 'polldaddy' ),
-			103 => __( 'Aluminum Wide', 'polldaddy' ),
-			104 => __( 'Plain White Narrow', 'polldaddy' ),
-			105 => __( 'Plain White Medium', 'polldaddy' ),
-			106 => __( 'Plain White Wide', 'polldaddy' ),
-			107 => __( 'Plain Black Narrow', 'polldaddy' ),
-			108 => __( 'Plain Black Medium', 'polldaddy' ),
-			109 => __( 'Plain Black Wide', 'polldaddy' ),
-			110 => __( 'Paper Narrow', 'polldaddy' ),
-			111 => __( 'Paper Medium', 'polldaddy' ),
-			112 => __( 'Paper Wide', 'polldaddy' ),
-			113 => __( 'Skull Dark Narrow', 'polldaddy' ),
-			114 => __( 'Skull Dark Medium', 'polldaddy' ),
-			115 => __( 'Skull Dark Wide', 'polldaddy' ),
-			116 => __( 'Skull Light Narrow', 'polldaddy' ),
-			117 => __( 'Skull Light Medium', 'polldaddy' ),
-			118 => __( 'Skull Light Wide', 'polldaddy' ),
-			157 => __( 'Micro', 'polldaddy' ),
-			119 => __( 'Plastic White Narrow', 'polldaddy' ),
-			120 => __( 'Plastic White Medium', 'polldaddy' ),
-			121 => __( 'Plastic White Wide', 'polldaddy' ),
-			122 => __( 'Plastic Grey Narrow', 'polldaddy' ),
-			123 => __( 'Plastic Grey Medium', 'polldaddy' ),
-			124 => __( 'Plastic Grey Wide', 'polldaddy' ),
-			125 => __( 'Plastic Black Narrow', 'polldaddy' ),
-			126 => __( 'Plastic Black Medium', 'polldaddy' ),
-			127 => __( 'Plastic Black Wide', 'polldaddy' ),
-			128 => __( 'Manga Narrow', 'polldaddy' ),
-			129 => __( 'Manga Medium', 'polldaddy' ),
-			130 => __( 'Manga Wide', 'polldaddy' ),
-			131 => __( 'Tech Dark Narrow', 'polldaddy' ),
-			132 => __( 'Tech Dark Medium', 'polldaddy' ),
-			133 => __( 'Tech Dark Wide', 'polldaddy' ),
-			134 => __( 'Tech Grey Narrow', 'polldaddy' ),
-			135 => __( 'Tech Grey Medium', 'polldaddy' ),
-			136 => __( 'Tech Grey Wide', 'polldaddy' ),
-			137 => __( 'Tech Light Narrow', 'polldaddy' ),
-			138 => __( 'Tech Light Medium', 'polldaddy' ),
-			139 => __( 'Tech Light Wide', 'polldaddy' ),
-			140 => __( 'Working Male Narrow', 'polldaddy' ),
-			141 => __( 'Working Male Medium', 'polldaddy' ),
-			142 => __( 'Working Male Wide', 'polldaddy' ),
-			143 => __( 'Working Female Narrow', 'polldaddy' ),
-			144 => __( 'Working Female Medium', 'polldaddy' ),
-			145 => __( 'Working Female Wide', 'polldaddy' ),
-			146 => __( 'Thinking Male Narrow', 'polldaddy' ),
-			147 => __( 'Thinking Male Medium', 'polldaddy' ),
-			148 => __( 'Thinking Male Wide', 'polldaddy' ),
-			149 => __( 'Thinking Female Narrow', 'polldaddy' ),
-			150 => __( 'Thinking Female Medium', 'polldaddy' ),
-			151 => __( 'Thinking Female Wide', 'polldaddy' ),
-			152 => __( 'Sunset Narrow', 'polldaddy' ),
-			153 => __( 'Sunset Medium', 'polldaddy' ),
-			154 => __( 'Sunset Wide', 'polldaddy' ),
-			155 => __( 'Music Medium', 'polldaddy' ),
-			156 => __( 'Music Wide', 'polldaddy' )
-		);
-
-		$polldaddy->reset();
-		$styles = $polldaddy->get_styles();
-
-		$show_custom = false;
-		if ( !empty( $styles ) && !empty( $styles->style ) && count( $styles->style ) > 0 ) {
-			foreach ( (array) $styles->style as $style ) {
-				$options[ (int) $style->_id ] = $style->title;
-			}
-			$show_custom = true;
-		}
-
-		if ( $style_ID > 18 ) {
-			$standard_style_ID = 0;
-			$custom_style_ID = $style_ID;
-		}
-		else {
-			$standard_style_ID = $style_ID;
-			$custom_style_ID = 0;
-		}
-?>
-		<h2 class="postbox-title"><?php _e( 'Poll Style', 'polldaddy' ); ?></h2>
-		<input type="hidden" name="styleID" id="styleID" value="<?php echo $style_ID ?>">
-		<div class="inside">
-
-			<ul class="pd-tabs">
-				<li class="selected" id="pd-styles"><a href="#"><?php _e( 'Crowdsignal Styles', 'polldaddy' ); ?></a><input type="checkbox" style="display:none;" id="regular"/></li>
-				<?php $hide = $show_custom == true ? ' style="display:block;"' : ' style="display:none;"'; ?>
-				<li id="pd-custom-styles" <?php echo $hide; ?>><a href="#"><?php _e( 'Custom Styles', 'polldaddy' ); ?></a><input type="checkbox" style="display:none;" id="custom"/></li>
-
-			</ul>
-
-			<div class="pd-tab-panel show" id="pd-styles-panel">
-
-
-				<?php if ( $iframe_view ) { ?>
-				<div id="design_standard" style="padding:0px;padding-top:10px;">
-					<div class="hide-if-no-js">
-						<table class="pollStyle">
-							<thead>
-								<tr>
-									<th>
-										<div style="display:none;">
-											<input type="radio" name="styleTypeCB" id="regular" onclick="javascript:pd_build_styles( 0 );"/>
-										</div>
-									</th>
-								</tr>
-							</thead>
-							<tr>
-								<td class="selector" style="width:120px;">
-									<table class="st_selector">
-										<tr>
-											<td class="dir_left" style="padding:0px;width:30px;">
-												<a href="javascript:pd_move('prev');" style="display: block;font-size: 3.2em;text-decoration: none;">&#171;</a>
-											</td>
-											<td class="img"><div class="st_image_loader"><div id="st_image" onmouseover="st_results(this, 'show');" onmouseout="st_results(this, 'hide');"></div></div></td>
-											<td class="dir_right" style="padding:0px;width:30px;">
-												<a href="javascript:pd_move('next');" style="display: block;padding-left:20px;font-size: 3.2em;text-decoration: none;">&#187;</a>
-											</td>
-										</tr>
-										<tr>
-											<td></td>
-											<td class="counter">
-												<div id="st_number"></div>
-											</td>
-											<td></td>
-										</tr>
-										<tr>
-											<td></td>
-											<td class="title">
-												<div id="st_name"></div>
-											</td>
-											<td></td>
-										</tr>
-										<tr>
-											<td></td>
-											<td>
-												<div id="st_sizes"></div>
-											</td>
-											<td></td>
-										</tr>
-										<tr>
-											<td colspan="3">
-												<div style="width:230px;" id="st_description"></div>
-											</td>
-										</tr>
-									</table>
-								</td>
-							</tr>
-						</table>
-					</div>
-
-					<p class="empty-if-js" id="no-js-styleID">
-						<select id="styleID" name="styleID">
-
-					<?php  foreach ( $options as $styleID => $label ) :
-				$selected = $styleID == $style_ID ? ' selected="selected"' : ''; ?>
-							<option value="<?php echo (int) $styleID; ?>"<?php echo $selected; ?>><?php echo esc_html( $label ); ?></option>
-					<?php  endforeach; ?>
-
-						</select>
-					</p>
-				</div>
-				<?php } else {?>
-
-					<div class="design_standard">
-						<div class="hide-if-no-js">
-						<table class="pollStyle">
-							<thead>
-								<tr style="display:none;">
-									<th class="cb">
-
-										<input type="radio" name="styleTypeCB" id="regular" onclick="javascript:pd_build_styles( 0 );"/>
-										<label for="skin" onclick="javascript:pd_build_styles( 0 );"><?php _e( 'Crowdsignal Style', 'polldaddy' ); ?></label>
-
-										<?php $disabled = $show_custom == false ? ' disabled="true"' : ''; ?>
-
-										<input type="radio" name="styleTypeCB" id="custom" onclick="javascript:pd_change_style(_$('customSelect').value);" <?php echo $disabled; ?> />
-
-										<label onclick="javascript:pd_change_style(_$('customSelect').value);"><?php _e( 'Custom Style', 'polldaddy' ); ?></label>
-
-									<th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td style="text-align:center">
-										<table class="st_selector" style="margin:20px auto;">
-											<tr>
-												<td class="dir_left">
-													<a href="javascript:pd_move('prev');" style="width: 1em;display: block;font-size: 4em;text-decoration: none;">&#171;</a>
-												</td>
-												<td class="img"><div class="st_image_loader"><div id="st_image" onmouseover="st_results(this, 'show');" onmouseout="st_results(this, 'hide');"></div></div></td>
-												<td class="dir_right">
-													<a href="javascript:pd_move('next');" style="width: 1em;display: block;font-size: 4em;text-decoration: none;">&#187;</a>
-												</td>
-											</tr>
-											<tr>
-												<td></td>
-												<td class="counter">
-													<div id="st_number"></div>
-												</td>
-												<td></td>
-											</tr>
-											<tr>
-												<td></td>
-												<td class="title">
-													<div id="st_name"></div>
-												</td>
-												<td></td>
-											</tr>
-											<tr>
-												<td></td>
-												<td>
-													<div id="st_sizes"></div>
-												</td>
-												<td></td>
-											</tr>
-											<tr>
-												<td colspan="3">
-													<div id="st_description"></div>
-												</td>
-											</tr>
-										</table>
-									</td>
-
-								</tr>
-							</tbody>
-						</table>
-						</div>
-						<p class="empty-if-js" id="no-js-styleID">
-							<select id="styleID" name="styleID">
-
-						<?php  foreach ( $options as $styleID => $label ) :
-				$selected = $styleID == $style_ID ? ' selected="selected"' : ''; ?>
-								<option value="<?php echo (int) $styleID; ?>"<?php echo $selected; ?>><?php echo esc_html( $label ); ?></option>
-						<?php  endforeach; ?>
-
-							</select>
-						</p>
-					</div>
-				<?php } ?>
-
-
-
-
-			</div>
-
-
-			<div class="pd-tab-panel" id="pd-custom-styles-panel">
-				<div  style="padding:20px;">
-					<?php  if ( $show_custom ) : ?>
-					<p><a href="<?php echo esc_url( add_query_arg( array( 'action' => 'list-styles', 'poll' => false, 'style' => false, 'message' => false, 'preload' => false ) ) );?>" class="add-new-h2">All Styles</a></p>
-					<select id="customSelect" name="customSelect" onchange="javascript:pd_change_style(this.value);">
-						<?php  $selected = $custom_style_ID == 0 ? ' selected="selected"' : ''; ?>
-								<option value="x"<?php echo $selected; ?>><?php _e( 'Please choose a custom style…', 'polldaddy' ); ?></option>
-						<?php  foreach ( (array)$styles->style as $style ) :
-				$selected = $style->_id == $custom_style_ID ? ' selected="selected"' : ''; ?>
-								<option value="<?php echo (int) $style->_id; ?>"<?php echo $selected; ?>><?php echo esc_html( $style->title ); ?></option>
-						<?php endforeach; ?>
-					</select>
-					<div id="styleIDErr" class="formErr" style="display:none;"><?php _e( 'Please choose a style.', 'polldaddy' ); ?></div>
-					<?php else : ?>
-					<p><?php _e( 'You currently have no custom styles created.', 'polldaddy' ); ?> <a href="/wp-admin/edit.php?page=polls&amp;action=create-style" class="add-new-h2"><?php _e( 'New Style', 'polldaddy');?></a></p>
-					<p><?php printf( __( 'Did you know we have a new editor for building your own custom poll styles? Find out more <a href="%s" target="_blank">here</a>.', 'polldaddy' ), 'https://crowdsignal.com/support/custom-poll-styles/' ); ?></p>
-					<?php endif; ?>
-				</div>
-
-
-
-
-			</div>
-
-
-
-
-				<script language="javascript">
-			jQuery( document ).ready(function(){
-				plugin = new Plugin( {
-					delete_rating: '<?php echo esc_attr( __( 'Are you sure you want to delete the rating for "%s"?', 'polldaddy' ) ); ?>',
-					delete_poll: '<?php echo esc_attr( __( 'Are you sure you want to delete "%s"?', 'polldaddy' ) ); ?>',
-					delete_answer: '<?php echo esc_attr( __( 'Are you sure you want to delete this answer?', 'polldaddy' ) ); ?>',
-		            new_answer_test: '<?php echo esc_attr( __( 'Enter an answer here', 'polldaddy' ) ); ?>',
-		            delete_answer_title: '<?php echo esc_attr( __( 'delete this answer', 'polldaddy' ) ); ?>',
-		            reorder_answer_title: '<?php echo esc_attr( __( 'click and drag to reorder', 'polldaddy' ) ); ?>',
-		            add_image_title: '<?php echo esc_attr( __( 'Add an Image', 'polldaddy' ) ); ?>',
-		            add_audio_title: '<?php echo esc_attr( __( 'Add Audio', 'polldaddy' ) ); ?>',
-		            add_video_title: '<?php echo esc_attr( __( 'Add Video', 'polldaddy' ) ); ?>',
-		            standard_styles: '<?php echo esc_attr( __( 'Standard Styles', 'polldaddy' ) ); ?>',
-		            custom_styles: '<?php echo esc_attr( __( 'Custom Styles', 'polldaddy' ) ); ?>',
-		            base_url: '<?php echo esc_attr( $this->base_url ); ?>'
-				} );
-			});
-			</script>
-			<script language="javascript">
-			current_pos = 0;
-
-			for( var key in styles_array ) {
-				var name = styles_array[key].name;
-
-				switch( name ){
-					case 'Aluminum':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Aluminum', 'polldaddy' ) ); ?>';
-						break;
-					case 'Plain White':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Plain White', 'polldaddy' ) ); ?>';
-						break;
-					case 'Plain Black':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Plain Black', 'polldaddy' ) ); ?>';
-						break;
-					case 'Paper':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Paper', 'polldaddy' ) ); ?>';
-						break;
-					case 'Skull Dark':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Skull Dark', 'polldaddy' ) ); ?>';
-						break;
-					case 'Skull Light':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Skull Light', 'polldaddy' ) ); ?>';
-						break;
-					case 'Micro':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Micro', 'polldaddy' ) ); ?>';
-						styles_array[key].n_desc = '<?php echo esc_attr( __( 'Width 150px, the micro style is useful when space is tight.', 'polldaddy' ) ); ?>';
-						break;
-					case 'Plastic White':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Plastic White', 'polldaddy' ) ); ?>';
-						break;
-					case 'Plastic Grey':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Plastic Grey', 'polldaddy' ) ); ?>';
-						break;
-					case 'Plastic Black':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Plastic Black', 'polldaddy' ) ); ?>';
-						break;
-					case 'Manga':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Manga', 'polldaddy' ) ); ?>';
-						break;
-					case 'Tech Dark':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Tech Dark', 'polldaddy' ) ); ?>';
-						break;
-					case 'Tech Grey':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Tech Grey', 'polldaddy' ) ); ?>';
-						break;
-					case 'Tech Light':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Tech Light', 'polldaddy' ) ); ?>';
-						break;
-					case 'Working Male':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Working Male', 'polldaddy' ) ); ?>';
-						break;
-					case 'Working Female':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Working Female', 'polldaddy' ) ); ?>';
-						break;
-					case 'Thinking Male':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Thinking Male', 'polldaddy' ) ); ?>';
-						break;
-					case 'Thinking Female':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Thinking Female', 'polldaddy' ) ); ?>';
-						break;
-					case 'Sunset':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Sunset', 'polldaddy' ) ); ?>';
-						break;
-					case 'Music':
-						styles_array[key].name = '<?php echo esc_attr( __( 'Music', 'polldaddy' ) ); ?>';
-						break;
-				}
-			}
-			pd_map = {
-				wide : '<?php echo esc_attr( __( 'Wide', 'polldaddy' ) ); ?>',
-				medium : '<?php echo esc_attr( __( 'Medium', 'polldaddy' ) ); ?>',
-				narrow : '<?php echo esc_attr( __( 'Narrow', 'polldaddy' ) ); ?>',
-				style_desc_wide : '<?php echo esc_attr( __( 'Width: 630px, the wide style is good for blog posts.', 'polldaddy' ) ); ?>',
-				style_desc_medium : '<?php echo esc_attr( __( 'Width: 300px, the medium style is good for general use.', 'polldaddy' ) ); ?>',
-				style_desc_narrow : '<?php echo esc_attr( __( 'Width 150px, the narrow style is good for sidebars etc.', 'polldaddy' ) ); ?>',
-				style_desc_micro : '<?php echo esc_attr( __( 'Width 150px, the micro style is useful when space is tight.', 'polldaddy' ) ); ?>',
-				image_path : '<?php echo plugins_url( 'img', __FILE__ );?>'
-			}
-			pd_build_styles( current_pos );
-			<?php if ( $style_ID > 0 && $style_ID <= 1000 ) { ?>
-			pd_pick_style( <?php echo $style_ID ?> );
-			<?php }else { ?>
-			pd_change_style( <?php echo $style_ID ?> );
-			<?php } ?>
-			</script>
-		</div>
-
-	</div>
-
-</div>
-</div></div>
-</form>
-<br class="clear" />
-
-<?php
+		$view_vars = [
+			'delete_media_link' => $delete_media_link,
+			'polldaddy' => $polldaddy,
+			'controller' => $this,
+			'poll' => $poll,
+			'poll_id' => $poll_id,
+			'is_post' => $is_POST,
+			'base_url' => $this->base_url,
+			'preview_img_dir' => plugins_url( 'img', __FILE__ ),
+			'question' => $question,
+			'answers' => $answers,
+			'media' => $media,
+			'media_type' => $mediaType,
+		];
+
+		$this->render_partial( 'poll-edit-form', $view_vars );
 	}
 
 	function poll_results_page( $poll_id ) {
@@ -2843,6 +2172,7 @@ class WP_Polldaddy {
 		}
 
 		$class = $class ? '' : ' class="alternate"';
+		/* translators: %s is the URL to other answers results */
 		$content = $results->others && 'Other answer…' === $answer->text ? sprintf( __( 'Other (<a href="%s">see below</a>)', 'polldaddy' ), '#other-answers-results' ) : esc_html( $answer->text );
 
 ?>
@@ -2963,14 +2293,14 @@ class WP_Polldaddy {
 						<th class="check-column" scope="row"><input type="checkbox" value="<?php echo (int) $style_id; ?>" name="style[]" /></th>
 						<td class="post-title column-title">
 	<?php     if ( $edit_link ) : ?>
-							<strong><a class="row-title" href="<?php echo $edit_link; ?>"><?php echo esc_html( $style->title ); ?></a></strong>
+							<strong><a class="row-title" href="<?php echo esc_url( $edit_link ); ?>"><?php echo esc_html( $style->title ); ?></a></strong>
 							<div class="row-actions">
-							<span class="edit"><a href="<?php echo $edit_link; ?>"><?php _e( 'Edit', 'polldaddy' ); ?></a> | </span>
+							<span class="edit"><a href="<?php echo esc_url( $edit_link ); ?>"><?php _e( 'Edit', 'polldaddy' ); ?></a> | </span>
 	<?php     else : ?>
 							<strong><?php echo esc_html( $style->title ); ?></strong>
 	<?php     endif; ?>
 
-							<span class="delete"><a class="delete-poll delete" href="<?php echo $delete_link; ?>"><?php _e( 'Delete', 'polldaddy' ); ?></a></span>
+							<span class="delete"><a class="delete-poll delete" href="<?php echo esc_url( $delete_link ); ?>"><?php _e( 'Delete', 'polldaddy' ); ?></a></span>
 							</div>
 						</td>
 						<td class="date column-date"><abbr title="<?php echo date( __( 'Y/m/d g:i:s A', 'polldaddy' ), $style_time ); ?>"><?php echo date( __( 'Y/m/d', 'polldaddy' ), $style_time ); ?></abbr></td>
@@ -3028,8 +2358,6 @@ class WP_Polldaddy {
 		if ( $start = stripos( $style->css, '<data>' ) )
 			$style->css = substr( $style->css, $start );
 
-		$style->css = addslashes( $style->css );
-
 		$preload_style_id = 0;
 		$preload_style = null;
 
@@ -3050,12 +2378,12 @@ class WP_Polldaddy {
 			if ( $start = stripos( $preload_style->css, '<data>' ) )
 				$preload_style->css = substr( $preload_style->css, $start );
 
-			$style->css = addslashes( $preload_style->css );
+			$style->css = $preload_style->css;
 		}
 
 		$this->print_errors();
 
-		echo '<script language="javascript">var CSSXMLString = "' . $style->css .'";</script>';
+		echo '<script language="javascript">var CSSXMLString = ' . wp_json_encode( $style->css ) . ';</script>';
 ?>
 
 	<form action="" method="post">
@@ -3112,7 +2440,7 @@ class WP_Polldaddy {
 
 			<table>
 				<tr>
-					<td class="pd-editor-label"><label for="styleName"><?php _e( 'Select a template part to edit:' ); ?></label></td>
+					<td class="pd-editor-label"><label for="styleName"><?php _e( 'Select a template part to edit:', 'polldaddy' ); ?></label></td>
 					<td>
 						<select id="styleName" onchange="renderStyleEdit(this.value);">
 							<option value="pds-box" selected="selected"><?php _e( 'Poll Box', 'polldaddy' ); ?></option>
@@ -3856,7 +3184,9 @@ class WP_Polldaddy {
 																<label class="pds-feedback-label" id="pds-feedback-label">
 																	<span class="pds-answer-text" id="pds-answer-text"><?php _e( 'I use it in school!', 'polldaddy' ); ?></span>
 																	<span class="pds-feedback-result" id="pds-feedback-result">
-																		<span class="pds-feedback-per" id="pds-feedback-per">&nbsp;46%</span>&nbsp;<span class="pds-feedback-votes" id="pds-feedback-votes"> <?php printf( __( '(%d votes)', 'polldaddy' ), 620 ); ?></span>
+																		<span class="pds-feedback-per" id="pds-feedback-per">&nbsp;46%</span>&nbsp;<span class="pds-feedback-votes" id="pds-feedback-votes"> <?php
+																		/* translators: %d is the number of votes */
+																		printf( __( '(%d votes)', 'polldaddy' ), 620 ); ?></span>
 																	</span>
 																</label>
 																<span style="display: block;clear: both;height:1px;line-height:1px;" class="pds-clear">&nbsp;</span>
@@ -3870,6 +3200,7 @@ class WP_Polldaddy {
 																<label class="pds-feedback-label" id="pds-feedback-label1">
 																	<span class="pds-answer-text" id="pds-answer-text1"><?php _e( 'I use it at home.', 'polldaddy' ); ?></span>
 																	<span class="pds-feedback-result" id="pds-feedback-result1">
+																		<?php /* translators: %d is the number of votes */ ?>
 																		<span class="pds-feedback-per" id="pds-feedback-per1">&nbsp;30%</span>&nbsp;<span class="pds-feedback-votes" id="pds-feedback-votes1"> <?php printf( __( '(%d votes)', 'polldaddy' ), 400 ); ?></span>
 																	</span>
 																</label>
@@ -3884,6 +3215,7 @@ class WP_Polldaddy {
 																<label class="pds-feedback-label" id="pds-feedback-label2">
 																	<span class="pds-answer-text" id="pds-answer-text2"><?php _e( 'I use it every where I go, at work and home and anywhere else that I can!', 'polldaddy' ); ?></span>
 																	<span class="pds-feedback-result" id="pds-feedback-result2">
+																		<?php /* translators: %d is the number of votes */ ?>
 																		<span class="pds-feedback-per" id="pds-feedback-per2">&nbsp;16%</span>&nbsp;<span class="pds-feedback-votes" id="pds-feedback-votes2"> <?php printf( __( '(%d votes)', 'polldaddy' ), 220 ); ?></span>
 																	</span>
 																</label>
@@ -3898,6 +3230,7 @@ class WP_Polldaddy {
 																<label class="pds-feedback-label" id="pds-feedback-label3">
 																	<span class="pds-answer-text" id="pds-answer-text3"><?php _e( 'Other', 'polldaddy' ); ?></span>
 																	<span class="pds-feedback-result" id="pds-feedback-result3">
+																		<?php /* translators: %d is the number of votes */ ?>
 																		<span class="pds-feedback-per" id="pds-feedback-per3">&nbsp;8%</span>&nbsp;<span class="pds-feedback-votes" id="pds-feedback-votes3"> <?php printf( __( '(%d votes)', 'polldaddy' ), 110 ); ?></span>
 																	</span>
 																</label>
@@ -3940,7 +3273,7 @@ class WP_Polldaddy {
 			<p>
 				<?php wp_nonce_field( $style_id > 1000 ? "edit-style$style_id" : 'create-style' ); ?>
 				<input type="hidden" name="action" value="<?php echo $style_id > 1000 ? 'edit-style' : 'create-style'; ?>" />
-				<input type="hidden" class="polldaddy-style-id" name="style" value="<?php echo $style_id; ?>" />
+				<input type="hidden" class="polldaddy-style-id" name="style" value="<?php echo esc_attr( $style_id ); ?>" />
 				<input type="submit" class="button-primary" value="<?php echo esc_attr( __( 'Save Style', 'polldaddy' ) ); ?>" />
 				<?php if ( $style_id > 1000 ) { ?>
 				<input name="updatePollCheck" id="updatePollCheck" type="checkbox"> <label for="updatePollCheck"><?php _e( 'Check this box if you wish to update the polls that use this style.', 'polldaddy' ); ?></label>
@@ -3953,7 +3286,9 @@ class WP_Polldaddy {
 <script language="javascript">
 	jQuery( document ).ready(function(){
 		plugin = new Plugin( {
+			<?php /* translators: %s is the name of the rating being deleted */ ?>
 			delete_rating: '<?php echo esc_attr( __( 'Are you sure you want to delete the rating for "%s"?', 'polldaddy' ) ); ?>',
+			<?php /* translators: %s is the name of the poll being deleted */ ?>
 			delete_poll: '<?php echo esc_attr( __( 'Are you sure you want to delete "%s"?', 'polldaddy' ) ); ?>',
 			delete_answer: '<?php echo esc_attr( __( 'Are you sure you want to delete this answer?', 'polldaddy' ) ); ?>',
 			delete_answer_title: '<?php echo esc_attr( __( 'delete this answer', 'polldaddy' ) ); ?>',
@@ -4062,19 +3397,19 @@ class WP_Polldaddy {
 						$rating_errors[] = $polldaddy->errors;
 					}
 				} elseif ( isset( $polldaddy->errors[ -1 ] ) && $polldaddy->errors[ -1 ] == "Can't connect" ) {
-					$this->contact_support_message( __( 'Could not connect to the Crowdsignal API' ), $rating_errors );
+					$this->contact_support_message( __( 'Could not connect to the Crowdsignal API', 'polldaddy' ), $rating_errors );
 					$error = true;
 				} elseif ( isset( $polldaddy->errors[ -1 ] ) && $polldaddy->errors[ -1 ] == "Invalid API URL" ) {
-					$this->contact_support_message( __( 'The API URL is incorrect' ), $rating_errors );
+					$this->contact_support_message( __( 'The API URL is incorrect', 'polldaddy' ), $rating_errors );
 					$error = true;
 				} elseif ( isset( $polldaddy->errors[ -2 ] ) && $polldaddy->errors[ -2 ] == "No Data" ) {
-					$this->contact_support_message( __( 'Your API request did not return any data' ), $rating_errors );
+					$this->contact_support_message( __( 'Your API request did not return any data', 'polldaddy' ), $rating_errors );
 					$error = true;
 				}
 			}
 
 			if ( $error == false && empty( $pd_rating ) ) { //something's up!
-				$this->contact_support_message( __( 'There was an error creating your rating widget' ), $rating_errors );
+				$this->contact_support_message( __( 'There was an error creating your rating widget', 'polldaddy' ), $rating_errors );
 				$error = true;
 			} else {
 				$rating_id = (int) $pd_rating->_id;
@@ -4200,19 +3535,19 @@ class WP_Polldaddy {
 			$comments_link = esc_url( add_query_arg( array( 'rating' => 'comments', 'message' => false ) ) );
 			if ( $report_type == 'posts' )
 				$this_class = ' class="tabs"';?>
-            <li <?php echo $this_class; ?>><a tabindex="3" href="<?php echo $posts_link; ?>"><?php _e( 'Posts', 'polldaddy' );?></a></li><?php
+            <li <?php echo $this_class; ?>><a tabindex="3" href="<?php echo esc_url( $posts_link ); ?>"><?php _e( 'Posts', 'polldaddy' );?></a></li><?php
 			$this_class = '';
 			if ( $report_type == 'pages' )
 				$this_class = ' class="tabs"';  ?>
-            <li <?php echo $this_class; ?>><a tabindex="3" href="<?php echo $pages_link; ?>"><?php _e( 'Pages', 'polldaddy' );?></a></li><?php
+            <li <?php echo $this_class; ?>><a tabindex="3" href="<?php echo esc_url( $pages_link ); ?>"><?php _e( 'Pages', 'polldaddy' );?></a></li><?php
 			$this_class = '';
 			if ( $report_type == 'comments' )
 				$this_class = ' class="tabs"';  ?>
-            <li <?php echo $this_class; ?>><a href="<?php echo $comments_link; ?>"><?php _e( 'Comments', 'polldaddy' );?></a></li>
+            <li <?php echo $this_class; ?>><a href="<?php echo esc_url( $comments_link ); ?>"><?php _e( 'Comments', 'polldaddy' );?></a></li>
           </ul>
           <div class="tabs-panel" id="categories-all" style="background: #FFFFFF;height: auto; overflow: visible;max-height:500px;">
             <form action="" method="post">
-            <input type="hidden" name="pd_rating_action_type" value="<?php echo $report_type; ?>" />
+            <input type="hidden" name="pd_rating_action_type" value="<?php echo esc_attr( $report_type ); ?>" />
 <?php wp_nonce_field( 'action-rating_settings_' . $report_type ); ?>
             <table class="form-table" style="width: normal;">
               <tbody>
@@ -4307,7 +3642,11 @@ class WP_Polldaddy {
 		$previous_settings = get_option( 'polldaddy_settings' );
 		$current_setting   = get_option( 'pd-rating-posts-id' );
 		if ( $current_setting && isset( $previous_settings[ 'pd-rating-posts-id' ] ) && $current_setting != $previous_settings[ 'pd-rating-posts-id' ] ) {
-			echo "<p>" . sprintf( __( "Previous settings for ratings on this site discovered. You can restore them on the <a href='%s'>poll settings page</a> if your site is missing ratings after resetting your connection settings.", 'polldaddy' ), "options-general.php?page=crowdsignal-settings" ) . "</p>";
+			echo "<p>" . sprintf(
+				/* translators: %s is the URL to Crowdsignal settings page */
+				__( "Previous settings for ratings on this site discovered. You can restore them on the <a href='%s'>poll settings page</a> if your site is missing ratings after resetting your connection settings.", 'polldaddy' ),
+				"options-general.php?page=crowdsignal-settings"
+			) . "</p>";
 		}
 		?>
         </div>
@@ -4329,7 +3668,7 @@ class WP_Polldaddy {
     <?php if ( $show_settings == true ) { ?>
     <br />
     <form method="post" action="">
-      <div id="poststuff" style="<?php echo $settings_style; ?>">
+      <div id="poststuff" style="<?php echo esc_attr( $settings_style ); ?>">
         <div  class="has-sidebar has-right-sidebar">
           <div class="inner-sidebar-ratings">
            <div id="submitdiv" class="postbox ">
@@ -4339,9 +3678,10 @@ class WP_Polldaddy {
 			        <div class="submitbox" id="submitpost">
 			            <div id="minor-publishing" style="padding:10px;">
 			                <input type="submit" name="save_menu" class="button button-primary menu-save" value="<?php echo esc_attr( __( 'Save Changes', 'polldaddy' ) );?>">
-			                <input type="hidden" name="type" value="<?php echo $report_type; ?>" />
-							<input type="hidden" name="rating_id" value="<?php echo $rating_id; ?>" />
+			                <input type="hidden" name="type" value="<?php echo esc_attr( $report_type ); ?>" />
+							<input type="hidden" name="rating_id" value="<?php echo esc_attr( $rating_id ); ?>" />
 							<input type="hidden" name="action" value="update-rating" />
+							<?php wp_nonce_field( 'action-update-rating_' . $report_type ); ?>
 			            </div>
 			        </div>
 			    </div>
@@ -4378,31 +3718,41 @@ class WP_Polldaddy {
                     <td><input onblur="pd_bind(this);" type="text" style="width: 100%;" name="text_rate_this" id="text_rate_this" value="<?php echo empty( $settings->text_rate_this ) ? 'Rate This' : esc_html( $settings->text_rate_this ); ?>" maxlength="20" />
                   </tr>
                   <tr>
-                    <td><p style="margin-bottom: 0px;"><?php printf( __( '%d star', 'polldaddy' ), 1 );?></p></td>
+                    <td><p style="margin-bottom: 0px;"><?php
+					/* translators: %d is the number of stars */
+					printf( __( '%d star', 'polldaddy' ), 1 );?></p></td>
                   </tr>
                   <tr>
                     <td><input onblur="pd_bind(this);" type="text" style="width: 100%;" name="text_1_star" id="text_1_star" value="<?php echo empty( $settings->text_1_star ) ? '1 star' : esc_html( $settings->text_1_star ); ?>" maxlength="20" />
                   </tr>
                   <tr>
-                    <td><p style="margin-bottom: 0px;"><?php printf( __( '%d stars', 'polldaddy' ), 2 );?></p></td>
+                    <td><p style="margin-bottom: 0px;"><?php
+					/* translators: %d is the number of stars */
+					printf( __( '%d stars', 'polldaddy' ), 2 );?></p></td>
                   </tr>
                   <tr>
                     <td><input onblur="pd_bind(this);" type="text" style="width: 100%;" name="text_2_star" id="text_2_star" value="<?php echo empty( $settings->text_2_star ) ? '2 stars' : esc_html( $settings->text_2_star ); ?>" maxlength="20" />
                   </tr>
                   <tr>
-                    <td><p style="margin-bottom: 0px;"><?php printf( __( '%d stars', 'polldaddy' ), 3 );?></p></td>
+					<td><p style="margin-bottom: 0px;"><?php
+						/* translators: %d is the number of stars */
+						printf( __( '%d stars', 'polldaddy' ), 3 );?></p></td>
                   </tr>
                   <tr>
                     <td><input onblur="pd_bind(this);" type="text" style="width: 100%;" name="text_3_star" id="text_3_star" value="<?php echo empty( $settings->text_3_star ) ? '3 stars' : esc_html( $settings->text_3_star ); ?>" maxlength="20" />
                   </tr>
                   <tr>
-                    <td><p style="margin-bottom: 0px;"><?php printf( __( '%d stars', 'polldaddy' ), 4 );?></p></td>
+					<td><p style="margin-bottom: 0px;"><?php
+						/* translators: %d is the number of stars */
+						printf( __( '%d stars', 'polldaddy' ), 4 );?></p></td>
                   </tr>
                   <tr>
                     <td><input onblur="pd_bind(this);" type="text" style="width: 100%;" name="text_4_star" id="text_4_star" value="<?php echo empty( $settings->text_4_star ) ? '4 stars' : esc_html( $settings->text_4_star ); ?>" maxlength="20" />
                   </tr>
                   <tr>
-                    <td><p style="margin-bottom: 0px;"><?php printf( __( '%d stars', 'polldaddy' ), 5 );?></p></td>
+					<td><p style="margin-bottom: 0px;"><?php
+						/* translators: %d is the number of stars */
+						printf( __( '%d stars', 'polldaddy' ), 5 );?></p></td>
                   </tr>
                   <tr>
                     <td><input onblur="pd_bind(this);" type="text" style="width: 100%;" name="text_5_star" id="text_5_star" value="<?php echo empty( $settings->text_5_star ) ? '5 stars' : esc_html( $settings->text_5_star ); ?>" maxlength="20" />
@@ -4489,7 +3839,9 @@ class WP_Polldaddy {
 				if ( $settings->type == 'stars' )
 					$checked = ' checked="checked"';?>
                         <input type="radio" onchange="pd_change_type( 0 );" <?php echo $checked; ?> value="stars" id="stars" name="rating_type" />
-                          <?php printf( __( '%d Star Rating', 'polldaddy' ), 5 );?>
+                          <?php
+						  /* translators: %d is the number of stars */
+						  printf( __( '%d Star Rating', 'polldaddy' ), 5 );?>
                         </label>
                     </li>
                     <li style="display: inline;">
@@ -4672,7 +4024,7 @@ class WP_Polldaddy {
                   <tr>
                     <td width="100" height="30"><?php _e( 'Rating ID', 'polldaddy' );?></td>
                     <td>
-                      <input type="text" name="polldaddy-post-rating-id" id="polldaddy-post-rating-id" value="<?php echo $rating_id; ?>" />
+                      <input type="text" name="polldaddy-post-rating-id" id="polldaddy-post-rating-id" value="<?php echo esc_attr( $rating_id ); ?>" />
                     </td>
                     <td>
                       <span class="description">
@@ -4683,7 +4035,7 @@ class WP_Polldaddy {
                   <tr>
                     <td width="100" height="30"><?php _e( 'Exclude Posts', 'polldaddy' );?></td>
                     <td>
-                      <input type="text" name="exclude-post-ids" id="exclude-post-ids" value="<?php echo $exclude_post_ids; ?>" />
+                      <input type="text" name="exclude-post-ids" id="exclude-post-ids" value="<?php echo esc_attr( $exclude_post_ids ); ?>" />
                     </td>
                     <td>
                       <span class="description">
@@ -4696,7 +4048,7 @@ class WP_Polldaddy {
                   <tr>
                     <td width="100" height="30"><?php _e( 'Rating ID', 'polldaddy' );?></td>
                     <td>
-                      <input type="text" name="polldaddy-page-rating-id" id="polldaddy-page-rating-id" value="<?php echo $rating_id; ?>" />
+                      <input type="text" name="polldaddy-page-rating-id" id="polldaddy-page-rating-id" value="<?php echo esc_attr( $rating_id ); ?>" />
                     </td>
                     <td>
                       <span class="description">
@@ -4707,7 +4059,7 @@ class WP_Polldaddy {
                   <tr>
                     <td width="100" height="30"><?php _e( 'Exclude Pages', 'polldaddy' );?></td>
                     <td>
-                      <input type="text" name="exclude-page-ids" id="exclude-page-ids" value="<?php echo $exclude_page_ids; ?>" />
+                      <input type="text" name="exclude-page-ids" id="exclude-page-ids" value="<?php echo esc_attr( $exclude_page_ids ); ?>" />
                     </td>
                     <td>
                       <span class="description">
@@ -4719,7 +4071,7 @@ class WP_Polldaddy {
                   <tr>
                     <td width="100" height="30"><?php _e( 'Rating ID', 'polldaddy' );?></td>
                     <td>
-                      <input type="text" name="polldaddy-comment-rating-id" id="polldaddy-comment-rating-id" value="<?php echo $rating_id; ?>" />
+                      <input type="text" name="polldaddy-comment-rating-id" id="polldaddy-comment-rating-id" value="<?php echo esc_attr( $rating_id ); ?>" />
                     </td>
                     <td>
                       <span class="description">
@@ -4738,7 +4090,9 @@ class WP_Polldaddy {
 	<script language="javascript">
 	jQuery( document ).ready(function(){
 		plugin = new Plugin( {
+			<?php /* translators: %s is the name of the rating being deleted */ ?>
 			delete_rating: '<?php echo esc_attr( __( 'Are you sure you want to delete the rating for "%s"?', 'polldaddy' ) ); ?>',
+			<?php /* translators: %s is the name of the poll being deleted */ ?>
 			delete_poll: '<?php echo esc_attr( __( 'Are you sure you want to delete "%s"?', 'polldaddy' ) ); ?>',
 			delete_answer: '<?php echo esc_attr( __( 'Are you sure you want to delete this answer?', 'polldaddy' ) ); ?>',
 			delete_answer_title: '<?php echo esc_attr( __( 'delete this answer', 'polldaddy' ) ); ?>',
@@ -4770,6 +4124,8 @@ class WP_Polldaddy {
 		$new_rating_id = 0;
 		$type = 'post';
 		$set = new stdClass;
+
+		check_admin_referer( 'action-update-rating_' . $_POST[ 'type' ] );
 
 		if ( isset( $_REQUEST['rating_id'] ) )
 			$rating_id = (int) $_REQUEST['rating_id'];
@@ -5014,7 +4370,9 @@ class WP_Polldaddy {
 ?>
 		<div class="wrap">
 			<?php if ( $this->is_admin ) : ?>
-			<h2 id="polldaddy-header"><?php printf( __( 'Rating Results <a href="%s" class="add-new-h2">Settings</a>', 'polldaddy' ), esc_url( 'options-general.php?page=ratingsettings' ) ); ?></h2>
+			<h2 id="polldaddy-header"><?php
+				/* translators: %s is the URL to Crowdsignal settings page */
+				printf( __( 'Rating Results <a href="%s" class="add-new-h2">Settings</a>', 'polldaddy' ), esc_url( 'options-general.php?page=ratingsettings' ) ); ?></h2>
 			<?php else : ?>
 			<h2 id="polldaddy-header"><?php _e( 'Rating Results', 'polldaddy' ); ?></h2>
 			<?php endif; ?>
@@ -5037,7 +4395,7 @@ class WP_Polldaddy {
 			$selected = '';
 		if ( $value == $report_type )
 			$selected = ' selected="selected"';?>
-        <option value="<?php echo $value; ?>" <?php echo $selected; ?>><?php echo $option; ?></option>
+        <option value="<?php echo esc_attr( $value ); ?>" <?php echo $selected; ?>><?php echo $option; ?></option>
     <?php endforeach;  ?>
 						</select>
             			<select name="filter"><?php
@@ -5046,16 +4404,16 @@ class WP_Polldaddy {
 			$selected = '';
 		if ( $value == $period )
 			$selected = ' selected="selected"';?>
-        					<option value="<?php echo $value; ?>" <?php echo $selected; ?>><?php echo $option; ?></option>
+        					<option value="<?php echo esc_attr( $value ); ?>" <?php echo $selected; ?>><?php echo $option; ?></option>
     <?php endforeach; ?>
           				</select>
           				<input class="button-secondary action" type="submit" value="<?php _e( 'Filter', 'polldaddy' );?>" />
           				<?php if ( in_array( $period, array( 1, 7 ) ) ) : ?>
-          				<label><?php _e( '* The results are cached and are updated every hour' ); ?></label>
+          				<label><?php _e( '* The results are cached and are updated every hour', 'polldaddy' ); ?></label>
           				<?php elseif ( $period == 31 ) : ?>
-          				<label><?php _e( '* The results are cached and are updated every day' ); ?></label>
+          				<label><?php _e( '* The results are cached and are updated every day', 'polldaddy' ); ?></label>
           				<?php else : ?>
-          				<label><?php _e( '* The results are cached and are updated every 3 days' ); ?></label>
+          				<label><?php _e( '* The results are cached and are updated every 3 days', 'polldaddy' ); ?></label>
           				<?php endif; ?>
 					</div>
 					<div class="alignright">
@@ -5069,7 +4427,9 @@ class WP_Polldaddy {
 		if ( empty( $ratings ) ) { ?>
 				<tbody>
 					<tr>
-						<td colspan="4"><?php printf( __( 'No ratings have been collected for your %s yet.', 'polldaddy' ), $report_type ); ?></td>
+						<td colspan="4"><?php
+						/* translators: %s is the report type */
+						printf( __( 'No ratings have been collected for your %s yet.', 'polldaddy' ), $report_type ); ?></td>
 					</tr>
 				</tbody><?php
 		} else {
@@ -5101,7 +4461,7 @@ class WP_Polldaddy {
 							<strong><a href="<?php echo esc_url( $rating->permalink ); ?>"><?php echo strlen( esc_html( $rating->title ) ) > 75 ? substr( esc_html( $rating->title ), 0, 72 ) . '&hellip' : esc_html( $rating->title ); ?></a></strong>
 							<div class="row-actions">
 							<?php if ( $this->is_editor && $delete_link ) { ?>
-								<span class="delete"><a class="delete-rating delete" href="<?php echo $delete_link; ?>"><?php _e( 'Delete', 'polldaddy' ); ?></a></span>
+								<span class="delete"><a class="delete-rating delete" href="<?php echo esc_url( $delete_link ); ?>"><?php _e( 'Delete', 'polldaddy' ); ?></a></span>
 							<?php } ?>
 							</div>
 						</td>
@@ -5159,7 +4519,9 @@ class WP_Polldaddy {
 	<script language="javascript">
 	jQuery( document ).ready(function(){
 		plugin = new Plugin( {
+			<?php /* translators: %s is the name of the rating being deleted */ ?>
 			delete_rating: '<?php echo esc_attr( __( 'Are you sure you want to delete the rating for "%s"?', 'polldaddy' ) ); ?>',
+			<?php /* translators: %s is the name of the poll being deleted */ ?>
 			delete_poll: '<?php echo esc_attr( __( 'Are you sure you want to delete "%s"?', 'polldaddy' ) ); ?>',
 			delete_answer: '<?php echo esc_attr( __( 'Are you sure you want to delete this answer?', 'polldaddy' ) ); ?>',
 			delete_answer_title: '<?php echo esc_attr( __( 'delete this answer', 'polldaddy' ) ); ?>',
@@ -5334,9 +4696,11 @@ class WP_Polldaddy {
 		global $current_user;
 		echo '<div class="error" id="polldaddy">';
 		echo '<h1>' . $message . '</h1>';
-		echo '<p>' . __( "There are a few things you can do:" );
+		echo '<p>' . __( "There are a few things you can do:", 'polldaddy' );
 		echo "<ul><ol>" . __( "Press reload on your browser and reload this page. There may have been a temporary problem communicating with Crowdsignal.com", "polldaddy" ) . "</ol>";
+		/* translators: %1$s is the URL to Crowdsignal settings page */
 		echo "<ol>" . sprintf( __( "Go to the <a href='%s'>poll settings page</a>, scroll to the end of the page and reset your connection settings. Link your account again with the same API key.", "polldaddy" ), 'options-general.php?page=crowdsignal-settings' ) . "</ol>";
+		/* translators: %1$s is the URL to Crowdsignal support, %2$s is the target attribute, %3$s is the rating usercode */
 		echo "<ol>" . sprintf( __( 'Contact <a href="%1$s" %2$s>Crowdsignal support</a> and tell them your rating usercode is %3$s', 'polldaddy' ), 'https://crowdsignal.com/feedback/', 'target="_blank"', $this->rating_user_code ) . '<br />' . __( 'Also include the following information when contacting support to help us resolve your problem as quickly as possible:', 'polldaddy' ) . '';
 		echo "<ul><li> API Key: " . get_option( 'polldaddy_api_key' ) . "</li>";
 		echo "<li> ID Usercode: " . get_option( 'pd-usercode-' . $current_user->ID ) . "</li>";

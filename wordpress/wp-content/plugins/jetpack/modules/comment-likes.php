@@ -1,7 +1,7 @@
 <?php //phpcs:ignore WordPress.Files.FileName.InvalidClassFileName
 /**
  * Module Name: Comment Likes
- * Module Description: Increase visitor engagement by adding a Like button to comments.
+ * Module Description: Enable visitors to like individual comments and boost engagement.
  * Sort Order: 39
  * Recommendation Order: 17
  * First Introduced: 5.1
@@ -14,6 +14,11 @@
  */
 
 use Automattic\Jetpack\Assets;
+use Automattic\Jetpack\Sharing_Likes\Post_Likes_Switch;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit( 0 );
+}
 
 Assets::add_resource_hint( '//widgets.wp.com', 'dns-prefetch' );
 
@@ -24,6 +29,27 @@ require_once __DIR__ . '/likes/jetpack-likes-settings.php';
  * Jetpack Comment Like Class
  */
 class Jetpack_Comment_Likes {
+
+	/**
+	 * Jetpack_Likes_Settings object
+	 *
+	 * @var Jetpack_Likes_Settings
+	 */
+	public $settings;
+
+	/**
+	 * Blog ID
+	 *
+	 * @var int
+	 */
+	public $blog_id;
+
+	/**
+	 * Site home URL domain
+	 *
+	 * @var string
+	 */
+	public $domain;
 
 	/**
 	 * Initialize comment like module
@@ -42,43 +68,33 @@ class Jetpack_Comment_Likes {
 	 * Construct comment like module.
 	 */
 	private function __construct() {
-		$this->settings  = new Jetpack_Likes_Settings();
-		$this->blog_id   = Jetpack_Options::get_option( 'id' );
-		$this->url       = home_url();
-		$this->url_parts = wp_parse_url( $this->url );
-		$this->domain    = $this->url_parts['host'];
+		$this->settings = new Jetpack_Likes_Settings();
+		$this->blog_id  = Jetpack_Options::get_option( 'id' );
+		$url_parts      = wp_parse_url( home_url() );
+
+		// Abort if domain can't be determined.
+		if ( ! $url_parts || ! isset( $url_parts['host'] ) ) {
+			return;
+		}
+		$this->domain = $url_parts['host'];
 
 		add_action( 'template_redirect', array( $this, 'frontend_init' ) );
 		add_action( 'admin_init', array( $this, 'admin_init' ) );
 
+		/*
+		 * Comment likes are gated on the Likes settings, so when the Likes module is
+		 * off this module still needs the per-post metabox that carries them.
+		 */
 		if ( ! Jetpack::is_module_active( 'likes' ) ) {
-			$active = Jetpack::get_active_modules();
-
-			if ( ! in_array( 'sharedaddy', $active, true ) && ! in_array( 'publicize', $active, true ) ) {
-				// we don't have a sharing page yet.
-				add_action( 'admin_menu', array( $this->settings, 'sharing_menu' ) );
-			}
-
-			if ( in_array( 'publicize', $active, true ) && ! in_array( 'sharedaddy', $active, true ) ) {
-				// we have a sharing page but not the global options area.
-				add_action( 'pre_admin_screen_sharing', array( $this->settings, 'sharing_block' ), 20 );
-				add_action( 'pre_admin_screen_sharing', array( $this->settings, 'updated_message' ), -10 );
-			}
-
-			if ( ! in_array( 'sharedaddy', $active, true ) ) {
-				add_action( 'admin_init', array( $this->settings, 'process_update_requests_if_sharedaddy_not_loaded' ) );
-				add_action( 'sharing_global_options', array( $this->settings, 'admin_settings_showbuttonon_init' ), 19 );
-				add_action( 'sharing_admin_update', array( $this->settings, 'admin_settings_showbuttonon_callback' ), 19 );
-				add_action( 'admin_init', array( $this->settings, 'add_meta_box' ) );
-			} else {
+			if ( Jetpack::is_module_active( 'sharedaddy' ) ) {
 				add_filter( 'sharing_meta_box_title', array( $this->settings, 'add_likes_to_sharing_meta_box_title' ) );
 				add_action( 'start_sharing_meta_box_content', array( $this->settings, 'meta_box_content' ) );
+			} else {
+				add_action( 'admin_init', array( $this->settings, 'add_meta_box' ) );
 			}
 
 			add_action( 'save_post', array( $this->settings, 'meta_box_save' ) );
 			add_action( 'edit_attachment', array( $this->settings, 'meta_box_save' ) );
-			add_action( 'sharing_global_options', array( $this->settings, 'admin_settings_init' ), 20 );
-			add_action( 'sharing_admin_update', array( $this->settings, 'admin_settings_callback' ), 20 );
 		}
 	}
 
@@ -147,7 +163,7 @@ class Jetpack_Comment_Likes {
 	 * Initialize front end
 	 */
 	public function frontend_init() {
-		if ( Jetpack_AMP_Support::is_amp_request() ) {
+		if ( class_exists( Jetpack_AMP_Support::class ) && Jetpack_AMP_Support::is_amp_request() ) {
 			return;
 		}
 
@@ -194,6 +210,10 @@ class Jetpack_Comment_Likes {
 			return $content;
 		}
 
+		if ( empty( $comment->comment_approved ) ) {
+			return $content;
+		}
+
 		// In case master iframe hasn't been loaded. This could be the case when Post Likes module is disabled,
 		// or on pages on which we have comments but post likes are disabled.
 		if ( false === has_action( 'wp_footer', 'jetpack_likes_master_iframe' ) ) {
@@ -227,5 +247,8 @@ class Jetpack_Comment_Likes {
 		return $content . $like_button;
 	}
 }
+
+// Comment likes follow the per-post Likes switch, so the block editor needs it without the Likes module.
+Post_Likes_Switch::init();
 
 Jetpack_Comment_Likes::init();

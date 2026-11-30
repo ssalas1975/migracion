@@ -82,7 +82,7 @@ class Password_Checker {
 	 * @param mixed $user can be an integer ID, or a WP_User object.
 	 */
 	public function __construct( $user = null ) {
-		if ( is_null( $user ) ) {
+		if ( $user === null ) {
 			$this->user_id = get_current_user_id();
 		} elseif ( is_object( $user ) && isset( $user->ID ) ) {
 			// Existing user, using their ID.
@@ -147,11 +147,17 @@ class Password_Checker {
 
 		$entropy_bits = $this->calculate_entropy_bits( $password );
 
-		// If we have failed the entropy bits test, run the regex tests so we can suggest improvements.
 		if ( $entropy_bits < $this->minimum_entropy_bits ) {
-			$results['failed']['entropy_bits'] = $entropy_bits;
-			// Run the tests.
-			$results = array_merge( $results, $this->run_tests( $password, $this->get_tests( 'preg_match' ) ) );
+			$results['failed'][] = array(
+				'test_name'   => 'entropy_bits',
+				'explanation' => __( 'This password is too easy to guess: you can improve it by making it longer.', 'jetpack-password-checker' ),
+			);
+
+			// Suggest improvements from the regex rules the first pass skipped; without $required_only they already ran.
+			if ( $required_only ) {
+				$suggestions       = $this->run_tests( $password, $this->get_tests( 'preg_match' ) );
+				$results['failed'] = array_merge( $results['failed'], $suggestions['failed'] );
+			}
 		}
 
 		return ( array(
@@ -323,7 +329,7 @@ class Password_Checker {
 	}
 
 	/**
-	 * Returns the widely known user data that can not be used in the password to avoid
+	 * Returns the widely known user data that cannot be used in the password to avoid
 	 * predictable strings.
 	 *
 	 * @return array user data.
@@ -508,7 +514,7 @@ class Password_Checker {
 
 		// Spaces.
 		if ( strpos( $password, ' ' ) ) {
-			$size ++;
+			++$size;
 		}
 
 		return $size;
@@ -556,7 +562,7 @@ class Password_Checker {
 		$aidx   = $this->get_char_index( $password[0] );
 		$length = strlen( $password );
 
-		for ( $b = 1; $b < $length; $b ++ ) {
+		for ( $b = 1; $b < $length; $b++ ) {
 			$bidx = $this->get_char_index( $password[ $b ] );
 
 			// 27 = number of chars in the index (a-z,' ').

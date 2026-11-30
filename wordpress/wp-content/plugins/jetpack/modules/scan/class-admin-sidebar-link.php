@@ -1,13 +1,17 @@
 <?php
 /**
- * A class that adds a scan and backup link to the admin sidebar.
+ * A class that adds a scan link to the admin sidebar.
  *
  * @package automattic/jetpack
  */
 
 namespace Automattic\Jetpack\Scan;
 
+use Automattic\Jetpack\Admin_UI\Admin_Menu;
+use Automattic\Jetpack\My_Jetpack\Products\Protect;
 use Automattic\Jetpack\Redirect;
+use Automattic\Jetpack\Status;
+use Automattic\Jetpack\Status\Host;
 use Jetpack_Core_Json_Api_Endpoints;
 
 /**
@@ -58,60 +62,54 @@ class Admin_Sidebar_Link {
 	}
 
 	/**
-	 * Adds a link to the Scan and Backup page.
+	 * Adds a link to the Scan page.
 	 */
 	public function maybe_add_admin_link() {
 		if ( ! $this->should_show_link() ) {
 			return;
 		}
 
-		$has_scan    = $this->has_scan();
-		$show_backup = $this->should_show_backup();
-		$url         = Redirect::get_url( 'calypso-backups' );
+		$position = defined( Admin_Menu::class . '::POSITION_EXTERNAL' ) ? Admin_Menu::POSITION_EXTERNAL : 100;
 
-		if ( $has_scan && ! $show_backup ) {
-			$menu_label = __( 'Scan', 'jetpack' );
-			$url        = Redirect::get_url( 'calypso-scanner' );
-		} elseif ( ! $has_scan && $show_backup ) {
-			$menu_label = __( 'Backup', 'jetpack' );
-		} else {
-			// Will be both, as the code won't get this far if neither is true (see should_show_link()).
-			$menu_label = __( 'Backup & Scan', 'jetpack' );
+		if ( $this->should_show_scan() ) {
+			Admin_Menu::add_menu(
+				/** "Scan" is a product name, do not translate. */
+				'Scan',
+				'Scan <span aria-hidden="true">↗</span>',
+				'manage_options',
+				esc_url( Redirect::get_url( 'cloud-scan-history-wp-menu' ) ),
+				null,
+				$position,
+				array( 'key' => 'jetpack-scan-cloud' )
+			);
 		}
 
-		add_submenu_page( 'jetpack', $menu_label, esc_html( $menu_label ) . ' <span class="dashicons dashicons-external"></span>', 'manage_options', esc_url( $url ), null, $this->get_link_offset() );
-
-	}
-
-	/**
-	 * We create a menu offset by counting all the pages that have a jetpack_admin_page set as the capability.
-	 *
-	 * This makes it so that the highlight of the pages works as expected. When you click on the Setting or Dashboard.
-	 *
-	 * @return int Menu offset.
-	 */
-	private function get_link_offset() {
-		global $submenu;
-		$offset = 0;
-
-		if ( ! array_key_exists( 'jetpack', $submenu ) ) {
-			return $offset;
+		// Add scan item which shows history page only. This is mutally exclusive from the scan item above and is only shown for Atomic sitse.
+		if ( $this->should_show_scan_history_only() ) {
+			Admin_Menu::add_menu(
+				/** "Scan" is a product name, do not translate. */
+				'Scan',
+				'Scan <span aria-hidden="true">↗</span>',
+				'manage_options',
+				esc_url( Redirect::get_url( 'cloud-scan-history-wp-menu' ) ),
+				null,
+				$position,
+				array( 'key' => 'jetpack-scan-cloud' )
+			);
 		}
-
-		foreach ( $submenu['jetpack'] as $link ) {
-			if ( 'jetpack_admin_page' !== $link[1] ) {
-				break;
-			}
-			$offset++;
-		}
-
-		return $offset;
 	}
 
 	/**
 	 * Refreshes the state cache via API call. Called via cron.
+	 *
+	 * Still warms the rewind state, which this class no longer reads itself:
+	 * Jetpack_Core_Json_Api_Endpoints::rewind_data() serves it from that cache.
 	 */
 	public function refresh_state_cache() {
+		if ( ( new Status() )->is_offline_mode() ) {
+			return;
+		}
+
 		Jetpack_Core_Json_Api_Endpoints::get_scan_state();
 		Jetpack_Core_Json_Api_Endpoints::get_rewind_data();
 	}
@@ -122,7 +120,7 @@ class Admin_Sidebar_Link {
 	 * @return boolean
 	 */
 	private function should_show_link() {
-		// Jetpack Scan/Backup is currently not supported on multisite.
+		// Jetpack Scan is currently not supported on multisite.
 		if ( is_multisite() ) {
 			return false;
 		}
@@ -133,18 +131,29 @@ class Admin_Sidebar_Link {
 			return false;
 		}
 
-		return $this->has_scan() || $this->should_show_backup();
+		return $this->should_show_scan() || $this->should_show_scan_history_only();
 	}
 
 	/**
-	 * Check if we should display the Backup menu item.
+	 * Check if we should display the Scan menu item.
 	 *
-	 * It will only be displayed if site has Backup enabled and the stand-alone Backup plugin is not active, because it will have a menu item of its own.
+	 * It will only be displayed if site has Scan enabled, is not an Atomic site, and no Protect page is registered, because that has a menu item of its own.
 	 *
 	 * @return boolean
 	 */
-	private function should_show_backup() {
-		return $this->has_backup() && ! $this->has_backup_plugin();
+	private function should_show_scan() {
+		return $this->has_scan() && ! $this->has_protect_page() && ! ( new Host() )->is_woa_site();
+	}
+
+	/**
+	 * Check if we should display the Scan menu item history.
+	 *
+	 * It will only be displayed if site has Scan enabled, is an Atomic site.
+	 *
+	 * @return boolean
+	 */
+	private function should_show_scan_history_only() {
+		return $this->has_scan() && ( new Host() )->is_woa_site() && get_option( 'wpcom_admin_interface' ) === 'wp-admin';
 	}
 
 	/**
@@ -155,34 +164,30 @@ class Admin_Sidebar_Link {
 	private function has_scan() {
 		$this->maybe_refresh_transient_cache();
 		$scan_state = get_transient( 'jetpack_scan_state' );
-		return ! $scan_state || 'unavailable' !== $scan_state->state;
+		if ( ! $scan_state ) {
+			return false;
+		}
+
+		return isset( $scan_state->state ) && 'unavailable' !== $scan_state->state;
 	}
 
 	/**
-	 * Detects if Backup is enabled.
+	 * Detects if the Protect plugin or the Protect dashboard module provides the Protect page.
 	 *
 	 * @return boolean
 	 */
-	private function has_backup() {
-		$this->maybe_refresh_transient_cache();
-		$rewind_state = get_transient( 'jetpack_rewind_state' );
-		return ! $rewind_state || 'unavailable' !== $rewind_state->state;
-	}
-
-	/**
-	 * Detects if Backup plugin is active.
-	 *
-	 * @return boolean
-	 */
-	private function has_backup_plugin() {
-		return class_exists( 'Jetpack_Backup' );
+	private function has_protect_page() {
+		if ( method_exists( Protect::class, 'has_protect_page' ) ) {
+			return Protect::has_protect_page();
+		}
+		return class_exists( 'Jetpack_Protect' ) || did_action( 'jetpack_protect_dashboard_initialized' );
 	}
 
 	/**
 	 * Triggers a cron job to refresh the Scan and Rewind state cache.
 	 */
 	private function maybe_refresh_transient_cache() {
-		if ( $this->schedule_refresh_checked ) {
+		if ( ( new Status() )->is_offline_mode() || $this->schedule_refresh_checked ) {
 			return;
 		}
 

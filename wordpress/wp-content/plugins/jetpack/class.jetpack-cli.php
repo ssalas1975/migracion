@@ -9,12 +9,20 @@ use Automattic\Jetpack\Connection\Client;
 use Automattic\Jetpack\Connection\Manager as Connection_Manager;
 use Automattic\Jetpack\Connection\Tokens;
 use Automattic\Jetpack\Identity_Crisis;
+use Automattic\Jetpack\IP\Utils as IP_Utils;
+use Automattic\Jetpack\Publicize\Connections;
+use Automattic\Jetpack\Publicize\Publicize;
 use Automattic\Jetpack\Status;
 use Automattic\Jetpack\Sync\Actions;
 use Automattic\Jetpack\Sync\Listener;
 use Automattic\Jetpack\Sync\Modules;
 use Automattic\Jetpack\Sync\Queue;
 use Automattic\Jetpack\Sync\Settings;
+use Automattic\Jetpack\Waf\Brute_Force_Protection\Brute_Force_Protection_Shared_Functions;
+
+if ( ! class_exists( 'WP_CLI_Command' ) ) {
+	return;
+}
 
 WP_CLI::add_command( 'jetpack', 'Jetpack_CLI' );
 
@@ -67,7 +75,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 * @param array $args Positional args.
 	 */
 	public function status( $args ) {
-		jetpack_require_lib( 'debugger' );
+		require_once JETPACK__PLUGIN_DIR . '_inc/lib/debugger.php';
 
 		/* translators: %s is the site URL */
 		WP_CLI::line( sprintf( __( 'Checking status for %s', 'jetpack' ), esc_url( get_home_url() ) ) );
@@ -79,7 +87,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 
 		$master_user_email = Jetpack::get_master_user_email();
 
-		$cxntests = new Jetpack_Cxn_Tests();
+		$cxntests = new Automattic\Jetpack\Connection\Connection_Health_Tests();
 
 		if ( $cxntests->pass() ) {
 			$cxntests->output_results_for_cli();
@@ -88,7 +96,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 		} else {
 			$error = array();
 			foreach ( $cxntests->list_fails() as $fail ) {
-				$error[] = $fail['name'] . ': ' . $fail['message'];
+				$error[] = $fail['name'] . ( empty( $fail['message'] ) ? '' : ': ' . $fail['message'] );
 			}
 			WP_CLI::error_multi_line( $error );
 
@@ -218,12 +226,13 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 * @param array $assoc_args Named args.
 	 */
 	public function disconnect( $args, $assoc_args ) {
+		$user = null;
 		if ( ! Jetpack::is_connection_ready() ) {
 			WP_CLI::success( __( 'The site is not currently connected, so nothing to do!', 'jetpack' ) );
 			return;
 		}
 
-		$action = isset( $args[0] ) ? $args[0] : 'prompt';
+		$action = $args[0] ?? 'prompt';
 		if ( ! in_array( $action, array( 'blog', 'user', 'prompt' ), true ) ) {
 			/* translators: %s is a command like "prompt" */
 			WP_CLI::error( sprintf( __( '%s is not a valid command.', 'jetpack' ), $action ) );
@@ -256,7 +265,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 		switch ( $action ) {
 			case 'blog':
 				Jetpack::log( 'disconnect' );
-				Jetpack::disconnect();
+				( new Connection_Manager( 'jetpack' ) )->disconnect_site();
 				WP_CLI::success(
 					sprintf(
 						/* translators: %s is the site URL */
@@ -317,7 +326,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 * @param array $assoc_args Named args.
 	 */
 	public function reset( $args, $assoc_args ) {
-		$action = isset( $args[0] ) ? $args[0] : 'prompt';
+		$action = $args[0] ?? 'prompt';
 		if ( ! in_array( $action, array( 'options', 'modules', 'sync-checksum' ), true ) ) {
 			/* translators: %s is a command like "prompt" */
 			WP_CLI::error( sprintf( __( '%s is not a valid command.', 'jetpack' ), $action ) );
@@ -423,7 +432,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 									"{$site->domain}{$site->path}"
 								)
 							);
-							$count_fixes++;
+							++$count_fixes;
 							if ( ! $is_dry_run ) {
 								/*
 								 * We could be deleting a lot of options rows at the same time.
@@ -489,7 +498,6 @@ class Jetpack_CLI extends WP_CLI_Command {
 				$option
 			)
 		);
-
 	}
 
 	/**
@@ -538,7 +546,8 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 * @param array $assoc_args Named args.
 	 */
 	public function module( $args, $assoc_args ) {
-		$action = isset( $args[0] ) ? $args[0] : 'list';
+		$module_slug = null;
+		$action      = $args[0] ?? 'list';
 
 		if ( isset( $args[1] ) ) {
 			$module_slug = $args[1];
@@ -583,6 +592,10 @@ class Jetpack_CLI extends WP_CLI_Command {
 				$module = Jetpack::get_module( $module_slug );
 				Jetpack::log( 'activate', $module_slug );
 				if ( Jetpack::activate_module( $module_slug, false, false ) ) {
+					if ( ! Jetpack::is_module_active( $module_slug ) ) {
+						/* translators: %s is the name of a Jetpack module */
+						WP_CLI::error( sprintf( __( '%s is disabled by your host or site administrator, so it stays off.', 'jetpack' ), $module['name'] ) );
+					}
 					/* translators: %s is the name of a Jetpack module */
 					WP_CLI::success( sprintf( __( '%s has been activated.', 'jetpack' ), $module['name'] ) );
 				} else {
@@ -599,11 +612,23 @@ class Jetpack_CLI extends WP_CLI_Command {
 				$module = Jetpack::get_module( $module_slug );
 				Jetpack::log( 'deactivate', $module_slug );
 				Jetpack::deactivate_module( $module_slug );
+				if ( Jetpack::is_module_active( $module_slug ) ) {
+					/* translators: %s is the name of a Jetpack module */
+					WP_CLI::error( sprintf( __( '%s is enabled by your host or site administrator, so it stays on.', 'jetpack' ), $module['name'] ) );
+				}
+				$note = Jetpack::get_module_deactivation_note( $module_slug );
+				if ( $note ) {
+					WP_CLI::warning( $note );
+				}
 				/* translators: %s is the name of a Jetpack module */
 				WP_CLI::success( sprintf( __( '%s has been deactivated.', 'jetpack' ), $module['name'] ) );
 				break;
 			case 'deactivate_all':
+				$notes = array_filter( array_map( array( 'Jetpack', 'get_module_deactivation_note' ), Jetpack::get_active_modules() ) );
 				Jetpack::delete_active_modules();
+				foreach ( array_unique( $notes ) as $note ) {
+					WP_CLI::warning( $note );
+				}
 				WP_CLI::success( __( 'All modules deactivated!', 'jetpack' ) );
 				break;
 			case 'toggle':
@@ -631,7 +656,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 * @param array $args Positional args.
 	 */
 	public function protect( $args ) {
-		$action = isset( $args[0] ) ? $args[0] : 'prompt';
+		$action = $args[0] ?? 'prompt';
 		if ( ! in_array( $action, array( 'whitelist', 'allow' ), true ) ) { // Still allow "whitelist" for legacy support.
 			/* translators: %s is a command like "prompt" */
 			WP_CLI::error( sprintf( __( '%s is not a valid command.', 'jetpack' ), $action ) );
@@ -650,25 +675,27 @@ class Jetpack_CLI extends WP_CLI_Command {
 		}
 		switch ( $action ) {
 			case 'allow':
-				$allow         = array();
-				$new_ip        = $args[1];
-				$current_allow = get_site_option( 'jetpack_protect_whitelist', array() ); // @todo Update the option name.
+				$allow  = array();
+				$new_ip = $args[1];
 
-				// Build array of IPs that are already on the allowed list.
-				// Re-build manually instead of using jetpack_protect_format_whitelist() so we can easily get
-				// low & high range params for jetpack_protect_ip_address_is_in_range().
-				foreach ( $current_allow as $allowed ) {
+				/*
+				 * Build array of IPs that are already on the allowed list.
+				 * Re-build manually instead of using format_allow_list() so we can easily get
+				 * low & high range params for IP_Utils::ip_address_is_in_range().
+				 */
+				foreach ( Brute_Force_Protection_Shared_Functions::get_local_allow_list() as $allowed ) {
 
 					// IP ranges.
 					if ( $allowed->range ) {
 
 						// Is it already on the allowed list?
-						if ( jetpack_protect_ip_address_is_in_range( $new_ip, $allowed->range_low, $allowed->range_high ) ) {
+						if ( IP_Utils::ip_address_is_in_range( $new_ip, $allowed->range_low, $allowed->range_high ) ) {
 							/* translators: %s is an IP address */
 							WP_CLI::error( sprintf( __( '%s is already on the always allow list.', 'jetpack' ), $new_ip ) );
 							break;
 						}
-						$allow[] = $allowed->range_low . ' - ' . $allowed->range_high;
+						// A CIDR range has no upper bound of its own.
+						$allow[] = null === $allowed->range_high ? $allowed->range_low : $allowed->range_low . ' - ' . $allowed->range_high;
 
 					} else { // Individual IPs.
 
@@ -682,6 +709,9 @@ class Jetpack_CLI extends WP_CLI_Command {
 
 					}
 				}
+
+				// A leftover legacy allow list is merged into every read, so entries already saved come back twice.
+				$allow = array_unique( $allow );
 
 				/*
 				 * List the allowed IPs.
@@ -705,7 +735,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 				if ( isset( $args[1] ) && 'clear' === $args[1] ) {
 					if ( ! empty( $allow ) ) {
 						$allow = array();
-						jetpack_protect_save_whitelist( $allow ); // @todo Need to update function name in the Protect module.
+						Brute_Force_Protection_Shared_Functions::save_allow_list( $allow ); // @todo Need to update function name in the Protect module.
 						WP_CLI::success( __( 'Cleared all IPs from the always allow list.', 'jetpack' ) );
 					} else {
 						WP_CLI::line( __( 'Always allow list is empty.', 'jetpack' ) );
@@ -717,7 +747,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 				array_push( $allow, $new_ip );
 
 				// Save allow list if there are no errors.
-				$result = jetpack_protect_save_whitelist( $allow ); // @todo Need to update function name in the Protect module.
+				$result = Brute_Force_Protection_Shared_Functions::save_allow_list( $allow ); // @todo Need to update function name in the Protect module.
 				if ( is_wp_error( $result ) ) {
 					WP_CLI::error( $result );
 				}
@@ -760,7 +790,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 * @param array $args Positional args.
 	 */
 	public function options( $args ) {
-		$action         = isset( $args[0] ) ? $args[0] : 'list';
+		$action         = $args[0] ?? 'list';
 		$safe_to_modify = Jetpack_Options::get_options_for_reset();
 
 		// Is the option flagged as unsafe?
@@ -886,7 +916,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 */
 	public function sync( $args, $assoc_args ) {
 
-		$action = isset( $args[0] ) ? $args[0] : 'status';
+		$action = $args[0] ?? 'status';
 
 		switch ( $action ) {
 			case 'status':
@@ -895,7 +925,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 				foreach ( $status as $key => $item ) {
 					$collection[] = array(
 						'option' => $key,
-						'value'  => is_scalar( $item ) ? $item : wp_json_encode( $item ),
+						'value'  => is_scalar( $item ) ? $item : wp_json_encode( $item, JSON_UNESCAPED_SLASHES ),
 					);
 				}
 				WP_CLI::log( __( 'Sync Status:', 'jetpack' ) );
@@ -907,7 +937,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 				foreach ( Settings::get_settings() as $setting => $item ) {
 					$settings[] = array(
 						'setting' => $setting,
-						'value'   => is_scalar( $item ) ? $item : wp_json_encode( $item ),
+						'value'   => is_scalar( $item ) ? $item : wp_json_encode( $item, JSON_UNESCAPED_SLASHES ),
 					);
 				}
 				WP_CLI\Utils\format_items( 'table', $settings, array( 'setting', 'value' ) );
@@ -977,8 +1007,8 @@ class Jetpack_CLI extends WP_CLI_Command {
 						WP_CLI::error( __( 'Jetpack sync is not currently allowed for this site. The site is in offline mode.', 'jetpack' ) );
 						return;
 					}
-					if ( $status->is_staging_site() ) {
-						WP_CLI::error( __( 'Jetpack sync is not currently allowed for this site. The site is in staging mode.', 'jetpack' ) );
+					if ( $status->in_safe_mode() ) {
+						WP_CLI::error( __( 'Jetpack sync is not currently allowed for this site. The site is in safe mode.', 'jetpack' ) );
 						return;
 					}
 				}
@@ -1016,7 +1046,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 						$modules['users'] = 'initial';
 					} elseif ( isset( $assoc_args[ $module_name ] ) ) {
 						$ids = explode( ',', $assoc_args[ $module_name ] );
-						if ( count( $ids ) > 0 ) {
+						if ( $ids !== array() ) {
 							$modules[ $module_name ] = $ids;
 						}
 					}
@@ -1027,10 +1057,10 @@ class Jetpack_CLI extends WP_CLI_Command {
 				}
 
 				// Kick off a full sync.
-				if ( Actions::do_full_sync( $modules ) ) {
+				if ( Actions::do_full_sync( $modules, 'jetpack_cli' ) ) {
 					if ( $modules ) {
-						/* translators: %s is a comma separated list of Jetpack modules */
-						WP_CLI::log( sprintf( __( 'Initialized a new full sync with modules: %s', 'jetpack' ), join( ', ', array_keys( $modules ) ) ) );
+						/* translators: %s is a comma-separated list of Jetpack modules */
+						WP_CLI::log( sprintf( __( 'Initialized a new full sync with modules: %s', 'jetpack' ), implode( ', ', array_keys( $modules ) ) ) );
 					} else {
 						WP_CLI::log( __( 'Initialized a new full sync', 'jetpack' ) );
 					}
@@ -1040,8 +1070,8 @@ class Jetpack_CLI extends WP_CLI_Command {
 					Settings::update_settings( $original_settings );
 
 					if ( $modules ) {
-						/* translators: %s is a comma separated list of Jetpack modules */
-						WP_CLI::error( sprintf( __( 'Could not start a new full sync with modules: %s', 'jetpack' ), join( ', ', $modules ) ) );
+						/* translators: %s is a comma-separated list of Jetpack modules */
+						WP_CLI::error( sprintf( __( 'Could not start a new full sync with modules: %s', 'jetpack' ), implode( ', ', $modules ) ) );
 					} else {
 						WP_CLI::error( __( 'Could not start a new full sync', 'jetpack' ) );
 					}
@@ -1065,11 +1095,11 @@ class Jetpack_CLI extends WP_CLI_Command {
 						}
 
 						// Immediate Full Sync does not wait for WP.com to process data so we need to enforce a wait.
-						if ( false !== strpos( get_class( Modules::get_module( 'full-sync' ) ), 'Full_Sync_Immediately' ) ) {
+						if ( Modules::get_module( 'full-sync' ) instanceof \Automattic\Jetpack\Sync\Modules\Full_Sync_Immediately ) {
 							sleep( 15 );
 						}
 					}
-					$i++;
+					++$i;
 				} while ( $result && ! is_wp_error( $result ) );
 
 				// Reset sync settings to original.
@@ -1100,8 +1130,8 @@ class Jetpack_CLI extends WP_CLI_Command {
 			WP_CLI::error( __( 'Jetpack sync is not currently allowed for this site.', 'jetpack' ) );
 		}
 
-		$queue_name = isset( $args[0] ) ? $args[0] : 'sync';
-		$action     = isset( $args[1] ) ? $args[1] : 'peek';
+		$queue_name = $args[0] ?? 'sync';
+		$action     = $args[1] ?? 'peek';
 
 		// We map the queue name that way we can support more friendly queue names in the commands, but still use
 		// the queue name that the code expects.
@@ -1110,7 +1140,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 			'full'        => 'full_sync',
 		);
 		$queue_name_map    = $allowed_queues;
-		$mapped_queue_name = isset( $queue_name_map[ $queue_name ] ) ? $queue_name_map[ $queue_name ] : $queue_name;
+		$mapped_queue_name = $queue_name_map[ $queue_name ] ?? $queue_name;
 
 		switch ( $action ) {
 			case 'peek':
@@ -1125,7 +1155,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 					foreach ( $items as $item ) {
 						$collection[] = array(
 							'action'          => $item[0],
-							'args'            => wp_json_encode( $item[1] ),
+							'args'            => wp_json_encode( $item[1], JSON_UNESCAPED_SLASHES ),
 							'current_user_id' => $item[2],
 							'microtime'       => $item[3],
 							'importing'       => (string) $item[4],
@@ -1183,7 +1213,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 			$this->partner_provision_error(
 				new WP_Error(
 					'site_in_safe_mode',
-					esc_html__( 'Can not cancel a plan while in safe mode. See: https://jetpack.com/support/safe-mode/', 'jetpack' )
+					esc_html__( 'Cannot cancel a plan while in safe mode. See: https://jetpack.com/support/safe-mode/', 'jetpack' )
 				)
 			);
 		}
@@ -1209,9 +1239,8 @@ class Jetpack_CLI extends WP_CLI_Command {
 			$url = esc_url_raw( add_query_arg( 'partner_tracking_id', $named_args['partner_tracking_id'], $url ) );
 		}
 
+		// @phan-suppress-next-line PhanAccessMethodInternal -- Phan is correct, but the usage is intentional.
 		$result = Client::_wp_remote_request( $url, $request );
-
-		Jetpack_Options::delete_option( 'onboarding' );
 
 		if ( is_wp_error( $result ) ) {
 			$this->partner_provision_error( $result );
@@ -1235,8 +1264,6 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 * : WordPress.com ID of user to connect as (must be whitelisted against partner key)
 	 * [--wpcom_user_email=<wpcom_user_email>]
 	 * : Override the email we send to WordPress.com for registration
-	 * [--onboarding=<onboarding>]
-	 * : Guide the user through an onboarding wizard
 	 * [--force_register=<register>]
 	 * : Whether to force a site to register
 	 * [--force_connect=<force_connect>]
@@ -1253,7 +1280,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 *     $ wp jetpack partner_provision '{ some: "json" }' premium 1
 	 *     { success: true }
 	 *
-	 * @synopsis <token_json> [--wpcom_user_id=<user_id>] [--plan=<plan_name>] [--onboarding=<onboarding>] [--force_register=<register>] [--force_connect=<force_connect>] [--home_url=<home_url>] [--site_url=<site_url>] [--wpcom_user_email=<wpcom_user_email>] [--partner_tracking_id=<partner_tracking_id>]
+	 * @synopsis <token_json> [--wpcom_user_id=<user_id>] [--plan=<plan_name>] [--force_register=<register>] [--force_connect=<force_connect>] [--home_url=<home_url>] [--site_url=<site_url>] [--wpcom_user_email=<wpcom_user_email>] [--partner_tracking_id=<partner_tracking_id>]
 	 *
 	 * @param array $args Positional args.
 	 * @param array $named_args Named args.
@@ -1268,9 +1295,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 		}
 
 		if ( isset( $token->error ) ) {
-			$message = isset( $token->message )
-				? $token->message
-				: '';
+			$message = $token->message ?? '';
 			$this->partner_provision_error( new WP_Error( $token->error, $message ) );
 		}
 
@@ -1289,13 +1314,14 @@ class Jetpack_CLI extends WP_CLI_Command {
 						'success'       => false,
 						'error_code'    => $body_json->get_error_code(),
 						'error_message' => $body_json->get_error_message(),
-					)
+					),
+					JSON_UNESCAPED_SLASHES
 				)
 			);
 			exit( 1 );
 		}
 
-		WP_CLI::log( wp_json_encode( $body_json ) );
+		WP_CLI::log( wp_json_encode( $body_json, JSON_UNESCAPED_SLASHES ) );
 	}
 
 	/**
@@ -1305,21 +1331,21 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 *
 	 * rebuild : Rebuild all sitemaps
 	 * --purge : if set, will remove all existing sitemap data before rebuilding
+	 * --monitor : if set, will output elapsed time, peak memory usage, CPU time (user/system), and average CPU utilization
+	 * --suspend-cache-addition : if set, will suspend cache additions during sitemap generation
 	 *
 	 * ## EXAMPLES
 	 *
 	 * wp jetpack sitemap rebuild
+	 * wp jetpack sitemap rebuild --monitor
 	 *
 	 * @subcommand sitemap
-	 * @synopsis <rebuild> [--purge]
+	 * @synopsis <rebuild> [--purge] [--monitor] [--suspend-cache-addition]
 	 *
 	 * @param array $args Positional args.
 	 * @param array $assoc_args Named args.
 	 */
 	public function sitemap( $args, $assoc_args ) {
-		if ( ! Jetpack::is_connection_ready() ) {
-			WP_CLI::error( __( 'Jetpack is not currently connected to WordPress.com', 'jetpack' ) );
-		}
 		if ( ! Jetpack::is_module_active( 'sitemaps' ) ) {
 			WP_CLI::error( __( 'Jetpack Sitemaps module is not currently active. Activate it first if you want to work with sitemaps.', 'jetpack' ) );
 		}
@@ -1327,13 +1353,63 @@ class Jetpack_CLI extends WP_CLI_Command {
 			WP_CLI::error( __( 'Jetpack Sitemaps module is active, but unavailable. This can happen if your site is set to discourage search engine indexing. Please enable search engine indexing to allow sitemap generation.', 'jetpack' ) );
 		}
 
+		if ( isset( $assoc_args['suspend-cache-addition'] ) && $assoc_args['suspend-cache-addition'] ) {
+			add_filter( 'jetpack_sitemap_suspend_cache_addition', '__return_true' );
+			WP_CLI::success( 'Suspending cache addition.' );
+		}
+
+		$monitor = isset( $assoc_args['monitor'] ) && $assoc_args['monitor'];
+
+		if ( $monitor ) {
+			$start_time   = microtime( true );
+			$rusage_start = function_exists( 'getrusage' ) ? getrusage() : null;
+		}
+
 		if ( isset( $assoc_args['purge'] ) && $assoc_args['purge'] ) {
 			$librarian = new Jetpack_Sitemap_Librarian();
 			$librarian->delete_all_stored_sitemap_data();
+
+			// Clear sitemap-related transients
+			delete_transient( 'jetpack_news_sitemap_xml' );
+			delete_transient( 'jetpack-sitemap-state-lock' );
+			WP_CLI::success( __( 'Purged all sitemap data and cleared sitemap transients.', 'jetpack' ) );
 		}
 
 		$sitemap_builder = new Jetpack_Sitemap_Builder();
 		$sitemap_builder->update_sitemap();
+
+		WP_CLI::success( __( 'Sitemap rebuilt successfully.', 'jetpack' ) );
+
+		if ( $monitor && isset( $start_time ) ) {
+			$end_time     = microtime( true );
+			$peak_memory  = memory_get_peak_usage();
+			$elapsed_time = $end_time - $start_time;
+			$rusage_end   = function_exists( 'getrusage' ) ? getrusage() : null;
+
+			WP_CLI::log( '----------------------------------' );
+			WP_CLI::log( __( 'Performance Metrics:', 'jetpack' ) );
+			/* translators: %s is a float representing seconds */
+			WP_CLI::log( sprintf( __( 'Elapsed Time: %.4f seconds', 'jetpack' ), $elapsed_time ) );
+			/* translators: %s is a human-readable memory size (e.g., 128MB) */
+			WP_CLI::log( sprintf( __( 'Peak Memory Usage: %s', 'jetpack' ), size_format( $peak_memory ) ) );
+
+			if ( ! empty( $rusage_start ) && ! empty( $rusage_end ) ) {
+				$user_cpu_time   = ( $rusage_end['ru_utime.tv_sec'] * 1e6 + $rusage_end['ru_utime.tv_usec'] ) - ( $rusage_start['ru_utime.tv_sec'] * 1e6 + $rusage_start['ru_utime.tv_usec'] );
+				$system_cpu_time = ( $rusage_end['ru_stime.tv_sec'] * 1e6 + $rusage_end['ru_stime.tv_usec'] ) - ( $rusage_start['ru_stime.tv_sec'] * 1e6 + $rusage_start['ru_stime.tv_usec'] );
+
+				/* translators: %d is an integer representing microseconds */
+				WP_CLI::log( sprintf( __( 'CPU time (user): %d microseconds', 'jetpack' ), $user_cpu_time ) );
+				/* translators: %d is an integer representing microseconds */
+				WP_CLI::log( sprintf( __( 'CPU time (system): %d microseconds', 'jetpack' ), $system_cpu_time ) );
+
+				// Average CPU utilization over the elapsed wall time.
+				$total_cpu_sec = ( $user_cpu_time + $system_cpu_time ) / 1e6;
+				$avg_cpu_pct   = $elapsed_time > 0 ? ( $total_cpu_sec / $elapsed_time ) * 100 : 0.0;
+				/* translators: %s is a percentage like 83.4 */
+				WP_CLI::log( sprintf( __( 'Average CPU Utilization: %.1f%%', 'jetpack' ), $avg_cpu_pct ) );
+			}
+			WP_CLI::log( '----------------------------------' );
+		}
 	}
 
 	/**
@@ -1362,7 +1438,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 
 		( new Tokens() )->update_user_token( $current_user_id, sprintf( '%s.%d', $named_args['token'], $current_user_id ), $is_connection_owner );
 
-		WP_CLI::log( wp_json_encode( $named_args ) );
+		WP_CLI::log( wp_json_encode( $named_args, JSON_UNESCAPED_SLASHES ) );
 
 		if ( $is_connection_owner ) {
 			/**
@@ -1438,7 +1514,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 			? json_decode( $named_args['body'], true )
 			: false;
 
-		$resource_url = ( false === strpos( $named_args['resource'], '%d' ) )
+		$resource_url = ( ! str_contains( $named_args['resource'], '%d' ) )
 			? $named_args['resource']
 			: sprintf( $named_args['resource'], Jetpack_Options::get_option( 'id' ) );
 
@@ -1477,7 +1553,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 		if ( isset( $named_args['pretty'] ) ) {
 			$decoded_output = json_decode( $output );
 			if ( $decoded_output ) {
-				$output = wp_json_encode( $decoded_output, JSON_PRETTY_PRINT );
+				$output = wp_json_encode( $decoded_output, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT );
 			}
 		}
 
@@ -1565,7 +1641,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 				'resource'    => '/activity-log/%d/update-credentials',
 				'method'      => 'POST',
 				'api_version' => '1.1',
-				'body'        => wp_json_encode( $values ),
+				'body'        => wp_json_encode( $values, JSON_UNESCAPED_SLASHES ),
 				'timeout'     => 30,
 			),
 			$named_args
@@ -1664,6 +1740,9 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 * [<identifier>]
 	 * : The connection ID or service to perform an action on.
 	 *
+	 * [--ignore-cache]
+	 * : Whether to ignore connections cache.
+	 *
 	 * [--format=<format>]
 	 * : Allows overriding the output of the command when listing connections.
 	 * ---
@@ -1682,14 +1761,17 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 *     # List all publicize connections.
 	 *     $ wp jetpack publicize list
 	 *
+	 *     # List all publicize connections, ignoring the cache.
+	 *     $ wp jetpack publicize list --ignore-cache
+	 *
 	 *     # List publicize connections for a given service.
-	 *     $ wp jetpack publicize list twitter
+	 *     $ wp jetpack publicize list linkedin
 	 *
 	 *     # List all publicize connections for a given user.
 	 *     $ wp --user=1 jetpack publicize list
 	 *
 	 *     # List all publicize connections for a given user and service.
-	 *     $ wp --user=1 jetpack publicize list twitter
+	 *     $ wp --user=1 jetpack publicize list linkedin
 	 *
 	 *     # Display details for a given connection.
 	 *     $ wp jetpack publicize list 123456
@@ -1701,35 +1783,34 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 *     $ wp jetpack publicize disconnect all
 	 *
 	 *     # Disconnect all connections for a given service.
-	 *     $ wp jetpack publicize disconnect twitter
+	 *     $ wp jetpack publicize disconnect linkedin
 	 *
 	 * @param array $args Positional args.
 	 * @param array $named_args Named args.
 	 */
 	public function publicize( $args, $named_args ) {
 		if ( ! Jetpack::connection()->has_connected_owner() ) {
-			WP_CLI::error( __( 'Publicize requires a user-level connection to WordPress.com', 'jetpack' ) );
+			WP_CLI::error( __( 'Jetpack Social requires a user-level connection to WordPress.com', 'jetpack' ) );
 		}
 
 		if ( ! Jetpack::is_module_active( 'publicize' ) ) {
-			WP_CLI::error( __( 'The publicize module is not active.', 'jetpack' ) );
+			WP_CLI::error( __( 'The Jetpack Social module is not active.', 'jetpack' ) );
 		}
 
 		if ( ( new Status() )->is_offline_mode() ) {
 			if (
 				! defined( 'JETPACK_DEV_DEBUG' ) &&
-				! has_filter( 'jetpack_development_mode' ) &&
 				! has_filter( 'jetpack_offline_mode' ) &&
-				false === strpos( site_url(), '.' )
+				! str_contains( site_url(), '.' )
 			) {
-				WP_CLI::error( __( "Jetpack is current in offline mode because the site url does not contain a '.', which often occurs when dynamically setting the WP_SITEURL constant. While in offline mode, the publicize module will not load.", 'jetpack' ) );
+				WP_CLI::error( __( "Jetpack is current in offline mode because the site url does not contain a '.', which often occurs when dynamically setting the WP_SITEURL constant. While in offline mode, the Jetpack Social module will not load.", 'jetpack' ) );
 			}
 
-			WP_CLI::error( __( 'Jetpack is currently in offline mode, so the publicize module will not load.', 'jetpack' ) );
+			WP_CLI::error( __( 'Jetpack is currently in offline mode, so the Jetpack Social module will not load.', 'jetpack' ) );
 		}
 
-		if ( ! class_exists( 'Publicize' ) ) {
-			WP_CLI::error( __( 'The publicize module is not loaded.', 'jetpack' ) );
+		if ( ! class_exists( Publicize::class ) ) {
+			WP_CLI::error( __( 'The Jetpack Social module is not loaded.', 'jetpack' ) );
 		}
 
 		$action        = $args[0];
@@ -1740,53 +1821,41 @@ class Jetpack_CLI extends WP_CLI_Command {
 
 		switch ( $action ) {
 			case 'list':
-				$connections_to_return = array();
-
+				$_args = array(
+					'ignore_cache' => $named_args['ignore-cache'] ?? false,
+				);
 				// For the CLI command, let's return all connections when a user isn't specified. This
 				// differs from the logic in the Publicize class.
-				$option_connections = is_user_logged_in()
-					? (array) $publicize->get_all_connections_for_user()
-					: (array) $publicize->get_all_connections();
-
-				foreach ( $option_connections as $service_name => $connections ) {
-					foreach ( (array) $connections as $id => $connection ) {
-						$connection['id']        = $id;
-						$connection['service']   = $service_name;
-						$connections_to_return[] = $connection;
-					}
-				}
+				$connections_to_return = is_user_logged_in()
+					? Connections::get_all_for_user( $_args )
+					: Connections::get_all( $_args );
 
 				if ( $id_is_service && ! empty( $identifier ) && ! empty( $connections_to_return ) ) {
 					$temp_connections      = $connections_to_return;
 					$connections_to_return = array();
 
 					foreach ( $temp_connections as $connection ) {
-						if ( $identifier === $connection['service'] ) {
+						if ( $identifier === $connection['service_name'] ) {
 							$connections_to_return[] = $connection;
 						}
 					}
 				}
 
 				if ( $identifier && ! $id_is_service && ! empty( $connections_to_return ) ) {
-					$connections_to_return = wp_list_filter( $connections_to_return, array( 'id' => $identifier ) );
+					$connections_to_return = wp_list_filter( $connections_to_return, array( 'connection_id' => $identifier ) );
 				}
 
 				$expected_keys = array(
-					'id',
-					'service',
-					'user_id',
-					'provider',
-					'issued',
-					'expires',
+					'connection_id',
+					'service_name',
+					'display_name',
 					'external_id',
-					'external_name',
-					'external_display',
-					'type',
-					'connection_data',
+					'wpcom_user_id',
+					'shared',
 				);
 
 				// Somehow, a test site ended up in a state where $connections_to_return looked like:
-				// array( array( array( 'id' => 0, 'service' => 0 ) ) ) // phpcs:ignore Squiz.PHP.CommentedOutCode.Found
+				// array( array( array( 'id' => 0, 'service' => 0 ) ) )
 				// This caused the CLI command to error when running WP_CLI\Utils\format_items() below. So
 				// to minimize future issues, this nested loop will remove any connections that don't contain
 				// any keys that we expect.
@@ -1814,70 +1883,63 @@ class Jetpack_CLI extends WP_CLI_Command {
 				// matches a service, delete all connections for that service.
 				if ( 'all' === $identifier || $id_is_service ) {
 					if ( 'all' === $identifier ) {
-						WP_CLI::log( __( "You're about to delete all publicize connections.", 'jetpack' ) );
+						WP_CLI::log( __( "You're about to delete all Jetpack Social connections.", 'jetpack' ) );
 					} else {
 						/* translators: %s is a lowercase string for a social network. */
-						WP_CLI::log( sprintf( __( "You're about to delete all publicize connections to %s.", 'jetpack' ), $identifier ) );
+						WP_CLI::log( sprintf( __( "You're about to delete all Jetpack Social connections to %s.", 'jetpack' ), $identifier ) );
 					}
 
 					jetpack_cli_are_you_sure();
 
-					$connections = array();
 					$service     = $identifier;
+					$connections = is_user_logged_in()
+						? Connections::get_all_for_user()
+						: Connections::get_all();
 
-					$option_connections = is_user_logged_in()
-						? (array) $publicize->get_all_connections_for_user()
-						: (array) $publicize->get_all_connections();
-
-					if ( 'all' === $service ) {
-						foreach ( (array) $option_connections as $service_name => $service_connections ) {
-							foreach ( $service_connections as $id => $connection ) {
-								$connections[ $id ] = $connection;
-							}
-						}
-					} elseif ( ! empty( $option_connections[ $service ] ) ) {
-						$connections = $option_connections[ $service ];
+					if ( 'all' !== $service ) {
+						$connections = wp_list_filter( $connections, array( 'service_name' => $service ) );
 					}
 
 					if ( ! empty( $connections ) ) {
-						$count    = count( $connections );
+						$count    = is_countable( $connections ) ? count( $connections ) : 0;
 						$progress = \WP_CLI\Utils\make_progress_bar(
 							/* translators: %s is a lowercase string for a social network. */
 							sprintf( __( 'Disconnecting all connections to %s.', 'jetpack' ), $service ),
 							$count
 						);
 
-						foreach ( $connections as $id => $connection ) {
+						foreach ( $connections as $connection ) {
+							$id = $connection['connection_id'];
 							if ( false === $publicize->disconnect( false, $id ) ) {
 								WP_CLI::error(
 									sprintf(
 										/* translators: %1$d is a numeric ID and %2$s is a lowercase string for a social network. */
-										__( 'Publicize connection %d could not be disconnected', 'jetpack' ),
+										__( 'Jetpack Social connection %d could not be disconnected', 'jetpack' ),
 										$id
 									)
 								);
 							}
 
+							// @phan-suppress-next-line PhanUndeclaredClassMethod - Class is missing from php-stubs/wp-cli-stubs 🤷
 							$progress->tick();
 						}
 
+						// @phan-suppress-next-line PhanUndeclaredClassMethod - Class is missing from php-stubs/wp-cli-stubs 🤷
 						$progress->finish();
 
 						if ( 'all' === $service ) {
-							WP_CLI::success( __( 'All publicize connections were successfully disconnected.', 'jetpack' ) );
+							WP_CLI::success( __( 'All Jetpack Social connections were successfully disconnected.', 'jetpack' ) );
 						} else {
 							/* translators: %s is a lowercase string for a social network. */
-							WP_CLI::success( __( 'All publicize connections to %s were successfully disconnected.', 'jetpack' ), $service );
+							WP_CLI::success( sprintf( __( 'All Jetpack Social connections to %s were successfully disconnected.', 'jetpack' ), $service ) );
 						}
 					}
+				} elseif ( false !== $publicize->disconnect( false, $identifier ) ) {
+					/* translators: %d is a numeric ID. Example: 1234. */
+					WP_CLI::success( sprintf( __( 'Jetpack Social connection %d has been disconnected.', 'jetpack' ), $identifier ) );
 				} else {
-					if ( false !== $publicize->disconnect( false, $identifier ) ) {
-						/* translators: %d is a numeric ID. Example: 1234. */
-						WP_CLI::success( sprintf( __( 'Publicize connection %d has been disconnected.', 'jetpack' ), $identifier ) );
-					} else {
-						/* translators: %d is a numeric ID. Example: 1234. */
-						WP_CLI::error( sprintf( __( 'Publicize connection %d could not be disconnected.', 'jetpack' ), $identifier ) );
-					}
+					/* translators: %d is a numeric ID. Example: 1234. */
+					WP_CLI::error( sprintf( __( 'Jetpack Social connection %d could not be disconnected.', 'jetpack' ), $identifier ) );
 				}
 				break; // disconnect.
 		}
@@ -1897,6 +1959,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 * Log and exit on a partner provision error.
 	 *
 	 * @param WP_Error $error Error.
+	 * @return never
 	 */
 	private function partner_provision_error( $error ) {
 		WP_CLI::log(
@@ -1905,7 +1968,8 @@ class Jetpack_CLI extends WP_CLI_Command {
 					'success'       => false,
 					'error_code'    => $error->get_error_code(),
 					'error_message' => $error->get_error_message(),
-				)
+				),
+				JSON_UNESCAPED_SLASHES
 			)
 		);
 		exit( 1 );
@@ -1960,16 +2024,16 @@ class Jetpack_CLI extends WP_CLI_Command {
 	 * @param array $assoc_args Associative parameters defined in the scaffold() method.
 	 */
 	public function block( $args, $assoc_args ) {
-		if ( isset( $args[1] ) ) {
-			$title = ucwords( $args[1] );
-		} else {
+		if ( ! isset( $args[1] ) ) {
 			WP_CLI::error( esc_html__( 'The title parameter is required.', 'jetpack' ) . ' 👻' );
 			exit( 1 );
 		}
 
-		$slug = isset( $assoc_args['slug'] )
-			? $assoc_args['slug']
-			: sanitize_title( $title );
+		$title = ucwords( $args[1] );
+
+		$slug = $assoc_args['slug'] ?? sanitize_title( $title );
+
+		$next_version = "\x24\x24next-version$$"; // Escapes to hide the string from tools/replace-next-version-tag.sh
 
 		$variation_options = array( 'production', 'experimental', 'beta' );
 		$variation         = ( isset( $assoc_args['variation'] ) && in_array( $assoc_args['variation'], $variation_options, true ) )
@@ -1999,56 +2063,51 @@ class Jetpack_CLI extends WP_CLI_Command {
 
 		$wp_filesystem->mkdir( $path );
 
-		$has_keywords = isset( $assoc_args['keywords'] );
+		$keywords = isset( $assoc_args['keywords'] )
+			? array_map(
+				function ( $keyword ) {
+					return trim( $keyword );
+				},
+				array_slice( explode( ',', $assoc_args['keywords'] ), 0, 3 )
+			)
+			: array();
 
 		$files = array(
-			"$path/$slug.php"     => $this->render_block_file(
-				'block-register-php',
-				array(
-					'slug'             => $slug,
-					'title'            => $title,
-					'underscoredSlug'  => str_replace( '-', '_', $slug ),
-					'underscoredTitle' => str_replace( ' ', '_', $title ),
-					'jetpackVersion'   => substr( JETPACK__VERSION, 0, strpos( JETPACK__VERSION, '.' ) ) . '.x',
-				)
-			),
-			"$path/index.js"      => $this->render_block_file(
-				'block-index-js',
+			"$path/block.json"  => self::render_block_file(
+				'block-block-json',
 				array(
 					'slug'        => $slug,
-					'title'       => $title,
+					'title'       => wp_json_encode( $title, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ),
 					'description' => isset( $assoc_args['description'] )
-						? $assoc_args['description']
-						: $title,
-					'keywords'    => $has_keywords
-					? array_map(
-						function ( $keyword ) {
-								// Construction necessary for Mustache lists.
-								return array( 'keyword' => trim( $keyword ) );
-						},
-						explode( ',', $assoc_args['keywords'], 3 )
-					)
-					: '',
-					'hasKeywords' => $has_keywords,
+						? wp_json_encode( $assoc_args['description'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE )
+						: wp_json_encode( $title, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ),
+					'nextVersion' => $next_version,
+					'keywords'    => wp_json_encode( $keywords, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ),
 				)
 			),
-			"$path/editor.js"     => $this->render_block_file( 'block-editor-js' ),
-			"$path/editor.scss"   => $this->render_block_file(
+			"$path/$slug.php"   => self::render_block_file(
+				'block-register-php',
+				array(
+					'nextVersion'      => $next_version,
+					'title'            => $title,
+					'underscoredTitle' => str_replace( ' ', '_', $title ),
+				)
+			),
+			"$path/editor.js"   => self::render_block_file( 'block-editor-js' ),
+			"$path/editor.scss" => self::render_block_file(
 				'block-editor-scss',
 				array(
 					'slug'  => $slug,
 					'title' => $title,
 				)
 			),
-			"$path/edit.js"       => $this->render_block_file(
+			"$path/edit.js"     => self::render_block_file(
 				'block-edit-js',
 				array(
 					'title'     => $title,
 					'className' => str_replace( ' ', '', ucwords( str_replace( '-', ' ', $slug ) ) ),
 				)
 			),
-			"$path/icon.js"       => $this->render_block_file( 'block-icon-js' ),
-			"$path/attributes.js" => $this->render_block_file( 'block-attributes-js' ),
 		);
 
 		$files_written = array();
@@ -2076,7 +2135,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 				$new_block_list->{ $variation }[] = $slug;
 
 				// Format the JSON to match our coding standards.
-				$new_block_list_formatted = wp_json_encode( $new_block_list, JSON_PRETTY_PRINT ) . "\n";
+				$new_block_list_formatted = wp_json_encode( $new_block_list, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT ) . "\n";
 				$new_block_list_formatted = preg_replace_callback(
 					// Find all occurrences of multiples of 4 spaces a the start of the line.
 					'/^((?:    )+)/m',
@@ -2096,8 +2155,8 @@ class Jetpack_CLI extends WP_CLI_Command {
 			if ( 'beta' === $variation || 'experimental' === $variation ) {
 				$block_constant = sprintf(
 					/* translators: the placeholder is a constant name */
-					esc_html__( 'To load the block, add the constant %1$s as true to your wp-config.php file', 'jetpack' ),
-					( 'beta' === $variation ? 'JETPACK_BETA_BLOCKS' : 'JETPACK_EXPERIMENTAL_BLOCKS' )
+					esc_html__( 'To load the block, add the constant JETPACK_BLOCKS_VARIATION set to %1$s to your wp-config.php file', 'jetpack' ),
+					$variation
 				);
 			} else {
 				$block_constant = '';
@@ -2122,7 +2181,7 @@ class Jetpack_CLI extends WP_CLI_Command {
 					$variation,
 					$block_list_path,
 					$block_constant,
-					'https://github.com/Automattic/jetpack/blob/master/extensions/README.md#develop-new-blocks'
+					'https://github.com/Automattic/jetpack/blob/trunk/projects/plugins/jetpack/extensions/README.md#developing-block-editor-extensions-in-jetpack'
 				) . '--------------------------------------------------------------------------------------------------------------------'
 			);
 		}
@@ -2139,6 +2198,8 @@ class Jetpack_CLI extends WP_CLI_Command {
 		return \WP_CLI\Utils\mustache_render( JETPACK__PLUGIN_DIR . "wp-cli-templates/$template.mustache", $data );
 	}
 }
+
+// phpcs:disable Universal.Files.SeparateFunctionsFromOO.Mixed -- TODO: Move these functions to some other file.
 
 /**
  * Standard "ask for permission to continue" function.

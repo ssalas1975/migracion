@@ -95,6 +95,9 @@ if ( !class_exists('FG_Joomla_to_WordPress_Download_HTTP', false) ) {
 				trigger_error($response['response']['message'], E_USER_WARNING);
 			} else {
 				$content_type = wp_remote_retrieve_header($response, 'content-type');
+				if ( is_array($content_type) ) { // multiple headers with the same name
+					$content_type = implode(' ', $content_type);
+				}
 				if ( preg_match('/^text/', $content_type) ) {
 					// Not a media
 					trigger_error('Not a media', E_USER_WARNING);

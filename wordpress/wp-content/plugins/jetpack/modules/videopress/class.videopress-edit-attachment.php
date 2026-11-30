@@ -1,6 +1,11 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName
 
 use Automattic\Jetpack\Connection\Client;
+use Automattic\Jetpack\Status;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit( 0 );
+}
 
 /**
  * VideoPress edit attachment screen
@@ -39,15 +44,17 @@ class VideoPress_Edit_Attachment {
 	}
 
 	/**
-	 * @param string $post_type
-	 * @param object $post
+	 * Add VideoPress meta box.
+	 *
+	 * @param string $post_type Post type.
+	 * @param object $post Post object.
 	 */
 	public function configure_meta_boxes( $post_type = 'unknown', $post = null ) {
-		if ( null == $post ) {
+		if ( null === $post ) {
 			$post = (object) array( 'ID' => 0 );
 		}
 
-		if ( 'attachment' != $post_type ) {
+		if ( 'attachment' !== $post_type ) {
 			return;
 		}
 
@@ -60,17 +67,17 @@ class VideoPress_Edit_Attachment {
 	}
 
 	/**
-	 * @param array      $post
-	 * @param array|null $attachment
+	 * Filter attachment fields data to save.
 	 *
-	 * Disable phpcs rule for nonce verification since it's already done by Core.
-	 * @phpcs:disable WordPress.Security.NonceVerification
+	 * @param array      $post Post data.
+	 * @param array|null $attachment Attachment metadata.
 	 *
 	 * @return array
 	 */
 	public function save_fields( $post, $attachment = null ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verification already done by core.
 		if ( null === $attachment && isset( $_POST['attachment'] ) ) {
-			$attachment = $_POST['attachment'];
+			$attachment = filter_var( wp_unslash( $_POST['attachment'] ) );
 		}
 
 		if ( ! isset( $attachment['is_videopress_attachment'] ) || 'yes' !== $attachment['is_videopress_attachment'] ) {
@@ -83,11 +90,12 @@ class VideoPress_Edit_Attachment {
 			return $post;
 		}
 
-		$post_title     = isset( $_POST['post_title'] ) ? $_POST['post_title'] : null;
-		$post_excerpt   = isset( $_POST['post_excerpt'] ) ? $_POST['post_excerpt'] : null;
-		$rating         = isset( $attachment['rating'] ) ? $attachment['rating'] : null;
-		$display_embed  = isset( $attachment['display_embed'] ) ? $attachment['display_embed'] : 0;
-		$allow_download = isset( $attachment['allow_download'] ) ? $attachment['allow_download'] : 0;
+		$post_title      = isset( $_POST['post_title'] ) ? sanitize_text_field( wp_unslash( $_POST['post_title'] ) ) : null;
+		$post_excerpt    = isset( $_POST['post_excerpt'] ) ? sanitize_textarea_field( wp_unslash( $_POST['post_excerpt'] ) ) : null;
+		$rating          = $attachment['rating'] ?? null;
+		$display_embed   = $attachment['display_embed'] ?? 0;
+		$allow_download  = $attachment['allow_download'] ?? 0;
+		$privacy_setting = $attachment['privacy_setting'] ?? VIDEOPRESS_PRIVACY::SITE_DEFAULT;
 
 		$result = Videopress_Attachment_Metadata::persist_metadata(
 			$post['ID'],
@@ -97,7 +105,8 @@ class VideoPress_Edit_Attachment {
 			$post_excerpt,
 			$rating,
 			$this->normalize_checkbox_value( $display_embed ),
-			$this->normalize_checkbox_value( $allow_download )
+			$this->normalize_checkbox_value( $allow_download ),
+			$privacy_setting
 		);
 
 		if ( is_wp_error( $result ) ) {
@@ -106,6 +115,7 @@ class VideoPress_Edit_Attachment {
 		}
 
 		return $post;
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	/**
@@ -122,7 +132,7 @@ class VideoPress_Edit_Attachment {
 	/**
 	 * Get the upload api path.
 	 *
-	 * @param string $guid
+	 * @param string $guid The guid of the video.
 	 * @return string
 	 */
 	public function make_video_api_path( $guid ) {
@@ -134,12 +144,11 @@ class VideoPress_Edit_Attachment {
 		);
 	}
 
-
 	/**
 	 * Creates an array of video fields to edit based on transcoded videos.
 	 *
-	 * @param array    $fields video fields of interest
-	 * @param stdClass $post post object
+	 * @param array    $fields video fields of interest.
+	 * @param stdClass $post Post object.
 	 * @return array modified version of video fields for administrative interface display
 	 */
 	public function fields_to_edit( $fields, $post ) {
@@ -153,12 +162,17 @@ class VideoPress_Edit_Attachment {
 		}
 
 		$info          = (object) $meta['videopress'];
-		$file_statuses = isset( $meta['file_statuses'] ) ? $meta['file_statuses'] : array();
+		$file_statuses = $meta['file_statuses'] ?? array();
 
 		$guid = get_post_meta( $post_id, 'videopress_guid', true );
 
 		unset( $fields['url'] );
 		unset( $fields['post_content'] );
+
+		// If a video isn't attached to any specific post, manually add a post ID.
+		if ( ! isset( $info->post_id ) ) {
+			$info->post_id = 0;
+		}
 
 		if ( isset( $file_statuses['ogg'] ) && 'done' === $file_statuses['ogg'] ) {
 			$v_name     = preg_replace( '/\.\w+/', '', basename( $info->path ) );
@@ -177,7 +191,7 @@ class VideoPress_Edit_Attachment {
 
 		$fields['post_excerpt']['label'] = _x( 'Description', 'A header for the short description display', 'jetpack' );
 		$fields['post_excerpt']['input'] = 'textarea';
-		$fields['post_excerpt']['value'] = $info->description;
+		$fields['post_excerpt']['value'] = ! empty( $info->description ) ? $info->description : '';
 
 		$fields['is_videopress_attachment'] = array(
 			'input' => 'hidden',
@@ -210,57 +224,101 @@ class VideoPress_Edit_Attachment {
 			'html'  => $this->display_rating( $info ),
 		);
 
+		$fields['privacy_setting'] = array(
+			'label' => _x( 'Privacy Setting', 'A header for the video privacy setting area.', 'jetpack' ),
+			'input' => 'html',
+			'html'  => $this->display_privacy_setting( $info ),
+		);
+
 		return $fields;
 	}
 
 	/**
-	 * @param stdClass $post
+	 * Meta box output.
+	 *
+	 * @param stdClass $post Post object.
 	 */
 	public function videopress_information_box( $post ) {
 		$post_id = absint( $post->ID );
-
-		$meta = wp_get_attachment_metadata( $post_id );
-		$guid = get_post_meta( $post_id, 'videopress_guid', true );
+		$guid    = get_post_meta( $post_id, 'videopress_guid', true );
 
 		// If this has not been processed by videopress, we can skip the rest.
-		if ( ! is_videopress_attachment( $post_id ) ) {
+		if ( ! is_videopress_attachment( $post_id ) || empty( $guid ) ) {
 			return;
 		}
 
+		$meta = wp_get_attachment_metadata( $post_id );
 		$info = (object) $meta['videopress'];
 
-		$embed = "[videopress {$guid}]";
+		$is_public = VIDEOPRESS_PRIVACY::IS_PUBLIC === $info->privacy_setting || ( VIDEOPRESS_PRIVACY::SITE_DEFAULT === $info->privacy_setting && ! ( new Status() )->is_private_site() );
+		/* Translators: %s is the video title */
+		$alt_text = sprintf( __( 'Poster image for video: %s', 'jetpack' ), get_the_title( $post_id ) );
+		?>
 
-		$shortcode = '<input type="text" id="plugin-embed" readonly="readonly" style="width:180px;" value="' . esc_attr( $embed ) . '" onclick="this.focus();this.select();" />';
+		<p class="post-attributes-label-wrapper">
+			<label class="post-attributes-label" for="videopress-shortcode"><?php esc_html_e( 'Shortcode', 'jetpack' ); ?></label>
+		</p>
+		<input type="text" class="widefat" id="videopress-shortcode" readonly="readonly" value="<?php echo esc_attr( "[videopress $guid]" ); ?>" onclick="this.focus();this.select();" />
 
-		$url = 'empty';
-		if ( ! empty( $guid ) ) {
-			$url = videopress_build_url( $guid );
-			$url = "<a href=\"{$url}\">{$url}</a>";
-		}
+		<p class="post-attributes-label-wrapper">
+			<label class="post-attributes-label"><?php esc_html_e( 'URL', 'jetpack' ); ?></label>
+		</p>
+		<?php printf( '<a href="%1$s">%1$s</a>', esc_url( videopress_build_url( $guid ) ) ); ?>
 
-		$poster = '<em>Still Processing</em>';
-		if ( ! empty( $info->poster ) ) {
-			$poster = "<br><img src=\"{$info->poster}\" width=\"175px\">";
-		}
+		<p class="post-attributes-label-wrapper">
+			<label class="post-attributes-label"><?php esc_html_e( 'Poster', 'jetpack' ); ?></label>
+		</p>
+		<?php if ( ! empty( $info->poster ) ) : ?>
+			<?php if ( $is_public ) : ?>
+				<img src="<?php echo esc_url( $info->poster ); ?>" width="100%" alt="<?php echo esc_attr( $alt_text ); ?>" />
+			<?php else : ?>
+				<img
+					id="videopress-poster-<?php echo esc_attr( $guid ); ?>"
+					data-poster="<?php echo esc_url( $info->poster ); ?>"
+					data-guid="<?php echo esc_attr( $guid ); ?>"
+					width="100%"
+					alt="<?php echo esc_attr( $alt_text ); ?>"
+					style="display:none;"
+					src=""
+				/>
+				<em class="videopress-poster-loading" data-error="<?php esc_attr_e( 'Poster unavailable.', 'jetpack' ); ?>"><?php esc_html_e( 'Loading…', 'jetpack' ); ?></em>
+				<script>
+				( function() {
+					var img = document.getElementById( 'videopress-poster-<?php echo esc_attr( $guid ); ?>' );
+					var loading = img ? img.nextElementSibling : null;
+					if ( ! img || ! loading || ! window.videopressAjax ) {
+						return;
+					}
 
-		$html = <<< HTML
-
-<div class="misc-pub-section misc-pub-shortcode">
-	<strong>Shortcode</strong><br>
-	{$shortcode}
-</div>
-<div class="misc-pub-section misc-pub-url">
-	<strong>Url</strong>
-	{$url}
-</div>
-<div class="misc-pub-section misc-pub-poster">
-	<strong>Poster</strong>
-	{$poster}
-</div>
-HTML;
-
-		echo $html;
+					fetch( window.videopressAjax.ajaxUrl, {
+						method: 'POST',
+						credentials: 'same-origin',
+						body: new URLSearchParams( {
+							action: 'videopress-get-playback-jwt',
+							guid: img.dataset.guid,
+							post_id: window.videopressAjax.post_id || 0
+						} )
+					} )
+					.then( function( response ) { return response.json(); } )
+					.then( function( data ) {
+						if ( data.success && data.data.jwt ) {
+							img.src = img.dataset.poster + '?metadata_token=' + data.data.jwt;
+							img.style.display = '';
+							loading.style.display = 'none';
+						} else {
+							loading.textContent = loading.dataset.error;
+						}
+					} )
+					.catch( function() {
+						loading.textContent = loading.dataset.error;
+					} );
+				} )();
+				</script>
+			<?php endif; ?>
+		<?php else : ?>
+			<em><?php esc_html_e( 'Processing…', 'jetpack' ); ?></em>
+			<?php
+		endif;
 	}
 
 	/**
@@ -285,15 +343,15 @@ HTML;
 	/**
 	 * Build HTML to display a form checkbox for embedcode display preference
 	 *
-	 * @param object $info database row from the videos table
-	 * @return string input element of type checkbox set to checked state based on stored embed preference
+	 * @param object $info Database row from the videos table.
+	 * @return string Input element of type checkbox set to checked state based on stored embed preference.
 	 */
 	protected function display_embed_choice( $info ) {
 		return $this->create_checkbox_for_option(
 			"attachments-{$info->post_id}-displayembed",
 			"attachments[{$info->post_id}][display_embed]",
 			__( 'Display share menu and allow viewers to copy a link or embed this video', 'jetpack' ),
-			$info->display_embed
+			$info->display_embed ?? 0
 		);
 	}
 
@@ -308,15 +366,46 @@ HTML;
 			"attachments-{$info->post_id}-allowdownload",
 			"attachments[{$info->post_id}][allow_download]",
 			__( 'Display download option and allow viewers to download this video', 'jetpack' ),
-			$info->allow_download
+			isset( $info->allow_download ) && $info->allow_download
 		);
 	}
 
 	/**
 	 * Build HTML to display a form input radio button for video ratings
 	 *
-	 * @param object $info database row from the videos table
-	 * @return string input elements of type radio with existing stored value selected
+	 * @param object $info Database row from the videos table.
+	 *
+	 * @return string Input Elements of type radio with existing stored value selected.
+	 */
+	protected function display_privacy_setting( $info ) {
+		$privacy_settings = array(
+			VIDEOPRESS_PRIVACY::SITE_DEFAULT => __( 'Site Default', 'jetpack' ),
+			VIDEOPRESS_PRIVACY::IS_PUBLIC    => __( 'Public', 'jetpack' ),
+			VIDEOPRESS_PRIVACY::IS_PRIVATE   => __( 'Private', 'jetpack' ),
+		);
+
+		$displayed_privacy_setting = intval( $info->privacy_setting ?? VIDEOPRESS_PRIVACY::SITE_DEFAULT );
+
+		$out = "<select name='attachments[{$info->post_id}][privacy_setting]'>";
+		foreach ( $privacy_settings as $r => $label ) {
+			$out .= "<option value=\"$r\"";
+			if ( $r === $displayed_privacy_setting ) {
+				$out .= ' selected';
+			}
+
+			$out .= ">$label</option>";
+		}
+
+		$out .= '</select>';
+
+		return $out;
+	}
+
+	/**
+	 * Build HTML to display a form input radio button for video ratings
+	 *
+	 * @param object $info Database row from the videos table.
+	 * @return string Input elements of type radio with existing stored value selected.
 	 */
 	protected function display_rating( $info ) {
 		$out = '';
@@ -327,7 +416,8 @@ HTML;
 			'R-17'  => 'R',
 		);
 
-		$displayed_rating = $info->rating;
+		$displayed_rating = $info->rating ?? null;
+
 		// X-18 was previously supported but is now removed to better comply with our TOS.
 		if ( 'X-18' === $displayed_rating ) {
 			$displayed_rating = 'R-17';

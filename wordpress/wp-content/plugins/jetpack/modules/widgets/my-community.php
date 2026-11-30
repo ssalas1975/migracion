@@ -1,12 +1,12 @@
 <?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName
 
+// phpcs:disable Universal.Files.SeparateFunctionsFromOO.Mixed -- TODO: Move classes to appropriately-named class files.
+
 use Automattic\Jetpack\Redirect;
 
-/**
- * Disable direct access/execution to/of the widget code.
- */
+// Disable direct access/execution to/of the widget code.
 if ( ! defined( 'ABSPATH' ) ) {
-	exit;
+	exit( 0 );
 }
 
 /**
@@ -44,11 +44,20 @@ class Jetpack_My_Community_Widget extends WP_Widget {
 			)
 		);
 
-		if ( is_active_widget( false, false, $this->id_base ) || is_active_widget( false, false, 'monster' ) || is_customize_preview() ) {
-			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_style' ) );
-		}
-
 		$this->default_title = esc_html__( 'Community', 'jetpack' );
+
+		add_filter( 'widget_types_to_hide_from_legacy_widget_block', array( $this, 'hide_widget_in_block_editor' ) );
+	}
+
+	/**
+	 * Remove the "My Community" widget from the Legacy Widget block
+	 *
+	 * @param array $widget_types List of widgets that are currently removed from the Legacy Widget block.
+	 * @return array $widget_types New list of widgets that will be removed.
+	 */
+	public function hide_widget_in_block_editor( $widget_types ) {
+		$widget_types[] = 'jetpack_my_community';
+		return $widget_types;
 	}
 
 	/**
@@ -69,7 +78,7 @@ class Jetpack_My_Community_Widget extends WP_Widget {
 	 * @return string|void
 	 */
 	public function form( $instance ) {
-		$title = isset( $instance['title'] ) ? $instance['title'] : false;
+		$title = $instance['title'] ?? false;
 		if ( false === $title ) {
 			$title = $this->default_title;
 		}
@@ -133,19 +142,19 @@ class Jetpack_My_Community_Widget extends WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) { // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable
 		$instance          = array();
-		$instance['title'] = wp_kses( $new_instance['title'], array() );
+		$instance['title'] = wp_kses( $new_instance['title'] ?? '', array() );
 		if ( $instance['title'] === $this->default_title ) {
 			$instance['title'] = false; // Store as false in case of language change.
 		}
 
-		$instance['number'] = (int) $new_instance['number'];
+		$instance['number'] = (int) ( $new_instance['number'] ?? 0 );
 		if ( ! in_array( $instance['number'], array( 10, 50 ), true ) ) {
 			$instance['number'] = 10;
 		}
 
-		$instance['include_likers']     = (bool) $new_instance['include_likers'];
-		$instance['include_followers']  = (bool) $new_instance['include_followers'];
-		$instance['include_commenters'] = (bool) $new_instance['include_commenters'];
+		$instance['include_likers']     = ! empty( $new_instance['include_likers'] );
+		$instance['include_followers']  = ! empty( $new_instance['include_followers'] );
+		$instance['include_commenters'] = ! empty( $new_instance['include_commenters'] );
 
 		delete_transient( "$this->id-v2-{$instance['number']}" . (int) $instance['include_likers'] . (int) $instance['include_followers'] . (int) $instance['include_commenters'] );
 
@@ -161,6 +170,15 @@ class Jetpack_My_Community_Widget extends WP_Widget {
 	 * @param array $instance Saved values from database.
 	 */
 	public function widget( $args, $instance ) {
+		$args     = wp_parse_args(
+			$args,
+			array(
+				'before_widget' => '',
+				'after_widget'  => '',
+				'before_title'  => '',
+				'after_title'   => '',
+			)
+		);
 		$instance = wp_parse_args(
 			$instance,
 			array(
@@ -177,6 +195,9 @@ class Jetpack_My_Community_Widget extends WP_Widget {
 		if ( false === $title ) {
 			$title = $this->default_title;
 		}
+
+		// Enqueue front end assets.
+		$this->enqueue_style();
 
 		echo $args['before_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
@@ -232,20 +253,18 @@ class Jetpack_My_Community_Widget extends WP_Widget {
 
 			$my_community .= '</ul></div>';
 
+		} elseif ( current_user_can( 'edit_theme_options' ) ) {
+			$my_community = '<p>' . wp_kses(
+				sprintf(
+					/* Translators: 1. link to the widgets settings screen. 2. link to support document. */
+					__( 'There are no users to display in this <a href="%1$s">My Community widget</a>. <a href="%2$s">Want more traffic?</a>', 'jetpack' ),
+					admin_url( 'widgets.php' ),
+					esc_url( Redirect::get_url( 'jetpack-support-getting-more-views-and-traffic' ) )
+				),
+				array( 'a' => array( 'href' => true ) )
+			) . '</p>';
 		} else {
-			if ( current_user_can( 'edit_theme_options' ) ) {
-				$my_community = '<p>' . wp_kses(
-					sprintf(
-						/* Translators: 1. link to the widgets settings screen. 2. link to support document. */
-						__( 'There are no users to display in this <a href="%1$s">My Community widget</a>. <a href="%2$s">Want more traffic?</a>', 'jetpack' ),
-						admin_url( 'widgets.php' ),
-						esc_url( Redirect::get_url( 'jetpack-support-getting-more-views-and-traffic' ) )
-					),
-					array( 'a' => array( 'href' => true ) )
-				) . '</p>';
-			} else {
-				$my_community = '<p>' . esc_html__( "I'm just starting out; leave me a comment or a like :)", 'jetpack' ) . '</p>';
-			}
+			$my_community = '<p>' . esc_html__( "I'm just starting out; leave me a comment or a like :)", 'jetpack' ) . '</p>';
 		}
 
 		return $my_community;

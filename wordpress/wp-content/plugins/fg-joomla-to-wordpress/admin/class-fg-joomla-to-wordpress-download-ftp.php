@@ -55,7 +55,8 @@ if ( !class_exists('FG_Joomla_to_WordPress_Download_FTP', false) ) {
 				$full_directory = trailingslashit($this->plugin->ftp_options['basedir']) . $directory;
 				$ftp_dir_list = $this->ftp->dirlist($full_directory, false);
 				if ( is_array($ftp_dir_list) ) {
-					return array_keys($ftp_dir_list);
+					$files = array_keys($ftp_dir_list);
+					sort($files, SORT_NATURAL);
 				}
 			}
 			return $files;

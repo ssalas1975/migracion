@@ -9,6 +9,9 @@ namespace Automattic\Jetpack\Connection;
 
 use Automattic\Jetpack\Constants;
 use Automattic\Jetpack\Roles;
+use DateInterval;
+use DateTime;
+use Exception;
 use Jetpack_Options;
 use WP_Error;
 
@@ -18,6 +21,11 @@ use WP_Error;
 class Tokens {
 
 	const MAGIC_NORMAL_TOKEN_KEY = ';normal;';
+
+	/**
+	 * Datetime format.
+	 */
+	const DATE_FORMAT_ATOM = 'Y-m-d\TH:i:sP';
 
 	/**
 	 * Deletes all connection tokens and transients from the local Jetpack site.
@@ -30,6 +38,19 @@ class Tokens {
 				'user_tokens',
 			)
 		);
+
+		$this->remove_lock();
+
+		/**
+		 * Fires after all connection tokens have been deleted from the local site.
+		 *
+		 * `Jetpack_Options::delete_option()` fires no action of its own, so this is the only
+		 * signal that the tokens backing the connection are gone. Anything holding derived
+		 * state — a memoized connection status, a cached credential — must recompute from here.
+		 *
+		 * @since 9.1.1
+		 */
+		do_action( 'jetpack_connection_tokens_deleted' );
 	}
 
 	/**
@@ -58,7 +79,7 @@ class Tokens {
 		// Cannot validate non-existent tokens.
 		if ( false === $user_token || false === $blog_token ) {
 			return false;
-		};
+		}
 
 		$method   = 'POST';
 		$body     = array(
@@ -79,6 +100,8 @@ class Tokens {
 	/**
 	 * Perform the API request to validate only the blog.
 	 *
+	 * @since 9.8.0 Returns a WP_Error, not false, when the request fails.
+	 *
 	 * @return bool|WP_Error Boolean with the test result. WP_Error if test cannot be performed.
 	 */
 	public function validate_blog_token() {
@@ -86,6 +109,12 @@ class Tokens {
 		if ( ! $blog_id ) {
 			return new WP_Error( 'site_not_registered', 'Site not registered.' );
 		}
+
+		// A missing blog token is broken, not unverifiable: the signed request would fail before it is sent.
+		if ( ! $this->get_access_token() ) {
+			return false;
+		}
+
 		$url = sprintf(
 			'%s/%s/v%s/%s',
 			Constants::get_constant( 'JETPACK__WPCOM_JSON_API_BASE' ),
@@ -97,8 +126,12 @@ class Tokens {
 		$method   = 'GET';
 		$response = Client::remote_request( compact( 'url', 'method' ) );
 
-		if ( is_wp_error( $response ) || ! wp_remote_retrieve_body( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
-			return false;
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		if ( ! wp_remote_retrieve_body( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return new WP_Error( 'blog_token_check_failed', 'The blog token health check could not be performed.' );
 		}
 
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
@@ -273,7 +306,20 @@ class Tokens {
 		} else {
 			$options = compact( 'user_tokens' );
 		}
-		return Jetpack_Options::update_options( $options );
+		$updated = Jetpack_Options::update_options( $options );
+
+		/**
+		 * Fires when the user token gets replaced.
+		 *
+		 * @since 1.29.0
+		 * @since 9.8.1 Fired from Tokens::update_user_token() so every write path (authorize, provisioning, CLI) clears stale connection errors, not just the REST endpoint.
+		 *
+		 * @param int    $user_id User ID.
+		 * @param string $token   New user token.
+		 */
+		do_action( 'jetpack_updated_user_token', $user_id, $token );
+
+		return $updated;
 	}
 
 	/**
@@ -354,35 +400,42 @@ class Tokens {
 	 * @param string|false $token_key If provided, check that the token matches the provided input.
 	 * @param bool|true    $suppress_errors If true, return a falsy value when the token isn't found; When false, return a descriptive WP_Error when the token isn't found.
 	 *
-	 * @return object|false
+	 * @return object|false|WP_Error
 	 */
 	public function get_access_token( $user_id = false, $token_key = false, $suppress_errors = true ) {
+		if ( $this->is_locked() ) {
+			$this->delete_all();
+			return false;
+		}
+
 		$possible_special_tokens = array();
 		$possible_normal_tokens  = array();
 		$user_tokens             = $this->get_user_tokens();
 
 		if ( $user_id ) {
+			$resolved_user_id = true === $user_id ? (int) Jetpack_Options::get_option( 'master_user' ) : (int) $user_id;
+
 			if ( ! $user_tokens ) {
-				return $suppress_errors ? false : new WP_Error( 'no_user_tokens', __( 'No user tokens found', 'jetpack-connection' ) );
+				return $suppress_errors ? false : new WP_Error( 'no_user_tokens', __( 'No user tokens found', 'jetpack-connection' ), array( 'user_id' => $resolved_user_id ) );
 			}
 			if ( true === $user_id ) { // connection owner.
-				$user_id = Jetpack_Options::get_option( 'master_user' );
-				if ( ! $user_id ) {
+				if ( ! $resolved_user_id ) {
 					return $suppress_errors ? false : new WP_Error( 'empty_master_user_option', __( 'No primary user defined', 'jetpack-connection' ) );
 				}
+				$user_id = $resolved_user_id;
 			}
 			if ( ! isset( $user_tokens[ $user_id ] ) || ! $user_tokens[ $user_id ] ) {
 				// translators: %s is the user ID.
-				return $suppress_errors ? false : new WP_Error( 'no_token_for_user', sprintf( __( 'No token for user %d', 'jetpack-connection' ), $user_id ) );
+				return $suppress_errors ? false : new WP_Error( 'no_token_for_user', sprintf( __( 'No token for user %d', 'jetpack-connection' ), $user_id ), array( 'user_id' => (int) $user_id ) );
 			}
 			$user_token_chunks = explode( '.', $user_tokens[ $user_id ] );
 			if ( empty( $user_token_chunks[1] ) || empty( $user_token_chunks[2] ) ) {
 				// translators: %s is the user ID.
-				return $suppress_errors ? false : new WP_Error( 'token_malformed', sprintf( __( 'Token for user %d is malformed', 'jetpack-connection' ), $user_id ) );
+				return $suppress_errors ? false : new WP_Error( 'token_malformed', sprintf( __( 'Token for user %d is malformed', 'jetpack-connection' ), $user_id ), array( 'user_id' => (int) $user_id ) );
 			}
 			if ( $user_token_chunks[2] !== (string) $user_id ) {
 				// translators: %1$d is the ID of the requested user. %2$d is the user ID found in the token.
-				return $suppress_errors ? false : new WP_Error( 'user_id_mismatch', sprintf( __( 'Requesting user_id %1$d does not match token user_id %2$d', 'jetpack-connection' ), $user_id, $user_token_chunks[2] ) );
+				return $suppress_errors ? false : new WP_Error( 'user_id_mismatch', sprintf( __( 'Requesting user_id %1$d does not match token user_id %2$d', 'jetpack-connection' ), $user_id, $user_token_chunks[2] ), array( 'user_id' => (int) $user_id ) );
 			}
 			$possible_normal_tokens[] = "{$user_token_chunks[0]}.{$user_token_chunks[1]}";
 		} else {
@@ -440,7 +493,7 @@ class Tokens {
 		if ( ! $valid_token ) {
 			if ( $user_id ) {
 				// translators: %d is the user ID.
-				return $suppress_errors ? false : new WP_Error( 'no_valid_user_token', sprintf( __( 'Invalid token for user %d', 'jetpack-connection' ), $user_id ) );
+				return $suppress_errors ? false : new WP_Error( 'no_valid_user_token', sprintf( __( 'Invalid token for user %d', 'jetpack-connection' ), $user_id ), array( 'user_id' => (int) $user_id ) );
 			} else {
 				return $suppress_errors ? false : new WP_Error( 'no_valid_blog_token', __( 'Invalid blog token', 'jetpack-connection' ) );
 			}
@@ -472,17 +525,13 @@ class Tokens {
 	 *
 	 * @todo Refactor to properly load the XMLRPC client independently.
 	 *
-	 * @param Integer $user_id the user identifier.
-	 * @param bool    $can_overwrite_primary_user Allow for the primary user to be disconnected.
-	 * @return Boolean Whether the disconnection of the user was successful.
+	 * @param int $user_id The user identifier.
+	 *
+	 * @return bool Whether the disconnection of the user was successful.
 	 */
-	public function disconnect_user( $user_id, $can_overwrite_primary_user = false ) {
+	public function disconnect_user( $user_id ) {
 		$tokens = $this->get_user_tokens();
 		if ( ! $tokens ) {
-			return false;
-		}
-
-		if ( Jetpack_Options::get_option( 'master_user' ) === $user_id && ! $can_overwrite_primary_user ) {
 			return false;
 		}
 
@@ -538,10 +587,10 @@ class Tokens {
 		if ( function_exists( 'wp_generate_password' ) ) {
 			$nonce = wp_generate_password( 10, false );
 		} else {
-			$nonce = substr( sha1( wp_rand( 0, 1000000 ) ), 0, 10 );
+			$nonce = substr( sha1( (string) wp_rand( 0, 1000000 ) ), 0, 10 );
 		}
 
-		$normalized_request_string = join(
+		$normalized_request_string = implode(
 			"\n",
 			array(
 				$token_key,
@@ -565,7 +614,7 @@ class Tokens {
 			$header_pieces[] = sprintf( '%s="%s"', $key, $value );
 		}
 
-		return join( ' ', $header_pieces );
+		return implode( ' ', $header_pieces );
 	}
 
 	/**
@@ -591,5 +640,82 @@ class Tokens {
 	 */
 	public function update_user_tokens( $tokens ) {
 		return Jetpack_Options::update_option( 'user_tokens', $tokens );
+	}
+
+	/**
+	 * Lock the tokens to the current site URL.
+	 *
+	 * @param int $timespan How long the tokens should be locked, in seconds.
+	 *
+	 * @return bool
+	 */
+	public function set_lock( $timespan = HOUR_IN_SECONDS ) {
+		try {
+			$expires = ( new DateTime() )->add( DateInterval::createFromDateString( (int) $timespan . ' seconds' ) );
+		} catch ( Exception $e ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+		return Jetpack_Options::update_option( 'token_lock', $expires->format( static::DATE_FORMAT_ATOM ) . '|||' . base64_encode( Urls::site_url() ) );
+	}
+
+	/**
+	 * Remove the site lock from tokens.
+	 *
+	 * @return bool
+	 */
+	public function remove_lock() {
+		Jetpack_Options::delete_option( 'token_lock' );
+
+		return true;
+	}
+
+	/**
+	 * Check if the domain is locked, remove the lock if needed.
+	 * Possible scenarios:
+	 * - lock expired, site URL matches the lock URL: remove the lock, return false.
+	 * - lock not expired, site URL matches the lock URL: return false.
+	 * - site URL does not match the lock URL (expiration date is ignored): return true, do not remove the lock.
+	 *
+	 * @return bool
+	 */
+	public function is_locked() {
+		$the_lock = Jetpack_Options::get_option( 'token_lock' );
+		if ( ! $the_lock ) {
+			// Not locked.
+			return false;
+		}
+
+		$the_lock = explode( '|||', $the_lock, 2 );
+		if ( count( $the_lock ) !== 2 ) {
+			// Something's wrong with the lock.
+			$this->remove_lock();
+			return false;
+		}
+
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+		$locked_site_url = base64_decode( $the_lock[1] );
+		$expires         = $the_lock[0];
+
+		$expiration_date = DateTime::createFromFormat( static::DATE_FORMAT_ATOM, $expires );
+		if ( false === $expiration_date || ! $locked_site_url ) {
+			// Something's wrong with the lock.
+			$this->remove_lock();
+			return false;
+		}
+
+		if ( Urls::site_url() === $locked_site_url ) {
+			if ( new DateTime() > $expiration_date ) {
+				// Site lock expired.
+				// Site URL matches, removing the lock.
+				$this->remove_lock();
+			}
+
+			return false;
+		}
+
+		// Site URL doesn't match.
+		return true;
 	}
 }

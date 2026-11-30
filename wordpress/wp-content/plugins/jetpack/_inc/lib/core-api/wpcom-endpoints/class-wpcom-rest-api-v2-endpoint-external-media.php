@@ -7,6 +7,12 @@
  */
 
 use Automattic\Jetpack\Connection\Client;
+use Automattic\Jetpack\Connection\Manager;
+use Automattic\Jetpack\IP\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit( 0 );
+}
 
 /**
  * External Media helper API.
@@ -14,6 +20,23 @@ use Automattic\Jetpack\Connection\Client;
  * @since 8.7.0
  */
 class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
+
+	/**
+	 * Maximum number of redirect hops to follow when downloading a media file.
+	 *
+	 * Matches WordPress's default `redirection` limit, so media URLs that redirect
+	 * to a CDN keep resolving exactly as before.
+	 *
+	 * @var int
+	 */
+	const MAX_REDIRECTS = 5;
+
+	/**
+	 * Seconds a media download may take, redirects included.
+	 *
+	 * @var int
+	 */
+	const DOWNLOAD_TIMEOUT = 300;
 
 	/**
 	 * Media argument schema for /copy endpoint.
@@ -61,16 +84,6 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 						'pexels_object' => array(
 							'type' => 'object',
 						),
-						'orientations'  => array(
-							'type'        => 'array',
-							'items'       => array(
-								'type' => 'string',
-								'enum' => array( 'landscape', 'portrait', 'square' ),
-							),
-							'minItems'    => 1,
-							'maxItems'    => 3,
-							'uniqueItems' => true,
-						),
 					),
 				),
 			),
@@ -82,16 +95,7 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 	 *
 	 * @var string
 	 */
-	private static $services_regex = '(?P<service>google_photos|pexels)';
-
-	/**
-	 * Temporary filename.
-	 *
-	 * Needed to cope with Google's very long file names.
-	 *
-	 * @var string
-	 */
-	private $tmp_name;
+	private static $services_regex = '(?P<service>google_photos|openverse|pexels)';
 
 	/**
 	 * Constructor.
@@ -130,6 +134,10 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 					'page_handle' => array(
 						'type' => 'string',
 					),
+					'session_id'  => array(
+						'description' => __( 'Session id of a service, currently only Google Photos Picker', 'jetpack' ),
+						'type'        => 'string',
+					),
 				),
 			)
 		);
@@ -142,7 +150,7 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 				'callback'            => array( $this, 'copy_external_media' ),
 				'permission_callback' => array( $this, 'create_item_permissions_check' ),
 				'args'                => array(
-					'media'   => array(
+					'media'        => array(
 						'description'       => __( 'Media data to copy.', 'jetpack' ),
 						'items'             => $this->media_schema,
 						'required'          => true,
@@ -150,10 +158,15 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 						'sanitize_callback' => array( $this, 'sanitize_media' ),
 						'validate_callback' => array( $this, 'validate_media' ),
 					),
-					'post_id' => array(
+					'post_id'      => array(
 						'description' => __( 'The post ID to attach the upload to.', 'jetpack' ),
 						'type'        => 'number',
 						'minimum'     => 0,
+					),
+					'should_proxy' => array(
+						'description' => __( 'Whether to proxy the media request.', 'jetpack' ),
+						'type'        => 'boolean',
+						'default'     => false,
 					),
 				),
 			)
@@ -178,13 +191,73 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 				'permission_callback' => array( $this, 'permission_callback' ),
 			)
 		);
+
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/connection/(?P<service>google_photos)/picker_status',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_picker_status' ),
+				'permission_callback' => array( $this, 'permission_callback' ),
+			)
+		);
+
+		// Add new session route, currently for Google Photos Picker only
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/session/(?P<service>google_photos)',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'create_session' ),
+				'permission_callback' => array( $this, 'permission_callback' ),
+			)
+		);
+
+		// Get new session route, currently for Google Photos Picker only
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/session/(?P<service>google_photos)/(?P<session_id>.*)',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_session' ),
+				'permission_callback' => array( $this, 'permission_callback' ),
+			)
+		);
+
+		// Delete session route, currently for Google Photos Picker only
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/session/(?P<service>google_photos)/(?P<session_id>.*)',
+			array(
+				'methods'             => \WP_REST_Server::DELETABLE,
+				'callback'            => array( $this, 'delete_session' ),
+				'permission_callback' => array( $this, 'permission_callback' ),
+			)
+		);
+
+		// Add new proxy route for media files
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/proxy/(?P<service>google_photos)',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'proxy_media_request' ),
+				'permission_callback' => array( $this, 'permission_callback' ),
+				'args'                => array(
+					'url' => array(
+						'required' => true,
+						'type'     => 'string',
+					),
+				),
+			)
+		);
 	}
 
 	/**
 	 * Checks if a given request has access to external media libraries.
 	 */
 	public function permission_callback() {
-		return current_user_can( 'edit_posts' );
+		return current_user_can( 'upload_files' );
 	}
 
 	/**
@@ -220,6 +293,19 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 			);
 		}
 
+		// Attaching media to a post requires the ability to edit that post, mirroring
+		// WP_REST_Attachments_Controller::create_item_permissions_check(). Without this
+		// check any user with upload_files could parent an attachment to a post they
+		// cannot edit.
+		$post_id = (int) $request->get_param( 'post_id' );
+		if ( $post_id > 0 && ! current_user_can( 'edit_post', $post_id ) ) {
+			return new WP_Error(
+				'rest_cannot_edit',
+				__( 'Sorry, you are not allowed to upload media to this post.', 'jetpack' ),
+				array( 'status' => rest_authorization_required_code() )
+			);
+		}
+
 		return true;
 	}
 
@@ -250,12 +336,21 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 	/**
 	 * Decodes guid json and sets parameter defaults.
 	 *
-	 * @param array $param Media parameter.
-	 * @return array
+	 * @param mixed $param Media parameter.
+	 * @return mixed
 	 */
 	private function prepare_media_param( $param ) {
+		// Leave malformed input untouched so schema validation can reject it.
+		if ( ! is_array( $param ) ) {
+			return $param;
+		}
+
 		foreach ( $param as $key => $item ) {
-			if ( ! empty( $item['guid'] ) ) {
+			if ( ! is_array( $item ) ) {
+				continue;
+			}
+
+			if ( ! empty( $item['guid'] ) && is_string( $item['guid'] ) ) {
 				$param[ $key ]['guid'] = json_decode( $item['guid'], true );
 			}
 
@@ -291,7 +386,7 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 		$service_args = array_filter(
 			$params,
 			function ( $key ) {
-				return in_array( $key, array( 'search', 'number', 'path', 'page_handle', 'filter' ), true );
+				return in_array( $key, array( 'search', 'number', 'path', 'page_handle', 'session_id' ), true );
 			},
 			ARRAY_FILTER_USE_KEY
 		);
@@ -339,18 +434,58 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 	 *
 	 * @param \WP_REST_Request $request Full details about the request.
 	 * @return array|\WP_Error|mixed
-	 */
+	 **/
 	public function copy_external_media( \WP_REST_Request $request ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 
-		$post_id = $request->get_param( 'post_id' );
+		$post_id      = (int) $request->get_param( 'post_id' );
+		$should_proxy = $request->get_param( 'should_proxy' );
+		$service      = rawurlencode( $request->get_param( 'service' ) );
+
+		// Fail closed: never parent an attachment to a post the caller cannot edit,
+		// even if a future change lets an unauthorized request reach this handler.
+		// The permission callback already rejects such requests with a 403.
+		if ( $post_id > 0 && ! current_user_can( 'edit_post', $post_id ) ) {
+			$post_id = 0;
+		}
 
 		$responses = array();
+
 		foreach ( $request->get_param( 'media' ) as $item ) {
 			// Download file to temp dir.
-			$download_url = $this->get_download_url( $item['guid'] );
+			if ( $should_proxy ) {
+				$wpcom_path   = sprintf( '/meta/external-media/proxy/%s', $service );
+				$wpcom_path  .= '?url=' . rawurlencode( $item['guid']['url'] );
+				$download_url = wp_tempnam();
+				$response     = Client::wpcom_json_api_request_as_user(
+					$wpcom_path,
+					'2',
+					array(
+						'method' => 'POST',
+					)
+				);
+
+				if ( is_wp_error( $response ) ) {
+					$responses[] = $response;
+					continue;
+				}
+				$wp_filesystem = $this->get_wp_filesystem();
+				$written       = $wp_filesystem->put_contents( $download_url, wp_remote_retrieve_body( $response ) );
+
+				if ( false === $written ) {
+					$responses[] = new WP_Error(
+						'rest_upload_error',
+						__( 'Could not download media file.', 'jetpack' ),
+						array( 'status' => 400 )
+					);
+					continue;
+				}
+			} else {
+				$download_url = $this->get_download_url( $item['guid'] );
+			}
+
 			if ( is_wp_error( $download_url ) ) {
 				$responses[] = $download_url;
 				continue;
@@ -378,19 +513,37 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 	 * @return array|\WP_Error|mixed
 	 */
 	public function get_connection_details( \WP_REST_Request $request ) {
-		$service    = rawurlencode( $request->get_param( 'service' ) );
-		$wpcom_path = sprintf( '/meta/external-media/connection/%s', $service );
+		$service = $request->get_param( 'service' );
 
 		if ( defined( 'IS_WPCOM' ) && IS_WPCOM ) {
+			$wpcom_path       = sprintf( '/meta/external-media/connection/%s', rawurlencode( $service ) );
 			$internal_request = new \WP_REST_Request( 'GET', '/' . $this->namespace . $wpcom_path );
 			$internal_request->set_query_params( $request->get_params() );
 
 			return rest_do_request( $internal_request );
 		}
 
-		$response = Client::wpcom_json_api_request_as_user( $wpcom_path );
+		$site_id = Manager::get_site_id();
+		if ( is_wp_error( $site_id ) ) {
+			return $site_id;
+		}
 
-		return json_decode( wp_remote_retrieve_body( $response ), true );
+		$path     = sprintf( '/sites/%d/external-services', $site_id );
+		$response = Client::wpcom_json_api_request_as_user( $path );
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$body = json_decode( wp_remote_retrieve_body( $response ) );
+		if ( ! property_exists( $body, 'services' ) || ! property_exists( $body->services, $service ) ) {
+			return new WP_Error(
+				'bad_request',
+				__( 'An error occurred. Please try again later.', 'jetpack' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return $body->services->{ $service };
 	}
 
 	/**
@@ -404,7 +557,7 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 		$wpcom_path = sprintf( '/meta/external-media/connection/%s', $service );
 
 		if ( defined( 'IS_WPCOM' ) && IS_WPCOM ) {
-			$internal_request = new WP_REST_Request( REQUESTS::DELETE, '/' . $this->namespace . $wpcom_path );
+			$internal_request = new WP_REST_Request( 'DELETE', '/' . $this->namespace . $wpcom_path );
 			$internal_request->set_query_params( $request->get_params() );
 
 			return rest_do_request( $internal_request );
@@ -414,7 +567,7 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 			$wpcom_path,
 			'2',
 			array(
-				'method' => REQUESTS::DELETE,
+				'method' => 'DELETE',
 			)
 		);
 
@@ -422,31 +575,335 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 	}
 
 	/**
-	 * Filter callback to provide a shorter file name for google images.
+	 * Gets Google Photos Picker enabled Status.
 	 *
-	 * @return string
+	 * @param \WP_REST_Request $request Full details about the request.
+	 * @return array|\WP_Error|mixed
 	 */
-	public function tmp_name() {
-		return $this->tmp_name;
+	public function get_picker_status( \WP_REST_Request $request ) {
+		$service    = $request->get_param( 'service' );
+		$wpcom_path = sprintf( '/meta/external-media/connection/%s/picker_status', rawurlencode( $service ) );
+
+		if ( defined( 'IS_WPCOM' ) && IS_WPCOM ) {
+			$internal_request = new \WP_REST_Request( 'GET', '/' . $this->namespace . $wpcom_path );
+			$internal_request->set_query_params( $request->get_params() );
+
+			return rest_do_request( $internal_request );
+		}
+
+		$response = Client::wpcom_json_api_request_as_user(
+			$wpcom_path,
+			'2',
+			array(
+				'method' => 'GET',
+			)
+		);
+
+		return json_decode( wp_remote_retrieve_body( $response ), true );
 	}
 
 	/**
-	 * Returns a download URL, dealing with Google's long file names.
+	 * Creates a new session for a service.
 	 *
-	 * @param array $guid Media information.
-	 * @return string|\WP_Error
+	 * @param \WP_REST_Request $request Full details about the request.
+	 * @return array|\WP_Error|mixed
 	 */
-	public function get_download_url( $guid ) {
-		$this->tmp_name = $guid['name'];
-		add_filter( 'wp_unique_filename', array( $this, 'tmp_name' ) );
-		$download_url = download_url( $guid['url'] );
-		remove_filter( 'wp_unique_filename', array( $this, 'tmp_name' ) );
+	public function create_session( \WP_REST_Request $request ) {
+		$service    = $request->get_param( 'service' );
+		$wpcom_path = sprintf( '/meta/external-media/session/%s', rawurlencode( $service ) );
 
-		if ( is_wp_error( $download_url ) ) {
-			$download_url->add_data( array( 'status' => 400 ) );
+		if ( defined( 'IS_WPCOM' ) && IS_WPCOM ) {
+			$internal_request = new \WP_REST_Request( 'POST', '/' . $this->namespace . $wpcom_path );
+			$internal_request->set_query_params( $request->get_params() );
+
+			return rest_do_request( $internal_request );
 		}
 
-		return $download_url;
+		$response = Client::wpcom_json_api_request_as_user(
+			$wpcom_path,
+			'2',
+			array(
+				'method' => 'POST',
+			)
+		);
+
+		return json_decode( wp_remote_retrieve_body( $response ), true );
+	}
+
+	/**
+	 * Gets a session for a service.
+	 *
+	 * @param \WP_REST_Request $request Full details about the request.
+	 * @return array|\WP_Error|mixed
+	 */
+	public function get_session( \WP_REST_Request $request ) {
+		$service    = $request->get_param( 'service' );
+		$session_id = $request->get_param( 'session_id' );
+		$wpcom_path = sprintf( '/meta/external-media/session/%s/%s', rawurlencode( $service ), rawurlencode( $session_id ) );
+
+		if ( defined( 'IS_WPCOM' ) && IS_WPCOM ) {
+			$internal_request = new \WP_REST_Request( 'GET', '/' . $this->namespace . $wpcom_path );
+			$internal_request->set_query_params( $request->get_params() );
+
+			return rest_do_request( $internal_request );
+		}
+
+		$response = Client::wpcom_json_api_request_as_user(
+			$wpcom_path,
+			'2',
+			array(
+				'method' => 'GET',
+			)
+		);
+
+		return json_decode( wp_remote_retrieve_body( $response ), true );
+	}
+
+	/**
+	 * Deletes a session for a service.
+	 *
+	 * @param \WP_REST_Request $request Full details about the request.
+	 * @return array|\WP_Error|mixed
+	 */
+	public function delete_session( \WP_REST_Request $request ) {
+		$service    = $request->get_param( 'service' );
+		$session_id = $request->get_param( 'session_id' );
+		$wpcom_path = sprintf( '/meta/external-media/session/%s/%s', rawurlencode( $service ), rawurlencode( $session_id ) );
+
+		if ( defined( 'IS_WPCOM' ) && IS_WPCOM ) {
+			$internal_request = new \WP_REST_Request( 'DELETE', '/' . $this->namespace . $wpcom_path );
+			$internal_request->set_query_params( $request->get_params() );
+
+			return rest_do_request( $internal_request );
+		}
+
+		$response = Client::wpcom_json_api_request_as_user(
+			$wpcom_path,
+			'2',
+			array(
+				'method' => 'DELETE',
+			)
+		);
+
+		return json_decode( wp_remote_retrieve_body( $response ), true );
+	}
+
+	/**
+	 * Proxies media requests with proper authorization headers
+	 *
+	 * @param WP_REST_Request $request Full details about the request.
+	 * @return WP_REST_Response|WP_Error|array Response object or WP_Error.
+	 */
+	public function proxy_media_request( $request ) {
+		$params     = $request->get_params();
+		$service    = rawurlencode( $request->get_param( 'service' ) );
+		$wpcom_path = sprintf( '/meta/external-media/proxy/%s', $service );
+
+		if ( defined( 'IS_WPCOM' ) && IS_WPCOM ) {
+			$request = new \WP_REST_Request( 'POST', '/' . $this->namespace . $wpcom_path );
+			$request->set_query_params( $params );
+
+			return rest_do_request( $request );
+
+		} else {
+			// Build query string to pass to wpcom endpoint.
+			$service_args = array_filter(
+				$params,
+				function ( $key ) {
+					return in_array( $key, array( 'url' ), true );
+				},
+				ARRAY_FILTER_USE_KEY
+			);
+
+			if ( ! empty( $service_args ) ) {
+				$wpcom_path .= '?' . http_build_query( $service_args );
+			}
+
+			$response = Client::wpcom_json_api_request_as_user(
+				$wpcom_path,
+				'2',
+				array(
+					'method' => 'POST',
+				)
+			);
+
+			$status_code = wp_remote_retrieve_response_code( $response );
+			$headers     = wp_remote_retrieve_headers( $response );
+			$body        = wp_remote_retrieve_body( $response );
+
+			// For non-200 responses, parse and return JSON error
+			if ( $status_code !== 200 ) {
+				$error_data = json_decode( $body, true );
+				return new \WP_REST_Response( $error_data, $status_code );
+			}
+		}
+
+		// Return binary content directly
+		$valid_headers = array(
+			'content-type',
+			'content-length',
+			'content-disposition',
+		);
+		// Set content headers
+		foreach ( $valid_headers as $header ) {
+			if ( ! empty( $headers[ $header ] ) ) {
+				header( ucwords( $header, '-' ) . ': ' . $headers[ $header ] );
+			}
+		}
+
+		// Set cache headers
+		header( 'Cache-Control: no-cache, no-store, must-revalidate' );
+		header( 'Pragma: no-cache' );
+		header( 'Expires: 0' );
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Media binary data
+		echo $body;
+		exit( 0 );
+	}
+
+	/**
+	 * Downloads a remote media file into a temporary file for sideloading.
+	 *
+	 * The URL is checked against Utils::url_is_public() before the fetch and again
+	 * on every redirect hop, the same rule the resolve-redirect endpoint applies.
+	 *
+	 * The remote file is streamed into a randomly-named temporary file created by
+	 * wp_tempnam(). The caller-supplied name is never used for the temporary file
+	 * itself; it is only applied — and validated by WordPress — later, when the
+	 * completed download is handed to media_handle_sideload(). This prevents a
+	 * crafted name from controlling the physical path or extension of the file
+	 * written to disk.
+	 *
+	 * @param array $guid Media information.
+	 * @return string|\WP_Error Path to the downloaded temporary file, or WP_Error on failure.
+	 */
+	public function get_download_url( $guid ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+
+		$url = isset( $guid['url'] ) && is_string( $guid['url'] ) ? $guid['url'] : '';
+
+		if ( ! $this->url_is_public( $url ) ) {
+			return $this->download_failed_error();
+		}
+
+		$tmp_name = wp_tempnam();
+		if ( ! $tmp_name ) {
+			return new WP_Error(
+				'rest_upload_error',
+				__( 'Could not create a temporary file.', 'jetpack' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		$result = $this->stream_to_temp_file( $url, $tmp_name );
+
+		if ( is_wp_error( $result ) ) {
+			wp_delete_file( $tmp_name );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Streams an already-validated URL into a temporary file, following redirects.
+	 *
+	 * Each hop is fetched with `redirection => 0` and re-checked with
+	 * Utils::url_is_public() before the next request. The caller owns $tmp_name and
+	 * deletes it when this returns an error.
+	 *
+	 * @param string $url      Validated URL to download.
+	 * @param string $tmp_name Path of the temporary file to stream into.
+	 * @return string|\WP_Error $tmp_name on success, WP_Error on failure.
+	 */
+	private function stream_to_temp_file( $url, $tmp_name ) {
+		// One budget for the whole chain: WordPress used to apply the timeout across
+		// the redirects it followed itself, and following them here must not multiply
+		// how long a single import can hold a request open.
+		$deadline = microtime( true ) + self::DOWNLOAD_TIMEOUT;
+
+		for ( $hop = 0; $hop <= self::MAX_REDIRECTS; $hop++ ) {
+			$remaining = (int) ceil( $deadline - microtime( true ) );
+			if ( $remaining < 1 ) {
+				return $this->download_failed_error();
+			}
+
+			$response = wp_safe_remote_get(
+				$url,
+				array(
+					'timeout'     => $remaining,
+					'stream'      => true,
+					'filename'    => $tmp_name,
+					// Do not let WordPress follow redirects for us; we validate each hop first.
+					'redirection' => 0,
+				)
+			);
+
+			if ( is_wp_error( $response ) ) {
+				return $this->download_failed_error();
+			}
+
+			$status = (int) wp_remote_retrieve_response_code( $response );
+
+			if ( $status < 300 || $status >= 400 ) {
+				return 200 === $status ? $tmp_name : $this->download_failed_error();
+			}
+
+			// Budget exhausted: stop before validating a destination we will never fetch.
+			if ( self::MAX_REDIRECTS === $hop ) {
+				break;
+			}
+
+			$location = wp_remote_retrieve_header( $response, 'location' );
+
+			// Multiple Location headers: follow the last, as core does.
+			if ( is_array( $location ) ) {
+				$location = end( $location );
+			}
+
+			// Location may be relative; resolve it against the current URL.
+			$next_url = is_string( $location ) && '' !== $location
+				? WP_Http::make_absolute_url( $location, $url )
+				: '';
+
+			if ( ! is_string( $next_url ) || ! $this->url_is_public( $next_url ) ) {
+				return $this->download_failed_error();
+			}
+
+			$url = $next_url;
+		}
+
+		return $this->download_failed_error();
+	}
+
+	/**
+	 * Checks whether a URL is a public destination for a media download.
+	 *
+	 * An older jetpack-ip without url_is_public() may win the autoloader; that case
+	 * falls back to core's check, the same one wp_safe_remote_get() applies.
+	 *
+	 * @param string $url URL to check.
+	 * @return bool
+	 */
+	private function url_is_public( $url ) {
+		if ( method_exists( Utils::class, 'url_is_public' ) ) {
+			return Utils::url_is_public( $url );
+		}
+
+		return (bool) wp_http_validate_url( $url );
+	}
+
+	/**
+	 * Builds the WP_Error returned when a media file cannot be downloaded.
+	 *
+	 * Every failed download shares this one generic error.
+	 *
+	 * @return WP_Error
+	 */
+	private function download_failed_error() {
+		return new WP_Error(
+			'rest_upload_error',
+			__( 'Could not download the media file.', 'jetpack' ),
+			array( 'status' => 400 )
+		);
 	}
 
 	/**
@@ -460,13 +917,13 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 	 */
 	public function sideload_media( $file_name, $download_url, $post_id = 0 ) {
 		$file = array(
-			'name'     => wp_basename( $file_name ),
+			'name'     => sanitize_file_name( wp_basename( $file_name ) ),
 			'tmp_name' => $download_url,
 		);
 
 		$id = media_handle_sideload( $file, $post_id, null );
 		if ( is_wp_error( $id ) ) {
-			@unlink( $file['tmp_name'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			wp_delete_file( $file['tmp_name'] );
 			$id->add_data( array( 'status' => 400 ) );
 		}
 
@@ -529,6 +986,22 @@ class WPCOM_REST_API_V2_Endpoint_External_Media extends WP_REST_Controller {
 		}
 
 		return $response;
+	}
+
+	/**
+	 * Get the wp filesystem.
+	 *
+	 * @return \WP_Filesystem_Base|null
+	 */
+	private function get_wp_filesystem() {
+		global $wp_filesystem;
+
+		if ( ! isset( $wp_filesystem ) ) {
+			require_once ABSPATH . '/wp-admin/includes/file.php';
+			WP_Filesystem();
+		}
+
+		return $wp_filesystem;
 	}
 }
 
