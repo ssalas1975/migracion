@@ -1,3 +1,10 @@
 <?php
-class WPBakeryShortCode_VC_Empty_space extends WPBakeryShortCode {
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
+/**
+ * Class WPBakeryShortCode_Vc_Empty_space
+ */
+class WPBakeryShortCode_Vc_Empty_Space extends WPBakeryShortCode {
 }

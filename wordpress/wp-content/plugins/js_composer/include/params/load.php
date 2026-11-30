@@ -1,8 +1,12 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
 /**
- * WPBakery Visual Composer shortcode attributes fields loader
+ * WPBakery WPBakery Page Builder shortcode attributes fields loader
  *
- * @package WPBakeryVisualComposer
+ * @package WPBakeryPageBuilder
  *
  */
 require_once vc_path_dir( 'PARAMS_DIR', '/default_params.php' );
@@ -28,6 +32,8 @@ require_once vc_path_dir( 'PARAMS_DIR', '/param_group/param_group.php' );
 require_once vc_path_dir( 'PARAMS_DIR', '/custom_markup/custom_markup.php' );
 require_once vc_path_dir( 'PARAMS_DIR', '/animation_style/animation_style.php' );
 require_once vc_path_dir( 'PARAMS_DIR', '/iconpicker/iconpicker.php' );
+require_once vc_path_dir( 'PARAMS_DIR', '/el_id/el_id.php' );
+require_once vc_path_dir( 'PARAMS_DIR', '/gutenberg/gutenberg.php' );
 
 global $vc_params_list;
 $vc_params_list = array(
@@ -40,6 +46,7 @@ $vc_params_list = array(
 	'taxonomies',
 	'taxomonies',
 	'exploded_textarea',
+	'exploded_textarea_safe',
 	'textarea_raw_html',
 	'textarea_safe',
 	'textarea',
@@ -63,4 +70,6 @@ $vc_params_list = array(
 	'custom_markup',
 	'animation_style',
 	'iconpicker',
+	'el_id',
+	'gutenberg',
 );

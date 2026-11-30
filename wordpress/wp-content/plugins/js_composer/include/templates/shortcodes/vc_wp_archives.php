@@ -1,24 +1,48 @@
 <?php
-$output = $title = $options = $el_class = '';
-extract( shortcode_atts( array(
-	'title' => __( 'Archives' ),
-	'options' => '',
-	'el_class' => ''
-), $atts ) );
-$options = explode( ",", $options );
-if ( in_array( "dropdown", $options ) ) $atts['dropdown'] = true;
-if ( in_array( "count", $options ) ) $atts['count'] = true;
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
+/**
+ * Shortcode attributes
+ * @var $atts
+ * @var $title
+ * @var $options
+ * @var $el_class
+ * @var $el_id
+ * Shortcode class
+ * @var WPBakeryShortCode $this
+ */
+$title = $el_class = $el_id = $options = '';
+$output = '';
+
+$atts = vc_map_get_attributes( $this->getShortcode(), $atts );
+extract( $atts );
+
+$options = explode( ',', $options );
+if ( in_array( 'dropdown', $options, true ) ) {
+	$atts['dropdown'] = true;
+}
+if ( in_array( 'count', $options, true ) ) {
+	$atts['count'] = true;
+}
 
 $el_class = $this->getExtraClass( $el_class );
-
-$output = '<div class="vc_wp_archives wpb_content_element' . $el_class . '">';
+$wrapper_attributes = array();
+if ( ! empty( $el_id ) ) {
+	$wrapper_attributes[] = 'id="' . esc_attr( $el_id ) . '"';
+}
+$output = '<div ' . implode( ' ', $wrapper_attributes ) . ' class="vc_wp_archives wpb_content_element' . esc_attr( $el_class ) . '">';
 $type = 'WP_Widget_Archives';
 $args = array();
+global $wp_widget_factory;
+// to avoid unwanted warnings let's check before using widget
+if ( is_object( $wp_widget_factory ) && isset( $wp_widget_factory->widgets, $wp_widget_factory->widgets[ $type ] ) ) {
+	ob_start();
+	the_widget( $type, $atts, $args );
+	$output .= ob_get_clean();
 
-ob_start();
-the_widget( $type, $atts, $args );
-$output .= ob_get_clean();
+	$output .= '</div>';
 
-$output .= '</div>' . $this->endBlockComment( 'vc_wp_archives' ) . "\n";
-
-echo $output;
+	return $output;
+}

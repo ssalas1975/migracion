@@ -1,7 +1,11 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
 /**
  * Sort array values by key, default key is 'weight'
- * Used in usort() function.
+ * Used in uasort() function.
  * For fix equal weight problem used $this->data array_search
  *
  * @since 4.4
@@ -24,11 +28,22 @@ class Vc_Sort {
 	protected $key = 'weight';
 
 	/**
+	 * @param $data - array to sort
 	 * @since 4.4
 	 *
-	 * @param $data - array to sort
 	 */
 	public function __construct( $data ) {
+		$this->data = $data;
+	}
+
+	/**
+	 * Used to change/set data to sort
+	 *
+	 * @param $data
+	 * @since 4.5
+	 *
+	 */
+	public function setData( $data ) {
 		$this->data = $data;
 	}
 
@@ -36,34 +51,39 @@ class Vc_Sort {
 	 * Sort $this->data by user key, used in class-vc-mapper.
 	 * If keys are equals it SAVES a position in array (index).
 	 *
-	 * @since 4.4
-	 *
 	 * @param string $key
 	 *
 	 * @return array - sorted array
+	 * @since 4.4
+	 *
 	 */
 	public function sortByKey( $key = 'weight' ) {
 		$this->key = $key;
-		@usort( $this->data, array( &$this, '_key' ) );
+		uasort( $this->data, array(
+			$this,
+			'key',
+		) );
 
-		return $this->data;
+		return array_merge( $this->data ); // reset array keys to 0..N
 	}
 
 	/**
 	 * Sorting by key callable for usort function
-	 * @since 4.4
-	 *
 	 * @param $a - compare value
 	 * @param $b - compare value
 	 *
 	 * @return int
+	 * @since 4.4
+	 *
 	 */
-	private function _key( $a, $b ) {
+	private function key( $a, $b ) {
 		$a_weight = isset( $a[ $this->key ] ) ? (int) $a[ $this->key ] : 0;
 		$b_weight = isset( $b[ $this->key ] ) ? (int) $b[ $this->key ] : 0;
 		// To save real-ordering
-		if ( $a_weight == $b_weight ) {
+		if ( $a_weight === $b_weight ) {
+			// @codingStandardsIgnoreLine
 			$cmp_a = array_search( $a, $this->data );
+			// @codingStandardsIgnoreLine
 			$cmp_b = array_search( $b, $this->data );
 
 			return $cmp_a - $cmp_b;
@@ -73,8 +93,9 @@ class Vc_Sort {
 	}
 
 	/**
-	 * @since 4.4
 	 * @return array - sorting data
+	 * @since 4.4
+	 *
 	 */
 	public function getData() {
 		return $this->data;

@@ -1,28 +1,28 @@
-(function ($) {
-    var minHeight = '340px';
+(function ( $ ) {
+	'use strict';
 
-    function vc_jwplayer_resize(target) {
-        jwplayer(target).onReady(function () {
-            $(this.container).css('min-height', minHeight);
-         //  this.resize("inherit", "inherit");
-        });
-        $(jwplayer(target).container).css('min-height', minHeight);
-       // jwplayer(target).resize("inherit", "inherit");
-    }
+	var minHeight = '340px';
 
-    $(document).on('ready', function () {
-        $("div").filter(function () {
-            return this.id.match(/^jwplayer\-\d+$/);
-        }).each(function () {
-            vc_jwplayer_resize(this)
-        });
-    });
-    $(window).on('vc_reload', function () {
-        $("div").filter(function () {
-            return this.id.match(/^jwplayer\-\d+$/);
-        }).each(function () {
-            vc_jwplayer_resize(this)
-        });
-    });
+	function vc_jwplayer_resize( target ) {
+		window.jwplayer( target ).onReady( function () {
+			$( this.container ).css( 'min-height', minHeight );
+		} );
+		$( window.jwplayer( target ).container ).css( 'min-height', minHeight );
+	}
 
-})(jQuery);
+	$( document ).on( 'ready', function () {
+		$( "div" ).filter( function () {
+			return this.id.match( /^jwplayer\-\d+$/ );
+		} ).each( function () {
+			vc_jwplayer_resize( this );
+		} );
+	} );
+	$( window ).on( 'vc_reload', function () {
+		$( "div" ).filter( function () {
+			return this.id.match( /^jwplayer\-\d+$/ );
+		} ).each( function () {
+			vc_jwplayer_resize( this );
+		} );
+	} );
+
+})( window.jQuery );

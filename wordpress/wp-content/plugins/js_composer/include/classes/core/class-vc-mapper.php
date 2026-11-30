@@ -1,8 +1,12 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
 /**
- * WPBakery Visual Composer Main manager.
+ * WPBakery WPBakery Page Builder Main manager.
  *
- * @package WPBakeryVisualComposer
+ * @package WPBakeryPageBuilder
  * @since   4.2
  */
 
@@ -18,11 +22,23 @@ class Vc_Mapper {
 	 * @var array
 	 */
 	protected $init_activity = array();
+	/**
+	 *
+	 *
+	 * @since 4.9
+	 *
+	 * @var array
+	 */
+	protected $element_activities = array();
+
+	protected $hasAccess = array();
+
+	protected $checkForAccess = true;
 
 	/**
 	 * @since 4.2
 	 */
-	function __construct() {
+	public function __construct() {
 	}
 
 	/**
@@ -35,7 +51,7 @@ class Vc_Mapper {
 		do_action( 'vc_mapper_init_before' );
 		require_once vc_path_dir( 'PARAMS_DIR', 'load.php' );
 		WPBMap::setInit();
-		require_once vc_path_dir( 'CONFIG_DIR', 'map.php' );
+		require_once vc_path_dir( 'CONFIG_DIR', 'lean-map.php' );
 		$this->callActivities();
 		do_action( 'vc_mapper_init_after' );
 	}
@@ -43,16 +59,41 @@ class Vc_Mapper {
 	/**
 	 * This method is called by VC objects methods if it is called before VC initialization.
 	 *
-	 * @see WPBMAP
-	 * @since  4.2
-	 * @access public
-	 *
 	 * @param $object - mame of class object
 	 * @param $method - method name
 	 * @param array $params - list of attributes for object method
+	 * @since  4.2
+	 * @access public
+	 *
+	 * @see WPBMAP
 	 */
 	public function addActivity( $object, $method, $params = array() ) {
-		$this->init_activity[] = array( $object, $method, $params );
+		$this->init_activity[] = array(
+			$object,
+			$method,
+			$params,
+		);
+	}
+
+	/**
+	 * This method is called by VC objects methods if it is called before VC initialization.
+	 *
+	 * @param $tag - shortcode tag of element
+	 * @param $method - method name
+	 * @param array $params - list of attributes for object method
+	 * @since  4.9
+	 * @access public
+	 *
+	 * @see WPBMAP
+	 */
+	public function addElementActivity( $tag, $method, $params = array() ) {
+		if ( ! isset( $this->element_activities[ $tag ] ) ) {
+			$this->element_activities[ $tag ] = array();
+		}
+		$this->element_activities[ $tag ][] = array(
+			$method,
+			$params,
+		);
 	}
 
 	/**
@@ -65,13 +106,94 @@ class Vc_Mapper {
 	 * @access public
 	 */
 	protected function callActivities() {
-		while ( $activity = each( $this->init_activity ) ) {
-			list( $object, $method, $params ) = $activity[1];
-			if ( $object == 'mapper' ) {
+		do_action( 'vc_mapper_call_activities_before' );
+		foreach ( $this->init_activity as $activity ) {
+			list( $object, $method, $params ) = $activity;
+			if ( 'mapper' === $object ) {
 				switch ( $method ) {
 					case 'map':
+						$currentScope = WPBMap::getScope();
+						if ( isset( $params['scope'] ) ) {
+							WPBMap::setScope( $params['scope'] );
+						}
 						WPBMap::map( $params['tag'], $params['attributes'] );
+						WPBMap::setScope( $currentScope );
 						break;
+					case 'drop_param':
+						WPBMap::dropParam( $params['name'], $params['attribute_name'] );
+						break;
+					case 'add_param':
+						WPBMap::addParam( $params['name'], $params['attribute'] );
+						break;
+					case 'mutate_param':
+						WPBMap::mutateParam( $params['name'], $params['attribute'] );
+						break;
+					case 'drop_all_shortcodes':
+						WPBMap::dropAllShortcodes();
+						break;
+					case 'drop_shortcode':
+						WPBMap::dropShortcode( $params['name'] );
+						break;
+					case 'modify':
+						WPBMap::modify( $params['name'], $params['setting_name'], $params['value'] );
+						break;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Does user has access to modify/clone/delete/add shortcode
+	 *
+	 * @param $shortcode
+	 *
+	 * @return bool
+	 * @since 4.5
+	 * @todo fix_roles and maybe remove/@deprecate this
+	 */
+	public function userHasAccess( $shortcode ) {
+		if ( $this->isCheckForAccess() ) {
+			if ( isset( $this->hasAccess[ $shortcode ] ) ) {
+				return $this->hasAccess[ $shortcode ];
+			} else {
+				$this->hasAccess[ $shortcode ] = vc_user_access_check_shortcode_edit( $shortcode );
+			}
+
+			return $this->hasAccess[ $shortcode ];
+		}
+
+		return true;
+	}
+
+	/**
+	 * @return bool
+	 * @since 4.5
+	 * @todo fix_roles and maybe remove/@deprecate this
+	 */
+	public function isCheckForAccess() {
+		return $this->checkForAccess;
+	}
+
+	/**
+	 * @param bool $checkForAccess
+	 * @since 4.5
+	 *
+	 * @todo fix_roles and maybe remove/@deprecate this
+	 */
+	public function setCheckForAccess( $checkForAccess ) {
+		$this->checkForAccess = $checkForAccess;
+	}
+
+	/**
+	 * @param $tag
+	 * @throws \Exception
+	 */
+	public function callElementActivities( $tag ) {
+		do_action( 'vc_mapper_call_activities_before' );
+		if ( isset( $this->element_activities[ $tag ] ) ) {
+			foreach ( $this->element_activities[ $tag ] as $activity ) {
+				list( $method, $params ) = $activity;
+				switch ( $method ) {
 					case 'drop_param':
 						WPBMap::dropParam( $params['name'], $params['attribute_name'] );
 						break;

@@ -1,10 +1,12 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
 
 /**
  * Class Vc_Pageable
  */
-abstract class WPBakeryShortCodeVc_Pageable extends WPBakeryShortCode {
-
+class WPBakeryShortCode_Vc_Pageable extends WPBakeryShortCode {
 	/**
 	 * @param $settings
 	 */
@@ -17,16 +19,12 @@ abstract class WPBakeryShortCodeVc_Pageable extends WPBakeryShortCode {
 	 * Register scripts and styles for pager
 	 */
 	public function shortcodeScripts() {
-		wp_register_script( 'vc_pageable_owl-carousel', vc_asset_url( 'lib/owl-carousel2-dist/owl.carousel.js' ), array(
-			'jquery',
+		wp_register_script( 'vc_pageable_owl-carousel', vc_asset_url( 'lib/owl-carousel2-dist/owl.carousel.min.js' ), array(
+			'jquery-core',
 		), WPB_VC_VERSION, true );
-		wp_register_script( 'waypoints', vc_asset_url( 'lib/waypoints/waypoints.min.js' ), array( 'jquery' ), WPB_VC_VERSION, true );
-		//wp_register_script( 'waypoints-infinite', vc_asset_url( 'lib/jquery-waypoints/shortcuts/infinite-scroll/waypoints-infinite.js' ), array( 'jquery', 'waypoints' ), WPB_VC_VERSION, true );
+		wp_register_script( 'vc_waypoints', vc_asset_url( 'lib/vc_waypoints/vc-waypoints.min.js' ), array( 'jquery-core' ), WPB_VC_VERSION, true );
 
-		wp_register_style( 'vc_pageable_owl-carousel-css', vc_asset_url( 'lib/owl-carousel2-dist/assets/owl.carousel.css' ), array(), WPB_VC_VERSION, false );
-		wp_register_style( 'vc_pageable_owl-carousel-css-theme', vc_asset_url( 'lib/owl-carousel2-dist/assets/owl.theme.default.css' ), array(), WPB_VC_VERSION, false );
-		//wp_register_script( 'jquery-mousewheel', vc_asset_url( 'lib/jquery-mousewheel/jquery.mousewheel.js' ), array( 'jquery' ), WPB_VC_VERSION, false );
-		wp_register_style( 'animate-css', vc_asset_url( 'lib/animate-css/animate.css' ), array(), WPB_VC_VERSION, false );
+		wp_register_style( 'vc_pageable_owl-carousel-css', vc_asset_url( 'lib/owl-carousel2-dist/assets/owl.min.css' ), array(), WPB_VC_VERSION );
 	}
 
 	/**
@@ -37,7 +35,7 @@ abstract class WPBakeryShortCodeVc_Pageable extends WPBakeryShortCode {
 	 * @return string
 	 */
 	protected function contentAll( $grid_style, $settings, $content ) {
-		return '<div class="vc_pageable-slide-wrapper" data-vc-grid-content="true">' . $content . '</div>';
+		return '<div class="vc_pageable-slide-wrapper vc_clearfix" data-vc-grid-content="true">' . $content . '</div>';
 	}
 
 	/**
@@ -48,12 +46,29 @@ abstract class WPBakeryShortCodeVc_Pageable extends WPBakeryShortCode {
 	 * @return string
 	 */
 	protected function contentLoadMore( $grid_style, $settings, $content ) {
-		return '<div class="vc_pageable-slide-wrapper" data-vc-grid-content="true">'
-		       . $content
-		       . '</div>'
-		       . '<div class="vc_pageable-load-more-btn" data-vc-grid-load-more-btn="true">'
-		       . do_shortcode( '[vc_button2 size="' . $settings['button_size'] . '" title="' . __( 'Load more', 'js_composer' ) . '" style="' . $settings['button_style'] . '" color="' . $settings['button_color'] . '" el_class="vc_grid-btn-load_more"]' )
-		       . '</div>';
+		if ( ! isset( $settings['btn_data'] ) && isset( $settings['button_style'] ) && isset( $settings['button_size'] ) && isset( $settings['button_color'] ) ) {
+			// BC: for those who overrided
+			$output = sprintf( '<div class="vc_pageable-slide-wrapper vc_clearfix" data-vc-grid-content="true">%s</div><div class="vc_pageable-load-more-btn" data-vc-grid-load-more-btn="true">%s</div>', $content, do_shortcode( '[vc_button2 size="' . $settings['button_size'] . '" title="' . esc_attr__( 'Load more', 'js_composer' ) . '" style="' . $settings['button_style'] . '" color="' . $settings['button_color'] . '" el_class="vc_grid-btn-load_more"]' ) );
+
+			return $output;
+		} elseif ( isset( $settings['btn_data'] ) ) {
+			$data = $settings['btn_data'];
+			$data['el_class'] = 'vc_grid-btn-load_more';
+			$data['link'] = 'load-more-grid';
+			$button3 = new WPBakeryShortCode_Vc_Btn( array( 'base' => 'vc_btn' ) );
+
+			$output = sprintf( '<div class="vc_pageable-slide-wrapper vc_clearfix" data-vc-grid-content="true">%s</div><div class="vc_pageable-load-more-btn" data-vc-grid-load-more-btn="true">%s</div>', $content, apply_filters( 'vc_gitem_template_attribute_vc_btn', '', array(
+				'post' => new stdClass(),
+				'data' => str_replace( array(
+					'{{ vc_btn:',
+					'}}',
+				), '', $button3->output( $data ) ),
+			) ) );
+
+			return $output;
+		}
+
+		return '';
 	}
 
 	/**
@@ -64,9 +79,7 @@ abstract class WPBakeryShortCodeVc_Pageable extends WPBakeryShortCode {
 	 * @return string
 	 */
 	protected function contentLazy( $grid_style, $settings, $content ) {
-		return '<div class="vc_pageable-slide-wrapper" data-vc-grid-content="true">'
-		       . $content
-		       . '</div><div data-lazy-loading-btn="true" style="display: none;"><a href="' . get_permalink( $settings['page_id'] ) . '"></a></div>';
+		return '<div class="vc_pageable-slide-wrapper vc_clearfix" data-vc-grid-content="true">' . $content . '</div><div data-lazy-loading-btn="true" style="display: none;"><a href="' . esc_url( get_permalink( $settings['page_id'] ) ) . '"></a></div>';
 	}
 
 	/**
@@ -79,15 +92,11 @@ abstract class WPBakeryShortCodeVc_Pageable extends WPBakeryShortCode {
 	 * @return string
 	 */
 	public function renderPagination( $grid_style, $settings, $content = '', $css_class = '' ) {
-		//if ( ! isset( $settings['shortcode_hash'] ) ) {
-		//	throw new Exception( 'You must provide shortcode_hash' );
-		//}
-		$css_class .= empty( $css_class ) ? '' : ' ' . 'vc_pageable-wrapper vc_hook_hover';
+		$css_class .= empty( $css_class ) ? '' : ' vc_pageable-wrapper vc_hook_hover';
 		$content_method = vc_camel_case( 'content-' . $grid_style );
 		$content = method_exists( $this, $content_method ) ? $this->$content_method( $grid_style, $settings, $content ) : $content;
 
-		$output = '<div class="' . esc_attr( $css_class ) . '" data-vc-pageable-content="true">'
-		          . $content . '</div>';
+		$output = '<div class="' . esc_attr( $css_class ) . '" data-vc-pageable-content="true">' . $content . '</div>';
 
 		return $output;
 
@@ -96,16 +105,29 @@ abstract class WPBakeryShortCodeVc_Pageable extends WPBakeryShortCode {
 	public function enqueueScripts() {
 		wp_enqueue_script( 'vc_pageable_owl-carousel' );
 		wp_enqueue_style( 'vc_pageable_owl-carousel-css' );
-		wp_enqueue_style( 'vc_pageable_owl-carousel-css-theme' );
-		wp_enqueue_style( 'animate-css' );
+		wp_enqueue_style( 'vc_animate-css' );
 	}
 
 	/**
-	 * Find pager data for ajax, must be overwritten
-	 *
-	 * @param array $vc_request_param request param [data]
-	 *
-	 * @return string - rendered content for ajax
+	 * Check is pageable
+	 * @return bool
+	 * @since 4.7.4
 	 */
-	abstract function renderAjax( $vc_request_param );
+	public function isObjectPageable() {
+		return true;
+	}
+
+	/**
+	 * Check can user manage post.
+	 *
+	 * @param int $page_id
+	 *
+	 * @return bool
+	 */
+	public function currentUserCanManage( $page_id ) {
+		return vc_user_access()->wpAny( array(
+			'edit_post',
+			(int) $page_id,
+		) )->get();
+	}
 }
