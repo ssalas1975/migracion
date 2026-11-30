@@ -21,7 +21,6 @@ class Pod extends Base {
 	 * @return array List of tabs for the Pod object.
 	 */
 	public function get_tabs( \Pods\Whatsit\Pod $pod ) {
-		$fields      = true;
 		$labels      = false;
 		$admin_ui    = false;
 		$connections = false;
@@ -51,10 +50,6 @@ class Pod extends Base {
 
 		$core_tabs = [];
 
-		if ( $fields ) {
-			$core_tabs['manage-fields'] = __( 'Manage Fields', 'pods' );
-		}
-
 		if ( $labels ) {
 			$core_tabs['labels'] = __( 'Labels', 'pods' );
 		}
@@ -76,7 +71,7 @@ class Pod extends Base {
 			$core_tabs['kitchen-sink'] = __( 'Kitchen Sink (temp)', 'pods' );
 		}
 
-		$args = compact( [ 'fields', 'labels', 'admin_ui', 'connections', 'advanced' ] );
+		$args = compact( [ 'labels', 'admin_ui', 'connections', 'advanced' ] );
 
 		$pod_name = $pod['name'];
 
@@ -728,13 +723,14 @@ class Pod extends Base {
 				];
 			}
 
-			$options['connections']['register_custom_post_type'] = [
-				'name'         => 'register_custom_post_type',
-				'label'        => __( 'Add new connections', 'pods' ),
+			$options['connections']['register_custom_taxonomy'] = [
+				'name'         => 'register_custom_taxonomy',
+				'label'        => __( 'Add new connection', 'pods' ),
 				'type'         => 'html',
 				'html_content' => sprintf(
-					'<a href="%s">Create a new Custom Post Type</a>',
-					esc_url( admin_url( 'admin.php?page=pods-add-new&create_extend=create&type=post_type' ) )
+					'<a href="%1$s">%2$s</a>',
+					esc_url( admin_url( 'admin.php?page=pods-add-new&create_extend=create&type=taxonomy' ) ),
+					esc_html__( 'Create a new Custom Taxonomy', 'pods' )
 				),
 			];
 
@@ -777,7 +773,8 @@ class Pod extends Base {
 					'label'      => __( 'Custom User Capability', 'pods' ),
 					'help'       => __( 'help', 'pods' ),
 					'type'       => 'text',
-					'default'    => pods_v( 'name', $pod ),
+					'default'          => $pod_name,
+					'text_placeholder' => $pod_name,
 					'depends-on' => [ 'capability_type' => 'custom' ],
 				],
 				'capability_type_extra'   => [
@@ -1139,13 +1136,14 @@ class Pod extends Base {
 					'type'          => 'boolean_group',
 					'boolean_group' => [],
 				],
-				'register_custom_taxonomy'       => [
-					'name'           => 'register_custom_taxonomy',
-					'label'          => __( 'Add new connections', 'pods' ),
-					'type'           => 'html',
-					'html_content'   => sprintf(
-						'<a href="%s">Create a new Custom Taxonomy</a>',
-						esc_url( admin_url( 'admin.php?page=pods-add-new&create_extend=create&type=taxonomy' ) )
+				'register_custom_post_type'      => [
+					'name'         => 'register_custom_post_type',
+					'label'        => __( 'Add new connection', 'pods' ),
+					'type'         => 'html',
+					'html_content' => sprintf(
+						'<a href="%1$s">%2$s</a>',
+						esc_url( admin_url( 'admin.php?page=pods-add-new&create_extend=create&type=post_type' ) ),
+						esc_html__( 'Create a new Custom Post Type', 'pods' )
 					),
 				],
 			];

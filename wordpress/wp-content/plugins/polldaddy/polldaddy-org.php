@@ -63,7 +63,7 @@ class WPORG_Polldaddy extends WP_Polldaddy {
 		if ( $page == 'ratings' )
 			return (stripos( $admin_title, $page ) === false ? __( "Ratings", "polldaddy" ) : '' ).$admin_title;
 		elseif ( $page == 'polls' )
-			return (stripos( $admin_title, $page ) === false ? __( "Polls", "polldaddy" ) : '' ).$admin_title;
+			return (stripos( $admin_title, $page ) === false ? __( "Dashboard", "polldaddy" ) : '' ) . ' | ' . $admin_title;
 
 		return $admin_title;
 	}
@@ -260,6 +260,7 @@ class WPORG_Polldaddy extends WP_Polldaddy {
 
 	<h2><?php _e( 'Crowdsignal Account', 'polldaddy' ); ?></h2>
 
+	<?php /* translators: %s is the URL to the Crowdsignal.com account details */ ?>
 	<p><?php printf( __( 'Before you can use the Crowdsignal plugin, you need to enter your <a href="%s">Crowdsignal.com</a> account details.', 'polldaddy' ), 'https://app.crowdsignal.com/' ); ?></p>
 
 	<form action="" method="post">
@@ -471,7 +472,6 @@ function polldaddy_loader() {
 	global $polldaddy_object;
 	$polldaddy_class  = WP_POLLDADDY__CLASS;
 	$polldaddy_object = new $polldaddy_class;
-	load_plugin_textdomain( 'polldaddy', '', 'polldaddy/locale' );
 	add_action( 'admin_menu', array( &$polldaddy_object, 'admin_menu' ) );
 }
 
@@ -586,34 +586,34 @@ EOD;
 			$item_count    = (int) $instance['item_count'];
 ?>
 				<p>
-					<label for="<?php echo $this->get_field_id('title'); ?>"><?php _e( 'Title', 'polldaddy' ); ?>: <input class="widefat" id="<?php echo $this->get_field_id('title'); ?>" name="<?php echo $this->get_field_name('title'); ?>" type="text" value="<?php echo esc_attr( $title ); ?>" /></label></p>
+					<label for="<?php echo esc_attr( $this->get_field_id('title') ); ?>"><?php _e( 'Title', 'polldaddy' ); ?>: <input class="widefat" id="<?php echo esc_attr( $this->get_field_id('title') ); ?>" name="<?php echo esc_attr( $this->get_field_name('title') ); ?>" type="text" value="<?php echo esc_attr( $title ); ?>" /></label></p>
 				<p>
-					<label for="<?php echo $this->get_field_id( 'show_posts' ); ?>">
-						<input type="checkbox" class="checkbox"  id="<?php echo $this->get_field_id( 'show_posts' ); ?>" name="<?php echo $this->get_field_name( 'show_posts' ); ?>" value="1" <?php echo $show_posts == 1 ? 'checked="checked"' : ''; ?> />
+					<label for="<?php echo esc_attr( $this->get_field_id( 'show_posts' ) ); ?>">
+						<input type="checkbox" class="checkbox"  id="<?php echo esc_attr( $this->get_field_id( 'show_posts' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'show_posts' ) ); ?>" value="1" <?php echo $show_posts == 1 ? 'checked="checked"' : ''; ?> />
 						 <?php _e( 'Show for posts', 'polldaddy' ); ?>
 					</label>
 				</p>
 				<p>
-					<label for="<?php echo $this->get_field_id( 'show_pages' ); ?>">
-						<input type="checkbox" class="checkbox"  id="<?php echo $this->get_field_id( 'show_pages' ); ?>" name="<?php echo $this->get_field_name( 'show_pages' ); ?>" value="1" <?php echo $show_pages == 1 ? 'checked="checked"' : ''; ?> />
+					<label for="<?php echo esc_attr( $this->get_field_id( 'show_pages' ) ); ?>">
+						<input type="checkbox" class="checkbox"  id="<?php echo esc_attr( $this->get_field_id( 'show_pages' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'show_pages' ) ); ?>" value="1" <?php echo $show_pages == 1 ? 'checked="checked"' : ''; ?> />
 						 <?php _e( 'Show for pages', 'polldaddy' ); ?>
 					</label>
 				</p>
 				<p>
-					<label for="<?php echo $this->get_field_id( 'show_comments' ); ?>">
-						<input type="checkbox" class="checkbox" id="<?php echo $this->get_field_id( 'show_comments' ); ?>" name="<?php echo $this->get_field_name( 'show_comments' ); ?>" value="1" <?php echo $show_comments == 1 ? 'checked="checked"' : ''; ?> />
+					<label for="<?php echo esc_attr( $this->get_field_id( 'show_comments' ) ); ?>">
+						<input type="checkbox" class="checkbox" id="<?php echo esc_attr( $this->get_field_id( 'show_comments' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'show_comments' ) ); ?>" value="1" <?php echo $show_comments == 1 ? 'checked="checked"' : ''; ?> />
 						 <?php _e( 'Show for comments', 'polldaddy' ); ?>
 					</label>
 				</p>
         		<p>
-            		<label for="<?php echo $this->get_field_id( 'filter_by_category' ); ?>">
-                    	<input type="checkbox" class="checkbox" id="<?php echo $this->get_field_id( 'filter_by_category' ); ?>" name="<?php echo $this->get_field_name( 'filter_by_category' ); ?>" value="1" <?php echo $filter_by_category == 1 ? 'checked="checked"':''; ?>/>
-                 		<?php _e('Filter by category'); ?>
+            		<label for="<?php echo esc_attr( $this->get_field_id( 'filter_by_category' ) ); ?>">
+                    	<input type="checkbox" class="checkbox" id="<?php echo esc_attr( $this->get_field_id( 'filter_by_category' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'filter_by_category' ) ); ?>" value="1" <?php echo $filter_by_category == 1 ? 'checked="checked"':''; ?>/>
+                 		<?php _e('Filter by category', 'polldaddy'); ?>
         			</label>
     			</p>
 				<p>
-					<label for="rss-items-<?php echo $number; ?>"><?php _e( 'How many items would you like to display?', 'polldaddy' ); ?>
-							<select id="<?php echo $this->get_field_id( 'item_count' ); ?>" name="<?php echo $this->get_field_name( 'item_count' ); ?>">
+					<label for="<?php echo esc_attr( $this->get_field_id( 'item_count' ) ); ?>"><?php _e( 'How many items would you like to display?', 'polldaddy' ); ?>
+							<select id="<?php echo esc_attr( $this->get_field_id( 'item_count' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'item_count' ) ); ?>">
 						<?php
 	for ( $i = 1; $i <= 20; ++$i )
 		echo "<option value='$i' " . ( $item_count == $i ? "selected='selected'" : '' ) . ">$i</option>";
@@ -643,7 +643,7 @@ function polldaddy_login_warning() {
 	$page   = isset( $_GET['page'] ) ? $_GET['page'] : '';
 	$action = isset( $_GET['action'] ) ? $_GET['action'] : '';
 
-	if ( 'plugins.php' !== $hook_suffix && ! in_array( $page, [ 'polls', 'ratings' ], true ) ) {
+	if ( 'plugins.php' !== $hook_suffix && ! in_array( $page, [ 'polls', 'ratings', 'ratingsettings' ], true ) ) {
 		return;
 	}
 
@@ -652,7 +652,9 @@ function polldaddy_login_warning() {
 		return;
 	}
 
-	echo '<div class="updated"><p><strong>' . sprintf( __( 'Warning! The Crowdsignal plugin must be linked to your Crowdsignal.com account. Please visit the <a href="%s">plugin settings page</a> to login.', 'polldaddy' ), admin_url( 'options-general.php?page=crowdsignal-settings' ) ) . '</strong></p></div>';
+	echo '<div class="updated"><p><strong>' . sprintf(
+		/* translators: %s is the URL to the plugin settings page */
+		__( 'Crowdsignal features will be unavailable until you link your Crowdsignal.com account. Please visit the <a href="%s">plugin settings page</a> to login.', 'polldaddy' ), admin_url( 'options-general.php?page=crowdsignal-settings' ) ) . '</strong></p></div>';
 }
 add_action( 'admin_notices', 'polldaddy_login_warning' );
 

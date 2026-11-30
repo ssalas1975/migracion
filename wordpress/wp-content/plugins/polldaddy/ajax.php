@@ -3,8 +3,6 @@
 if ( function_exists( 'get_option' ) == false )
 	die( "Cheatin' eh?" );
 
-add_action( 'wp_ajax_myajax-submit', 'myajax_submit' );
-
 class Polldaddy_Ajax {
 	public function __construct() {
 		// Catch AJAX
@@ -45,8 +43,12 @@ class Polldaddy_Ajax {
 		$data      = '';
 		
 		if ( function_exists( 'is_private_blog' ) && is_private_blog() ) {
+			if ( get_post_type( $attach_id ) !== 'attachment'
+				|| ! current_user_can( 'read_post', $attach_id ) ) {
+				wp_die( -1, '', array( 'response' => 403 ) );
+			}
 			$file_path = get_attached_file( $attach_id );
-			$data = base64_encode( @file_get_contents($file_path) );
+			$data      = base64_encode( @file_get_contents( $file_path ) );
 		}
 		
 		$response  = $polldaddy->upload_image( $name, $url, 'poll', ($media_id>1000?$media_id:0), $data );
@@ -77,7 +79,7 @@ class Polldaddy_Ajax {
 
 						<tr>
 							<th>
-								<span class="handle" title="' . esc_attr( __( 'click and drag to reorder' ) ) . '"><img src="' . $src . 'img/icon-reorder.png" alt="click and drag to reorder" width="6" height="9" /></span>
+								<span class="handle" title="' . esc_attr( __( 'click and drag to reorder', 'polldaddy' ) ) . '"><img src="' . $src . 'img/icon-reorder.png" alt="' . esc_attr( __( 'click and drag to reorder', 'polldaddy' ) ) . '" width="6" height="9" /></span>
 							</th>
 							<td class="answer-input">
 								<input type="text" autocomplete="off" placeholder="' . esc_attr( __( 'Enter an answer here', 'polldaddy' ) ) .'" value="" tabindex="2" size="30" name="answer[new' . $a .']" />

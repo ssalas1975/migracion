@@ -183,13 +183,24 @@ class Pods implements Iterator {
 	}
 
 	/**
-	 * Whether this Pod object is valid or not
+	 * Determine whether this Pod object was defined or was built adhoc.
 	 *
-	 * @return bool
+	 * @since 2.8.18
 	 *
-	 * @since 2.0.0
+	 * @return bool Whether this Pod object was defined or was built adhoc.
 	 */
-	public function valid() {
+	public function is_defined() {
+		return $this->pod_data && empty( $this->pod_data['adhoc'] );
+	}
+
+	/**
+	 * Determine whether this Pod object is valid or not.
+	 *
+	 * @since 2.8.18
+	 *
+	 * @return bool Whether this Pod object is valid or not.
+	 */
+	public function is_valid() {
 		if ( empty( $this->pod_data ) ) {
 			return false;
 		}
@@ -199,6 +210,19 @@ class Pods implements Iterator {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Whether this Pod object is valid or not
+	 *
+	 * @return bool
+	 *
+	 * @since 2.0.0
+	 *
+	 * @see Pods::is_valid()
+	 */
+	public function valid() {
+		return $this->is_valid();
 	}
 
 	/**
@@ -567,6 +591,7 @@ class Pods implements Iterator {
 			'display_process_individually' => false,
 			'get_meta'                     => false,
 			'output'                       => null,
+			'pods_callback'                => 'pods',
 			'deprecated'                   => false,
 			'keyed'                        => false,
 			// extra data to send to field handlers.
@@ -617,6 +642,10 @@ class Pods implements Iterator {
 
 		if ( in_array( $params->output, array( 'id', 'name', 'object', 'array', 'pod' ), true ) ) {
 			$params->output .= 's';
+		}
+
+		if ( empty( $params->pods_callback ) || ! is_callable( $params->pods_callback ) ) {
+			$params->pods_callback = 'pods';
 		}
 
 		// Support old $orderby variable.
@@ -786,6 +815,19 @@ class Pods implements Iterator {
 			$params->output = 'arrays';
 		}
 
+		$is_tableless_field_and_not_simple = (
+			! $is_traversal
+			&& $field_data
+			&& ! $field_data instanceof Object_Field
+			&& $is_tableless_field
+			&& ! $field_data->is_simple_relationship()
+		);
+
+		// If a relationship is returned from the table as an ID but the parameter is not traversal, we need to run traversal logic.
+		if ( $is_tableless_field_and_not_simple && isset( $this->data->row[ $params->name ] ) && ! is_array( $this->data->row[ $params->name ] ) ) {
+			unset( $this->data->row[ $params->name ] );
+		}
+
 		// Enforce output type for tableless fields in forms.
 		if ( empty( $value ) && $is_tableless_field ) {
 			$params->raw = true;
@@ -811,10 +853,10 @@ class Pods implements Iterator {
 		}
 
 		if (
-			! $override_object_field &&
-			empty( $value ) &&
-			isset( $this->data->row[ $params->name ] ) &&
-			( ! $is_tableless_field || 'arrays' === $params->output )
+			! $override_object_field
+			&& empty( $value )
+			&& isset( $this->data->row[ $params->name ] )
+			&& ( ! $is_tableless_field || 'arrays' === $params->output )
 		) {
 			if ( empty( $field_data ) || in_array( $field_type, [
 					'boolean',
@@ -848,7 +890,7 @@ class Pods implements Iterator {
 				}
 			} else {
 				// Handle custom/supported value mappings.
-				$map_field_values = tribe( Map_Field_Values::class );
+				$map_field_values = pods_container( Map_Field_Values::class );
 
 				$value = $map_field_values->map_value( $first_field, $traverse_fields, $is_field_set ? $field_data : null, $this );
 
@@ -1186,10 +1228,11 @@ class Pods implements Iterator {
 								$is_field_output_full = true;
 							}
 
+							/** @var Pods $related_obj */
 							if ( 'pod' === $object_type ) {
-								$related_obj = pods( $object, null, false );
+								$related_obj = call_user_func( $params->pods_callback, $object, null, false );
 							} elseif ( ! empty( $table['pod'] ) ) {
-								$related_obj = pods( $table['pod']['name'], null, false );
+								$related_obj = call_user_func( $params->pods_callback, $table['pod']['name'], null, false );
 							}
 
 							if ( $table && ( $related_obj || ! empty( $table['table'] ) ) ) {
@@ -1272,10 +1315,8 @@ class Pods implements Iterator {
 											continue;
 										}
 
-										// Bypass pass field.
-										if ( isset( $item->user_pass ) ) {
-											unset( $item->user_pass );
-										}
+										// Bypass sensitive fields.
+										$item = pods_access_bleep_data( $item );
 
 										// Get Item ID.
 										$item_id = $item->pod_item_id;
@@ -1288,6 +1329,10 @@ class Pods implements Iterator {
 										} elseif ( 'objects' === $params->output ) {
 											if ( in_array( $object_type, array( 'post_type', 'media' ), true ) ) {
 												$item = get_post( $item_id );
+
+												if ( ! empty( $item ) ) {
+													$item = pods_access_bleep_data( $item );
+												}
 											} elseif ( 'taxonomy' === $object_type ) {
 												$item = get_term( $item_id, $object );
 											} elseif ( 'user' === $object_type ) {
@@ -1306,7 +1351,7 @@ class Pods implements Iterator {
 													$item->caps    = $caps;
 													$item->allcaps = $allcaps;
 
-													unset( $item->user_pass );
+													$item = pods_access_bleep_data( $item );
 												}
 											} elseif ( 'comment' === $object_type ) {
 												$item = get_comment( $item_id );
@@ -1314,10 +1359,11 @@ class Pods implements Iterator {
 												$item = (object) $item;
 											}//end if
 										} elseif ( 'pods' === $params->output ) {
+											/** @var Pods $item */
 											if ( in_array( $object_type, array( 'user', 'media' ), true ) ) {
-												$item = pods( $object_type, (int) $item_id );
+												$item = call_user_func( $params->pods_callback, $object_type, (int) $item_id );
 											} else {
-												$item = pods( $object, (int) $item_id );
+												$item = call_user_func( $params->pods_callback, $object, (int) $item_id );
 											}
 
 											if ( ! $item || ! $item->valid() ) {
@@ -2248,6 +2294,8 @@ class Pods implements Iterator {
 			// Caching parameters.
 			'expires'             => null,
 			'cache_mode'          => 'cache',
+			// Other info
+			'from'                => null,
 		);
 
 		if ( is_array( $params ) ) {
@@ -2374,6 +2422,11 @@ class Pods implements Iterator {
 			}//end foreach
 		}//end if
 
+		$params->fragment_info = pods_info_from_args( [
+			'item_id' => $this->id ? $this->id : null,
+			'pods'    => $this,
+		] );
+
 		$this->data->select( $params );
 
 		return $this;
@@ -2473,11 +2526,19 @@ class Pods implements Iterator {
 	 *
 	 * @see   PodsData::total_found
 	 *
+	 * @params null|array $params The list of Pods::find() parameters to use, otherwise use current dataset to calculate total found.
+	 *
 	 * @return int Number of rows returned by find(), regardless of the 'limit' parameter
 	 * @since 2.0.0
 	 * @link  https://docs.pods.io/code/pods/total-found/
 	 */
-	public function total_found() {
+	public function total_found( $params = null ) {
+		// Support find() shorthand to get total_found() for a specific dataset.
+		if ( is_array( $params ) ) {
+			$this->find( $params );
+
+			return $this->total_found();
+		}
 
 		/**
 		 * Runs directly before the value of total_found() is determined and returned.
@@ -3411,20 +3472,6 @@ class Pods implements Iterator {
 		}
 
 		/**
-		 * Allows changing whether callbacks are allowed to run.
-		 *
-		 * @param bool  $allow_callbacks Whether callbacks are allowed to run.
-		 * @param array $params          Parameters used by Pods::helper() method.
-		 *
-		 * @since 2.8.0
-		 */
-		$allow_callbacks = (boolean) apply_filters( 'pods_helper_allow_callbacks', true, $params );
-
-		if ( ! $allow_callbacks ) {
-			return $value;
-		}
-
-		/**
 		 * Allows changing whether to include the Pods object as the second value to the callback.
 		 *
 		 * @param bool  $include_obj Whether to include the Pods object as the second value to the callback.
@@ -3434,78 +3481,42 @@ class Pods implements Iterator {
 		 */
 		$include_obj = (boolean) apply_filters( 'pods_helper_include_obj', false, $params );
 
-		if ( ! is_callable( $params['helper'] ) ) {
-			if ( $include_obj ) {
-				return apply_filters( $params['helper'], $value, $this );
-			} else {
-				return apply_filters( $params['helper'], $value );
-			}
-		}
-
-		$disallowed = array(
-			'system',
-			'exec',
-			'popen',
-			'eval',
-			'preg_replace',
-			'preg_replace_array',
-			'preg_replace_callback',
-			'preg_replace_callback_array',
-			'preg_match',
-			'preg_match_all',
-			'create_function',
-			'include',
-			'include_once',
-			'require',
-			'require_once',
-		);
-
-		$allowed = array();
-
-		/**
-		 * Allows adjusting the disallowed callbacks as needed.
-		 *
-		 * @param array $disallowed List of callbacks not allowed.
-		 * @param array $params     Parameters used by Pods::helper() method.
-		 *
-		 * @since 2.7.0
-		 */
-		$disallowed = apply_filters( 'pods_helper_disallowed_callbacks', $disallowed, $params );
-
-		/**
-		 * Allows adjusting the allowed callbacks as needed.
-		 *
-		 * @param array $allowed List of callbacks explicitly allowed.
-		 * @param array $params  Parameters used by Pods::helper() method.
-		 *
-		 * @since 2.7.0
-		 */
-		$allowed = apply_filters( 'pods_helper_allowed_callbacks', $allowed, $params );
-
 		// Clean up helper callback (if string).
 		if ( is_string( $params['helper'] ) ) {
 			$params['helper'] = strip_tags( str_replace( array( '`', chr( 96 ) ), "'", $params['helper'] ) );
 		}
 
-		$is_allowed = false;
-
-		if ( ! empty( $allowed ) ) {
-			if ( in_array( $params['helper'], $allowed, true ) ) {
-				$is_allowed = true;
-			}
-		} elseif ( ! in_array( $params['helper'], $disallowed, true ) ) {
-			$is_allowed = true;
-		}
-
-		if ( ! $is_allowed ) {
+		if ( ! pods_access_callback_allowed( $params['helper'], $params ) ) {
 			return $value;
 		}
 
-		if ( $include_obj ) {
-			return call_user_func( $params['helper'], $value, $this );
+		if ( ! is_callable( $params['helper'] ) ) {
+			if ( ! is_string( $params['helper'] ) ) {
+				return '';
+			}
+
+			if ( $include_obj ) {
+				return apply_filters( $params['helper'], $value, $this );
+			}
+
+			return apply_filters( $params['helper'], $value );
 		}
 
-		return call_user_func( $params['helper'], $value );
+		try {
+			if ( $include_obj ) {
+				return call_user_func( $params['helper'], $value, $this );
+			}
+
+			return call_user_func( $params['helper'], $value );
+		} catch ( Exception $exception ) {
+			pods_debug_log( $exception );
+
+			if ( pods_is_debug_display() ) {
+				throw $exception;
+			}
+		}
+
+		return '';
 	}
 
 	/**
@@ -3544,20 +3555,21 @@ class Pods implements Iterator {
 	 * @param string      $template_name The template name.
 	 * @param string|null $code          Custom template code to use instead.
 	 * @param bool        $deprecated    Whether to use deprecated functionality based on old function usage.
+	 * @param bool        $check_access  Whether to check access for Posts that are Password-protected.
 	 *
 	 * @return mixed Template output
 	 *
 	 * @since 2.0.0
 	 * @link  https://docs.pods.io/code/pods/template/
 	 */
-	public function template( $template_name, $code = null, $deprecated = false ) {
+	public function template( $template_name, $code = null, $deprecated = false, $check_access = false ) {
 
 		$out = null;
 
 		$obj =& $this;
 
 		if ( class_exists( 'Pods_Templates' ) ) {
-			$out = Pods_Templates::template( $template_name, $code, $this, $deprecated );
+			$out = Pods_Templates::template( $template_name, $code, $this, $deprecated, $check_access );
 		} elseif ( ! empty( $code ) ) {
 			// backwards compatibility.
 			$code = str_replace( '$this->', '$obj->', $code );
@@ -3580,18 +3592,43 @@ class Pods implements Iterator {
 			 */
 			$code = apply_filters( "pods_templates_pre_template_{$template_name}", $code, $template_name, $this );
 
+			$info = $check_access ? pods_info_from_args( [ 'pods' => $this ] ) : [];
+
 			ob_start();
 
 			if ( ! empty( $code ) ) {
 				// Only detail templates need $this->id.
 				if ( empty( $this->id ) ) {
 					while ( $this->fetch() ) {
+						$info['item_id'] = $this->id();
+
+						// Ensure the post is not password protected.
+						if (
+							$check_access
+							&& (
+								pods_access_bypass_post_with_password( $info )
+								|| pods_access_bypass_private_post( $info )
+							)
+						) {
+							continue;
+						}
+
 						// @codingStandardsIgnoreLine
 						echo $this->do_magic_tags( $code );
 					}
 				} else {
-					// @codingStandardsIgnoreLine
-					echo $this->do_magic_tags( $code );
+					$info['item_id'] = $this->id();
+
+					if (
+						! $check_access
+						|| (
+							! pods_access_bypass_post_with_password( $info )
+							&& ! pods_access_bypass_private_post( $info )
+						)
+					) {
+						// @codingStandardsIgnoreLine
+						echo $this->do_magic_tags( $code );
+					}
 				}
 			}
 
@@ -3644,10 +3681,33 @@ class Pods implements Iterator {
 			// Only detail templates need $this->id.
 			if ( empty( $this->id ) ) {
 				while ( $this->fetch() ) {
+					$info['item_id'] = $this->id();
+
+					// Ensure the post is not password protected.
+					if (
+						$check_access
+						&& (
+							pods_access_bypass_post_with_password( $info )
+							|| pods_access_bypass_private_post( $info )
+						)
+					) {
+						continue;
+					}
+
 					pods_template_part( $default_templates, compact( array_keys( get_defined_vars() ) ) );
 				}
 			} else {
-				pods_template_part( $default_templates, compact( array_keys( get_defined_vars() ) ) );
+				$info['item_id'] = $this->id();
+
+				if (
+					! $check_access
+					|| (
+						! pods_access_bypass_post_with_password( $info )
+						&& ! pods_access_bypass_private_post( $info )
+					)
+				) {
+					pods_template_part( $default_templates, compact( array_keys( get_defined_vars() ) ) );
+				}
 			}
 
 			$out = ob_get_clean();
@@ -3716,7 +3776,7 @@ class Pods implements Iterator {
 					esc_html__( 'Anonymous form submissions are not enabled for this site', 'pods' ),
 					esc_url( wp_login_url( pods_current_url() ) ),
 					esc_html__( 'try logging in first', 'pods' ),
-					esc_html__( 'contacting your site administrator', 'pods' )
+					esc_html__( 'or contacting your site administrator', 'pods' )
 				);
 			}
 
@@ -3741,18 +3801,63 @@ class Pods implements Iterator {
 			}
 		}
 
-		$defaults = array(
-			'fields'      => $params,
-			'label'       => $label,
-			'thank_you'   => $thank_you,
-			'fields_only' => false,
-			'output_type' => 'div',
-		);
+		$defaults = [
+			'fields'       => $params,
+			'label'        => $label,
+			'thank_you'    => $thank_you,
+			'fields_only'  => false,
+			'output_type'  => 'div',
+			'check_access' => false,
+		];
 
 		if ( is_array( $params ) ) {
 			$params = array_merge( $defaults, $params );
 		} else {
 			$params = $defaults;
+		}
+
+		$access_type = $this->exists() ? 'edit' : 'add';
+
+		$return = '';
+
+		// Check if the current user has access to the object.
+		if ( ! empty( $params['check_access'] ) ) {
+			$dynamic_feature_unrestricted = pods_can_use_dynamic_feature_unrestricted(
+				[
+					'pods' => $this,
+				],
+				'form',
+				$access_type
+			);
+
+			if (
+				! pods_current_user_can_access_object(
+					[
+						'pods' => $this,
+					],
+					$access_type
+				)
+				&& ! $dynamic_feature_unrestricted
+			) {
+				// Stop display and only return the notice.
+				return pods_get_access_user_notice(
+					[
+						'pods' => $this,
+					],
+					false,
+					esc_html__( 'You do not have access to this embedded form.', 'pods' )
+				) ?: '';
+			}
+
+			// Show the admin-specific notice that this content may not be visible to others since it is not public.
+			if ( ! $dynamic_feature_unrestricted && pods_is_admin() ) {
+				// Include the notice in the display output to let the admin know and continue the display.
+				$return .= pods_get_access_admin_notice(
+					[
+						'pods' => $this,
+					]
+				) ?: '';
+			}
 		}
 
 		$pod =& $this;
@@ -3851,6 +3956,15 @@ class Pods implements Iterator {
 		$fields_only = $params['fields_only'];
 		$output_type = $params['output_type'];
 
+		// Sanitize thank_you for security.
+		if ( ! empty( $thank_you ) ) {
+			// Additional sanitization.
+			$thank_you = sanitize_text_field( $thank_you );
+
+			// Fallback to '' so that the logic below can kick in if the thank you URL was not safe.
+			$thank_you = pods_enforce_safe_url( $thank_you, '' );
+		}
+
 		if ( empty( $output_type ) ) {
 			$output_type = 'div';
 		}
@@ -3891,7 +4005,7 @@ class Pods implements Iterator {
 
 		pods_view( PODS_DIR . 'ui/front/form.php', compact( array_keys( get_defined_vars() ) ) );
 
-		$output = ob_get_clean();
+		$output = $return . ob_get_clean();
 
 		if ( empty( $this->id ) ) {
 			$this->row_override = array();

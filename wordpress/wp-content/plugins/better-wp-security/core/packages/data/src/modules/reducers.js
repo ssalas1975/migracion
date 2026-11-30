@@ -32,9 +32,10 @@ const DEFAULT_STATE = {
 	settingEdits: {},
 	savingSettings: [],
 	errors: {},
+	results: {},
 };
 
-export default function ( state = DEFAULT_STATE, action ) {
+export default function( state = DEFAULT_STATE, action ) {
 	switch ( action.type ) {
 		case RECEIVE_MODULES:
 			return {
@@ -104,7 +105,8 @@ export default function ( state = DEFAULT_STATE, action ) {
 				...state,
 				savingModules: without(
 					state.savingModules,
-					...Object.keys( action.errors )
+					...Object.keys( action.errors || {} ),
+					...( action.modules || [] )
 				),
 				errors: {
 					...state.errors,
@@ -117,6 +119,10 @@ export default function ( state = DEFAULT_STATE, action ) {
 				settings: {
 					...state.settings,
 					[ action.module ]: action.settings,
+				},
+				results: {
+					...state.results,
+					[ action.module ]: action.result || {},
 				},
 			};
 		case EDIT_SETTINGS:
@@ -153,11 +159,13 @@ export default function ( state = DEFAULT_STATE, action ) {
 			return {
 				...state,
 				settingEdits: omit( state.settingEdits, action.modules ),
+				errors: omit( state.errors, action.modules ),
 			};
 		case START_SAVING_SETTINGS:
 			return {
 				...state,
 				savingSettings: [ ...state.savingSettings, ...action.modules ],
+				results: omit( state.results, action.modules ),
 			};
 		case FINISH_SAVING_SETTINGS:
 			return {
@@ -173,7 +181,8 @@ export default function ( state = DEFAULT_STATE, action ) {
 				...state,
 				savingSettings: without(
 					state.savingSettings,
-					...Object.keys( action.errors )
+					...Object.keys( action.errors || {} ),
+					...( action.modules || [] )
 				),
 				errors: {
 					...state.errors,

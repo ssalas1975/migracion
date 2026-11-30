@@ -1,5 +1,8 @@
 <?php
 
+use Pods\Admin\Config\Pod as Config_Pod;
+use Pods\Admin\Config\Group as Config_Group;
+use Pods\Admin\Config\Field as Config_Field;
 use Pods\Admin\Settings;
 use Pods\Whatsit\Pod;
 
@@ -723,7 +726,7 @@ class PodsAdmin {
 		$pod = pods( $pod_name, pods_v( 'id', 'get', null, true ) );
 
 		if ( ! $pod->pod_data->has_fields() ) {
-			pods_message( 'error', __( 'This Pod does not have any fields defined.', 'pods' ) );
+			pods_message( __( 'This Pod does not have any fields defined.', 'pods' ), 'error' );
 			return;
 		}
 
@@ -916,7 +919,8 @@ class PodsAdmin {
 
 		$pod_types_found = array();
 
-		$include_row_counts = filter_var( pods_v( 'pods_include_row_counts' ), FILTER_VALIDATE_BOOLEAN );
+		$include_row_counts         = filter_var( pods_v( 'pods_include_row_counts' ), FILTER_VALIDATE_BOOLEAN );
+		$include_row_counts_refresh = filter_var( pods_v( 'pods_include_row_counts_refresh' ), FILTER_VALIDATE_BOOLEAN );
 
 		$fields = [
 			'label'       => [ 'label' => __( 'Label', 'pods' ) ],
@@ -935,6 +939,11 @@ class PodsAdmin {
 				'width' => '8%',
 			],
 		];
+
+		// Do not show Groups/Fields if in types-only mode.
+		if ( pods_is_types_only() ) {
+			unset( $fields['group_count'], $fields['field_count'] );
+		}
 
 		if ( $include_row_counts ) {
 			$fields['row_count'] = [
@@ -1043,57 +1052,87 @@ class PodsAdmin {
 				$row = $pod;
 			}
 
-			$group_count    = $pod->count_groups();
-			$field_count    = $pod->count_fields();
+			$group_count    = 0;
+			$field_count    = 0;
 			$row_count      = 0;
 			$row_meta_count = 0;
 			$podsrel_count  = 0;
 
-			if ( $include_row_counts ) {
-				$row_count      = $pod->count_rows();
+			if ( ! pods_is_types_only() ) {
+				$group_count    = $pod->count_groups();
+				$field_count    = $pod->count_fields();
+			}
 
-				if ( $show_meta_count ) {
-					$row_meta_count = $pod->count_row_meta();
+			if ( $include_row_counts ) {
+				$count_transient_prefix = 'pods_admin_' . $pod['type'] . '_' . $pod['name'] . '_';
+
+				$row_counts = [
+					'row_count'      => false,
+					'row_meta_count' => false,
+					'podsrel_count'  => false,
+				];
+
+				if ( ! $include_row_counts_refresh ) {
+					$row_counts['row_count']      = pods_transient_get( $count_transient_prefix . 'row_count' );
+					$row_counts['row_meta_count'] = pods_transient_get( $count_transient_prefix . 'row_meta_count' );
+					$row_counts['podsrel_count']  = pods_transient_get( $count_transient_prefix . 'podsrel_count' );
 				}
 
-				if ( ! $is_tableless ) {
-					$podsrel_count = $pod->count_podsrel_rows();
+				if ( ! is_numeric( $row_counts['row_count'] ) ) {
+					$row_counts['row_count'] = $pod->count_rows();
+
+					pods_transient_set( $count_transient_prefix . 'row_count', $row_counts['row_count'], HOUR_IN_SECONDS * 3 );
+				}
+
+				if ( $show_meta_count && ! is_numeric( $row_counts['row_meta_count'] ) ) {
+					$row_counts['row_meta_count'] = $pod->count_row_meta();
+
+					pods_transient_set( $count_transient_prefix . 'row_meta_count', $row_counts['row_meta_count'], HOUR_IN_SECONDS * 3 );
+				}
+
+				if ( ! $is_tableless && ! is_numeric( $row_counts['podsrel_count'] ) ) {
+					$row_counts['podsrel_count'] = $pod->count_podsrel_rows();
+
+					pods_transient_set( $count_transient_prefix . 'podsrel_count', $row_counts['podsrel_count'], HOUR_IN_SECONDS * 3 );
 				}
 			}
 
 			$pod = [
-				'id'          => $pod['id'],
-				'label'       => pods_v( 'label', $pod ),
-				'name'        => pods_v( 'name', $pod ),
-				'object'      => pods_v( 'object', $pod, '' ),
-				'type'        => $pod_type,
-				'real_type'   => $pod_real_type,
-				'storage'     => $storage_type_label,
-				'group_count' => number_format_i18n( $group_count ),
-				'field_count' => number_format_i18n( $field_count ),
+				'id'        => $pod['id'],
+				'label'     => $pod['label'],
+				'name'      => $pod['name'],
+				'object'    => $pod['object'],
+				'type'      => $pod_type,
+				'real_type' => $pod_real_type,
+				'storage'   => $storage_type_label,
 			];
 
-			$total_groups += $group_count;
-			$total_fields += $field_count;
+			if ( ! pods_is_types_only() ) {
+				$pod['group_count'] = number_format_i18n( $group_count );
+				$pod['field_count'] = number_format_i18n( $field_count );
+
+				$total_groups += $group_count;
+				$total_fields += $field_count;
+			}
 
 			if ( $include_row_counts ) {
-				$pod['row_count'] = number_format_i18n( $row_count );
+				$pod['row_count'] = number_format_i18n( $row_counts['row_count'] );
 
-				$total_rows += $row_count;
+				$total_rows += $row_counts['row_count'];
 
 				$pod['row_meta_count'] = 'n/a';
 				$pod['podsrel_count']  = 'n/a';
 
 				if ( $show_meta_count ) {
-					$pod['row_meta_count'] = number_format_i18n( $row_meta_count );
+					$pod['row_meta_count'] = number_format_i18n( $row_counts['row_meta_count'] );
 
-					$total_row_meta += $row_meta_count;
+					$total_row_meta += $row_counts['row_meta_count'];
 				}
 
 				if ( ! $is_tableless ) {
-					$pod['podsrel_count'] = number_format_i18n( $podsrel_count );
+					$pod['podsrel_count'] = number_format_i18n( $row_counts['podsrel_count'] );
 
-					$total_podsrel_rows += $podsrel_count;
+					$total_podsrel_rows += $row_counts['podsrel_count'];
 				}
 			}
 
@@ -1109,13 +1148,17 @@ class PodsAdmin {
 
 		$total_pods = count( $pod_list );
 
-		$extra_total_text = sprintf(
-			', %1$s %2$s, %3$s %4$s',
-			number_format_i18n( $total_groups ),
-			_n( 'group', 'groups', $total_groups, 'pods' ),
-			number_format_i18n( $total_fields ),
-			_n( 'field', 'fields', $total_fields, 'pods' )
-		);
+		$extra_total_text = '';
+
+		if ( ! pods_is_types_only() ) {
+			$extra_total_text .= sprintf(
+				', %1$s %2$s, %3$s %4$s',
+				number_format_i18n( $total_groups ),
+				_n( 'group', 'groups', $total_groups, 'pods' ),
+				number_format_i18n( $total_fields ),
+				_n( 'field', 'fields', $total_fields, 'pods' )
+			);
+		}
 
 		if ( $include_row_counts ) {
 			$extra_total_text .= sprintf(
@@ -1636,9 +1679,9 @@ class PodsAdmin {
 	 * @return array Global config array.
 	 */
 	public function get_global_config( $pod = null ) {
-		$config_pod   = tribe( \Pods\Admin\Config\Pod::class );
-		$config_group = tribe( \Pods\Admin\Config\Group::class );
-		$config_field = tribe( \Pods\Admin\Config\Field::class );
+		$config_pod   = pods_container( Config_Pod::class );
+		$config_group = pods_container( Config_Group::class );
+		$config_field = pods_container( Config_Field::class );
 
 		// Pod: Backwards compatible configs and hooks.
 		$pod_tabs        = $config_pod->get_tabs( $pod );
@@ -1646,17 +1689,20 @@ class PodsAdmin {
 
 		$this->backcompat_convert_tabs_to_groups( $pod_tabs, $pod_tab_options, 'pod/_pods_pod' );
 
-		// Group: Backwards compatible methods and hooks.
-		$group_tabs        = $config_group->get_tabs( $pod );
-		$group_tab_options = $config_group->get_fields( $pod, $group_tabs );
+		// If not types-only mode, handle groups/fields configs.
+		if ( ! pods_is_types_only() ) {
+			// Group: Backwards compatible methods and hooks.
+			$group_tabs        = $config_group->get_tabs( $pod );
+			$group_tab_options = $config_group->get_fields( $pod, $group_tabs );
 
-		$this->backcompat_convert_tabs_to_groups( $group_tabs, $group_tab_options, 'pod/_pods_group' );
+			$this->backcompat_convert_tabs_to_groups( $group_tabs, $group_tab_options, 'pod/_pods_group' );
 
-		// Field: Backwards compatible methods and hooks.
-		$field_tabs        = $config_field->get_tabs( $pod );
-		$field_tab_options = $config_field->get_fields( $pod, $field_tabs );
+			// Field: Backwards compatible methods and hooks.
+			$field_tabs        = $config_field->get_tabs( $pod );
+			$field_tab_options = $config_field->get_fields( $pod, $field_tabs );
 
-		$this->backcompat_convert_tabs_to_groups( $field_tabs, $field_tab_options, 'pod/_pods_field' );
+			$this->backcompat_convert_tabs_to_groups( $field_tabs, $field_tab_options, 'pod/_pods_field' );
+		}
 
 		$object_collection = Pods\Whatsit\Store::get_instance();
 
@@ -1680,19 +1726,20 @@ class PodsAdmin {
 		] );
 
 		$pod = [
-			'pod'   => $pod_object->export( [
+			'showFields' => ! pods_is_types_only(),
+			'pod'        => $pod_object->export( [
 				'include_groups'       => true,
 				'include_group_fields' => true,
 				'include_fields'       => false,
 				'include_field_data'   => true,
 			] ),
-			'group' => $group_object->export( [
+			'group'      => $group_object->export( [
 				'include_groups'       => true,
 				'include_group_fields' => true,
 				'include_fields'       => false,
 				'include_field_data'   => true,
 			] ),
-			'field' => $field_object->export( [
+			'field'      => $field_object->export( [
 				'include_groups'       => true,
 				'include_group_fields' => true,
 				'include_fields'       => false,
@@ -2032,6 +2079,30 @@ class PodsAdmin {
 	 * Get settings administration view
 	 */
 	public function admin_settings() {
+		$hide_notice = filter_var( get_option( 'pods_tmp_hide_notice_31', false ), FILTER_VALIDATE_BOOLEAN );
+
+		if ( ! $hide_notice ) {
+			if (
+				! empty( $_GET['hide_notice_31'] )
+				&& ! empty( $_GET['hide_notice_31_nonce'] )
+				&& wp_verify_nonce( $_GET['hide_notice_31_nonce'], 'hide_notice_31' )
+			) {
+				update_option( 'pods_tmp_hide_notice_31', 1, 'no' );
+			} else {
+				pods_message(
+					sprintf(
+						'⚠️ %s <a href="%s">%s</a>',
+						__( 'You are running an outdated version of Pods. Upgrade to the latest version of Pods to get the most out of Access Rights, security fixes, and future features.', 'pods' ),
+						esc_url( add_query_arg( [ 'hide_notice_31' => 1, 'hide_notice_31_nonce' => wp_create_nonce( 'hide_notice_31' ) ] ) ),
+						__( 'Hide this notice', 'pods' )
+					),
+					'error'
+				);
+			}
+		}
+
+		$this->maybe_handle_display_callback_notice_dismiss();
+
 		/**
 		 * Allow hooking into our settings page to set up hooks.
 		 *
@@ -2039,10 +2110,72 @@ class PodsAdmin {
 		 */
 		do_action( 'pods_admin_settings_init' );
 
+		add_action( 'pods_admin_before_settings', array( $this, 'show_display_callback_notice' ) );
+
 		// Add our custom callouts.
 		add_action( 'pods_admin_after_settings', array( $this, 'admin_manage_callouts' ) );
 
 		pods_view( PODS_DIR . 'ui/admin/settings.php', compact( array_keys( get_defined_vars() ) ) );
+	}
+
+	/**
+	 * Clear the cached disallowed display callbacks when the notice is dismissed.
+	 *
+	 * @since 3.3.9.2
+	 */
+	public function maybe_handle_display_callback_notice_dismiss() {
+		$dismiss = pods_v( 'pods_dismiss_display_callback_notice' );
+		$nonce   = pods_v( 'pods_dismiss_display_callback_notice_nonce' );
+
+		if ( ! $dismiss || ! $nonce ) {
+			return;
+		}
+
+		if ( false === wp_verify_nonce( $nonce, 'pods_dismiss_display_callback_notice' ) ) {
+			return;
+		}
+
+		if ( ! pods_is_admin( 'pods_settings' ) ) {
+			return;
+		}
+
+		pods_access_clear_disallowed_display_callbacks();
+	}
+
+	/**
+	 * Show an admin notice on the Pods Settings page listing detected disallowed display callbacks.
+	 *
+	 * @since 3.3.9.2
+	 */
+	public function show_display_callback_notice() {
+		if ( 0 === (int) pods_get_setting( 'show_display_callback_notices', '1' ) ) {
+			return;
+		}
+
+		$callbacks = pods_get_disallowed_display_callbacks();
+
+		if ( empty( $callbacks ) ) {
+			return;
+		}
+
+		$escaped_callbacks = array_map( 'esc_html', $callbacks );
+
+		$dismiss_link = add_query_arg( array(
+			'pods_dismiss_display_callback_notice'       => '1',
+			'pods_dismiss_display_callback_notice_nonce' => wp_create_nonce( 'pods_dismiss_display_callback_notice' ),
+		) );
+
+		pods_message(
+			wpautop(
+				esc_html__( 'Disallowed display callbacks were detected on this site. These callbacks were blocked and were not run.', 'pods' )
+				. "\n\n" . '<strong>' . esc_html__( 'Disallowed callbacks:', 'pods' ) . '</strong> ' . implode( ', ', $escaped_callbacks )
+				. "\n\n" . esc_html__( 'Review your Display callbacks setting if you expected these functions to be allowed, or dismiss this notice after you have reviewed the list.', 'pods' )
+				. "\n\n" . '<a href="' . esc_url( $dismiss_link ) . '" class="button">' . esc_html__( 'Dismiss and clear list', 'pods' ) . '</a>'
+			),
+			'warning',
+			false,
+			false
+		);
 	}
 
 	/**
@@ -2584,7 +2717,7 @@ class PodsAdmin {
 		$methods = apply_filters( 'pods_admin_ajax_methods', $methods, $this );
 
 		if ( ! isset( $params->method ) || ! isset( $methods[ $params->method ] ) ) {
-			pods_error( __( 'Invalid AJAX request', 'pods' ), $this );
+			return pods_error( __( 'Invalid AJAX request method', 'pods' ), $this );
 		}
 
 		$defaults = array(
@@ -2595,8 +2728,19 @@ class PodsAdmin {
 
 		$method = (object) array_merge( $defaults, (array) $methods[ $params->method ] );
 
-		if ( true !== $method->custom_nonce && ( ! isset( $params->_wpnonce ) || false === wp_verify_nonce( $params->_wpnonce, 'pods-' . $params->method ) ) ) {
-			pods_error( __( 'Unauthorized request', 'pods' ), $this );
+		if ( empty( $method->priv ) && empty( $method->custom_nonce ) ) {
+			return pods_error( __( 'Invalid AJAX request nonce handling', 'pods' ), $this );
+		}
+
+		if (
+			true !== $method->custom_nonce
+			&& (
+				! is_user_logged_in()
+				|| ! isset( $params->_wpnonce )
+				|| false === wp_verify_nonce( $params->_wpnonce, 'pods-' . $params->method )
+			)
+		) {
+			return pods_error( __( 'Unauthorized form request', 'pods' ), $this );
 		}
 
 		// Cleaning up $params
@@ -2608,8 +2752,13 @@ class PodsAdmin {
 		}
 
 		// Check permissions (convert to array to support multiple)
-		if ( ! empty( $method->priv ) && ! pods_is_admin( array( 'pods' ) ) && true !== $method->priv && ! pods_is_admin( $method->priv ) ) {
-			pods_error( __( 'Access denied', 'pods' ), $this );
+		if ( ! empty( $method->priv ) && ! pods_is_admin( array( 'pods' ) ) ) {
+			if ( true !== $method->priv && pods_is_admin( $method->priv ) ) {
+				// They have access to the custom priv.
+			} else {
+				// They do not have access.
+				return pods_error( __( 'Access denied', 'pods' ), $this );
+			}
 		}
 
 		$params->method = $method->name;
@@ -2628,7 +2777,7 @@ class PodsAdmin {
 			$output = (string) apply_filters( 'pods_api_migrate_run', $params );
 		} else {
 			if ( ! method_exists( $api, $method->name ) ) {
-				pods_error( __( 'API method does not exist', 'pods' ), $this );
+				return pods_error( __( 'API method does not exist', 'pods' ), $this );
 			} elseif ( 'save_pod' === $method->name ) {
 				if ( isset( $params->field_data_json ) && is_array( $params->field_data_json ) ) {
 					$params->fields = $params->field_data_json;
@@ -2671,7 +2820,7 @@ class PodsAdmin {
 				echo $output;
 			}
 		} else {
-			pods_error( __( 'There was a problem with your request.', 'pods' ) );
+			return pods_error( __( 'There was a problem with your request.', 'pods' ) );
 		}//end if
 
 		die();
@@ -2992,7 +3141,7 @@ class PodsAdmin {
 		// Turn into a string.
 		$auto_start = (string) $auto_start;
 
-		$settings = tribe( Settings::class );
+		$settings = pods_container( Settings::class );
 
 		$fields = $settings->get_setting_fields();
 
