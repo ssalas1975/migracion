@@ -23,13 +23,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
  * THE SOFTWARE.
  */
+namespace iThemesSecurity\Strauss\Pimple\Psr11;
 
-namespace Pimple\Psr11;
-
-use Pimple\Container as PimpleContainer;
-use Pimple\Exception\UnknownIdentifierException;
-use Psr\Container\ContainerInterface;
-
+use iThemesSecurity\Strauss\Pimple\Container as PimpleContainer;
+use iThemesSecurity\Strauss\Pimple\Exception\UnknownIdentifierException;
+use iThemesSecurity\Strauss\Psr\Container\ContainerInterface;
 /**
  * Pimple PSR-11 service locator.
  *
@@ -38,37 +36,32 @@ use Psr\Container\ContainerInterface;
 class ServiceLocator implements ContainerInterface
 {
     private $container;
-    private $aliases = array();
-
+    private $aliases = [];
     /**
-     * @param PimpleContainer $container The Container instance used to locate services
+     * @param \PimpleContainer $container The Container instance used to locate services
      * @param array           $ids       Array of service ids that can be located. String keys can be used to define aliases
      */
     public function __construct(PimpleContainer $container, array $ids)
     {
         $this->container = $container;
-
         foreach ($ids as $key => $id) {
             $this->aliases[\is_int($key) ? $id : $key] = $id;
         }
     }
-
     /**
      * {@inheritdoc}
      */
-    public function get($id)
+    public function get(string $id)
     {
         if (!isset($this->aliases[$id])) {
             throw new UnknownIdentifierException($id);
         }
-
         return $this->container[$this->aliases[$id]];
     }
-
     /**
      * {@inheritdoc}
      */
-    public function has($id)
+    public function has(string $id): bool
     {
         return isset($this->aliases[$id]) && isset($this->container[$this->aliases[$id]]);
     }
