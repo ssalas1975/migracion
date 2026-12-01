@@ -134,6 +134,20 @@ if ($configExtra = getenv_docker('WORDPRESS_CONFIG_EXTRA', '')) {
 	eval($configExtra);
 }
 
+/** PHP 8.4+ Compatibility & Optimization */
+define( 'WP_MEMORY_LIMIT', '256M' ); // Increased for PHP 8.4 features
+define( 'WP_USE_THEMES', true ); // Use themes (can be overridden)
+
+/** Multisite */
+define( 'WP_ALLOW_MULTISITE', true );
+define( 'MULTISITE', true );
+define( 'SUBDOMAIN_INSTALL', false );
+/** @var string DOMAIN_CURRENT_SITE */
+define( 'DOMAIN_CURRENT_SITE', getenv_docker('WORDPRESS_DOMAIN', 'localhost:8080') );
+define( 'PATH_CURRENT_SITE', '/' );
+define( 'SITE_ID_CURRENT_SITE', 1 );
+define( 'BLOG_ID_CURRENT_SITE', 1 );
+
 /* That's all, stop editing! Happy publishing. */
 
 
