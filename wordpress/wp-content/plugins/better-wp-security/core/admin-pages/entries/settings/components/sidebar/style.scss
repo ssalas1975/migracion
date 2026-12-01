@@ -97,7 +97,11 @@
             }
 
             a {
-                .itsec-settings-advanced-nav__item-title {
+                &::before {
+                    margin-right: 0;
+                }
+
+                span {
                     display: none;
                 }
             }
