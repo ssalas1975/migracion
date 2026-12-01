@@ -1,7 +1,7 @@
 === WordPress MU Domain Mapping ===
 Contributors: donncha, wpmuguru, automattic
 Tags: wordpressmu, domain-mapping, multisite
-Tested up to: 4.0
+Tested up to: 4.7
 Stable tag: 0.5.5.1
 Requires at least: 3.1
 

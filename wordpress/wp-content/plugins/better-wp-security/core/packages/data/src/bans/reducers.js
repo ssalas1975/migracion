@@ -28,7 +28,6 @@ import {
 const DEFAULT_STATE = {
 	bySelf: {},
 	queries: {},
-	queryParams: {},
 	querying: [],
 	creating: [],
 	updating: [],
@@ -47,17 +46,17 @@ export default function bans( state = DEFAULT_STATE, action ) {
 							action.mode === 'replace'
 								? map( action.items, getSelf )
 								: [
-									...get(
-										state,
-										[
-											'queries',
-											action.queryId,
-											'selves',
-										],
-										[]
-									),
-									...map( action.items, getSelf ),
-								],
+										...get(
+											state,
+											[
+												'queries',
+												action.queryId,
+												'selves',
+											],
+											[]
+										),
+										...map( action.items, getSelf ),
+								  ],
 						headers: fromPairs(
 							Array.from( action.response.headers.entries() )
 						),
@@ -100,10 +99,6 @@ export default function bans( state = DEFAULT_STATE, action ) {
 			return {
 				...state,
 				querying: [ ...state.querying, action.queryId ],
-				queryParams: {
-					...state.queryParams,
-					[ action.queryId ]: action.queryParams || state.queryParams[ action.queryId ],
-				},
 			};
 		case FINISH_QUERY:
 		case FAILED_QUERY:

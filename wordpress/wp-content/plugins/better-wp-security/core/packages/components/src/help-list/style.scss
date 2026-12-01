@@ -1,11 +1,8 @@
 .itsec-help-list-section {
-    &.components-surface > div,
-    &:not(.components-surface) {
-        @include break-small {
-            display: grid;
-            grid-template-columns: 165px auto;
-            min-height: 200px;
-        }
+    @include break-small {
+        display: grid;
+        grid-template-columns: 165px auto;
+        min-height: 200px;
     }
 
     header {

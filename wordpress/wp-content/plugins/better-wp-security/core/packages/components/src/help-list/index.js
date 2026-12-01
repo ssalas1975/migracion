@@ -15,7 +15,7 @@ import { useState } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { HELP_STORE_NAME } from '@ithemes/security.packages.data';
+import { HELP_STORE_NAME } from '@ithemes/security-data';
 import { Markup } from '@ithemes/security-components';
 import './style.scss';
 
@@ -59,10 +59,10 @@ function EnableModal() {
 					) }
 				</p>
 				<footer>
-					<a href="https://go.solidwp.com/privacy-policy">
+					<a href="https://www.liquidweb.com/about-us/policies/privacy-policy/">
 						{ __( 'Privacy Policy', 'better-wp-security' ) }
 					</a>
-					<Button isBusy={ isBusy } onClick={ onContinue } variant="primary">
+					<Button isBusy={ isBusy } onClick={ onContinue } isPrimary>
 						{ __( 'Continue', 'better-wp-security' ) }
 					</Button>
 				</footer>
@@ -83,8 +83,8 @@ function RemoteHelp( { topic, fallback } ) {
 				: [],
 			fallbackLoaded: fallback
 				? select( HELP_STORE_NAME ).hasFinishedResolution( 'getHelp', [
-					fallback,
-				] )
+						fallback,
+				  ] )
 				: true,
 		} )
 	);
