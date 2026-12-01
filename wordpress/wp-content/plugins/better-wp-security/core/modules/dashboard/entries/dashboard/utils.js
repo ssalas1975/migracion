@@ -48,7 +48,6 @@ export function useCanWrite() {
 }
 
 export const BREAKPOINT_ORDER = Object.freeze( [
-	'huge',
 	'wide',
 	'large',
 	'medium',
@@ -56,22 +55,34 @@ export const BREAKPOINT_ORDER = Object.freeze( [
 ] );
 
 export const GRID_COLUMNS = Object.freeze( {
-	huge: 8,
-	wide: 6,
-	large: 4,
+	wide: 4,
+	large: 3,
 	medium: 2,
 	mobile: 1,
 } );
+
+export const CARD_WIDTH = 400;
+export const CARD_MARGIN = 20;
 
 export const BREAKPOINTS = Object.freeze(
 	BREAKPOINT_ORDER.reduce(
 		( acc, bp ) => ( {
 			...acc,
-			[ bp ]: 250 * GRID_COLUMNS[ bp ] + 20 * ( GRID_COLUMNS[ bp ] - 1 ),
+			[ bp ]: ( CARD_WIDTH * GRID_COLUMNS[ bp ] ) + ( CARD_MARGIN * ( GRID_COLUMNS[ bp ] - 1 ) ),
 		} ),
 		{}
 	)
 );
+
+export function getMaxWidthForGrid( width ) {
+	const breakpoint = BREAKPOINT_ORDER.find(
+		( match ) => ( BREAKPOINTS[ match ] + CARD_MARGIN ) <= width
+	);
+
+	const columns = GRID_COLUMNS[ breakpoint ];
+
+	return columns * ( CARD_WIDTH + CARD_MARGIN );
+}
 
 const OPTIONAL_LAYOUT_KEYS = [ 'minW', 'minH', 'maxW', 'maxH' ];
 
@@ -190,11 +201,11 @@ export function transformApiLayoutToGrid(
 /**
  * Transform the layout information from the API to a format compatible for the react-grid-layout library.
  *
- * @param {number} dashboardId
- * @param {Object} card
- * @param {Object} config
- * @param {string} breakpoint
- * @param {Array<Object>} [layout] Layout being inserted into. Used to better determine a slot for a card without a position.
+ * @param {number}        dashboardId
+ * @param {Object}        card
+ * @param {Object}        config
+ * @param {string}        breakpoint
+ * @param {Array<Object>} [layout]    Layout being inserted into. Used to better determine a slot for a card without a position.
  * @return {{i: string, x: *, y: *, w: *, h: *}} RGL layout for a single card.
  */
 export function transformApiLayoutToGridForCard(
@@ -292,9 +303,9 @@ export function transformApiLayoutToGridForCard(
  * This is preferable to letting the react-grid-layout handle it because it only does vertical
  * packing.
  *
- * @param {number} numColumns Number of columns wide that are supported.
- * @param {Array<Object>} layout The full layout of other items.
- * @param {{w: number, h: number}} size The size of the item.
+ * @param {number}                 numColumns Number of columns wide that are supported.
+ * @param {Array<Object>}          layout     The full layout of other items.
+ * @param {{w: number, h: number}} size       The size of the item.
  * @return {{x: number, y: number}} Slot position if found, or null if none available.
  */
 export function findSlot( numColumns, layout, size ) {
@@ -440,9 +451,9 @@ export const areGridLayoutsEqual = memize( _areGridLayoutsEqual );
  *
  * This is so that the tab order can match the visual order.
  *
- * @param {Array<Object>} cards Card array.
- * @param {Object} layout Grid Layout
- * @param {string} breakpoint The breakpoint we are displaying.
+ * @param {Array<Object>} cards      Card array.
+ * @param {Object}        layout     Grid Layout
+ * @param {string}        breakpoint The breakpoint we are displaying.
  *
  * @return {Array<Object>} New array with card objects sorted by layout.
  */
@@ -451,7 +462,7 @@ function _sortCardsToMatchLayout( cards, layout, breakpoint ) {
 
 	const toSort = [ ...cards ];
 
-	toSort.sort( function ( a, b ) {
+	toSort.sort( function( a, b ) {
 		const aId = a.id.toString(),
 			bId = b.id.toString();
 
@@ -494,7 +505,7 @@ function _sortCardsToMatchApiLayout( cards, layout ) {
 	const keyedLayout = keyBy( layout.cards, 'id' );
 	const toSort = [ ...cards ];
 
-	toSort.sort( function ( a, b ) {
+	toSort.sort( function( a, b ) {
 		const aId = a.id,
 			bId = b.id;
 
@@ -508,6 +519,10 @@ function _sortCardsToMatchApiLayout( cards, layout ) {
 
 		if ( ! keyedLayout[ aId ] && keyedLayout[ bId ] ) {
 			return -1;
+		}
+
+		if ( ! keyedLayout[ aId ].position.mobile && ! keyedLayout[ bId ].position.mobile ) {
+			return 0;
 		}
 
 		const aY = keyedLayout[ aId ].position.mobile.y,
@@ -552,7 +567,7 @@ export function getCardTitle( card, config ) {
 	 * Filter the card title for a particular config.
 	 *
 	 * @param {string} title The card title.
-	 * @param {Object} card The card instance object.
+	 * @param {Object} card  The card instance object.
 	 */
 	title = applyFilters(
 		`ithemes-security.dashboard.getCardTitle.${ config.slug }`,
@@ -563,8 +578,8 @@ export function getCardTitle( card, config ) {
 	/**
 	 * Filter the card title.
 	 *
-	 * @param {string} title The card title.
-	 * @param {Object} card The card instance object.
+	 * @param {string} title  The card title.
+	 * @param {Object} card   The card instance object.
 	 * @param {Object} config The card configuration object.
 	 */
 	return applyFilters(
@@ -573,6 +588,38 @@ export function getCardTitle( card, config ) {
 		card,
 		config
 	);
+}
+
+/**
+ * Gets the module route for a given module.
+ *
+ * This is a port from ithemes-security-pro/core/core.php::get_settings_module_route()
+ *
+ * @param {Object} module The module object from MODULES_STORE.
+ * @return {string|undefined} The module route, or undefined if not available.
+ */
+export function getModuleRoute( module ) {
+	if ( ! module ) {
+		return undefined;
+	}
+
+	if ( module.id === 'global' ) {
+		return '/settings/global';
+	}
+
+	if ( module.type === 'custom' || module.type === 'tool' || module.type === 'recommended' ) {
+		return undefined;
+	}
+
+	if ( module.type === 'advanced' ) {
+		return `/settings/advanced#${ module.id }`;
+	}
+
+	if ( module.status?.default === 'always-active' && ! module.settings?.show_ui ) {
+		return undefined;
+	}
+
+	return `/settings/configure/${ module.type }#${ module.id }`;
 }
 
 export function debugChange( prevProps, prevState, thisProps, thisState ) {
