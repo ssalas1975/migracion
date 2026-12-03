@@ -1722,7 +1722,7 @@ function wyp_auto_prefix($css) {
     }
 
     // linear gradient support (-webkit-gradient is not supported)
-    $css = preg_replace_callback("@(background-image|background)(\s+)?:(\s+)?linear-gradient\((.*?)\)(\s+)?(\!important)?;@i", 'wyp_linear_gradient_support', $css);
+    $css = preg_replace_callback("@(background-image|background)(\s+)?:(\s+)?linear-gradient\((.*?)\)(\s+)?(\!important)?;@i", 'wyp_linear_gradient_support', $css, -1);
 
     return $css;
 
@@ -1859,7 +1859,7 @@ function wyp_unparse_url($parts){
 function wyp_link_replace($buffer){
 
     // Replace links
-    $buffer = preg_replace_callback('@\<link([^\>]+)href=(\s+)?(\"|\')(.*?)(\s+)?(\"|\')([^>]+)?>@', "wyp_advanced_link_replace", $buffer);
+    $buffer = preg_replace_callback('@\<link([^\>]+)href=(\s+)?(\"|\')(.*?)(\s+)?(\"|\')([^>]+)?>@', function($match) { return wyp_advanced_link_replace($match); }, $buffer, -1);
 
     return $buffer;
 

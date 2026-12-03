@@ -123,7 +123,7 @@ function tm_save_profile_fields( $user_id ) {
    	 return false;
     }
     
-    $usermeta = get_user_meta($user_id, 'idevento',true);
+    $usermeta = get_user_meta($user_id, 'idevento', true);
     $temp = array();
     foreach ($usermeta as $res) {
         if (in_array($res, $_POST['clase'])) {
@@ -138,7 +138,7 @@ function tm_save_profile_fields( $user_id ) {
         update_usermeta( $user_id, 'idevento', $temp );
     }
 
-    
+
 }
 
 add_action( 'personal_options_update', 'tm_save_profile_fields' );

@@ -66,13 +66,13 @@ if(is_admin()){
     }
 
     //Añadimos menus
-    add_action( 'network_admin_menu', function(){
-           vcanly_compose_admin_menu();
-     });
+    add_action( 'network_admin_menu', function() {
+        vcanly_compose_admin_menu();
+    });
 
-    add_action( 'admin_menu', function(){
-         vcanly_compose_admin_menu();
-   });
+    add_action( 'admin_menu', function() {
+        vcanly_compose_admin_menu();
+    });
 
     //enqueue
     add_action('admin_enqueue_scripts', 'vcanly_enqueue');
