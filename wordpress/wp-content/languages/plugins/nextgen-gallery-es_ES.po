@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - Photo Gallery, Sliders, Proofing and Themes &#8211; NextGEN Gallery - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-11-29 13:50:10+0000\n"
+"PO-Revision-Date: 2026-12-01 16:49:29+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -11,7 +11,15 @@ msgstr ""
 "Language: es\n"
 "Project-Id-Version: Plugins - Photo Gallery, Sliders, Proofing and Themes &#8211; NextGEN Gallery - Stable (latest release)\n"
 
-#: src/REST/DataMappers/ImageREST.php:2225
+#: src/IGW/Controller.php:505
+msgid "Try again"
+msgstr "Inténtalo de nuevo"
+
+#: src/IGW/Controller.php:504
+msgid "The images could not be loaded."
+msgstr "No se han podido cargar las imágenes."
+
+#: src/REST/DataMappers/ImageREST.php:2220
 msgid "This image could not be read. Its file may be missing or damaged: re-upload or delete it."
 msgstr "No se ha podido leer esta imagen. Es posible que el archivo falte o esté dañado: vuelve a subirlo o bórralo."
 
@@ -211,16 +219,16 @@ msgstr "Esta galería no tiene página de cliente."
 msgid "Save the gallery before making it private."
 msgstr "Guarda la galería antes de hacerla privada."
 
-#: src/Legacy/admin/manage.php:1236 src/Legacy/admin/manage.php:1310
+#: src/Legacy/admin/manage.php:1243 src/Legacy/admin/manage.php:1317
 msgid "The linked page cannot be changed while the gallery is private."
 msgstr "No se puede cambiar la página enlazada mientras la galería sea privada."
 
 #. translators: %s: the "Watermark Image Path" setting (a file path or URL).
-#: src/Legacy/admin/functions.php:291
+#: src/Legacy/admin/functions.php:317
 msgid "Could not load the watermark image from \"%s\". Check the Watermark Image Path in the watermark settings: use a file on this server, or an image URL this site can download."
 msgstr "No se ha podido cargar la imagen de marca de agua desde «%s». Revisa la ruta de la imagen de marca de agua en los ajustes de marca de agua: usa un archivo de este servidor o una URL de imagen que este sitio pueda descargar."
 
-#: src/Legacy/admin/functions.php:248
+#: src/Legacy/admin/functions.php:274
 msgid "The watermark was applied, but older cached copies of this image could not be deleted and may still show it without the watermark. Check that the web server can write to the gallery's cache folder."
 msgstr "La marca de agua se ha aplicado, pero no se han podido borrar las copias en caché anteriores de esta imagen, que pueden seguir mostrándose sin la marca de agua. Comprueba que el servidor web puede escribir en la carpeta de caché de la galería."
 
@@ -480,7 +488,7 @@ msgstr "El archivo preparado está dentro de la carpeta de otra galería, así q
 msgid "NextGEN could not check which gallery owns the staging folder, so it did not read the staged file. Try the publish again (%1$s)."
 msgstr "NextGEN no ha podido comprobar a qué galería pertenece la carpeta de preparación, así que no ha leído el archivo preparado. Vuelve a intentar la publicación (%1$s)."
 
-#: src/Legacy/admin/functions.php:295
+#: src/Legacy/admin/functions.php:321
 msgid "Error while applying watermark to image. Check that the watermark image or font in the watermark settings can be loaded."
 msgstr "Error al aplicar la marca de agua a la imagen. Comprueba que se puedan cargar la imagen o la fuente de la marca de agua en los ajustes de marca de agua."
 
@@ -559,7 +567,7 @@ msgid "You do not have permission to edit gallery images."
 msgstr "No tienes permisos para editar las imágenes de la galería."
 
 #. translators: %s: comma-separated list of attachment IDs.
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:559
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:554
 msgid "You do not have permission to import attachment ID %s, so it was skipped."
 msgid_plural "You do not have permission to import these attachment IDs, so they were skipped: %s."
 msgstr[0] "No tienes permisos para importar el adjunto con ID %s, así que se ha omitido."
@@ -575,11 +583,11 @@ msgid "Gallery path may not contain stream-wrapper syntax."
 msgstr "La ruta de la galería no puede contener sintaxis de stream-wrapper."
 
 #. translators: %s is the folder path.
-#: src/REST/DataMappers/ImageREST.php:2109
+#: src/REST/DataMappers/ImageREST.php:2104
 msgid "No images were imported from the folder \"%s\"."
 msgstr "No se ha importado ninguna imagen de la carpeta «%s»."
 
-#: src/REST/DataMappers/ImageREST.php:1957
+#: src/REST/DataMappers/ImageREST.php:1952
 msgid "Invalid import folder."
 msgstr "Carpeta de importación no válida."
 
@@ -596,11 +604,11 @@ msgid "The gallery picker sent a response that could not be verified, so nothing
 msgstr "El selector de galerías ha enviado una respuesta que no se ha podido verificar, así que no se ha insertado nada. Recarga el editor e inténtalo de nuevo, o inserta la galería con un shortcode."
 
 #. translators: 1: image filename, 2: reason the import could not be completed
-#: src/DataStorage/Manager.php:5896
+#: src/DataStorage/Manager.php:5991
 msgid "Could not finish importing %1$s: %2$s"
 msgstr "No se ha podido terminar de importar %1$s: %2$s"
 
-#: src/DataStorage/Manager.php:5805
+#: src/DataStorage/Manager.php:5893
 msgid "Could not back up the original image."
 msgstr "No se ha podido hacer una copia de seguridad de la imagen original."
 
@@ -613,8 +621,8 @@ msgstr "Se han omitido algunos archivos: {warning}"
 #. translators: %s: comma-separated list of file names that could not be
 #. imported.
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:380
-#: src/DataStorage/Manager.php:7151 src/REST/DataMappers/ImageREST.php:1680
-#: src/REST/DataMappers/ImageREST.php:2132
+#: src/DataStorage/Manager.php:7334 src/REST/DataMappers/ImageREST.php:1675
+#: src/REST/DataMappers/ImageREST.php:2127
 msgid "These files were skipped and could not be imported: %s."
 msgstr "Estos archivos se han omitido y no se han podido importar: %s."
 
@@ -623,8 +631,8 @@ msgstr "Estos archivos se han omitido y no se han podido importar: %s."
 #. translators: %s: comma-separated list of files that could not be imported,
 #. each with its reason.
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:374
-#: src/DataStorage/Manager.php:7136 src/REST/DataMappers/ImageREST.php:1653
-#: src/REST/DataMappers/ImageREST.php:2104
+#: src/DataStorage/Manager.php:7319 src/REST/DataMappers/ImageREST.php:1648
+#: src/REST/DataMappers/ImageREST.php:2099
 msgid "No images were imported. These files could not be imported: %s."
 msgstr "No se ha importado ninguna imagen. Estos archivos no se han podido importar: %s."
 
@@ -637,11 +645,11 @@ msgstr "Es posible que estas propiedades de la galería no se puedan establecer 
 msgid "You do not have permission to determine the FTP path."
 msgstr "No tienes permisos para determinar la ruta FTP."
 
-#: src/IGW/Controller.php:467
+#: src/IGW/Controller.php:500
 msgid "Use the gallery's order"
 msgstr "Usar el orden de la galería"
 
-#: src/IGW/Controller.php:466
+#: src/IGW/Controller.php:499
 msgid "A manual image order is saved for this placement, so it no longer follows the gallery. Images added to the gallery later will appear after the images listed here."
 msgstr "Se ha guardado un orden manual de imágenes para esta ubicación, así que ya no sigue el de la galería. Las imágenes que se añadan después a la galería aparecerán tras las enumeradas aquí."
 
@@ -688,14 +696,14 @@ msgid "You do not have permission to run this publish."
 msgstr "No tienes permisos para ejecutar esta publicación."
 
 #. translators: %s: image filename
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:3953
-#: src/DataStorage/Manager.php:5766
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:3952
+#: src/DataStorage/Manager.php:5854
 msgid "Could not save image %s."
 msgstr "No se ha podido guardar la imagen %s."
 
 #. translators: 1: image filename, 2: reason the image could not be imported
 #. translators: 1: fallback error message, 2: exception class name.
-#: src/REST/DataMappers/ImageREST.php:1632 src/Util/Sanitization.php:68
+#: src/REST/DataMappers/ImageREST.php:1627 src/Util/Sanitization.php:68
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
@@ -768,45 +776,45 @@ msgstr "NextGEN Gallery: falta la tabla de galerías en tu base de datos, así q
 msgid "NextGEN Gallery: the images table is missing from your database, so no gallery can hold an image."
 msgstr "NextGEN Gallery: falta la tabla de imágenes en tu base de datos, así que ninguna galería puede contener una imagen."
 
-#: src/Legacy/admin/manage.php:1231
+#: src/Legacy/admin/manage.php:1238
 msgid "The selected preview image does not belong to this gallery and was not saved."
 msgstr "La imagen de vista previa seleccionada no pertenece a esta galería y no se ha guardado."
 
-#: src/Legacy/admin/manage.php:985
+#: src/Legacy/admin/manage.php:992
 msgid "None of the selected images belong to this gallery, so no changes were made."
 msgstr "Ninguna de las imágenes seleccionadas pertenece a esta galería, así que no se ha hecho ningún cambio."
 
-#: src/Legacy/admin/manage.php:954
+#: src/Legacy/admin/manage.php:961
 msgid "No pictures from this gallery were selected, so nothing was deleted."
 msgstr "No se ha seleccionado ninguna imagen de esta galería, así que no se ha borrado nada."
 
 #. translators: 1: number of pictures that could not be deleted, 2: number
 #. selected.
-#: src/Legacy/admin/manage.php:946
+#: src/Legacy/admin/manage.php:953
 msgid "Could not delete %1$s of the %2$s selected picture(s)."
 msgstr "No se han podido borrar %1$s de las %2$s imágenes seleccionadas."
 
 #. translators: %s: number of images that were skipped.
-#: src/Legacy/admin/manage.php:856
+#: src/Legacy/admin/manage.php:863
 msgid "%s selected image does not belong to this gallery and was skipped."
 msgid_plural "%s selected images do not belong to this gallery and were skipped."
 msgstr[0] "%s imagen seleccionada no pertenece a esta galería y se ha omitido."
 msgstr[1] "%s imágenes seleccionadas no pertenecen a esta galería y se han omitido."
 
 #. translators: 1: thumbnail width in pixels, 2: thumbnail height in pixels.
-#: src/Legacy/admin/manage.php:772 src/Legacy/admin/manage.php:1025
+#: src/Legacy/admin/manage.php:779 src/Legacy/admin/manage.php:1032
 msgid "Sorry, you have no access here. Changing the site-wide thumbnail dimensions needs the \"NextGEN Change options\" capability, so the thumbnails will be created at the saved dimensions instead (%1$d x %2$d)."
 msgstr "Lo siento, no tienes acceso aquí. Cambiar las dimensiones de miniatura de todo el sitio necesita la capacidad «NextGEN Change options», así que las miniaturas se crearán con las dimensiones guardadas (%1$d x %2$d)."
 
 #. translators: 1: image width in pixels, 2: image height in pixels.
-#: src/Legacy/admin/manage.php:747 src/Legacy/admin/manage.php:997
+#: src/Legacy/admin/manage.php:754 src/Legacy/admin/manage.php:1004
 msgid "Sorry, you have no access here. Changing the site-wide image dimensions needs the \"NextGEN Change options\" capability, so the images will be resized at the saved dimensions instead (%1$d x %2$d)."
 msgstr "Lo siento, no tienes acceso aquí. Cambiar las dimensiones de imagen de todo el sitio necesita la capacidad «NextGEN Change options», así que las imágenes se redimensionarán con las dimensiones guardadas (%1$d x %2$d)."
 
-#: src/Legacy/admin/manage.php:133 src/Legacy/admin/manage.php:164
-#: src/Legacy/admin/manage.php:194 src/Legacy/admin/manage.php:810
-#: src/Legacy/admin/manage.php:1060 src/Legacy/admin/manage.php:1087
-#: src/Legacy/admin/manage.php:1176
+#: src/Legacy/admin/manage.php:140 src/Legacy/admin/manage.php:171
+#: src/Legacy/admin/manage.php:201 src/Legacy/admin/manage.php:817
+#: src/Legacy/admin/manage.php:1067 src/Legacy/admin/manage.php:1094
+#: src/Legacy/admin/manage.php:1183
 msgid "Sorry, you have no access here."
 msgstr "Lo siento, no tienes acceso aquí."
 
@@ -868,28 +876,28 @@ msgstr "NextGEN Gallery: no se ha podido crear la tabla de imágenes, así que n
 msgid "NextGEN Gallery: gave up removing duplicate images from the pictures table after %d attempts, so some galleries may still show the same image twice."
 msgstr "NextGEN Gallery: se ha desistido de eliminar las imágenes duplicadas de la tabla de imágenes tras %d intentos, así que es posible que algunas galerías sigan mostrando la misma imagen dos veces."
 
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:687
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:682
 msgid "{filename}: {warning}"
 msgstr "{filename}: {warning}"
 
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:220
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:539
-#: src/DataStorage/Manager.php:5829 src/DataStorage/Manager.php:6684
-#: src/REST/DataMappers/ImageREST.php:1623
-#: src/REST/DataMappers/ImageREST.php:1793 src/Services/GalleryService.php:308
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:534
+#: src/DataStorage/Manager.php:5924 src/DataStorage/Manager.php:6867
+#: src/REST/DataMappers/ImageREST.php:1618
+#: src/REST/DataMappers/ImageREST.php:1788 src/Services/GalleryService.php:308
 #: src/Services/GalleryService.php:323
 msgid "The image could not be imported."
 msgstr "No se ha podido importar la imagen."
 
 #. translators: 1: comma-separated list of rejected file names, 2:
 #. comma-separated list of accepted image formats.
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4167
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4166
 msgid "These files were skipped because they are not an accepted image format: %1$s. Acceptable formats: %2$s."
 msgstr "Estos archivos se han omitido porque no tienen un formato de imagen aceptado: %1$s. Formatos aceptados: %2$s."
 
 #. translators: 1: comma-separated list of rejected file names, 2:
 #. comma-separated list of accepted image formats.
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4157
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4156
 msgid "No images were imported. These files are not an accepted image format: %1$s. Acceptable formats: %2$s."
 msgstr "No se ha importado ninguna imagen. Estos archivos no tienen un formato de imagen aceptado: %1$s. Formatos aceptados: %2$s."
 
@@ -911,9 +919,9 @@ msgstr "Explorando..."
 
 #. translators: %s: comma-separated list of accepted image formats, e.g. "JPEG,
 #. JPG, PNG, GIF, WEBP".
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:3867
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4074
-#: src/DataStorage/Manager.php:5637 src/DataStorage/Manager.php:6954
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:3866
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4073
+#: src/DataStorage/Manager.php:5725 src/DataStorage/Manager.php:7137
 msgid "Invalid image file. Acceptable formats: %s."
 msgstr "Archivo de imagen no válido. Formatos aceptados: %s."
 
@@ -1060,7 +1068,7 @@ msgstr "Sistema de archivos no accesible"
 msgid "Filesystem credentials required"
 msgstr "Se necesitan credenciales del sistema de archivos"
 
-#: src/REST/DataMappers/ImageREST.php:1839
+#: src/REST/DataMappers/ImageREST.php:1834
 msgid "Access denied. You can only browse your own upload directory."
 msgstr "Acceso denegado. Solo puedes explorar tu propio directorio de subidas."
 
@@ -1084,7 +1092,7 @@ msgid "Invalid feature ID: %s"
 msgstr "ID de característica no válido: %s"
 
 #. translators: %s: number of items
-#: src/Legacy/admin/manage.php:1594
+#: src/Legacy/admin/manage.php:1624
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] "%s elemento"
@@ -1103,8 +1111,8 @@ msgid "Image file not found for attachment ID: "
 msgstr "No se ha encontrado el archivo de imagen del adjunto con ID: "
 
 #. translators: 1: filename, 2: error message
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:3946
-#: src/DataStorage/Manager.php:5748
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:3945
+#: src/DataStorage/Manager.php:5836
 msgid "Error while uploading %1$s: %2$s"
 msgstr "Error al subir %1$s: %2$s"
 
@@ -1253,7 +1261,7 @@ msgstr "Convertir a Imagely"
 msgid "Imagely Gallery"
 msgstr "Galería de Imagely"
 
-#: src/REST/DataMappers/SettingsREST.php:1659
+#: src/REST/DataMappers/SettingsREST.php:1668
 msgid "System information is not available"
 msgstr "La información del sistema no está disponible"
 
@@ -1326,21 +1334,21 @@ msgid "No tags found."
 msgstr "No se han encontrado etiquetas."
 
 #. translators: %s is the error message
-#: src/REST/DataMappers/SettingsREST.php:1569
+#: src/REST/DataMappers/SettingsREST.php:1578
 msgid "Failed to regenerate thumbnails: %s"
 msgstr "No se han podido regenerar las miniaturas: %s"
 
 #. translators: %d is the number of thumbnails regenerated
-#: src/REST/DataMappers/SettingsREST.php:1556
+#: src/REST/DataMappers/SettingsREST.php:1565
 msgid "All %d thumbnails regenerated successfully"
 msgstr "Se han regenerado correctamente las %d miniaturas"
 
 #. translators: %1$d is success count, %2$d is total count, %3$d is error count
-#: src/REST/DataMappers/SettingsREST.php:1538
+#: src/REST/DataMappers/SettingsREST.php:1547
 msgid "Thumbnail regeneration completed: %1$d of %2$d images processed successfully, %3$d errors"
 msgstr "Regeneración de miniaturas completada: %1$d de %2$d imágenes procesadas correctamente, %3$d errores"
 
-#: src/REST/DataMappers/SettingsREST.php:1525
+#: src/REST/DataMappers/SettingsREST.php:1534
 msgid "No images found to regenerate"
 msgstr "No se han encontrado imágenes para regenerar"
 
@@ -1441,44 +1449,44 @@ msgid "You do not have permission to dismiss notifications."
 msgstr "No tienes permisos para descartar avisos."
 
 #. translators: %1$s is the folder path, %2$s is the error message.
-#: src/REST/DataMappers/ImageREST.php:2142
+#: src/REST/DataMappers/ImageREST.php:2137
 msgid "Failed to import folder \"%1$s\": %2$s"
 msgstr "No se ha podido importar la carpeta «%1$s»: %2$s"
 
 #. translators: %s is the folder path.
-#: src/REST/DataMappers/ImageREST.php:2051
+#: src/REST/DataMappers/ImageREST.php:2046
 msgid "No images were found in the folder \"%s\". Please ensure the folder contains supported image files (JPEG, PNG, GIF)."
 msgstr "No se han encontrado imágenes en la carpeta «%s». Asegúrate de que la carpeta contenga archivos de imagen compatibles (JPEG, PNG, GIF)."
 
 #. translators: %s is the folder path.
-#: src/REST/DataMappers/ImageREST.php:2027
+#: src/REST/DataMappers/ImageREST.php:2022
 msgid "The folder \"%s\" is outside of the allowed import root path."
 msgstr "La carpeta «%s» está fuera de la ruta raíz de importación permitida."
 
 #. translators: %s is the folder path.
-#: src/REST/DataMappers/ImageREST.php:2004
+#: src/REST/DataMappers/ImageREST.php:1999
 msgid "The folder \"%s\" is not readable. Please check permissions."
 msgstr "La carpeta «%s» no tiene permisos de lectura. Revisa los permisos."
 
 #. translators: %s is the folder path.
-#: src/REST/DataMappers/ImageREST.php:1991
+#: src/REST/DataMappers/ImageREST.php:1986
 msgid "The path \"%s\" is not a directory."
 msgstr "La ruta «%s» no es un directorio."
 
 #. translators: %s is the folder path.
-#: src/REST/DataMappers/ImageREST.php:1978
+#: src/REST/DataMappers/ImageREST.php:1973
 msgid "The folder \"%s\" does not exist."
 msgstr "La carpeta «%s» no existe."
 
-#: src/REST/DataMappers/ImageREST.php:1899
+#: src/REST/DataMappers/ImageREST.php:1894
 msgid "Could not list directory contents."
 msgstr "No se ha podido listar el contenido del directorio."
 
-#: src/REST/DataMappers/ImageREST.php:1873
+#: src/REST/DataMappers/ImageREST.php:1868
 msgid "Could not initialize WordPress filesystem API."
 msgstr "No se ha podido inicializar la API del sistema de archivos de WordPress."
 
-#: src/REST/DataMappers/ImageREST.php:1786
+#: src/REST/DataMappers/ImageREST.php:1781
 msgid "No file uploaded"
 msgstr "No se ha subido ningún archivo"
 
@@ -1756,7 +1764,7 @@ msgstr "No se ha encontrado el tipo de visualización «%s»"
 msgid "Settings must be an array"
 msgstr "Los ajustes deben ser un array"
 
-#: src/REST/DataMappers/AlbumREST.php:1185
+#: src/REST/DataMappers/AlbumREST.php:1213
 msgid "Sortorder must be an array of gallery and album IDs"
 msgstr "El orden de clasificación debe ser un array de IDs de galerías y álbumes"
 
@@ -2326,7 +2334,7 @@ msgstr "Fuente desconocida"
 msgid "There was an error installing the addon. Please try again."
 msgstr "Se ha producido un error al instalar la extensión. Inténtalo de nuevo."
 
-#: src/Legacy/admin/manage.php:1633
+#: src/Legacy/admin/manage.php:1663
 msgid "post_paged"
 msgstr "post_paged"
 
@@ -2806,12 +2814,12 @@ msgstr "Al generar nuevos archivos de imágenes, usa guiones en lugar de guiones
 msgid "ctype methods are required for securing user submitted data"
 msgstr "Los métodos «ctype» son necesarios para asegurar los datos enviados por los usuarios"
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:3873
-#: src/DataStorage/Manager.php:5646
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:3872
+#: src/DataStorage/Manager.php:5734
 msgid "Animated WebP images are not supported."
 msgstr "Las imágenes WebP animadas no son compatibles."
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4542
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4541
 #: src/DataTypes/LegacyThumbnail.php:232
 msgid "Support for WEBP format is missing."
 msgstr "Falta la compatibilidad con el formato WEBP."
@@ -2828,7 +2836,7 @@ msgstr "Desactivar la página /ngg_tag/"
 msgid "Updated successfully."
 msgstr "Actualizado correctamente."
 
-#: src/Legacy/admin/manage-images.php:301 src/Legacy/admin/manage.php:883
+#: src/Legacy/admin/manage-images.php:301 src/Legacy/admin/manage.php:890
 msgid "Remove EXIF Orientation"
 msgstr "Eliminar la orientación EXIF"
 
@@ -2841,7 +2849,7 @@ msgstr "Por favor, descarga la última versión de NextGEN Plus desde tu <a href
 msgid "Your version of NextGEN Plus is known to have some issues with NextGEN Gallery 3.4 and later."
 msgstr "Se sabe que tu versión de NextGEN Plus tiene algunos problemas con NextGEN Gallery 3.4 y posteriores."
 
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:687
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:682
 msgid "Image {filename} failed to upload: {error}"
 msgstr "La imagen {filename} fallo al subirse: {error}"
 
@@ -2853,7 +2861,7 @@ msgstr "La ruta de la galería tiene que estar ubicada en %s"
 #. translators: %s: error message
 #. translators: %s is the error message.
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:226
-#: src/REST/DataMappers/ImageREST.php:1802
+#: src/REST/DataMappers/ImageREST.php:1797
 msgid "An unexpected error occurred: %s"
 msgstr "Ha ocurrido un error inesperado: %s"
 
@@ -2866,7 +2874,7 @@ msgid "Create &amp; select"
 msgstr "Crear y seleccionar"
 
 #. translators: 1: number of pictures, 2: gallery link
-#: src/Legacy/admin/manage.php:1072
+#: src/Legacy/admin/manage.php:1079
 msgid "Copied %1$s picture(s) to gallery: %2$s ."
 msgstr "Copiada(s) %1$s imágen(es) a la galería: %2$s ."
 
@@ -2884,7 +2892,7 @@ msgid "NOTE: The autoupdater doesn't work on the version of WordPress you have i
 msgstr "NOTA: El actualizador automático no funciona con la versión de WordPress que tienes instalada."
 
 #. translators: %d: maximum file size in megabytes
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:656
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:651
 msgid "You may select files up to %dMB"
 msgstr "Puedes seleccionar archivos de hasta %dMB"
 
@@ -2892,13 +2900,13 @@ msgstr "Puedes seleccionar archivos de hasta %dMB"
 msgid "Your version of NextGEN Pro is known to have some issues with NextGEN Gallery 3.4 and later."
 msgstr "Se sabe que tu versión de NextGEN Pro tiene algunos problemas con NextGEN Gallery 3.4 y posteriores."
 
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:669
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:687
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:664
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:682
 msgid "Drag image files here or %{browse}"
 msgstr "Arrastra aquí los archivos de imagen o %{navega}"
 
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:669
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:687
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:664
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:682
 msgid "Drag image and ZIP files here or %{browse}"
 msgstr "Arrastra aquí la imagen y los archivos ZIP o %{browse}"
 
@@ -2918,16 +2926,16 @@ msgstr "Minimizar"
 msgid "Show all"
 msgstr "Mostrar todos"
 
-#: src/Legacy/admin/manage.php:1103
+#: src/Legacy/admin/manage.php:1110
 msgid "Failed to move images"
 msgstr "Error al mover las imágenes"
 
-#: src/Legacy/admin/manage.php:1076
+#: src/Legacy/admin/manage.php:1083
 msgid "Failed to copy images"
 msgstr "Error al copiar las imágenes"
 
 #. translators: %s: gallery ID
-#: src/Legacy/admin/manage.php:700
+#: src/Legacy/admin/manage.php:707
 msgid "One or more \"../\" in Gallery paths could be unsafe and NextGen Gallery will not delete gallery %s automatically"
 msgstr "Uno o más «../» en las rutas de la galería podrían ser inseguros y NextGen Gallery no borrará la galería %s automáticamente"
 
@@ -3037,7 +3045,7 @@ msgid "Full-Screen Lightbox"
 msgstr "Caja de luz a pantalla completa"
 
 #. translators: %s: gallery management URL
-#: src/Legacy/admin/manage.php:729
+#: src/Legacy/admin/manage.php:736
 msgid "Gallery successfully created. <a href=\"%s\" target=\"_blank\">Manage gallery</a>"
 msgstr "Galería creada correctamente. <a href=\"%s\" target=\"_blank\">Gestionar galería</a>"
 
@@ -3054,7 +3062,7 @@ msgstr "¡Felicidades! Ahora estás usando el plugin de galería de WordPress m�
 msgid "Meet the new series of Genesis child themes by Imagely: gorgeous, responsive image-centric themes for photographers or anyone with visually rich websites."
 msgstr "Conoce la nueva serie de temas hijo de Genesis de Imagely: magníficos temas adaptables centrados en la imagen para fotógrafos o cualquier persona con webs visualmente ricas."
 
-#: src/Legacy/admin/edit-thumbnail.php:182
+#: src/Legacy/admin/edit-thumbnail.php:184
 msgid "Select the area for the thumbnail from the picture below."
 msgstr "Selecciona el área para la miniatura en la imagen de abajo."
 
@@ -3090,7 +3098,7 @@ msgstr "Ha fallado la identificación."
 msgid "Album creation failed."
 msgstr "Ha fallado la creación del álbum."
 
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:687
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:682
 msgid "1 image was uploaded successfully."
 msgstr "1 imagen se ha subido correctamente."
 
@@ -3207,7 +3215,7 @@ msgstr "Actualizar a NextGEN Pro"
 msgid "Yes, Please!"
 msgstr "¡Sí, por favor!"
 
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:687
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:682
 msgid "{count} images were uploaded successfully."
 msgstr "{count} imágenes se han subido correctamente."
 
@@ -3239,7 +3247,7 @@ msgid "No space available for image (%1$s)."
 msgstr "No hay espacio disponible para la imagen (%1$s)."
 
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:198
-#: src/REST/DataMappers/ImageREST.php:1765
+#: src/REST/DataMappers/ImageREST.php:1760
 msgid "Thumbnail generation failed."
 msgstr "Ha fallado la generación de miniaturas."
 
@@ -3355,7 +3363,7 @@ msgstr "No se ha especificado ningún álbum para editar."
 msgid "No gallery was specified to edit."
 msgstr "No se ha especificado ninguna galería para editar."
 
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:687
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:682
 msgid "No images were uploaded successfully."
 msgstr "Ninguna imagen se ha subido correctamente."
 
@@ -3364,7 +3372,7 @@ msgid "No task list was specified."
 msgstr "No se ha especificado ninguna lista de tareas."
 
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:133
-#: src/REST/DataMappers/ImageREST.php:1710
+#: src/REST/DataMappers/ImageREST.php:1705
 msgid "Please ask your hosting provider or system administrator to enable the PHP XML module which is required for image uploads"
 msgstr "Por favor, pide a tu proveedor de alojamiento o administrador de sistemas que active el módulo XML de PHP, necesario para la subida de imágenes"
 
@@ -3477,7 +3485,7 @@ msgstr "¡Vaya! Lo siento, pero se ha producido un error. Esto puede deberse a u
 #. translators: %1$s: error message
 #. translators: %s is the error message.
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:192
-#: src/REST/DataMappers/ImageREST.php:1758
+#: src/REST/DataMappers/ImageREST.php:1753
 msgid "Automatic image resizing failed [%1$s]."
 msgstr "Ha fallado el redimensionamiento automático de la imagen [%1$s]."
 
@@ -3521,7 +3529,7 @@ msgstr "Enlazado profundo de la imagen"
 msgid "Welcome"
 msgstr "Hola"
 
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:687
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:682
 msgid "Manage gallery > {name}"
 msgstr "Gestionar galería > {name}"
 
@@ -3717,7 +3725,7 @@ msgstr "Añadir galería"
 msgid "Digital Downloads"
 msgstr "Descargas digitales"
 
-#: src/IGW/Controller.php:465
+#: src/IGW/Controller.php:498
 msgid "Exclude?"
 msgstr "¿Excluir?"
 
@@ -3742,7 +3750,7 @@ msgstr "Seleccionar vista"
 msgid "Insert Gallery"
 msgstr "Insertar galería"
 
-#: src/IGW/Controller.php:601
+#: src/IGW/Controller.php:636
 msgid "Insert Into Page"
 msgstr "Insertar en la página"
 
@@ -3783,15 +3791,15 @@ msgstr "Actualiza las imágenes destacadas heredadas"
 msgid "Upgrade your NextGEN Gallery account"
 msgstr "Actualiza tu cuenta de NextGEN Gallery"
 
-#: src/IGW/Controller.php:460
+#: src/IGW/Controller.php:493
 msgid "Are you inserting a Gallery (default), an Album, or images based on Tags?"
 msgstr "¿Estás insertando una galería (por defecto), un álbum, o imágenes basadas en etiquetas?"
 
-#: src/IGW/Controller.php:470
+#: src/IGW/Controller.php:503
 msgid "Select one album (click in box to see available albums)."
 msgstr "Selecciona un álbum (haz clic en el cuadro para ver los álbumes disponibles)."
 
-#: src/IGW/Controller.php:469
+#: src/IGW/Controller.php:502
 msgid "Select one or more galleries (click in box to see available galleries)."
 msgstr "Selecciona una o más galerías (haz clic en el cuadro para ver las galerías disponibles)."
 
@@ -3825,11 +3833,11 @@ msgstr "Leyendas al pasar el cursor"
 msgid "Frontend Search"
 msgstr "Buscador de portada"
 
-#: src/IGW/Controller.php:779
+#: src/IGW/Controller.php:817
 msgid "Customize Display Settings"
 msgstr "Personaliza los ajustes de visualización"
 
-#: src/IGW/Controller.php:738
+#: src/IGW/Controller.php:776
 msgid "Choose Display"
 msgstr "Elige la visualización"
 
@@ -3985,7 +3993,7 @@ msgstr "Extensiones"
 msgid "Imagely"
 msgstr "Imagely"
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4548
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4547
 #: src/DataTypes/LegacyThumbnail.php:239
 msgid "Check memory limit"
 msgstr "Comprobar límite de memoria"
@@ -4022,12 +4030,12 @@ msgstr "La ruta de la galería tiene que estar ubicada en %s"
 msgid "Gallery paths may not use '..' to access parent directories)"
 msgstr "Las rutas de galería no pueden usar '..' para acceder a los directorios superiores)"
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:3897
-#: src/DataStorage/Manager.php:5676
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:3896
+#: src/DataStorage/Manager.php:5764
 msgid "Image file too large. Maximum image dimensions supported are 30k x 30k."
 msgstr "Archivo de imagen demasiado grande. Las dimensiones máximas de las imágenes admitidas son 30k x 30k."
 
-#: src/DataTypes/Image.php:207
+#: src/DataTypes/Image.php:225
 msgid "Image filenames may not be longer than 185 characters in length"
 msgstr "Los nombres de archivo de las imágenes no pueden tener más de 185 caracteres"
 
@@ -4048,22 +4056,22 @@ msgid "Want to sell your images directly in your WordPress site? NextGEN Pro add
 msgstr "¿Quieres vender tus imágenes directamente en tu sitio de WordPress? NextGEN Pro añade un verdadero sistema de comercio electrónico de imágenes para ayudarte a hacerlo. ¡Acepta PayPal, Stripe y cheques con facilidad!"
 
 #. translators: %1$s: error message
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4551
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4550
 #: src/DataTypes/LegacyThumbnail.php:243
 msgid "Create Image failed. %1$s"
 msgstr "Ha fallado la creación de la imagen. %1$s"
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4518
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4517
 #: src/DataTypes/LegacyThumbnail.php:208
 msgid "Support for GIF format is missing."
 msgstr "Falta la compatibilidad con el formato GIF."
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4526
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4525
 #: src/DataTypes/LegacyThumbnail.php:216
 msgid "Support for JPEG format is missing."
 msgstr "Falta la compatibilidad con el formato JPEG."
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4534
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:4533
 #: src/DataTypes/LegacyThumbnail.php:224
 msgid "Support for PNG format is missing."
 msgstr "Falta la compatibilidad con el formato PNG."
@@ -4494,7 +4502,7 @@ msgstr "Cambiar estilos"
 msgid "The album ID=%s does not exist."
 msgstr "No existe el álbum con el ID=%s"
 
-#: src/Legacy/admin/manage.php:1272
+#: src/Legacy/admin/manage.php:1279
 msgid "Updated successfully"
 msgstr "Actualizado correctamente"
 
@@ -4610,29 +4618,29 @@ msgstr "Editar"
 msgid "Apply"
 msgstr "Aplicar"
 
-#: src/Legacy/admin/manage.php:1614
+#: src/Legacy/admin/manage.php:1644
 msgid "Go to the first page"
 msgstr "Ir a la primera página"
 
-#: src/Legacy/admin/manage.php:1622
+#: src/Legacy/admin/manage.php:1652
 msgid "Go to the previous page"
 msgstr "Ir a la página anterior"
 
 #. translators: 1: current page number, 2: total pages
-#: src/Legacy/admin/manage.php:1641
+#: src/Legacy/admin/manage.php:1671
 msgctxt "paging"
 msgid "%1$s of %2$s"
 msgstr "%1$s de %2$s"
 
-#: src/Legacy/admin/manage.php:1646
+#: src/Legacy/admin/manage.php:1676
 msgid "Go to the next page"
 msgstr "Ir a la página siguiente"
 
-#: src/Legacy/admin/manage.php:1654
+#: src/Legacy/admin/manage.php:1684
 msgid "Go to the last page"
 msgstr "Ir a la última página"
 
-#: src/Legacy/admin/album.php:566 src/Legacy/admin/edit-thumbnail.php:203
+#: src/Legacy/admin/album.php:566 src/Legacy/admin/edit-thumbnail.php:205
 #: src/Legacy/admin/rotate.php:120 src/Legacy/admin/wpmu.php:109
 msgid "Update"
 msgstr "Actualizar"
@@ -4650,12 +4658,12 @@ msgstr "OK"
 
 #: src/IGW/ATPManager.php:279 src/IGW/BlockManager.php:129
 #: src/IGW/BlockManager.php:184 src/Legacy/admin/album.php:578
-#: src/Legacy/admin/manage-galleries.php:285 src/Legacy/admin/manage.php:462
-#: src/Legacy/admin/manage.php:463 src/Legacy/admin/tags.php:244
+#: src/Legacy/admin/manage-galleries.php:285 src/Legacy/admin/manage.php:469
+#: src/Legacy/admin/manage.php:470 src/Legacy/admin/tags.php:244
 msgid "Delete"
 msgstr "Borrar"
 
-#: src/Legacy/admin/manage.php:409
+#: src/Legacy/admin/manage.php:416
 msgid "Meta"
 msgstr "Meta"
 
@@ -4667,7 +4675,7 @@ msgstr "Ocultar"
 msgid "Show"
 msgstr "Mostrar"
 
-#: src/Legacy/admin/manage-images.php:914 src/Legacy/admin/manage.php:254
+#: src/Legacy/admin/manage-images.php:914 src/Legacy/admin/manage.php:261
 #: src/Legacy/admin/media-upload.php:472
 msgid "Thumbnail"
 msgstr "Miniatura"
@@ -4686,12 +4694,12 @@ msgstr "Tamaño"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/Legacy/admin/manage.php:499
+#: src/Legacy/admin/manage.php:506
 msgid "Title:"
 msgstr "Titulo:"
 
 #: src/Legacy/admin/manage-galleries.php:738
-#: src/Legacy/admin/manage-images.php:913 src/Legacy/admin/manage.php:250
+#: src/Legacy/admin/manage-images.php:913 src/Legacy/admin/manage.php:257
 msgid "ID"
 msgstr "ID"
 
@@ -4699,12 +4707,12 @@ msgstr "ID"
 msgid "Add"
 msgstr "Añadir"
 
-#: src/Legacy/admin/manage.php:397 src/Legacy/admin/manage.php:399
-#: src/Legacy/admin/manage.php:401
+#: src/Legacy/admin/manage.php:404 src/Legacy/admin/manage.php:406
+#: src/Legacy/admin/manage.php:408
 msgid "View"
 msgstr "Ver"
 
-#: src/Legacy/admin/manage.php:505
+#: src/Legacy/admin/manage.php:512
 msgid "Description:"
 msgstr "Descripción:"
 
@@ -4725,41 +4733,41 @@ msgstr "Resultados de búsqueda para &#8220;%s&#8221;"
 msgid "Select gallery"
 msgstr "Seleccionar galería"
 
-#: src/Legacy/admin/functions.php:641
+#: src/Legacy/admin/functions.php:667
 msgid "Edit gallery"
 msgstr "Editar galería"
 
-#: src/Legacy/admin/functions.php:94
+#: src/Legacy/admin/functions.php:120
 msgid "Error while creating thumbnail."
 msgstr "Se ha producido un error creando la miniatura."
 
-#: src/Legacy/admin/functions.php:145
+#: src/Legacy/admin/functions.php:171
 msgid "Error while resizing image."
 msgstr "Se ha producido un error al redimensionar la imagen."
 
-#: src/Legacy/admin/functions.php:231
+#: src/Legacy/admin/functions.php:257
 msgid "Error while rotating image."
 msgstr "Se ha producido un error al rotar la imagen."
 
 #. translators: %s: directory path
-#: src/Legacy/admin/functions.php:538
+#: src/Legacy/admin/functions.php:564
 msgid "Directory <strong>%s</strong> doesn&#96;t exist!"
 msgstr "¡El directorio <strong>%s</strong> no existe!"
 
 #. translators: %s: directory path
-#: src/Legacy/admin/functions.php:547
+#: src/Legacy/admin/functions.php:573
 msgid "Directory <strong>%s</strong> contains no pictures"
 msgstr "El directorio <strong>%s</strong>  no contiene imágenes"
 
-#: src/Legacy/admin/functions.php:566
+#: src/Legacy/admin/functions.php:592
 msgid "Database error. Could not add gallery!"
 msgstr "Error en la base de datos. ¡No se ha podido añadir la galería!"
 
 #: src/Legacy/admin/manage-galleries.php:133
 #: src/Legacy/admin/manage-galleries.php:288
 #: src/Legacy/admin/manage-images.php:290
-#: src/Legacy/admin/manage-images.php:794 src/Legacy/admin/manage.php:761
-#: src/Legacy/admin/manage.php:1014
+#: src/Legacy/admin/manage-images.php:794 src/Legacy/admin/manage.php:768
+#: src/Legacy/admin/manage.php:1021
 msgid "Resize images"
 msgstr "Redimensionar imágenes"
 
@@ -4791,15 +4799,15 @@ msgstr "La página enlaza a"
 msgid "There are no pages to link to"
 msgstr "No hay páginas para enlazar a"
 
-#: src/Legacy/admin/edit-thumbnail.php:144
+#: src/Legacy/admin/edit-thumbnail.php:146
 msgid "Select with the mouse the area for the new thumbnail"
 msgstr "Seleccionar con el ratón el área para la nueva miniatura"
 
-#: src/Legacy/admin/edit-thumbnail.php:166
+#: src/Legacy/admin/edit-thumbnail.php:168
 msgid "Thumbnail updated"
 msgstr "Miniatura actualizada"
 
-#: src/Legacy/admin/edit-thumbnail.php:186
+#: src/Legacy/admin/edit-thumbnail.php:188
 msgid "Select the area for the thumbnail from the picture on the left."
 msgstr "Seleccionar el área para la miniatura desde la parte izquierda de la imagen."
 
@@ -4814,14 +4822,14 @@ msgid "Add new gallery"
 msgstr "Añadir nueva galería"
 
 #: src/Legacy/admin/manage-galleries.php:289
-#: src/Legacy/admin/manage-images.php:293 src/Legacy/admin/manage.php:679
-#: src/Legacy/admin/manage.php:959
+#: src/Legacy/admin/manage-images.php:293 src/Legacy/admin/manage.php:686
+#: src/Legacy/admin/manage.php:966
 msgid "Import metadata"
 msgstr "Importar metadatos"
 
 #: src/Legacy/admin/manage-galleries.php:290
-#: src/Legacy/admin/manage-images.php:291 src/Legacy/admin/manage.php:669
-#: src/Legacy/admin/manage.php:877
+#: src/Legacy/admin/manage-images.php:291 src/Legacy/admin/manage.php:676
+#: src/Legacy/admin/manage.php:884
 msgid "Recover from backup"
 msgstr "Recuperar desde copia de seguridad"
 
@@ -4897,43 +4905,43 @@ msgstr "Añadir etiquetas"
 msgid "Overwrite tags"
 msgstr "Sobreescribir etiquetas"
 
-#: src/Legacy/admin/manage.php:304
+#: src/Legacy/admin/manage.php:311
 msgid "Exclude ?"
 msgstr "¿Excluír?"
 
-#: src/Legacy/admin/manage.php:408
+#: src/Legacy/admin/manage.php:415
 msgid "Show meta data"
 msgstr "Mostrar metadatos"
 
-#: src/Legacy/admin/manage.php:416
+#: src/Legacy/admin/manage.php:423
 msgid "Customize thumbnail"
 msgstr "Personalizar miniatura"
 
-#: src/Legacy/admin/manage.php:417
+#: src/Legacy/admin/manage.php:424
 msgid "Edit thumb"
 msgstr "Editar miniatura"
 
-#: src/Legacy/admin/manage.php:424 src/Legacy/admin/manage.php:425
+#: src/Legacy/admin/manage.php:431 src/Legacy/admin/manage.php:432
 msgid "Rotate"
 msgstr "Girar"
 
-#: src/Legacy/admin/manage.php:441
+#: src/Legacy/admin/manage.php:448
 msgid "Recover image from backup"
 msgstr "Recuperar imagen desde copia de seguridad"
 
-#: src/Legacy/admin/manage.php:442 src/Legacy/admin/manage.php:443
+#: src/Legacy/admin/manage.php:449 src/Legacy/admin/manage.php:450
 msgid "Recover"
 msgstr "Recuperar"
 
-#: src/Legacy/admin/manage.php:526
+#: src/Legacy/admin/manage.php:533
 msgid "Link to page:"
 msgstr "Enlace a la página:"
 
-#: src/Legacy/admin/manage.php:532
+#: src/Legacy/admin/manage.php:539
 msgid "Preview image:"
 msgstr "Vista previa de la imagen:"
 
-#: src/Legacy/admin/manage.php:538
+#: src/Legacy/admin/manage.php:545
 msgid "Create new page:"
 msgstr "Crear nueva página:"
 
@@ -5011,7 +5019,7 @@ msgstr "Mover imagen a..."
 msgid "Overwrite"
 msgstr "Sobreescribir"
 
-#: src/Legacy/admin/manage.php:511
+#: src/Legacy/admin/manage.php:518
 msgid "Gallery path:"
 msgstr "Ruta de la galería"
 
@@ -5019,15 +5027,15 @@ msgstr "Ruta de la galería"
 msgid "Tags (comma separated list)"
 msgstr "Etiquetas (lista separada por comas)"
 
-#: src/Legacy/admin/manage.php:1148
+#: src/Legacy/admin/manage.php:1155
 msgid "Tags changed"
 msgstr "Etiquetas cambiadas"
 
-#: src/Legacy/admin/functions.php:635 src/Legacy/admin/manage-galleries.php:137
+#: src/Legacy/admin/functions.php:661 src/Legacy/admin/manage-galleries.php:137
 #: src/Legacy/admin/manage-galleries.php:287
 #: src/Legacy/admin/manage-images.php:289
-#: src/Legacy/admin/manage-images.php:798 src/Legacy/admin/manage.php:789
-#: src/Legacy/admin/manage.php:1042
+#: src/Legacy/admin/manage-images.php:798 src/Legacy/admin/manage.php:796
+#: src/Legacy/admin/manage.php:1049
 msgid "Create new thumbnails"
 msgstr "Crear nuevas miniaturas"
 
@@ -5035,7 +5043,7 @@ msgstr "Crear nuevas miniaturas"
 msgid "Page ID"
 msgstr "ID de página"
 
-#: src/Legacy/admin/manage.php:1335
+#: src/Legacy/admin/manage.php:1342
 msgid "created"
 msgstr "creado"
 
@@ -5097,13 +5105,13 @@ msgstr "Selecciona &#187;"
 
 #: src/Legacy/admin/album.php:221 src/Legacy/admin/album.php:275
 #: src/Legacy/admin/album.php:297 src/Legacy/admin/edit-thumbnail.php:18
-#: src/Legacy/admin/edit-thumbnail.php:23 src/Legacy/admin/manage.php:718
+#: src/Legacy/admin/edit-thumbnail.php:23 src/Legacy/admin/manage.php:725
 #: src/Legacy/admin/rotate.php:16 src/Legacy/admin/rotate.php:21
 #: src/Legacy/admin/showmeta.php:13 src/Legacy/admin/showmeta.php:18
 msgid "Cheatin&#8217; uh?"
 msgstr "¿Haciendo trampas?"
 
-#: src/Legacy/admin/manage.php:527
+#: src/Legacy/admin/manage.php:534
 msgid "Albums will link this gallery to the selected page"
 msgstr "Álbumes enlazará esta galería a la página seleccionada"
 
@@ -5121,17 +5129,17 @@ msgid "Delete images"
 msgstr "Borrar imágenes"
 
 #. translators: %s: number of pictures
-#: src/Legacy/admin/functions.php:639
+#: src/Legacy/admin/functions.php:665
 msgid "%s picture successfully added"
 msgid_plural "%s pictures successfully added"
 msgstr[0] "%s imagen subida correctamente"
 msgstr[1] "%s imágenes subidas correctamente"
 
-#: src/Legacy/admin/functions.php:474
+#: src/Legacy/admin/functions.php:500
 msgid "(Error : Couldn't not find image)"
 msgstr "(Error : No se encontró la imagen)"
 
-#: src/Legacy/admin/manage.php:262
+#: src/Legacy/admin/manage.php:269
 msgid "Alt & Title Text / Description"
 msgstr "Título y texto alternativo / Descripción"
 
@@ -5151,15 +5159,15 @@ msgstr "Haz clic para activar"
 msgid "Create a new , empty gallery below the folder"
 msgstr "Crea una galería nueva y vacía debajo de la carpeta"
 
-#: src/Legacy/admin/manage.php:1632
+#: src/Legacy/admin/manage.php:1662
 msgid "Current page"
 msgstr "Página actual"
 
-#: src/Legacy/admin/manage.php:461
+#: src/Legacy/admin/manage.php:468
 msgid "Delete image"
 msgstr "Borrar imagen"
 
-#: src/Legacy/admin/manage.php:179
+#: src/Legacy/admin/manage.php:186
 msgid "deleted successfully"
 msgstr "borrado correctamente"
 
@@ -5168,11 +5176,11 @@ msgstr "borrado correctamente"
 msgid "Description"
 msgstr "Descripción"
 
-#: src/Legacy/admin/edit-thumbnail.php:171
+#: src/Legacy/admin/edit-thumbnail.php:173
 msgid "Error updating thumbnail"
 msgstr "Se ha producido un error al actualizar la miniatura"
 
-#: src/Legacy/admin/manage.php:707
+#: src/Legacy/admin/manage.php:714
 msgid "Gallery deleted successfully "
 msgstr "Galería eliminada correctamente"
 
@@ -5180,7 +5188,7 @@ msgstr "Galería eliminada correctamente"
 msgid "Name"
 msgstr "Nombre"
 
-#: src/Legacy/admin/manage.php:1335
+#: src/Legacy/admin/manage.php:1342
 msgid "New gallery page ID"
 msgstr "Nuevo ID de página de galería"
 
@@ -5188,11 +5196,11 @@ msgstr "Nuevo ID de página de galería"
 msgid "No album selected!"
 msgstr "¡No se ha seleccionado ningún álbum!"
 
-#: src/Legacy/admin/manage.php:201 src/Legacy/admin/manage.php:210
+#: src/Legacy/admin/manage.php:208 src/Legacy/admin/manage.php:217
 msgid "Operation successful. Please clear your browser cache."
 msgstr "Operación realizada correctamente. Por favor, limpia la caché de tu navegador."
 
-#: src/Legacy/admin/manage.php:871 src/Legacy/admin/manage.php:874
+#: src/Legacy/admin/manage.php:878 src/Legacy/admin/manage.php:881
 msgid "Rotate images"
 msgstr "Girar imágenes"
 
@@ -5214,7 +5222,7 @@ msgid "Album ID"
 msgstr "ID del álbum"
 
 #. translators: %s: gallery name
-#: src/Legacy/admin/functions.php:574
+#: src/Legacy/admin/functions.php:600
 msgid "Gallery <strong>%s</strong> successfully created!"
 msgid_plural "Galleries <strong>%s</strong> successfully created!"
 msgstr[0] "¡La galería <strong>%s</strong> se ha creado correctamente!"
@@ -5277,16 +5285,16 @@ msgid "Insert into Post"
 msgstr "Insertar en la entrada"
 
 #: src/Legacy/admin/manage-galleries.php:286
-#: src/Legacy/admin/manage-images.php:288 src/Legacy/admin/manage.php:674
-#: src/Legacy/admin/manage.php:880
+#: src/Legacy/admin/manage-images.php:288 src/Legacy/admin/manage.php:681
+#: src/Legacy/admin/manage.php:887
 msgid "Set watermark"
 msgstr "Establecer una marca de agua"
 
-#: src/Legacy/admin/functions.php:465
+#: src/Legacy/admin/functions.php:491
 msgid "(Error : Couldn't not update meta data)"
 msgstr "(Error : No se han podido actualizar los metadatos)"
 
-#: src/Legacy/admin/functions.php:457
+#: src/Legacy/admin/functions.php:483
 msgid "(Error : Couldn't not update data base)"
 msgstr "(Error : No se ha podido actualizar la base de datos)"
 
@@ -5305,7 +5313,7 @@ msgid "NextGen Gallery Preview"
 msgstr "Vista previa de NextGEN Gallery"
 
 #. translators: %s: number of pictures deleted.
-#: src/Legacy/admin/manage.php:934
+#: src/Legacy/admin/manage.php:941
 msgid "%s picture deleted successfully."
 msgid_plural "%s pictures deleted successfully."
 msgstr[0] "%s fotografía borrada correctamente."
@@ -5325,10 +5333,10 @@ msgstr "Asunto"
 msgid "Back"
 msgstr "Volver"
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:1549
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:1548
 #: products/photocrati_nextgen/modules/nextgen_other_options/package.module.nextgen_other_options.php:143
 #: src/Admin/App.php:75 src/DataStorage/MetaData.php:607
-#: src/DisplayedGallery/SourceManager.php:83 src/Legacy/admin/manage.php:266
+#: src/DisplayedGallery/SourceManager.php:83 src/Legacy/admin/manage.php:273
 #: src/Legacy/lib/meta.php:578
 msgid "Tags"
 msgstr "Etiquetas"
@@ -5364,7 +5372,7 @@ msgid "Descending"
 msgstr "Descendente"
 
 #: src/DataStorage/MetaData.php:578 src/Legacy/admin/manage-galleries.php:741
-#: src/Legacy/admin/manage.php:517 src/Legacy/lib/meta.php:548
+#: src/Legacy/admin/manage.php:524 src/Legacy/lib/meta.php:548
 msgid "Author"
 msgstr "Autor"
 
@@ -5475,7 +5483,7 @@ msgstr "ID de imagen"
 
 #: products/photocrati_nextgen/modules/nextgen_other_options/package.module.nextgen_other_options.php:127
 #: src/Legacy/admin/manage-images.php:915 src/Legacy/admin/manage-sort.php:200
-#: src/Legacy/admin/manage.php:258
+#: src/Legacy/admin/manage.php:265
 msgid "Filename"
 msgstr "Nombre de archivo"
 
@@ -5555,7 +5563,7 @@ msgstr "# de columnas"
 msgid "Add Hidden Images"
 msgstr "Añadir imágenes ocultas"
 
-#: src/Legacy/admin/manage.php:179 src/Legacy/view/imagebrowser-caption.php:56
+#: src/Legacy/admin/manage.php:186 src/Legacy/view/imagebrowser-caption.php:56
 #: src/Legacy/view/imagebrowser-exif.php:39 src/Legacy/view/imagebrowser.php:56
 #: templates/ImageBrowser/nextgen_basic_imagebrowser.php:95
 msgid "Picture"
@@ -5581,7 +5589,7 @@ msgstr "Ninguna plantilla seleccionada"
 msgid "Stylesheet URL"
 msgstr "URL de la hoja de estilos"
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:1556
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:1555
 #: src/DisplayedGallery/SourceManager.php:91
 msgid "Random Images"
 msgstr "Imágenes aleatorias"
@@ -5598,7 +5606,7 @@ msgstr "Código del país"
 msgid "Country"
 msgstr "País"
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:1563
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:1562
 #: src/DisplayedGallery/SourceManager.php:99
 msgid "Recent Images"
 msgstr "Imágenes recientes"
@@ -5611,7 +5619,7 @@ msgstr "Marcas de agua"
 msgid "Image URL:"
 msgstr "URL de la imagen:"
 
-#: src/DisplayTypes/Thumbnails.php:361
+#: src/DisplayTypes/Thumbnails.php:373
 msgid "NextGEN Basic Thumbnails"
 msgstr "Miniaturas básicas de NextGEN"
 
@@ -5707,7 +5715,7 @@ msgstr "Intenta aplicarlo a todas las imágenes"
 msgid "When enabled, adds a MediaRSS link to your header. Third-party web services can use this to publish your galleries"
 msgstr "Cuando está activo añade un enlace MediaRSS en tu cabecera. Servicios web de terceros puede usar esto para publicar tus galerías."
 
-#: src/DisplayedGallery/Renderer.php:267 src/DisplayedGallery/Renderer.php:269
+#: src/DisplayedGallery/Renderer.php:268 src/DisplayedGallery/Renderer.php:270
 msgid "We cannot display this gallery"
 msgstr "No se puede visualizar esta galería"
 
@@ -5760,8 +5768,8 @@ msgstr "¿Cómo deben asociarse las imágenes relacionadas?"
 msgid "NextGEN Basic TagCloud"
 msgstr "Nube de etiquetas de NextGEN Basic"
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:3841
-#: src/DataStorage/Manager.php:5598
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:3840
+#: src/DataStorage/Manager.php:5686
 msgid "Sorry, you have used your space allocation. Please delete some files to upload more files."
 msgstr "Lo siento, has usado todo el espacio de que dispones. Por favor elimina algunos archivos para poder subir más."
 
@@ -5930,7 +5938,7 @@ msgid "Adjust Thumbnail Quality?"
 msgstr "¿Ajustar la calidad de las miniaturas?"
 
 #. translators: 1: number of pictures, 2: gallery link
-#: src/Legacy/admin/manage.php:1099
+#: src/Legacy/admin/manage.php:1106
 msgid "Moved %1$s picture(s) to gallery: %2$s ."
 msgstr "Se han copiado %1$s imagen(es) a la galería %2$s ."
 
@@ -6027,8 +6035,8 @@ msgstr "Título/Texto alternativo"
 msgid "Clear image cache"
 msgstr "Vaciar la caché de imágenes"
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:2462
-#: src/DataStorage/Manager.php:1333
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:2461
+#: src/DataStorage/Manager.php:1384
 msgid "Could not calculate resized image dimensions"
 msgstr "No se han podido calcular las dimensiones de la imagen redimensionada"
 
@@ -6048,8 +6056,8 @@ msgstr "Donde se almacenan las galerías y sus imágenes"
 msgid "What's the default sorting method?"
 msgstr "¿Cuál es el método de ordenación por defecto?"
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:1314
-#: src/DataTypes/DisplayedGallery.php:1270
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:1313
+#: src/DataTypes/DisplayedGallery.php:1274
 msgid "Source not compatible with selected display type"
 msgstr "El origen no es compatible con el tipo de visualización seleccionada"
 
@@ -6070,7 +6078,7 @@ msgid "Overview"
 msgstr "Resumen"
 
 #. translators: 1: permalink URL, 2: server name
-#: src/DisplayedGallery/Renderer.php:318
+#: src/DisplayedGallery/Renderer.php:319
 msgid " [<a href=\"%1$s\">See image gallery at %2$s</a>] "
 msgstr " [<a href=\"%1$s\">Ver galería de imágenes en %2$s</a>] "
 
@@ -6099,7 +6107,7 @@ msgstr "Cerrar"
 msgid "Full Size"
 msgstr "Completo"
 
-#: src/IGW/Controller.php:463
+#: src/IGW/Controller.php:496
 msgid "Slug"
 msgstr "Slug"
 
@@ -6109,7 +6117,7 @@ msgstr "Slug"
 msgid "Default"
 msgstr "Por defecto"
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:1542
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:1541
 #: src/Admin/App.php:70 src/Admin/Views/onboarding-wizard/step-2.php:64
 #: src/DisplayedGallery/SourceManager.php:75
 msgid "Albums"
@@ -6139,8 +6147,8 @@ msgstr "Siguiente"
 msgid "Previous"
 msgstr "Anterior"
 
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:636
-#: src/IGW/Controller.php:608
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:631
+#: src/IGW/Controller.php:643
 msgid "Upload Images"
 msgstr "Subir imágenes"
 
@@ -6150,25 +6158,25 @@ msgid "Every %d seconds"
 msgstr "Cada %d segundos"
 
 #. translators: %s: album name
-#: src/REST/Admin/AttachToPost.php:276
+#: src/REST/Admin/AttachToPost.php:283
 msgid "Album: %s"
 msgstr "Álbum: %s"
 
 #. translators: %s: gallery title
-#: src/REST/Admin/AttachToPost.php:279
+#: src/REST/Admin/AttachToPost.php:286
 msgid "Gallery: %s"
 msgstr "Galería: %s"
 
 #: products/photocrati_nextgen/modules/nextgen_admin/package.module.nextgen_admin.php:200
-#: src/IGW/Controller.php:461
+#: src/IGW/Controller.php:494
 msgid "(optional)"
 msgstr "(opcional)"
 
-#: src/IGW/Controller.php:468
+#: src/IGW/Controller.php:501
 msgid "Select a Gallery"
 msgstr "Seleccionar una galería"
 
-#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:1535
+#: products/photocrati_nextgen/modules/legacy_compat/package.module.legacy_compat.php:1534
 #: src/Admin/App.php:55 src/DisplayedGallery/SourceManager.php:67
 msgid "Galleries"
 msgstr "Galerías"
@@ -6293,11 +6301,11 @@ msgid "Custom"
 msgstr "Personalizado"
 
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:320
-#: src/REST/DataMappers/ImageREST.php:1878
+#: src/REST/DataMappers/ImageREST.php:1873
 msgid "Directory does not exist."
 msgstr "El directorio no existe."
 
-#: src/IGW/Controller.php:615 src/Legacy/admin/admin.php:117
+#: src/IGW/Controller.php:650 src/Legacy/admin/admin.php:117
 #: src/Legacy/admin/admin.php:188 src/Legacy/admin/admin.php:483
 #: src/Legacy/admin/manage-galleries.php:219
 msgid "Manage Galleries"
@@ -6312,7 +6320,7 @@ msgstr "Gestionar etiquetas"
 
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:323
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:329
-#: src/REST/DataMappers/ImageREST.php:1893
+#: src/REST/DataMappers/ImageREST.php:1888
 msgid "No permissions to browse folders. Try refreshing the page or ensuring that your user account has sufficient roles/privileges."
 msgstr "No tienes permisos para navegar por las carpetas. Prueba a recargar la página o asegúrate de que tu cuenta de usuario tiene roles/privilegios suficientes."
 
@@ -6335,11 +6343,11 @@ msgstr "de"
 
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:391
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:421
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:545
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:540
 msgid "An unexpected error occured."
 msgstr "Ha ocurrido un error inesperado."
 
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:593
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:588
 #: src/Legacy/admin/admin.php:177
 msgid "Add Gallery / Images"
 msgstr "Añadir galería / Imágenes"
@@ -6348,14 +6356,14 @@ msgstr "Añadir galería / Imágenes"
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:166
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:456
 #: src/REST/DataMappers/ImageREST.php:1512
-#: src/REST/DataMappers/ImageREST.php:1725
+#: src/REST/DataMappers/ImageREST.php:1720
 msgid "No gallery name specified"
 msgstr "No se ha especificado nombre de la galería"
 
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:201
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:523
-#: src/REST/DataMappers/ImageREST.php:1656
-#: src/REST/DataMappers/ImageREST.php:1783
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:518
+#: src/REST/DataMappers/ImageREST.php:1651
+#: src/REST/DataMappers/ImageREST.php:1778
 msgid "Image generation failed"
 msgstr "Ha fallado la generación de la imagen"
 
@@ -6406,7 +6414,7 @@ msgstr "No tienes permiso para importar carpetas. Intenta recargar la página o 
 
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:109
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:234
-#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:573
+#: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:568
 msgid "No permissions to upload images. Try refreshing the page or ensuring that your user account has sufficient roles/privileges."
 msgstr "No tienes permiso para subir imágenes. Intenta refrescar la página o asegúrate de que tu usuario tiene suficientes privilegios/roles."
 
@@ -6422,24 +6430,24 @@ msgstr "Obturador recargado"
 msgid "Shutter"
 msgstr "Obturador"
 
-#: src/IGW/Controller.php:464
+#: src/IGW/Controller.php:497
 msgid "No entities to display for this source"
 msgstr "Nada que mostrar en este origen."
 
-#: src/IGW/Controller.php:587
+#: src/IGW/Controller.php:622
 msgid "NextGEN Gallery - Attach To Post"
 msgstr "NextGEN Gallery - Adjuntar a la entrada"
 
 #: products/photocrati_nextgen/modules/nextgen_addgallery_page/package.module.nextgen_addgallery_page.php:180
-#: src/REST/DataMappers/ImageREST.php:1745
+#: src/REST/DataMappers/ImageREST.php:1740
 msgid "Failed to extract images from ZIP"
 msgstr "Error al extraer imágenes del ZIP"
 
-#: src/IGW/Controller.php:900
+#: src/IGW/Controller.php:938
 msgid "Sort or Exclude Images"
 msgstr "Ordenar o excluir imágenes"
 
-#: src/IGW/Controller.php:880
+#: src/IGW/Controller.php:918
 msgid "No display type selected"
 msgstr "No se ha seleccionado un tipo de visualización"
 
@@ -6481,7 +6489,7 @@ msgstr "Por favor, haz una selección para continuar"
 msgid "Saved successfully"
 msgstr "Guardado correctamente"
 
-#: src/IGW/Controller.php:462
+#: src/IGW/Controller.php:495
 msgid "Sets an SEO-friendly name to this gallery for URLs. Currently only in use by the Pro Lightbox"
 msgstr "Establece un nombre optimizado para SEO a esta galería para las URLs. Actualmente solo se usan en mesa de luz pro."
 
@@ -6511,7 +6519,7 @@ msgstr "{count} imágenes se han subido correctamente. <a href=\"%s\" target=\"_
 msgid "0 images were uploaded"
 msgstr "Se han subido 0 imágenes"
 
-#: src/IGW/Controller.php:622 src/Legacy/admin/admin.php:119
+#: src/IGW/Controller.php:657 src/Legacy/admin/admin.php:119
 #: src/Legacy/admin/admin.php:199 src/Legacy/admin/admin.php:484
 #: src/Legacy/admin/album.php:541
 msgid "Manage Albums"

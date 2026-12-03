@@ -74,16 +74,13 @@ class C_Display_Type extends C_DataMapper_Model
     {
         if ($property == 'settings') {
             // Settings are handled by _stdObject, no additional processing needed.
-            // PHP 8.4 compatibility: ensure _stdObject exists before accessing
-            return isset($this->_stdObject) && isset($this->_stdObject->settings) ? $this->_stdObject->settings : null;
+            return $this->_stdObject->settings;
         }
-        // PHP 8.4 compatibility: check _stdObject exists before accessing dynamic properties
-        if (isset($this->_stdObject) && isset($this->_stdObject->settings)) {
-            if (isset($this->_stdObject->settings[$property]) && $this->_stdObject->settings[$property] !== null) {
-                return $this->_stdObject->settings[$property];
-            }
+        if (isset($this->_stdObject->settings[$property]) && $this->_stdObject->settings[$property] != null) {
+            return $this->_stdObject->settings[$property];
+        } else {
+            return parent::__get($property);
         }
-        return parent::__get($property);
     }
     public function &__set($property, $value)
     {
@@ -91,25 +88,17 @@ class C_Display_Type extends C_DataMapper_Model
             $this->_stdObject->settings = $value;
             $retval = $this->_stdObject->settings;
         } else {
-            // PHP 8.4 compatibility: ensure _stdObject->settings array exists before dynamic write
-            if (isset($this->_stdObject) && isset($this->_stdObject->settings)) {
-                $this->_stdObject->settings[$property] = $value;
-                $retval = $this->_stdObject->settings[$property];
-            } else {
-                // Fallback for older PHP versions
-                $retval = $value;
-            }
+            $this->_stdObject->settings[$property] = $value;
+            $retval = $this->_stdObject->settings[$property];
         }
         return $retval;
     }
     public function __isset($property_name)
     {
         if ($property_name == 'settings') {
-            // PHP 8.4 compatibility: check _stdObject exists before accessing
-            return isset($this->_stdObject) && isset($this->_stdObject->settings);
+            return isset($this->_stdObject->settings);
         }
-        // PHP 8.4 compatibility: check _stdObject exists before accessing dynamic property
-        return (isset($this->_stdObject) && isset($this->_stdObject->settings) && isset($this->_stdObject->settings[$property_name])) || parent::__isset($property_name);
+        return isset($this->_stdObject->settings[$property_name]) || parent::__isset($property_name);
     }
 }
 // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
@@ -789,14 +778,13 @@ class C_Displayed_Gallery extends C_DataMapper_Model
         }
         $results = $mapper->run_query();
         // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
-        if (!is_admin() && in_array('image', $source_obj->returns)) {
+        if (\Imagely\NGG\Display\I18N::should_translate_entity_text() && in_array('image', $source_obj->returns)) {
             foreach ($results as $entity) {
-                if (!empty($entity->description)) {
-                    $entity->description = \Imagely\NGG\Display\I18N::translate($entity->description, 'pic_' . $entity->pid . '_description');
-                }
-                if (!empty($entity->alttext)) {
-                    $entity->alttext = \Imagely\NGG\Display\I18N::translate($entity->alttext, 'pic_' . $entity->pid . '_alttext');
-                }
+                // Kept in step with \Imagely\NGG\DataTypes\DisplayedGallery::_get_image_entities():
+                // the translation is recorded so a later save of the same row writes the stored
+                // text rather than the translation (GH issue #1264).
+                \Imagely\NGG\Display\I18N::translate_entity_field($entity, 'description', 'pic_' . $entity->pid . '_description');
+                \Imagely\NGG\Display\I18N::translate_entity_field($entity, 'alttext', 'pic_' . $entity->pid . '_alttext');
             }
         }
         return $results;

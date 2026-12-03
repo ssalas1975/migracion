@@ -920,11 +920,12 @@ class DisplayManager {
 		}
 
 		if ( empty( $dirs['default'] ) ) {
-			// In case the module path cannot be determined, we must intervene here if the resulting string is just '/templates'
-			// which is a place where template files should not be stored.
-			$directory = \C_NextGEN_Bootstrap::get_legacy_module_directory( $display_type->name ) . DIRECTORY_SEPARATOR . 'templates';
-			if ( '/templates' !== $directory ) {
-				$dirs['default'] = $directory;
+			// When the module path cannot be determined, add no default directory at all. Checking the
+			// resolved module directory (rather than string-matching the joined path against '/templates')
+			// keeps the guard independent of DIRECTORY_SEPARATOR, so Windows hosts never get '\templates'.
+			$module_dir = \C_NextGEN_Bootstrap::get_legacy_module_directory( $display_type->name );
+			if ( ! empty( $module_dir ) ) {
+				$dirs['default'] = $module_dir . DIRECTORY_SEPARATOR . 'templates';
 			}
 		}
 

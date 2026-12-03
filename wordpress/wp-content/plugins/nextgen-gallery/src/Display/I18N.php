@@ -402,9 +402,13 @@ class I18N {
 	 * Whether the current request edits stored entity text rather than displaying it.
 	 *
 	 * `is_admin()`, tested by the caller, already covers the admin screens and admin-ajax. The
-	 * three authoring surfaces it does not cover are the admin app (REST), the XML-RPC publishing
-	 * API, and the Lightroom client, which announces itself with suspend_entity_translation()
+	 * authoring surfaces it does not cover are the admin app (REST), the XML-RPC publishing API,
+	 * WP-CLI, and the Lightroom client, which announces itself with suspend_entity_translation()
 	 * because it is dispatched over the same front-end AJAX entry point as display requests.
+	 *
+	 * WP-CLI is here rather than wrapped around the individual `edit` commands: a CLI run is never
+	 * a display context, and the commands that read entities to re-save them are not only the ones
+	 * named `edit` (GH issue #1264).
 	 *
 	 * @return bool
 	 */
@@ -414,6 +418,10 @@ class I18N {
 		}
 
 		if ( \defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+			return true;
+		}
+
+		if ( \defined( 'WP_CLI' ) && WP_CLI ) {
 			return true;
 		}
 
@@ -463,6 +471,190 @@ class I18N {
 		$route = \strtolower( \ltrim( \trim( $route ), '/' ) );
 
 		return 0 === \strpos( $route, self::ADMIN_APP_REST_NAMESPACE . '/' );
+	}
+
+	/**
+	 * Stored entity text that hydration replaced with a translation.
+	 *
+	 * Keyed by primary key column and value rather than by object identity: a row always holds
+	 * the same stored text, so every hydration of it produces the same record, and nothing here
+	 * depends on an object still being alive. There is deliberately no cap on the table: a render
+	 * records every image it hydrates up front and generate_image_size() saves them one at a time
+	 * afterwards, so evicting by insertion order would drop exactly the records still to be used
+	 * and write the translation back for the first images of a large gallery. What is held is two
+	 * strings per translated field of rows the request has already loaded in full.
+	 *
+	 * The class is deliberately not part of the key --
+	 * the same row is loaded both as a bare \stdClass (run_query() without a model, which is how
+	 * DisplayedGallery loads the images it renders) and as a DataTypes model, and the record made
+	 * for one has to be found from the other.
+	 *
+	 * @var array<string, array<string, array<string, string>>>
+	 */
+	private static $entity_text_records = [];
+
+	/**
+	 * Translates one text field of an entity, remembering the stored text it replaced.
+	 *
+	 * The mappers translate in set_defaults(), which Model::__construct() runs on every
+	 * hydration -- including hydrations whose purpose is to edit the row and save it back. The
+	 * request-surface guard in should_translate_entity_text() covers the surfaces that only ever
+	 * author (the admin screens, the admin app's REST namespace, XML-RPC, WP-CLI, and whatever
+	 * declares itself with suspend_entity_translation()), but front-end code also loads entities
+	 * in order to write them -- dynamic thumbnail generation is the reported case (GH #1264) --
+	 * and there the hydration is a display one by every measure available to the request layer.
+	 *
+	 * So the stored text is kept here, and restore_untranslated_entity_text() puts it back on the
+	 * way into the database. Callers keep reading the translation, which is what a display
+	 * context asked for; only the row is written as it was stored.
+	 *
+	 * @param object $entity      Entity being hydrated.
+	 * @param string $field       Property holding the text.
+	 * @param string $string_name WPML string name registered for this field.
+	 * @return void
+	 */
+	public static function translate_entity_field( $entity, $field, $string_name ) {
+		if ( ! \is_object( $entity ) || ! isset( $entity->$field ) || ! \is_string( $entity->$field ) ) {
+			return;
+		}
+
+		$stored = $entity->$field;
+
+		if ( '' === $stored ) {
+			return;
+		}
+
+		$translated = self::translate( $stored, $string_name );
+
+		if ( ! \is_string( $translated ) || $translated === $stored ) {
+			return;
+		}
+
+		$entity->$field = $translated;
+
+		self::record_entity_translation( $entity, $field, $stored, $translated );
+	}
+
+	/**
+	 * Remembers that $field of this row reads as $translated but is stored as $stored.
+	 *
+	 * @param object $entity     Entity being hydrated.
+	 * @param string $field      Property holding the text.
+	 * @param string $stored     Text as the row holds it.
+	 * @param string $translated Text the entity now carries.
+	 * @return void
+	 */
+	private static function record_entity_translation( $entity, $field, $stored, $translated ) {
+		$key = self::entity_record_key( $entity );
+
+		if ( null === $key ) {
+			return;
+		}
+
+		if ( ! isset( self::$entity_text_records[ $key ] ) ) {
+			self::$entity_text_records[ $key ] = [];
+		}
+
+		self::$entity_text_records[ $key ][ $field ] = [
+			'stored'     => $stored,
+			'translated' => $translated,
+		];
+	}
+
+	/**
+	 * Puts back the stored text of every field this entity was hydrated translated in.
+	 *
+	 * A field whose value no longer matches the translation that was applied was deliberately
+	 * changed by the caller since, so it is left alone: an edit made in a display context is
+	 * still an edit. That test is also what keeps a record from reaching an entity it was not
+	 * made for -- an entity loaded inside an authoring scope holds the stored text, which never
+	 * matches the translation, so nothing is touched.
+	 *
+	 * @param object $entity Entity about to be written.
+	 * @return array<string, array<string, string>> The fields put back, for reapply_entity_translation().
+	 */
+	public static function restore_untranslated_entity_text( $entity ) {
+		if ( ! \is_object( $entity ) ) {
+			return [];
+		}
+
+		$key = self::entity_record_key( $entity );
+
+		if ( null === $key || ! isset( self::$entity_text_records[ $key ] ) ) {
+			return [];
+		}
+
+		$restored = [];
+
+		foreach ( self::$entity_text_records[ $key ] as $field => $values ) {
+			if ( isset( $entity->$field ) && $entity->$field === $values['translated'] ) {
+				$entity->$field     = $values['stored'];
+				$restored[ $field ] = $values;
+			}
+		}
+
+		return $restored;
+	}
+
+	/**
+	 * Puts the translation back on an entity after its stored text was written.
+	 *
+	 * The entity is the caller's, and in a display context the caller asked for the translated
+	 * text; saving it must not silently swap what it is holding for the default language.
+	 *
+	 * @param object                               $entity   Entity that was written.
+	 * @param array<string, array<string, string>> $restored Return value of restore_untranslated_entity_text().
+	 * @return void
+	 */
+	public static function reapply_entity_translation( $entity, $restored ) {
+		if ( ! \is_object( $entity ) || ! \is_array( $restored ) || empty( $restored ) ) {
+			return;
+		}
+
+		foreach ( $restored as $field => $values ) {
+			// Only when the write left the stored text in place: _create() copies the inserted row
+			// back over the entity, and a subclass save_entity() may have changed it as well.
+			if ( ! isset( $entity->$field ) || $entity->$field !== $values['stored'] ) {
+				continue;
+			}
+
+			$entity->$field = $values['translated'];
+		}
+	}
+
+	/**
+	 * Forgets every remembered translation. For tests and long-running processes.
+	 *
+	 * @return void
+	 */
+	public static function forget_entity_translations() {
+		self::$entity_text_records = [];
+	}
+
+	/**
+	 * The record key for an entity: its primary key column and value, or null when it has no row.
+	 *
+	 * The column name is part of the key, so the three entity families this applies to cannot
+	 * collide: images are keyed `pid`, galleries `gid`, albums `id`. Nothing else records
+	 * anything, and restore_untranslated_entity_text() only acts on a field whose value still
+	 * equals the translation that was applied, so a key that somehow reached the wrong entity
+	 * would find nothing to put back.
+	 *
+	 * @param object $entity Entity to key.
+	 * @return string|null
+	 */
+	private static function entity_record_key( $entity ) {
+		if ( ! isset( $entity->id_field ) || ! \is_string( $entity->id_field ) || '' === $entity->id_field ) {
+			return null;
+		}
+
+		$id_field = $entity->id_field;
+
+		if ( ! isset( $entity->$id_field ) || empty( $entity->$id_field ) ) {
+			return null;
+		}
+
+		return $id_field . '#' . $entity->$id_field;
 	}
 
 	/**

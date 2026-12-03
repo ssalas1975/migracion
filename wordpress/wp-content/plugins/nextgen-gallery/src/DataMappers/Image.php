@@ -601,12 +601,8 @@ class Image extends TableDriver {
 		$entity->alttext     = trim( $entity->alttext );
 
 		if ( I18N::should_translate_entity_text() && ! empty( $entity->{$entity->id_field} ) ) {
-			if ( ! empty( $entity->description ) ) {
-				$entity->description = I18N::translate( $entity->description, 'pic_' . $entity->{$entity->id_field} . '_description' );
-			}
-			if ( ! empty( $entity->alttext ) ) {
-				$entity->alttext = I18N::translate( $entity->alttext, 'pic_' . $entity->{$entity->id_field} . '_alttext' );
-			}
+			I18N::translate_entity_field( $entity, 'description', 'pic_' . $entity->{$entity->id_field} . '_description' );
+			I18N::translate_entity_field( $entity, 'alttext', 'pic_' . $entity->{$entity->id_field} . '_alttext' );
 		}
 	}
 

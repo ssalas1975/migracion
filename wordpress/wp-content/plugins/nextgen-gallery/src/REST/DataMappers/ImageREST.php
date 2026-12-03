@@ -1597,12 +1597,7 @@ class ImageREST {
 					$image = $image_mapper->find( $image );
 
 					$storage->store_attachment_original_as_backup( $image, $id );
-					if ( ! empty( $attachment->post_excerpt ) ) {
-						$image->alttext = $attachment->post_excerpt;
-					}
-					if ( ! empty( $attachment->post_content ) ) {
-						$image->description = $attachment->post_content;
-					}
+					$image = $storage->apply_attachment_metadata( $image, $attachment );
 
 					$image = apply_filters( 'ngg_medialibrary_imported_image', $image, $attachment );
 					$image_mapper->save( $image );

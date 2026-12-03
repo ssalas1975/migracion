@@ -2,8 +2,8 @@
 Contributors: photocrati, imagely
 Tags: gallery, wordpress gallery plugin, photo gallery, image gallery, slideshow
 Requires at least: 5.5.4
-Stable tag: 4.6.1
-Tested up to: 7.1
+Stable tag: 4.6.2
+Tested up to: 7.2
 License: GPLv3
 Requires PHP: 7.4
 
@@ -196,6 +196,21 @@ For more information, feel free to visit the official website for the NextGEN Ga
 
 
 == Changelog ==
+
+= 4.6.2 - 12.01.2026 =
+* Fixed: Security hardening on Shutter, slideshow and "apply to all images" lightbox links. We recommend updating.
+* Fixed: Images imported from the Media Library take their Alt & Title Text from the image title, as a direct upload does, not from the caption.
+* Fixed: Scanning a gallery folder no longer imports the WebP and AVIF copies made by image optimizers as duplicate images.
+* Fixed: Dynamic thumbnails are created for images with very long filenames.
+* Fixed: Dynamic image sizes are regenerated when an image is replaced.
+* Fixed: The Edit Thumbnail window shows the image preview on servers that don't route /nextgen-image/ URLs, such as some Nginx setups.
+* Fixed: The legacy Search Images page shows its results in pages instead of loading every match at once and running out of memory.
+* Fixed: The album editor no longer gets stuck loading after all its galleries are deleted.
+* Fixed: Custom template folders are found correctly on Windows servers.
+* Fixed: Basic Thumbnails (legacy view) keeps its column setting on narrow screens instead of splitting rows.
+* Fixed: The classic Insert Into Page window opens quickly on sites with thousands of galleries.
+* Fixed: Compact Album titles are no longer cut short before their preview images have loaded.
+* Fixed: WPML translations are no longer saved over the original titles during thumbnail generation, page deletion or WP-CLI commands.
 
 = 4.6.1 - 11.24.2026 =
 * Fixed: Security hardening on the REST image and album routes. We recommend updating.
