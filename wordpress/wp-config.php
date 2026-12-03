@@ -136,8 +136,13 @@ if ($configExtra = getenv_docker('WORDPRESS_CONFIG_EXTRA', '')) {
 
 define( 'DUPLICATOR_AUTH_KEY', ',;0(+#1[u(/a)gr6c>h>D9yE,sp~jL=,}^IFGEkOR7,W!U@T&-1BaO1RtJPx;TZ2' );
 /* That's all, stop editing! Happy publishing. */
-
-
+/* Multisite */
+define( 'MULTISITE', true );
+define( 'SUBDOMAIN_INSTALL', false );
+define( 'DOMAIN_CURRENT_SITE', 'localhost:8080' );
+define( 'PATH_CURRENT_SITE', '/' );
+define( 'SITE_ID_CURRENT_SITE', 1 );
+define( 'BLOG_ID_CURRENT_SITE', 1 );
 
 /** Absolute path to the WordPress directory. */
 if ( ! defined( 'ABSPATH' ) ) {
