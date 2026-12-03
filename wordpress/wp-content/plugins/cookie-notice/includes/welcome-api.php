@@ -89,6 +89,8 @@ class Cookie_Notice_Welcome_API {
 			add_action( 'wp_ajax_cn_react_apply_languages', [ $this, 'react_apply_languages' ] );
 			add_action( 'wp_ajax_cn_react_company_country', [ $this, 'react_company_country' ] );
 			add_action( 'wp_ajax_cn_react_save_company_country', [ $this, 'react_save_company_country' ] );
+			add_action( 'wp_ajax_cn_react_license_slots', [ $this, 'react_license_slots' ] );
+			add_action( 'wp_ajax_cn_react_use_license_slot', [ $this, 'react_use_license_slot' ] );
 		}
 	}
 
@@ -546,7 +548,7 @@ class Cookie_Notice_Welcome_API {
 				$params = [
 					'AdminID'	=> $email,
 					'Password'	=> $pass,
-					'Language'	=> ! empty( $_POST['language'] ) ? sanitize_key( $_POST['language'] ) : 'en'
+					'Language'	=> self::account_language( $locale )
 				];
 
 				$response = $this->request( 'register', $params );
@@ -805,7 +807,9 @@ class Cookie_Notice_Welcome_API {
 					// ── End register notify_app guard ────────────────────────
 
 					if ( $response->status === 200 ) {
-						$response = true;
+						// Success: the App ID just stored (public, in every page's widget
+						// script), for React's payment step. Never app_key or any secret.
+						$response = (object) [ 'app_id' => (string) $credentials['app_id'] ];
 						$status_data['status'] = 'active';
 						$status_data['activation_datetime'] = time();
 
@@ -973,6 +977,51 @@ class Cookie_Notice_Welcome_API {
 				}
 				// ── End Do Not Sell link (merged into $options['text'] after the field loop) ──
 
+				// ── Begin portal laws read ───────────────────────────────────────
+				// A connected app's laws as the Admin Portal has them NOW, read before anything
+				// below writes: the save applies only the laws the owner changed on this page over
+				// them (cn_laws), so a law changed in the Admin Portal after the page loaded
+				// survives. Unreadable, or the platform has no such app: an error, and nothing is
+				// saved, here or on the platform. No portal laws (never published, or a live config
+				// with no regulations): there is none to keep, so the save is the full posted set
+				// and every law on in it is new ($no_portal_laws). $portal_laws null: that, no app,
+				// or a DevMode mock ID — the posted set, as before.
+				$all_laws       = [ 'gdpr', 'ccpa', 'otherus', 'ukpecr', 'lgpd', 'pipeda', 'popia' ];
+				$portal_laws    = null;
+				$no_portal_laws = false;
+
+				if ( ! empty( $app_id ) && $this->get_write_request_type( $app_id ) !== 'devmode' ) {
+					$live = $this->published_banner_config( $app_id );
+
+					if ( $live === false ) {
+						$response = [ 'error' => __( 'Couldn\'t reach Hu-manity. Nothing was saved — please try again.', 'cookie-notice' ) ];
+						break;
+					}
+
+					if ( $live === 'missing' ) {
+						$response = [ 'error' => __( 'Hu-manity can\'t find this site\'s banner. Nothing was saved — reconnect the plugin to your account.', 'cookie-notice' ) ];
+						break;
+					}
+
+					if ( is_object( $live ) && isset( $live->regulations ) ) {
+						$live_laws   = (array) $live->regulations;
+						$portal_laws = [];
+
+						foreach ( $all_laws as $law )
+							$portal_laws[ $law ] = ! empty( $live_laws[ $law ] );
+					} else
+						$no_portal_laws = true;
+				}
+				// ── End portal laws read ─────────────────────────────────────────
+
+				// Portal laws read, laws posted, no cn_laws_baseline: an old cached admin script.
+				// Without a baseline every posted law counts as changed and would overwrite the
+				// portal, so nothing is saved — here or on the platform.
+				if ( $portal_laws !== null && isset( $_POST['cn_laws'] ) && ! ( isset( $_POST['cn_laws_baseline'] ) && is_string( $_POST['cn_laws_baseline'] ) ) ) {
+					$response = [ 'error' => __( 'This page is out of date. Reload it and save your laws again.', 'cookie-notice' ) ];
+					break;
+				}
+
 				$fields = [
 					'cn_position',
 					'cn_color_primary',
@@ -1097,17 +1146,35 @@ class Cookie_Notice_Welcome_API {
 							// answer, and the bootstrap read the same wrong row back, so
 							// a save looked like it worked.
 							//
-							// The laws stored before this save are read first, from the same row:
-							// the law defaults below apply only to laws this save newly ticks. With an
-							// app connected the row is pulled fresh first, so laws changed in the Admin
-							// Portal since the last pull count; a pull that fails leaves the cached row,
-							// which is then used as it is. (DevMode mock IDs never reach the platform.)
-							if ( ! empty( $app_id ) && $this->get_write_request_type( $app_id ) !== 'devmode' )
-								$this->get_app_config( $app_id, true, true );
+							// ── Begin changed laws
+							// Changed: the laws whose posted value differs from cn_laws_baseline, the
+							// laws the server last confirmed to the React editors, or the legacy welcome
+							// form's initial boxes (comma-separated; '' is none). No baseline (an old
+							// cached script): every posted law counts as changed, and a law not posted
+							// is never read as unticked.
+							// Merged: the portal's laws with only the changed ones applied — what the
+							// banner has after this save, and what the row below stores.
+							$changed = $new_options;
 
+							if ( isset( $_POST['cn_laws_baseline'] ) && is_string( $_POST['cn_laws_baseline'] ) ) {
+								$baseline = array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_POST['cn_laws_baseline'] ) ) ) );
+								$changed  = [];
+
+								foreach ( $all_laws as $law ) {
+									if ( isset( $new_options[ $law ] ) !== in_array( $law, $baseline, true ) )
+										$changed[ $law ] = isset( $new_options[ $law ] );
+								}
+							}
+
+							$merged = $portal_laws === null ? null : array_merge( $portal_laws, $changed );
+							// ── End changed laws
+
+							// The laws stored before this save, from the same row: a failed write
+							// puts them back. DevMode: they decide which laws are newly ticked, as
+							// before.
 							$law_scope      = $cn->is_network_options();
 							$prior_laws     = Cookie_Notice_Store::get( 'cookie_notice_app_regulations', [], $law_scope );
-							$saved_law_keys = array_keys( $new_options );
+							$saved_law_keys = $merged === null ? array_keys( $new_options ) : array_keys( array_filter( $merged ) );
 
 							if ( $law_scope )
 								update_site_option( 'cookie_notice_app_regulations', $saved_law_keys );
@@ -1123,10 +1190,16 @@ class Cookie_Notice_Welcome_API {
 							// saving the same laws writes none of them, so it no longer undoes what
 							// the customer changed since.
 							//
-							// With no app connected every posted law is new: there is no banner yet,
-							// and the transient below is what a new app is created with. So is a
-							// first save (nothing stored).
-							$ticked = empty( $app_id ) ? $new_options : array_diff_key( $new_options, array_flip( is_array( $prior_laws ) ? $prior_laws : [] ) );
+							// Connected: newly ticked = off in the portal now AND on after this save —
+							// never judged by the cached row. With no app connected, or no portal laws,
+							// every posted law is new: the banner has none yet, and the transient below
+							// is what a new app is created with. DevMode: against the stored row.
+							if ( $merged !== null )
+								$ticked = array_diff_key( array_filter( $merged ), array_filter( $portal_laws ) );
+							elseif ( empty( $app_id ) || $no_portal_laws )
+								$ticked = $new_options;
+							else
+								$ticked = array_diff_key( $new_options, array_flip( is_array( $prior_laws ) ? $prior_laws : [] ) );
 
 							// ── Begin law defaults (newly ticked laws only) ──────────
 							// GDPR & others: any newly ticked law shows the privacy policy link.
@@ -1294,19 +1367,26 @@ class Cookie_Notice_Welcome_API {
 					}
 				}
 
-				// Normalise regulations: move into config with explicit false for
-				// every deselected law.  Both patch_by_app (mergeWith deep-merge)
-				// and quick_config (dto.config?.regulations) read it from config.
-				// Top-level regulations is kept in the quick schema for backward
-				// compat with legacy callers, but new code only sends via config.
-				$all_laws = [ 'gdpr', 'ccpa', 'otherus', 'ukpecr', 'lgpd', 'pipeda', 'popia' ];
-				$selected = isset( $options['regulations'] ) ? $options['regulations'] : [];
+				// Regulations go in config: both patch_by_app (mergeWith deep-merge) and
+				// quick_config (dto.config?.regulations) read them there. The FULL set (explicit
+				// false for every law not on) is what a new design is created with: the transient
+				// and the quick_config fallback. Portal laws read: the merged set ($merged), so the
+				// fallback keeps a law changed in the Admin Portal; none: the posted set. A connected
+				// app's PATCH sends only the changed laws, so every other law keeps the portal's value;
+				// with none changed it sends no regulations key. No app, DevMode or no portal
+				// laws: the full set, so an unchanged re-save still sends it.
+				$selected  = isset( $options['regulations'] ) ? $options['regulations'] : [];
+				$law_set   = isset( $merged ) ? $merged : $selected;
 				$full_regs = [];
 				foreach ( $all_laws as $law ) {
-					$full_regs[ $law ] = ! empty( $selected[ $law ] );
+					$full_regs[ $law ] = ! empty( $law_set[ $law ] );
 				}
-				$options['config']['regulations'] = $full_regs;
 				unset( $options['regulations'] );
+
+				$patch_regs = $portal_laws === null ? $full_regs : $changed;
+
+				if ( $patch_regs )
+					$options['config']['regulations'] = $patch_regs;
 
 				// The Do Not Sell link, validated above. After the field loop: cn_naming
 				// replaces the whole text array. The by-app PATCH merges text keys, so only
@@ -1314,43 +1394,43 @@ class Cookie_Notice_Welcome_API {
 				if ( $dns_url !== '' )
 					$options['text']['dontSellUrl'] = $dns_url;
 
+				$quick_options = $options;
+				$quick_options['config']['regulations'] = $full_regs;
+
 				// set options
 				if ( $network )
-					set_site_transient( 'cookie_notice_app_quick_config', $options, DAY_IN_SECONDS );
+					set_site_transient( 'cookie_notice_app_quick_config', $quick_options, DAY_IN_SECONDS );
 				else
-					set_transient( 'cookie_notice_app_quick_config', $options, DAY_IN_SECONDS );
+					set_transient( 'cookie_notice_app_quick_config', $quick_options, DAY_IN_SECONDS );
 
 				// For connected apps: PATCH the Designer API immediately (#1913 — #1917).
 				// The transient is retained for the register/login initial-creation path.
 				// DevMode mock IDs are skipped — get_write_request_type() returns 'devmode'.
-				if ( ! empty( $app_id ) ) {
+				// Nothing to send (no law changed, no default, no other field): no PATCH, success.
+				if ( ! empty( $app_id ) && $options ) {
 					$write_type = $this->get_write_request_type( $app_id );
 
 					if ( $write_type !== 'devmode' ) {
-						// Cast transient arrays to stdClass objects for JSON encoding.
-						$patch_params = [ 'AppID' => $app_id ];
+						// Cast option arrays to stdClass objects for JSON encoding.
+						$to_params = function ( array $opts ) use ( $app_id ) {
+							$params = [ 'AppID' => $app_id ];
 
-						foreach ( $options as $key => $value ) {
-							if ( is_array( $value ) ) {
-								$obj = new stdClass();
-								foreach ( $value as $sub_key => $sub_val ) {
-									$obj->{$sub_key} = $sub_val;
-								}
-								$patch_params[ $key ] = $obj;
-							} else {
-								$patch_params[ $key ] = $value;
-							}
-						}
+							foreach ( $opts as $key => $value )
+								$params[ $key ] = is_array( $value ) ? (object) $value : $value;
 
-						$patch_result = $this->request( 'patch_by_app', $patch_params );
+							return $params;
+						};
 
-						// Design record not yet created — fall back to quick_config to seed it.
+						$patch_result = $this->request( 'patch_by_app', $to_params( $options ) );
+
+						// Design record not yet created — fall back to quick_config to seed it, with
+						// the full law set (never the changed-only subset: it creates the design).
 						// The API returns { i18n_msg: 'user_design_update_id_not_found', status: 400 } (HTTP 200)
 						// when no record exists, so check i18n_msg — not statusCode/404.
 						// Also restore DefaultLanguage which patch_by_app doesn't accept but quick_config requires.
 						if ( is_object( $patch_result ) && isset( $patch_result->i18n_msg ) && $patch_result->i18n_msg === 'user_design_update_id_not_found' ) {
-							$patch_params['DefaultLanguage'] = 'en';
-							$patch_result = $this->request( 'quick_config', $patch_params );
+							$quick_params = $to_params( $quick_options ) + [ 'DefaultLanguage' => 'en' ];
+							$patch_result = $this->request( 'quick_config', $quick_params );
 						}
 
 						// #2160: Surface API errors back to the caller — an `error` key, or a reply
@@ -1379,13 +1459,15 @@ class Cookie_Notice_Welcome_API {
 						// Pull confirmed state from portal — portal is SoT.
 						// Updates cookie_notice_app_blocking, cookie_notice_app_regulations,
 						// cookie_notice_app_design, cookie_notice_status.
-						// Do NOT assign return value to $response — configure success
-						// intentionally returns $response = false (initial value).
-						// LawSelectorPanel checks only for json.error; false has none.
+						// Do NOT assign return value to $response (the success reply is below).
 						$this->get_app_config( $app_id, true, true );
 					}
 				}
 
+				// Success: the laws the site has now — the row as this save and its pull left it,
+				// what a reload shows (the portal's laws with this save's changes). The React law
+				// editors show them and take them as the next save's baseline.
+				$response = [ 'laws' => array_values( (array) Cookie_Notice_Store::get( 'cookie_notice_app_regulations', [], $law_scope ) ) ];
 				break;
 
 			case 'select_plan':
@@ -1435,7 +1517,9 @@ class Cookie_Notice_Welcome_API {
 					$response = [
 						'success' => true,
 						'message' => esc_html__( 'Configuration synced successfully.', 'cookie-notice' ),
-						'timestamp' => ! empty( $blocking['lastUpdated'] ) ? $blocking['lastUpdated'] : ''
+						'timestamp' => ! empty( $blocking['lastUpdated'] ) ? $blocking['lastUpdated'] : '',
+						// the plan the pull stored: 'basic' (Free) or 'pro' (the license card reads it)
+						'subscription' => isset( $status_data['subscription'] ) ? $status_data['subscription'] : ''
 					];
 				} else {
 					$response = [
@@ -1481,6 +1565,24 @@ class Cookie_Notice_Welcome_API {
 		}
 
 		return $response;
+	}
+
+	/**
+	 * The language a new account gets at sign-up: the site locale's language part, from the
+	 * server, never from the request.
+	 *
+	 * Both admins call 'register'. Legacy posts the site language and the React admin posted a
+	 * fixed 'en', so the account's language depended on which admin signed up. Reading the locale
+	 * here gives both the same answer. A filtered locale that is not 'xx_YY' (for example 'en-US'
+	 * or '') sends 'en', never an odd or empty value.
+	 *
+	 * @param string $locale The site locale, from get_locale().
+	 * @return string Two or three lowercase letters.
+	 */
+	private static function account_language( $locale ) {
+		$language = strtolower( explode( '_', (string) $locale )[0] );
+
+		return preg_match( '/^[a-z]{2,3}$/', $language ) === 1 ? $language : 'en';
 	}
 
 	/**
@@ -2132,7 +2234,7 @@ class Cookie_Notice_Welcome_API {
 	 *
 	 * Where the old inline tail stopped with `break`, this returns: the value is what api_request()
 	 * sends to the browser, an error object or array on a stop, and on success the
-	 * { subscriptions, fresh_nonce, app_has_subscription } object.
+	 * { subscriptions, fresh_nonce, app_has_subscription, app_id } object.
 	 *
 	 * It is also where the owner is asked which app to use, when the account has apps and none is this
 	 * site's ( begin_app_choice() ); 'login_app' comes back here with $pick, the app they chose.
@@ -2628,6 +2730,11 @@ class Cookie_Notice_Welcome_API {
 		// so it can skip the LicenseSelectStep for already-subscribed domains.
 		$response->app_has_subscription = $app_was_preexisting && ! empty( $app_exists->SubscriptionID );
 
+		// The app this sign-in connected: the App ID just stored, so React's payment step can
+		// name it to the dashboard. The App ID is public (every page's widget script carries
+		// it); never add app_key or any other secret here.
+		$response->app_id = (string) $credentials['app_id'];
+
 		return $response;
 	}
 
@@ -2978,7 +3085,7 @@ class Cookie_Notice_Welcome_API {
 			// reads
 			'get_config', 'get_analytics', 'get_cookie_consent_logs', 'get_privacy_consent_logs',
 			'list_apps', 'get_token', 'get_customer', 'get_subscriptions',
-			'get_company_country', 'get_countries',
+			'get_company_country', 'get_countries', 'get_license_slots',
 			// bring a NEW app or session into existence rather than mutating a shared one
 			'register', 'login', 'app_create',
 			// the second step of a sign-in: no Bearer, no app, no change to anything shared
@@ -3416,6 +3523,37 @@ class Cookie_Notice_Welcome_API {
 					$params = [];
 				}
 				break;
+
+			// Unused licenses on the account, and spending one on this site. Both use the
+			// app id and secret the plugin keeps (no login token: a connected site holds
+			// none after a day). The platform decides everything: the company comes from
+			// the app, and it re-checks the plan, the free slot and this app's state. The
+			// read is safe for a shared app; the assign is not, so it stays off the safe list.
+			case 'get_license_slots':
+			case 'assign_license_slot':
+				$cred_id  = isset( $cn->options['general']['app_id'] ) ? (string) $cn->options['general']['app_id'] : '';
+				$cred_key = isset( $cn->options['general']['app_key'] ) ? (string) $cn->options['general']['app_key'] : '';
+
+				if ( $cred_id === '' || $cred_key === '' )
+					return [ 'error' => __( 'Connect this site to Cookie Compliance first.', 'cookie-notice' ) ];
+
+				$api_url = $cn->get_url( 'account_api', '/api/account/license/by-app' );
+				$api_args['headers']['app-id'] = $cred_id;
+				$api_args['headers']['app-secret-key'] = $cred_key;
+
+				if ( $request === 'assign_license_slot' ) {
+					$json = true;
+					$api_url .= '/assign';
+					$api_args['method'] = 'POST';
+					$api_args['headers']['Content-Type'] = 'application/json; charset=utf-8';
+					$params = [
+						'subscriptionID' => isset( $params['subscriptionID'] ) ? (int) $params['subscriptionID'] : 0,
+					];
+				} else {
+					$api_args['method'] = 'GET';
+					$params = [];
+				}
+				break;
 		}
 
 		// check if app id is required to avoid unneeded requests
@@ -3442,6 +3580,9 @@ class Cookie_Notice_Welcome_API {
 					$api_params[$key] = $param;
 				elseif ( is_array( $param ) )
 					$api_params[$key] = array_map( 'sanitize_text_field', $param );
+				// the platform's assign takes the subscription id as a number, not a string
+				elseif ( $key === 'subscriptionID' && $request === 'assign_license_slot' )
+					$api_params[$key] = (int) $param;
 				elseif ( $key === 'Password' && ( $request === 'register' || $request === 'login' ) )
 					$api_params[$key] = preg_replace( '/[^\w !"#$%&\'()*\+,\-.\/:;<=>?@\[\]^\`\{\|\}\~\\\\]/', '', $param );
 				else
@@ -4667,6 +4808,43 @@ class Cookie_Notice_Welcome_API {
 	// ── End base posture push (plugin → Designer API)
 
 	/**
+	 * The app's PUBLISHED banner config (BannerConfigJSON), read directly.
+	 *
+	 * Side-effect free: get_app_config() is not used, because it writes the options and
+	 * returns nothing for some network scopes. The laws save (configure) reads it first, to
+	 * know the laws the Admin Portal has now.
+	 *
+	 * @param string $app_id
+	 *
+	 * @return object|string|false the config (an empty object when the live record has none);
+	 *                             'unpublished': the app was never published ('App is not
+	 *                             published yet'); 'missing': the platform has no such app ('App
+	 *                             does not exist', 'App was deleted' — userDesignLive.controller.ts);
+	 *                             false: no answer to judge by — a transport error or an HTML page
+	 *                             (request()'s arrays), a body that is not JSON, or any other error.
+	 */
+	private function published_banner_config( $app_id ) {
+		$response = $this->request( 'get_config', [ 'AppID' => $app_id ] );
+
+		if ( ! is_object( $response ) )
+			return false;
+
+		if ( isset( $response->error ) ) {
+			if ( $response->error === 'App is not published yet' )
+				return 'unpublished';
+
+			return in_array( $response->error, [ 'App does not exist', 'App was deleted' ], true ) ? 'missing' : false;
+		}
+
+		if ( empty( $response->data ) || ! is_object( $response->data ) || ( isset( $response->status ) && (int) $response->status !== 200 ) )
+			return false;
+
+		$config = isset( $response->data->BannerConfigJSON ) ? $response->data->BannerConfigJSON : null;
+
+		return is_object( $config ) ? $config : new stdClass();
+	}
+
+	/**
 	 * Get app config.
 	 *
 	 * @param string $app_id
@@ -5205,7 +5383,7 @@ class Cookie_Notice_Welcome_API {
 
 					// The banner's privacy policy link (default language), read only: the
 					// connected Privacy Policy section shows it, and the Settings save writes the
-					// WordPress page only where it is empty or Sync is on (privacy_policy_url_push()).
+					// WordPress page only while Sync is on (privacy_policy_url_push()).
 					$design['privacyPolicyUrl'] = isset( $utj->privacyPolicyUrl ) && is_string( $utj->privacyPolicyUrl ) ? $utj->privacyPolicyUrl : '';
 				}
 
@@ -5437,6 +5615,146 @@ class Cookie_Notice_Welcome_API {
 		$this->verify_react_request();
 		Cookie_Notice()->settings->verify_not_network_managed();
 		$this->save_company_country();
+	}
+
+	/**
+	 * Domain Info card: does this account have a license no site uses yet?
+	 *
+	 * The site's own app id and secret are the proof (no login token: a connected site holds none
+	 * after a day); the platform takes the company from the app and applies the same rules the
+	 * assign will. Only reads: it stores nothing and never pulls the config. An app that is
+	 * already on a plan only reports that, and the card decides what to do about it.
+	 *
+	 * Anything but a platform answer with success === true is "nothing to offer": the platform
+	 * answers HTTP 200 with success:false in maintenance, throttle and refusal, so the status is
+	 * never trusted, and an unreachable platform changes nothing and shows nothing.
+	 *
+	 * @return void
+	 */
+	public function react_license_slots() {
+		$this->verify_react_request();
+		Cookie_Notice()->settings->verify_not_network_managed();
+
+		$cn = Cookie_Notice();
+
+		if ( ! $this->app_credentials_present() )
+			wp_send_json_error( [ 'error' => __( 'Connect this site to Cookie Compliance first.', 'cookie-notice' ) ] );
+
+		// The Network Admin has no app of its own, and a shared app belongs to every site that
+		// serves it (network owners use the portal): nothing is offered and nobody is asked.
+		if ( $cn->is_network_admin() || $cn->is_network_shared_app( (string) $cn->options['general']['app_id'] ) )
+			wp_send_json_success( $this->license_slots_from_reply( null ) );
+
+		$result = $this->request( 'get_license_slots' );
+
+		wp_send_json_success( $this->license_slots_from_reply( $result ) );
+	}
+
+	/**
+	 * Domain Info card: spend one unused license on this site.
+	 *
+	 * Order is the guarantee. Every refusal this site can make by itself comes before the platform
+	 * is asked: nonce and capability, a managed site, no credentials, the Network Admin or a shared
+	 * app (a network owner's slot is not spent from a site), a site already stored as Pro. The
+	 * platform then re-checks everything (company, plan, free slot, this app's state) and answers
+	 * every refusal alike, so ONLY success === true counts; the reply's own words are never shown.
+	 *
+	 * After a success the plan is the platform's to name: ONE forced config pull, and
+	 * subscription='pro' is stored ONLY if that pull says so (a lost pull leaves the stored
+	 * status as it was; the next sync corrects it). Nothing else in the status row is touched.
+	 *
+	 * @return void
+	 */
+	public function react_use_license_slot() {
+		$this->verify_react_request();
+		Cookie_Notice()->settings->verify_not_network_managed();
+
+		$cn      = Cookie_Notice();
+		$network = $cn->is_network_admin();
+
+		if ( ! $this->app_credentials_present() )
+			wp_send_json_error( [ 'error' => __( 'Connect this site to Cookie Compliance first.', 'cookie-notice' ) ] );
+
+		$app_id = (string) $cn->options['general']['app_id'];
+
+		if ( $network || $cn->is_network_shared_app( $app_id ) )
+			wp_send_json_error( [ 'error' => $cn->network_scope_denied_message() ], 403 );
+
+		if ( $this->stored_subscription( $network ) === 'pro' )
+			wp_send_json_error( [ 'error' => __( 'This site is already on a paid plan.', 'cookie-notice' ) ] );
+
+		$posted = isset( $_POST['subscriptionID'] ) && is_string( $_POST['subscriptionID'] ) ? trim( wp_unslash( $_POST['subscriptionID'] ) ) : '';
+
+		if ( ! ctype_digit( $posted ) || (int) $posted < 1 )
+			wp_send_json_error( [ 'error' => __( 'Choose a plan to use.', 'cookie-notice' ) ] );
+
+		$result = $this->request( 'assign_license_slot', [ 'subscriptionID' => (int) $posted ] );
+
+		if ( ! is_object( $result ) || ! isset( $result->success ) || $result->success !== true )
+			wp_send_json_error( [ 'error' => __( 'We could not use a license for this site right now. Please try again later.', 'cookie-notice' ) ] );
+
+		// The platform assigned the license. Ask it what the site is now.
+		$pulled    = $this->get_app_config( $app_id, true, true );
+		$confirmed = is_array( $pulled ) && isset( $pulled['status'], $pulled['subscription'] ) && $pulled['status'] === 'active' && $pulled['subscription'] === 'pro';
+
+		if ( $confirmed && $this->stored_subscription( $network ) !== 'pro' ) {
+			$status_data = (array) Cookie_Notice_Store::get( 'cookie_notice_status', $cn->defaults['data'], $network );
+			$status_data['subscription'] = 'pro';
+
+			Cookie_Notice_Store::set( 'cookie_notice_status', $status_data, $network );
+		}
+
+		wp_send_json_success( [ 'assigned' => true, 'confirmed' => $confirmed, 'banner' => $cn->get_banner_summary() ] );
+	}
+
+	/**
+	 * The plan this site is stored as ('basic' = Free, 'pro'), read where get_app_config() writes it.
+	 *
+	 * @param bool $network The network row (true) or this site's row (false).
+	 * @return string
+	 */
+	private function stored_subscription( $network ) {
+		$row = Cookie_Notice_Store::get( 'cookie_notice_status', [], $network );
+
+		return is_array( $row ) && isset( $row['subscription'] ) && $row['subscription'] === 'pro' ? 'pro' : 'basic';
+	}
+
+	/**
+	 * What the card may show, from what request( 'get_license_slots' ) returned.
+	 *
+	 * Only an object with success === true and an object payload counts; anything else (an
+	 * unreachable platform, a 200 carrying success:false or status:503/429, a malformed body)
+	 * is nothing to offer. 'alreadyOnPlan' is true only as the boolean true, and then no plan is
+	 * listed. Each plan needs a positive whole-number id and a positive free count.
+	 *
+	 * @param mixed $result What request() returned, or null for "not asked".
+	 * @return array{alreadyOnPlan: bool, subscriptions: array<int, array{subscriptionID: int, availableLicense: int}>}
+	 */
+	private function license_slots_from_reply( $result ) {
+		$nothing = [ 'alreadyOnPlan' => false, 'subscriptions' => [] ];
+
+		if ( ! is_object( $result ) || ! isset( $result->success ) || $result->success !== true || ! isset( $result->data ) || ! is_object( $result->data ) )
+			return $nothing;
+
+		if ( isset( $result->data->alreadyOnPlan ) && $result->data->alreadyOnPlan === true )
+			return [ 'alreadyOnPlan' => true, 'subscriptions' => [] ];
+
+		if ( ! isset( $result->data->subscriptions ) || ! is_array( $result->data->subscriptions ) )
+			return $nothing;
+
+		$plans = [];
+
+		foreach ( $result->data->subscriptions as $row ) {
+			if ( ! is_object( $row ) || ! isset( $row->subscriptionID, $row->availableLicense ) || ! is_int( $row->subscriptionID ) || ! is_int( $row->availableLicense ) )
+				continue;
+
+			if ( $row->subscriptionID < 1 || $row->availableLicense < 1 )
+				continue;
+
+			$plans[] = [ 'subscriptionID' => $row->subscriptionID, 'availableLicense' => $row->availableLicense ];
+		}
+
+		return [ 'alreadyOnPlan' => false, 'subscriptions' => $plans ];
 	}
 
 	/**
@@ -5961,23 +6279,23 @@ class Cookie_Notice_Welcome_API {
 	 * The privacy policy link the connected Settings save writes to the banner, if any.
 	 *
 	 * The link is the Admin Portal's. The plugin writes WordPress's privacy policy address
-	 * (get_privacy_policy_url()), never an empty one, in two cases only:
+	 * (get_privacy_policy_url()), never an empty one, only while "Sync with WordPress Privacy
+	 * Page" is on with a page chosen (the test Settings::sync_privacy_policy_page() writes the
+	 * WordPress page by), and then in two cases:
 	 *
-	 *   Sync   "Sync with WordPress Privacy Page" is on with a page chosen (the test
-	 *          Settings::sync_privacy_policy_page() writes the WordPress page by) and the
-	 *          address differs from the one this plugin last wrote to this app — so when the
-	 *          page changes or Sync is turned on, never on every save. The caller records it
-	 *          (PRIVACY_URL_PUSHED) only once the write returns 200.
-	 *   Empty  whatever the Sync setting, the banner has no address in its default language
-	 *          (the last pull read an empty one), so a site whose only link came from the
-	 *          plugin keeps one. Pulled again first; written only if still empty. Never
-	 *          pulled (no key) is not empty.
+	 *   Changed  the address differs from the one this plugin last wrote to this app — so
+	 *            when the page changes or Sync is turned on, never on every save.
+	 *   Empty    the banner has no address in its default language (the last pull read an
+	 *            empty one). Pulled again first; written only if still empty. Never pulled
+	 *            (no key) is not empty.
 	 *
-	 * A save that leaves Sync off forgets the record, so turning Sync on again writes the
-	 * page even when its address has not changed.
+	 * The caller records the address (PRIVACY_URL_PUSHED) only once the write returns 200.
+	 * With Sync off nothing is written, not even to an empty link: the owner did not ask the
+	 * plugin for it. That save forgets the record, so turning Sync on again writes the page
+	 * even when its address has not changed.
 	 *
 	 * @param string $app_id The app written to.
-	 * @return array|null [ 'url' => string, 'record' => bool ], or null: nothing to write.
+	 * @return array|null [ 'url' => string, 'record' => true ], or null: nothing to write.
 	 */
 	private function privacy_policy_url_push( $app_id ) {
 		$cn      = Cookie_Notice();
@@ -5986,25 +6304,26 @@ class Cookie_Notice_Welcome_API {
 		$sync    = ( $opt['link_type'] ?? '' ) === 'page' && ! empty( $opt['sync'] ) && (int) ( $opt['id'] ?? 0 ) > 0;
 		$url     = (string) get_privacy_policy_url();
 
-		if ( ! $sync )
+		if ( ! $sync ) {
 			Cookie_Notice_Store::delete( self::PRIVACY_URL_PUSHED, $network );
+
+			return null;
+		}
 
 		if ( $url === '' )
 			return null;
 
-		if ( $sync ) {
-			$last = Cookie_Notice_Store::get( self::PRIVACY_URL_PUSHED, [], $network );
+		$last = Cookie_Notice_Store::get( self::PRIVACY_URL_PUSHED, [], $network );
 
-			if ( ! is_array( $last ) || ( $last['app_id'] ?? '' ) !== $app_id || ( $last['url'] ?? '' ) !== $url )
-				return [ 'url' => $url, 'record' => true ];
-		}
+		if ( ! is_array( $last ) || ( $last['app_id'] ?? '' ) !== $app_id || ( $last['url'] ?? '' ) !== $url )
+			return [ 'url' => $url, 'record' => true ];
 
 		if ( $this->pulled_privacy_policy_url() !== '' )
 			return null;
 
 		$this->get_app_config( $app_id, true, true );
 
-		return $this->pulled_privacy_policy_url() === '' ? [ 'url' => $url, 'record' => $sync ] : null;
+		return $this->pulled_privacy_policy_url() === '' ? [ 'url' => $url, 'record' => true ] : null;
 	}
 
 	/**

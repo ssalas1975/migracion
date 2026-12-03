@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - ElementsKit Elementor Addons – Advanced Widgets &amp; Templates Addons for Elementor - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-11-17 22:02:53+0000\n"
+"PO-Revision-Date: 2026-11-29 11:37:16+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -10,6 +10,15 @@ msgstr ""
 "X-Generator: GlotPress/4.1.0\n"
 "Language: es\n"
 "Project-Id-Version: Plugins - ElementsKit Elementor Addons – Advanced Widgets &amp; Templates Addons for Elementor - Stable (latest release)\n"
+
+#. translators: %d: HTTP response code.
+#: modules/layout-manager/library-source.php:109
+msgid "Template API request failed with status code %d."
+msgstr "La solicitud a la API de plantillas ha fallado con el código de estado %d."
+
+#: modules/dynamic-content/cpt-api.php:28
+msgid "Your user role can not edit this content. Please ask an Editor or Administrator."
+msgstr "Tu perfil de usuario no te permite editar este contenido. Pídele a un editor o a un administrador que lo haga."
 
 #: widgets/video/video.php:1593
 msgid "Z-Index"
@@ -103,7 +112,7 @@ msgstr "Pegar ElementsKit"
 msgid "ElementsKit Copy"
 msgstr "Copiar ElementsKit"
 
-#: libs/framework/views/onboard-steps/step-03.php:155 plugin.php:243
+#: libs/framework/views/onboard-steps/step-03.php:155 plugin.php:246
 msgid "Manage appointments, agents, payments, and calendars from one dashboard."
 msgstr "Gestiona citas, agentes, pagos y calendarios desde un solo Escritorio."
 
@@ -306,7 +315,7 @@ msgstr "Temporizador de cuenta atrás"
 msgid "Back to top"
 msgstr "Volver arriba"
 
-#: plugin.php:420
+#: plugin.php:423
 msgid "Disabled"
 msgstr "Desactivado"
 
@@ -722,11 +731,11 @@ msgstr "Haz que todas las tarjetas tengan la misma altura y desplaza el botón �
 msgid "Equalize Card Height"
 msgstr "Igualar la altura de las tarjetas"
 
-#: plugin.php:236
+#: plugin.php:239
 msgid "Build custom post types, fields, taxonomies, and dynamic frontend layouts for WordPress, with zero coding and full AI-generated schema."
 msgstr "Crea tipos de entradas personalizados, campos, taxonomías y diseños dinámicos para la interfaz de usuario de WordPress, sin necesidad de programar y con un esquema generado íntegramente por IA."
 
-#: plugin.php:233
+#: plugin.php:236
 msgid "Dynamic CPT Fields Engine"
 msgstr "Motor dinámico de campos CPT"
 
@@ -746,7 +755,7 @@ msgstr "Gracias por usar ElementsKit Lite."
 msgid "Appointment Booking Activated"
 msgstr "Reserva de citas activada"
 
-#: plugin.php:240
+#: plugin.php:243
 msgid "Rox Appointment Booking"
 msgstr "Rox Appointment Booking"
 
@@ -814,39 +823,39 @@ msgstr "Obligatorio"
 msgid "This name must match with your MailChimp MERGE tag."
 msgstr "Este nombre tiene que coincidir con tu etiqueta MERGE de MailChimp."
 
-#: plugin.php:190
+#: plugin.php:193
 msgid "Rate the plugin ★★★★★"
 msgstr "Valora el plugin ★★★★★"
 
-#: plugin.php:185
+#: plugin.php:188
 msgid "Check our upcoming new features, detailed development stories and tasks"
 msgstr "Echa un vistazo a nuestras próximas novedades, historias detalladas sobre el desarrollo y tareas"
 
-#: plugin.php:183
+#: plugin.php:186
 msgid "Public Roadmap"
 msgstr "Hoja de ruta pública"
 
-#: plugin.php:177
+#: plugin.php:180
 msgid "Detailed documentation to help you understand the functionality of each feature."
 msgstr "Documentación detallada para ayudarte a entender cómo funciona cada función."
 
-#: plugin.php:169
+#: plugin.php:172
 msgid "Have any special feature in mind? Let us know through the feature request."
 msgstr "¿Tienes alguna función especial en mente? Cuéntanoslo a través de la solicitud de funciones."
 
-#: plugin.php:167
+#: plugin.php:170
 msgid "Request a feature"
 msgstr "Solicita una función"
 
-#: plugin.php:161
+#: plugin.php:164
 msgid "Learn the step by step process for developing your site easily from video tutorials."
 msgstr "Aprende paso a paso cómo desarrollar tu página web fácilmente con tutoriales en vídeo."
 
-#: plugin.php:153
+#: plugin.php:156
 msgid "Join our Facebook group to get 20% discount coupon on premium products. Follow us to get more exciting offers."
 msgstr "Únete a nuestro grupo de Facebook para conseguir un cupón de descuento del 20 % en productos premium. Síguenos para recibir más ofertas interesantes."
 
-#: plugin.php:151
+#: plugin.php:154
 msgid "Join the Community"
 msgstr "Únete a la comunidad"
 
@@ -878,11 +887,12 @@ msgstr "Actualiza a Premium"
 msgid "You do not have permission to access this resource"
 msgstr "No tienes permiso para acceder a este recurso."
 
-#: modules/dynamic-content/cpt-api.php:72
+#: modules/dynamic-content/cpt-api.php:76
 msgid "You are not allowed to edit this content."
 msgstr "No tienes permiso para editar este contenido."
 
 #: modules/dynamic-content/cpt-api.php:17
+#: modules/layout-manager/library-source.php:669
 msgid "You must be logged in."
 msgstr "Debes haber iniciado sesión."
 
@@ -1385,15 +1395,15 @@ msgstr "Elementos del maquetador de páginas activados"
 msgid "https://wpmet.com/plugin/elementskit/"
 msgstr "https://wpmet.com/plugin/elementskit/"
 
-#: plugin.php:271
+#: plugin.php:274
 msgid "Fully Customizable. Multi-Media Integration. Synch Any Data Files. All Within Block Editor."
 msgstr "Totalmente personalizable. Integración multimedia. Sincronización de cualquier archivo de datos. Todo desde el editor de bloques."
 
-#: plugin.php:268
+#: plugin.php:271
 msgid "TableKit"
 msgstr "TableKit"
 
-#: plugin.php:261
+#: plugin.php:264
 msgid "PopupKit"
 msgstr "PopupKit"
 
@@ -1417,7 +1427,7 @@ msgstr "Completar la configuración"
 msgid "Enhance block capability with page builder features & templates for Gutenberg."
 msgstr "Mejora la capacidad de bloques con las características y plantillas de maquetación de páginas para Gutenberg."
 
-#: libs/framework/views/onboard-steps/step-03.php:87 plugin.php:264
+#: libs/framework/views/onboard-steps/step-03.php:87 plugin.php:267
 msgid "Design popups that convert, right in your WordPress dashboard."
 msgstr "Diseña ventanas emergentes que conviertan, directamente en tu escritorio de WordPress."
 
@@ -1506,7 +1516,7 @@ msgstr "Schema FAQ"
 msgid "Accordian FAQ Schema"
 msgstr "Schema de FAQ Acordeón"
 
-#: modules/dynamic-content/cpt-api.php:24
+#: modules/layout-manager/library-source.php:676
 msgid "You are not allowed to access this page."
 msgstr "No tienes permisos para acceder a esta página."
 
@@ -1518,7 +1528,7 @@ msgstr "¡Prometido!"
 msgid "Success! Your action was completed"
 msgstr "¡Éxito! Tu acción se ha completado"
 
-#: plugin.php:214
+#: plugin.php:217
 msgid "Our Plugins"
 msgstr "Nuestros plugins"
 
@@ -1530,67 +1540,67 @@ msgstr "Leer la documentación"
 msgid "Activate"
 msgstr "Activar"
 
-#: plugin.php:275
+#: plugin.php:278
 msgid "GetGenie AI"
 msgstr "GetGenie AI"
 
-#: plugin.php:226
+#: plugin.php:229
 msgid "GutenKit"
 msgstr "GutenKit"
 
-#: plugin.php:247
+#: plugin.php:250
 msgid "MetForm"
 msgstr "MetForm"
 
-#: plugin.php:254
+#: plugin.php:257
 msgid "ShopEngine"
 msgstr "ShopEngine"
 
-#: plugin.php:282
+#: plugin.php:285
 msgid "EmailKit"
 msgstr "EmailKit"
 
-#: plugin.php:289
+#: plugin.php:292
 msgid "WP Social"
 msgstr "WP Social"
 
-#: plugin.php:296
+#: plugin.php:299
 msgid "Blocks for ShopEngine"
 msgstr "Blocks for ShopEngine"
 
-#: plugin.php:299
+#: plugin.php:302
 msgid "All in one WooCommerce solution for Gutenberg! Build your WooCommerce pages in a block editor with full customization."
 msgstr "¡Solución WooCommerce todo en uno para Gutenberg! Construye tus páginas de WooCommerce en un editor de bloques con total personalización."
 
-#: plugin.php:292
+#: plugin.php:295
 msgid "Add social share, login, and engagement counter — unified solution for all social media with tons of different styles for your website."
 msgstr "Añade contador de participación social, inicio de sesión y compromiso: solución unificada para todas las redes sociales con montones de estilos diferentes para tu sitio web."
 
-#: plugin.php:285
+#: plugin.php:288
 msgid "Advanced email customizer for WooCommerce and WordPress. Build, customize, and send emails from WordPress to boost your sales!"
 msgstr "Personalizador avanzado de correos electrónicos para WooCommerce y WordPress. ¡Construye, personaliza y envía correos electrónicos desde WordPress para impulsar tus ventas!"
 
-#: plugin.php:250
+#: plugin.php:253
 msgid "Drag & drop form builder for Elementor to create contact forms, multi-step forms, and more — smoother, faster, and better!"
 msgstr "Maquetador de formularios de arrastrar y soltar para Elementor para crear formularios de contacto, formularios de varios pasos y mucho más: ¡más fluido, más rápido y mejor!"
 
-#: plugin.php:257
+#: plugin.php:260
 msgid "Complete WooCommerce solution for Elementor to fully customize any pages including cart, checkout, shop page, and so on."
 msgstr "Solución completa WooCommerce para Elementor para personalizar completamente cualquier página, incluyendo el carrito, la caja, la página de la tienda, etc."
 
-#: plugin.php:229
+#: plugin.php:232
 msgid "Gutenberg blocks, patterns, and templates that extend the page-building experience using the WordPress block editor."
 msgstr "Bloques, patrones y plantillas de Gutenberg que amplían la experiencia de creación de páginas mediante el editor de bloques de WordPress."
 
-#: plugin.php:278
+#: plugin.php:281
 msgid "Your personal AI assistant for content and SEO. Write content that ranks on Google with NLP keywords and SERP analysis data."
 msgstr "Tu asistente personal de IA para contenidos y SEO. Escribe contenidos que se posicionen en Google con palabras clave NLP y datos de análisis SERP."
 
-#: plugin.php:220
+#: plugin.php:223
 msgid "Our diverse range of plugins has every solution for WordPress, Gutenberg, Elementor, and WooCommerce."
 msgstr "Nuestra variada gama de plugins tiene todas las soluciones para WordPress, Gutenberg, Elementor y WooCommerce."
 
-#: plugin.php:217
+#: plugin.php:220
 msgid "Take Your WordPress Website To Next Level!"
 msgstr "¡Lleva tu sitio WordPress al siguiente nivel!"
 
@@ -1638,19 +1648,19 @@ msgstr "Separación de iconos"
 msgid "Close Menu Type:"
 msgstr "Tipo de cierre de menú:"
 
-#: elementskit-lite.php:394
+#: elementskit-lite.php:395
 msgid "which is currently NOT RUNNING on this server."
 msgstr "que actualmente NO SE ESTÁ EJECUTANDO en este servidor."
 
-#: elementskit-lite.php:392
+#: elementskit-lite.php:393
 msgid "ElementsKit requires PHP version"
 msgstr "ElementsKit necesita la versión de PHP"
 
-#: elementskit-lite.php:374
+#: elementskit-lite.php:375
 msgid "which is currently NOT RUNNING."
 msgstr "que actualmente NO ESTÁ EN FUNCIONAMIENTO."
 
-#: elementskit-lite.php:372
+#: elementskit-lite.php:373
 msgid "ElementsKit requires Elementor version"
 msgstr "ElementsKit necesita la versión de Elementor"
 
@@ -1751,12 +1761,12 @@ msgstr "Introduce una URL de vídeo válida"
 msgid "Hamburger Icon Color"
 msgstr "Color de icono de hamburguesa"
 
-#: modules/controls/widget-area-utils.php:64
+#: modules/controls/widget-area-utils.php:147
 msgid "Edit Content"
 msgstr "Editar el contenido"
 
-#: modules/controls/widget-area-utils.php:31
-#: modules/controls/widget-area-utils.php:107
+#: modules/controls/widget-area-utils.php:61
+#: modules/controls/widget-area-utils.php:180
 msgid "Click on the Edit Content button to edit/add the content."
 msgstr "Haz clic en el botón editar contenido para editar/añadir el contenido."
 
@@ -2151,7 +2161,7 @@ msgstr "Desplazamiento superior (px)"
 msgid "the world of ElementsKit."
 msgstr "el mundo de ElementsKit"
 
-#: modules/layout-manager/library-source.php:16
+#: modules/layout-manager/library-source.php:47
 msgid "ElementsKit Layout Manager"
 msgstr "Gestor de diseños de ElementsKit"
 
@@ -2363,7 +2373,7 @@ msgstr "Botones de radio"
 
 #: libs/forms/pages/template.php:394
 #: libs/framework/views/layout-settings.php:39 libs/pro-label/views/modal.php:9
-#: plugin.php:193
+#: plugin.php:196
 msgid "Go Premium"
 msgstr "Hazte premium"
 
@@ -2538,7 +2548,7 @@ msgstr "6 columnas"
 msgid "Columns Grid"
 msgstr "Cuadrícula de columnas"
 
-#: libs/stories/views/template.php:145 plugin.php:189
+#: libs/stories/views/template.php:145 plugin.php:192
 msgid "Facebook Community"
 msgstr "Comunidad de Facebook"
 
@@ -2818,7 +2828,7 @@ msgstr "Quizás se nos haya pasado algo que necesitas para vivir."
 msgid "Join support forum"
 msgstr "Únete al foro de soporte"
 
-#: modules/layout-manager/library-source.php:82
+#: modules/layout-manager/library-source.php:142
 msgid "Template does not have any content"
 msgstr "La plantilla no tiene contenido"
 
@@ -6030,7 +6040,7 @@ msgstr "Apellidos"
 msgid "Nav Menu"
 msgstr "Menú de navegación"
 
-#: modules/dynamic-content/cpt.php:27
+#: modules/dynamic-content/cpt.php:51
 msgid "New Item"
 msgstr "Nuevo elemento"
 
@@ -6082,7 +6092,7 @@ msgstr "Nueva plantilla"
 msgid "Inline"
 msgstr "Integrado"
 
-#: modules/dynamic-content/cpt.php:35 widgets/blog-posts/blog-posts.php:1131
+#: modules/dynamic-content/cpt.php:59 widgets/blog-posts/blog-posts.php:1131
 msgid "Featured Image"
 msgstr "Imagen destacada"
 
@@ -6090,7 +6100,7 @@ msgstr "Imagen destacada"
 msgid "Enter your description"
 msgstr "Introduce tu descripción"
 
-#: plugin.php:175 plugin.php:188
+#: plugin.php:178 plugin.php:191
 msgid "Documentation"
 msgstr "Documentación"
 
@@ -6331,7 +6341,7 @@ msgstr "General"
 msgid "Spacing"
 msgstr "Espaciado"
 
-#: plugin.php:191 widgets/button/button.php:93
+#: plugin.php:194 widgets/button/button.php:93
 #: widgets/client-logo/client-logo.php:202 widgets/funfact/funfact.php:276
 #: widgets/icon-box/icon-box.php:344
 #: widgets/image-comparison/image-comparison.php:147
@@ -7682,7 +7692,7 @@ msgstr "Color al pasar el cursor"
 msgid "Icon Color"
 msgstr "Color de icono"
 
-#: modules/dynamic-content/cpt.php:33
+#: modules/dynamic-content/cpt.php:57
 msgid "Not found"
 msgstr "No encontrado"
 
@@ -7910,7 +7920,7 @@ msgstr "Activo"
 msgid "Save Changes"
 msgstr "Guardar cambios"
 
-#: modules/dynamic-content/cpt.php:26 modules/header-footer/cpt.php:22
+#: modules/dynamic-content/cpt.php:50 modules/header-footer/cpt.php:22
 #: modules/widget-builder/cpt.php:21
 msgid "Add New"
 msgstr "Añadir nueva"
@@ -7975,7 +7985,7 @@ msgstr "ElementsKit Lite"
 msgid "ElementsKit Settings"
 msgstr "Ajustes de ElementsKit"
 
-#: elementskit-lite.php:421 libs/framework/attr.php:77
+#: elementskit-lite.php:422 libs/framework/attr.php:77
 #: libs/framework/views/onboard-steps/step-05.php:25 mcp/abilities.php:64
 msgid "ElementsKit"
 msgstr "ElementsKit"
@@ -8155,15 +8165,15 @@ msgstr "Obtén características premium"
 msgid "Wpmet"
 msgstr "Wpmet"
 
-#: elementskit-lite.php:362
+#: elementskit-lite.php:363
 msgid "Activate Elementor"
 msgstr "Activar Elementor"
 
-#: elementskit-lite.php:365
+#: elementskit-lite.php:366
 msgid "Install Elementor"
 msgstr "Instalar Elementor"
 
-#: elementskit-lite.php:429
+#: elementskit-lite.php:430
 msgid "ElementsKit Header Footer"
 msgstr "ElementsKit Cabecera Pie de página"
 
@@ -8343,43 +8353,43 @@ msgstr "Desde la izquierda"
 msgid "4 Column"
 msgstr "4 columnas"
 
-#: modules/dynamic-content/cpt.php:41
+#: modules/dynamic-content/cpt.php:65
 msgid "Items list"
 msgstr "Lista de elementos"
 
-#: modules/dynamic-content/cpt.php:42
+#: modules/dynamic-content/cpt.php:66
 msgid "Items list navigation"
 msgstr "Navegación por la lista de elementos"
 
-#: modules/dynamic-content/cpt.php:31
+#: modules/dynamic-content/cpt.php:55
 msgid "View Items"
 msgstr "Ver elementos"
 
-#: modules/dynamic-content/cpt.php:30
+#: modules/dynamic-content/cpt.php:54
 msgid "View Item"
 msgstr "Ver elemento"
 
-#: modules/dynamic-content/cpt.php:29
+#: modules/dynamic-content/cpt.php:53
 msgid "Update Item"
 msgstr "Actualizar elemento"
 
-#: modules/dynamic-content/cpt.php:28
+#: modules/dynamic-content/cpt.php:52
 msgid "Edit Item"
 msgstr "Editar elemento"
 
-#: modules/dynamic-content/cpt.php:25
+#: modules/dynamic-content/cpt.php:49
 msgid "Add New Item"
 msgstr "Añadir un nuevo elemento"
 
-#: modules/dynamic-content/cpt.php:24
+#: modules/dynamic-content/cpt.php:48
 msgid "All Items"
 msgstr "Todos los elementos"
 
-#: modules/dynamic-content/cpt.php:23
+#: modules/dynamic-content/cpt.php:47
 msgid "Parent Item:"
 msgstr "Elemento padre:"
 
-#: modules/dynamic-content/cpt.php:22
+#: modules/dynamic-content/cpt.php:46
 msgid "Item Attributes"
 msgstr "Atributos del elemento"
 
@@ -8414,43 +8424,43 @@ msgstr "Ajustes del widget"
 msgid "Post Grid"
 msgstr "Cuadrícula de entradas"
 
-#: modules/dynamic-content/cpt.php:53
+#: modules/dynamic-content/cpt.php:77
 msgid "elementskit_content"
 msgstr "elementskit_content"
 
-#: modules/dynamic-content/cpt.php:43
+#: modules/dynamic-content/cpt.php:67
 msgid "Filter items list"
 msgstr "Filtrar la lista de elementos"
 
-#: modules/dynamic-content/cpt.php:40
+#: modules/dynamic-content/cpt.php:64
 msgid "Uploaded to this item"
 msgstr "Subido a este elemento"
 
-#: modules/dynamic-content/cpt.php:21
+#: modules/dynamic-content/cpt.php:45
 msgid "Item Archives"
 msgstr "Archivos del elemento"
 
-#: modules/dynamic-content/cpt.php:32
+#: modules/dynamic-content/cpt.php:56
 msgid "Search Item"
 msgstr "Buscar elemento"
 
-#: modules/dynamic-content/cpt.php:34
+#: modules/dynamic-content/cpt.php:58
 msgid "Not found in Trash"
 msgstr "No se ha encontrado en la papelera"
 
-#: modules/dynamic-content/cpt.php:36
+#: modules/dynamic-content/cpt.php:60
 msgid "Set featured image"
 msgstr "Establecer la imagen destacada"
 
-#: modules/dynamic-content/cpt.php:37
+#: modules/dynamic-content/cpt.php:61
 msgid "Remove featured image"
 msgstr "Eliminar imagen destacada"
 
-#: modules/dynamic-content/cpt.php:38
+#: modules/dynamic-content/cpt.php:62
 msgid "Use as featured image"
 msgstr "Usar como imagen destacada"
 
-#: modules/dynamic-content/cpt.php:39
+#: modules/dynamic-content/cpt.php:63
 msgid "Insert into item"
 msgstr "Insertar en el elemento"
 
@@ -8531,7 +8541,7 @@ msgstr "Raya superior"
 msgid "Height"
 msgstr "Altura"
 
-#: libs/framework/views/settings-sections/dashboard.php:26 plugin.php:159
+#: libs/framework/views/settings-sections/dashboard.php:26 plugin.php:162
 msgid "Video Tutorials"
 msgstr "Videotutoriales"
 
@@ -8898,17 +8908,17 @@ msgstr "Página de inicio (solo Pro)"
 msgid "Countdown Timer"
 msgstr "Temporizador de cuenta atrás"
 
-#: modules/dynamic-content/cpt.php:19 modules/dynamic-content/cpt.php:20
-#: modules/dynamic-content/cpt.php:52
+#: modules/dynamic-content/cpt.php:43 modules/dynamic-content/cpt.php:44
+#: modules/dynamic-content/cpt.php:76
 msgid "ElementsKit item"
 msgstr "Elemento de ElementsKit"
 
-#: modules/dynamic-content/cpt.php:18
+#: modules/dynamic-content/cpt.php:42
 msgctxt "Post Type Singular Name"
 msgid "ElementsKit item"
 msgstr "Elemento de ElementsKit"
 
-#: modules/dynamic-content/cpt.php:17
+#: modules/dynamic-content/cpt.php:41
 msgctxt "Post Type General Name"
 msgid "ElementsKit items"
 msgstr "Elementos de ElementsKit"

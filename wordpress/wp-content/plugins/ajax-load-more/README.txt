@@ -4,8 +4,8 @@ Donate link: https://ajaxloadmore.com/donate/
 Tags: infinite scroll, load more, lazy load, endless scroll, ajax load more
 Requires at least: 5.0
 Requires PHP: 5.6
-Tested up to: 7.0
-Stable tag: 8.0.1
+Tested up to: 7.2
+Stable tag: 8.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -275,6 +275,18 @@ How to install Ajax Load More.
 5. Implementation: Insert the Ajax Load More shortcode directly into the WordPress block editor or a theme template file.
 
 == Changelog ==
+
+= 8.0.3 - December 2, 2026 =
+* SECURITY: Various security patches. Credit to the researcher, Vaibhav Sharma (itvaibhavsharma), who reported the issues discreetly.
+* NEW: Added `alm_allowed_post_types` filter to allow post types that are not publicly viewable to be queried.
+* UPDATE: Post types that are not publicly viewable (e.g. `publicly_queryable => false`) are no longer returned to visitors. Use the `alm_allowed_post_types` filter to restore them.
+* UPDATE: Sites using `DISALLOW_FILE_EDIT`, `DISALLOW_FILE_MODS` or `DISALLOW_UNFILTERED_HTML` can no longer save templates in the admin. Existing templates are not affected.
+* FIX: Fixed issue where the "Delete on Uninstall" setting did not remove plugin data.
+* FIX: Fixed canonical URL on day archives.
+
+= 8.0.2 - November 23, 2026 =
+* SECURITY: Various security patches. Credit to the security researcher, Respect, who reported the issue discreetly.
+* UPDATE: Updated third-party JavaScript libraries (DOMPurify, Axios, qs) to their latest versions.
 
 = 8.0.1 - July 22, 2026 =
 * FIX: Adding fix for possible noscript fatal error.

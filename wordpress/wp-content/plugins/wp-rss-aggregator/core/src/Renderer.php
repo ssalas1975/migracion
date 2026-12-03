@@ -497,7 +497,8 @@ class Renderer {
 			$shortcode_args['template'] = $display->v4Slug;
 		}
 
-		// Add nonce to the shortcode arguments
+		// Sign the arguments so the AJAX request can't widen the display, then add the nonce.
+		$shortcode_args['_sig'] = $this->signPageArgs( $shortcode_args );
 		$shortcode_args['_wpnonce'] = wp_create_nonce( 'wpra_render_display' );
 		$vals_data = array(
 			'action' => 'wpra.render.display',
@@ -594,12 +595,12 @@ class Renderer {
 		$whereList = array( '`m`.`meta_key` = %s' );
 		$args[] = ImportedPost::SOURCE;
 
-		if (
-			isset( $display->settings->postStatus )
-			&& $display->settings->postStatus !== 'any'
-		) {
-			$whereList[] = '`post_status` = %s';
-			$args[] = $display->settings->postStatus;
+		$statuses = $this->getVisibleStatuses( $display->settings->postStatus ?? 'any' );
+		if ( is_array( $statuses ) && empty( $statuses ) ) {
+			$whereList[] = '1 = 0';
+		} elseif ( is_array( $statuses ) ) {
+			$statusList = $this->db->prepareList( $statuses, '%s', $args );
+			$whereList[] = "(`post_status` IN ({$statusList}))";
 		}
 
 		$srcIds = apply_filters( 'wpra.renderer.display.sources', $display->sources, $display );
@@ -621,5 +622,70 @@ class Renderer {
 		$whereStr = implode( ' AND ', $whereList );
 
 		return array( $whereStr, $args );
+	}
+
+	/**
+	 * Gets the item statuses the current viewer may see for a display's Item status.
+	 *
+	 * Users who can edit other people's posts see what the display is set to show.
+	 * Everyone else only sees items with a public status, because displays are
+	 * rendered for visitors and through a public AJAX request.
+	 *
+	 * @since 5.8.1
+	 *
+	 * @param string $status The display's Item status, or "any".
+	 * @return list<string>|null The statuses to allow, or null to allow every status.
+	 */
+	private function getVisibleStatuses( string $status ): ?array {
+		$status = ( '' === $status ) ? 'any' : $status;
+
+		if ( current_user_can( 'edit_others_posts' ) ) {
+			return ( 'any' === $status ) ? null : array( $status );
+		}
+
+		$public = array_values( get_post_stati( array( 'public' => true ) ) );
+
+		if ( 'any' === $status ) {
+			return $public;
+		}
+
+		return in_array( $status, $public, true ) ? array( $status ) : array();
+	}
+
+	/**
+	 * Signs the display arguments that a pagination link sends back.
+	 *
+	 * The signature covers every argument except the page number, the nonce and
+	 * the signature itself, so a visitor can change the page but not the sources,
+	 * exclusions, template, limit or pagination of the display.
+	 *
+	 * @since 5.8.1
+	 *
+	 * @param array<string,mixed> $args The pagination link's display arguments.
+	 * @return string The signature.
+	 */
+	public function signPageArgs( array $args ): string {
+		unset( $args['page'], $args['_wpnonce'], $args['_sig'] );
+		ksort( $args );
+
+		$args = array_map(
+			fn ( $value ) => is_scalar( $value ) ? (string) $value : wp_json_encode( $value ),
+			$args
+		);
+
+		return wp_hash( 'wpra_render_display|' . wp_json_encode( $args ) );
+	}
+
+	/**
+	 * Checks that display arguments sent by a pagination link were not changed.
+	 *
+	 * @since 5.8.1
+	 *
+	 * @param array<string,mixed> $args The display arguments from the request.
+	 * @param string              $signature The signature from the request.
+	 * @return bool True if the signature matches the arguments.
+	 */
+	public function verifyPageArgs( array $args, string $signature ): bool {
+		return '' !== $signature && hash_equals( $this->signPageArgs( $args ), $signature );
 	}
 }

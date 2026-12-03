@@ -127,35 +127,8 @@ if ( ! class_exists( 'ALM_QUERY_ARGS' ) ) :
 			$original_offset = isset( $a['original_offset'] ) ? $a['original_offset'] : 0;
 
 			// Post Status.
-			$post_status      = isset( $a['post_status'] ) && ! empty( $a['post_status'] ) ? $a['post_status'] : 'publish'; // Default to publish.
-			$allowed_statuses = [ 'publish', 'inherit' ];
-
-			if ( ! in_array( $post_status, $allowed_statuses, true ) ) {
-				// Handle post status exceptions.
-				if ( current_user_can( apply_filters( 'alm_user_role_post_status', 'edit_theme_options' ) ) ) {
-					// Admin users can view all post statuses.
-					$post_status = $post_status;
-				} else {
-					// Switch over the post status and check if it's allowed via filter.
-					switch ( $post_status ) {
-						case 'private':
-							$post_status = apply_filters( 'alm_allow_private_posts', false ) ? $post_status : 'publish';
-							break;
-						case 'future':
-							$post_status = apply_filters( 'alm_allow_future_posts', false ) ? $post_status : 'publish';
-							break;
-						case 'draft':
-							$post_status = apply_filters( 'alm_allow_draft_posts', false ) ? $post_status : 'publish';
-							break;
-						case 'pending':
-							$post_status = apply_filters( 'alm_allow_pending_posts', false ) ? $post_status : 'publish';
-							break;
-						case 'trash':
-							$post_status = apply_filters( 'alm_allow_trash_posts', false ) ? $post_status : 'publish';
-							break;
-					}
-				}
-			}
+			$post_status = isset( $a['post_status'] ) && ! empty( $a['post_status'] ) ? $a['post_status'] : 'publish'; // Default to publish.
+			$post_status = self::sanitize_post_status( $post_status );
 
 			/**
 			 * Advanced Custom Fields.
@@ -374,6 +347,9 @@ if ( ! class_exists( 'ALM_QUERY_ARGS' ) ) :
 				$args['lang'] = $lang;
 			}
 
+			// Restrict to public content. Note: Must run before the sticky posts query.
+			$args = self::restrict_args( $args );
+
 			// Sticky Posts.
 			if ( $sticky ) {
 				$sticky_posts        = get_option( 'sticky_posts' ); // Get all sticky post ids.
@@ -490,6 +466,149 @@ if ( ! class_exists( 'ALM_QUERY_ARGS' ) ) :
 		}
 
 		/**
+		 * Can the current user query non-public content.
+		 *
+		 * @since 8.0.3
+		 * @return boolean
+		 */
+		private static function can_view_restricted() {
+			return current_user_can( apply_filters( 'alm_user_role_post_status', 'edit_theme_options' ) );
+		}
+
+		/**
+		 * Get the post types available to users who cannot view restricted content.
+		 *
+		 * @since 8.0.3
+		 * @return array The post type names.
+		 */
+		private static function get_allowed_post_types() {
+			$viewable = array_filter( get_post_types(), 'is_post_type_viewable' );
+
+			/**
+			 * ALM Core Filter Hook.
+			 * Allow post types that are not publicly viewable to be queried by all users.
+			 *
+			 * @since 8.0.3
+			 * @return array
+			 */
+			$additional = (array) apply_filters( 'alm_allowed_post_types', [] );
+
+			return array_values( array_unique( array_merge( array_values( $viewable ), $additional ) ) );
+		}
+
+		/**
+		 * Restrict query args to public content for users who cannot view restricted content.
+		 *
+		 * @since 8.0.3
+		 * @param  array $args The query args.
+		 * @return array       The modified args.
+		 */
+		public static function restrict_args( $args ) {
+			if ( ! is_array( $args ) || self::can_view_restricted() ) {
+				return $args;
+			}
+
+			// Normalize the same way as WP_Query.
+			$types = ! empty( $args['post_type'] ) ? $args['post_type'] : 'post';
+			$types = is_array( $types ) ? $types : explode( ',', (string) $types );
+			$types = array_filter( array_map( 'sanitize_key', array_filter( $types, 'is_scalar' ) ) );
+
+			$allowed = self::get_allowed_post_types();
+			if ( in_array( 'any', $types, true ) ) {
+				$types = array_merge( array_diff( $types, [ 'any' ] ), get_post_types( [ 'exclude_from_search' => false ] ) );
+			}
+			$types = array_values( array_unique( array_intersect( $types, $allowed ) ) );
+
+			// Use an unregistered post type to return zero results, as WP_Query would fallback to `post` if empty.
+			$args['post_type'] = $types ? $types : [ 'alm_no_results' ];
+
+			// Only query `inherit` posts with a public parent. See `restrict_inherit_where`.
+			$args['alm_restrict_inherit'] = true;
+
+			return $args;
+		}
+
+		/**
+		 * Only return posts with an `inherit` status (attachments) if unattached or the parent post is public.
+		 *
+		 * @since 8.0.3
+		 * @param  string   $where The WHERE clause.
+		 * @param  WP_Query $query The current query.
+		 * @return string          The modified WHERE clause.
+		 */
+		public static function restrict_inherit_where( $where, $query ) {
+			if ( ! $query->get( 'alm_restrict_inherit' ) ) {
+				return $where;
+			}
+
+			global $wpdb;
+			$statuses = "'" . implode( "','", array_map( 'esc_sql', get_post_stati( [ 'public' => true ] ) ) ) . "'";
+			$types    = "'" . implode( "','", array_map( 'esc_sql', self::get_allowed_post_types() ) ) . "'";
+
+			return $where . " AND ( {$wpdb->posts}.post_status <> 'inherit' OR {$wpdb->posts}.post_parent = 0 OR EXISTS (
+				SELECT 1 FROM {$wpdb->posts} AS alm_parent
+				WHERE alm_parent.ID = {$wpdb->posts}.post_parent
+				AND alm_parent.post_status IN ({$statuses})
+				AND alm_parent.post_type IN ({$types})
+				AND alm_parent.post_password = ''
+			) )";
+		}
+
+		/**
+		 * Sanitize the requested post status against the current user's permissions.
+		 *
+		 * Non-admins only get `publish`, `inherit`, registered public statuses, and statuses
+		 * explicitly enabled via the `alm_allow_{status}_posts` filters. Anything else
+		 * (e.g. `any`, unregistered values) is dropped, falling back to `publish`.
+		 *
+		 * @param  string|array $post_status The requested post status (comma-separated string or array).
+		 * @return string                    The sanitized, comma-separated post status.
+		 */
+		private static function sanitize_post_status( $post_status ) {
+			// Normalize to an array of sanitized status keys (accepts `a,b` strings or arrays).
+			$statuses = is_array( $post_status ) ? $post_status : explode( ',', (string) $post_status );
+			$statuses = array_values( array_unique( array_filter( array_map( 'sanitize_key', array_map( 'strval', $statuses ) ) ) ) );
+
+			if ( empty( $statuses ) ) {
+				return 'publish';
+			}
+
+			// Admin users can view all post statuses.
+			if ( self::can_view_restricted() ) {
+				return implode( ',', $statuses );
+			}
+
+			// Statuses that require an explicit opt-in via filter.
+			$opt_in = [
+				'private' => 'alm_allow_private_posts',
+				'future'  => 'alm_allow_future_posts',
+				'draft'   => 'alm_allow_draft_posts',
+				'pending' => 'alm_allow_pending_posts',
+				'trash'   => 'alm_allow_trash_posts',
+			];
+
+			$allowed = [];
+			foreach ( $statuses as $status ) {
+				if ( in_array( $status, [ 'publish', 'inherit' ], true ) ) {
+					$allowed[] = $status;
+				} elseif ( isset( $opt_in[ $status ] ) ) {
+					if ( apply_filters( $opt_in[ $status ], false ) ) {
+						$allowed[] = $status;
+					}
+				} else {
+					// Only allow other registered statuses that are public (e.g. custom public statuses).
+					// Rejects `any`, unregistered values and non-public statuses.
+					$status_object = get_post_status_object( $status );
+					if ( $status_object && $status_object->public ) {
+						$allowed[] = $status;
+					}
+				}
+			}
+
+			return ! empty( $allowed ) ? implode( ',', $allowed ) : 'publish';
+		}
+
+		/**
 		 * Parse `custom_args` string parameter into array.
 		 *
 		 * @param  array  $args  The current argument array.
@@ -506,6 +625,7 @@ if ( ! class_exists( 'ALM_QUERY_ARGS' ) ) :
 				'paged',
 				'page',
 				'post_status',
+				'post_type',
 				'perm',
 				'post_password',
 				'post__in',
@@ -513,6 +633,7 @@ if ( ! class_exists( 'ALM_QUERY_ARGS' ) ) :
 				'tax_query',
 				'date_query',
 				'alm_vars',
+				'alm_restrict_inherit',
 			];
 
 			$numbered_vars = [ 'author__in', 'author__not_in', 'post__not_in', 'post__in' ];
@@ -551,5 +672,7 @@ if ( ! class_exists( 'ALM_QUERY_ARGS' ) ) :
 			return $args;
 		}
 	}
+
+	add_filter( 'posts_where', [ 'ALM_QUERY_ARGS', 'restrict_inherit_where' ], 10, 2 );
 
 endif;

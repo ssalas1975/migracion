@@ -22,14 +22,18 @@ function alm_save_repeater() {
 		wp_die( esc_attr__( 'Error - unable to verify nonce, please try again.', 'ajax-load-more' ) ); // Verify nonce.
 	}
 
+	if ( ! alm_current_user_can_edit_templates() ) {
+		wp_die( esc_html__( 'You do not have permission to edit templates.', 'ajax-load-more' ) ); // Templates contain PHP, user must be able to edit code.
+	}
+
 	global $wpdb;
 	$table_name = $wpdb->prefix . 'alm';
 	$blog_id    = $wpdb->blogid;
 	$options    = get_option( 'alm_settings' );
 
 	// Get form variables.
-	$c = trim( stripslashes( $form_data['value'] ) ); // Value.
-	$n = trim( stripslashes( str_replace( '/', '', $form_data['repeater'] ) ) ); // Name.
+	$c = trim( alm_strip_template_guard( trim( stripslashes( $form_data['value'] ) ) ) ); // Value.
+	$n = sanitize_file_name( trim( stripslashes( $form_data['repeater'] ) ) ); // Name.
 	$t = trim( stripslashes( $form_data['type'] ) ); // Type.
 	$a = trim( stripslashes( $form_data['alias'] ) ); // Alias.
 
@@ -71,7 +75,7 @@ function alm_save_repeater() {
 			throw new Exception( '[Ajax Load More] Unable to open repeater template - ' . $f . ' - Please check your file path and ensure your server is configured to allow Ajax Load More to read and write files.' );
 		}
 		// phpcs:ignore
-		$w = fwrite( $o, $c ); // Save the file.
+		$w = fwrite( $o, alm_add_template_guard( $c ) ); // Save the file.
 		if ( ! $w ) {
 			throw new Exception( '[Ajax Load More] Error saving repeater template - ' . $f . ' - Please check your file path and ensure your server is configured to allow Ajax Load More to read and write files.', 'ajax-load-more' );
 		}
@@ -84,6 +88,8 @@ function alm_save_repeater() {
 			echo '<script>console.log("' . wp_kses_post( $e->getMessage() ) . '");</script>';
 		}
 	}
+
+	alm_protect_template_dir();
 
 	// Save to database.
 	if ( $t === 'default' ) {
@@ -169,27 +175,37 @@ function alm_repeaters_export() {
 	// Confirm post data and WP capabilities.
 	if ( isset( $form_data['alm_repeaters_export'] ) && ! wp_doing_ajax() && current_user_can( apply_filters( 'alm_user_role', 'edit_theme_options' ) ) ) {
 
-		$type = esc_attr( $form_data['alm_repeaters_export_type'] );
-		$name = sanitize_file_name( $form_data['alm_repeaters_export_name'] );
+		// Verify nonce.
+		if ( ! isset( $form_data['alm_repeaters_export_nonce'] ) || ! wp_verify_nonce( $form_data['alm_repeaters_export_nonce'], 'alm_repeaters_export' ) ) {
+			wp_die( esc_html__( 'Error - unable to verify nonce, please try again.', 'ajax-load-more' ) );
+		}
 
-		// Security checker.
-		// Note: Confirm filename name does not contain relative server path.
-		if ( false !== strpos( $name, './' ) ) {
+		$type = isset( $form_data['alm_repeaters_export_type'] ) ? $form_data['alm_repeaters_export_type'] : '';
+		$name = isset( $form_data['alm_repeaters_export_name'] ) ? sanitize_file_name( $form_data['alm_repeaters_export_name'] ) : '';
+
+		if ( $type === 'theme-repeater' ) {
+			$base_dir = AjaxLoadMore::alm_get_theme_repeater_path();
+			$file     = $base_dir . '/' . $name;
+			$allowed  = [ 'php', 'html' ];
+		} else {
+			$base_dir = AjaxLoadMore::alm_get_repeater_path();
+			$file     = $base_dir . '/' . $name . '.php';
+			$allowed  = [ 'php' ];
+		}
+
+		// Security check.
+		// Note: Confirm the file resolves to a template inside the template directory.
+		$file = $name && $base_dir && alm_is_path_inside( $file, $base_dir ) ? realpath( $file ) : '';
+		if ( ! $file || ! in_array( strtolower( pathinfo( $file, PATHINFO_EXTENSION ) ), $allowed, true ) ) {
 			wp_die( esc_html__( 'Something isn\'t right here...', 'ajax-load-more' ) );
 		}
 
-		if ( $type === 'theme-repeater' ) {
-			$file = AjaxLoadMore::alm_get_theme_repeater_path() . '/' . $name;
-		} else {
-			$file = AjaxLoadMore::alm_get_repeater_path() . '/' . $name . '.php';
-		}
-
-		if ( file_exists( $file ) ) {
+		if ( is_file( $file ) ) {
 			header( 'Content-Description: File Transfer' );
 			header( 'Content-Type: application/octet-stream' );
 			header( 'Content-Disposition: attachment; filename="' . basename( $file ) . '"' );
 			// phpcs:ignore
-			readfile( $file );
+			echo alm_strip_template_guard( file_get_contents( $file ) );
 			exit();
 		}
 	}

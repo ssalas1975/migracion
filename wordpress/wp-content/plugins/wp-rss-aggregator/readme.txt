@@ -4,9 +4,9 @@ Plugin URI: https://www.wprssaggregator.com
 Tags: rss aggregator, news feed, autoblogging, feed to post, news aggregator
 Commercial: https://www.wprssaggregator.com/pricing/
 Requires at least: 6.2.2 or higher
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4.0
-Stable tag: 5.8.0
+Stable tag: 5.8.1
 License: GPLv3
 
 Add unlimited RSS feeds, import their items automatically, and show them anywhere on your site with a block or shortcode.
@@ -263,6 +263,16 @@ Our complete Help Center with FAQs, Glossary, and Video Library can be found [he
 
 
 == Changelog ==
+
+= 5.8.1 (2026-12-02) =
+
+**Fixed**
+- Fixed how Aggregator's admin screens check user roles.
+- Fixed the "Trash and reject" action for users with limited roles.
+- Fixed which items a display's page links can show.
+- Fixed who can finish onboarding and the v4 migration.
+- Fixed how the v4 feed shortcode saves its wrapper settings.
+- Fixed who can load license details in the v4 version.
 
 = 5.8.0 (2026-11-18) =
 
