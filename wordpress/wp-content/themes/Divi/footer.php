@@ -1,4 +1,19 @@
-<?php if ( 'on' == et_get_option( 'divi_back_to_top', 'false' ) ) : ?>
+<?php
+if ( et_theme_builder_overrides_layout( ET_THEME_BUILDER_HEADER_LAYOUT_POST_TYPE ) || et_theme_builder_overrides_layout( ET_THEME_BUILDER_FOOTER_LAYOUT_POST_TYPE ) ) {
+    // Skip rendering anything as this partial is being buffered anyway.
+    // In addition, avoids get_sidebar() issues since that uses
+    // locate_template() with require_once.
+    return;
+}
+
+/**
+ * Fires after the main content, before the footer is output.
+ *
+ * @since 3.10
+ */
+do_action( 'et_after_main_content' );
+
+if ( 'on' === et_get_option( 'divi_back_to_top', 'false' ) ) : ?>
 
 	<span class="et_pb_scroll_top et-pb-icon"></span>
 
@@ -25,7 +40,7 @@ if ( ! is_page_template( 'page-template-blank.php' ) ) : ?>
 							) );
 						?>
 					</div>
-				</div> <!-- #et-footer-nav -->
+				</div>
 
 			<?php endif; ?>
 
@@ -35,30 +50,20 @@ if ( ! is_page_template( 'page-template-blank.php' ) ) : ?>
 					if ( false !== et_get_option( 'show_footer_social_icons', true ) ) {
 						get_template_part( 'includes/social_icons', 'footer' );
 					}
-				?>
 
-						<p id="footer-info"><?php printf( et_get_safe_localization( __( 'Designed by %1$s | Powered by %2$s', 'Divi' ) ), '<a href="http://www.elegantthemes.com" title="Premium WordPress Themes">Elegant Themes</a>', '<a href="http://www.wordpress.org">WordPress</a>' ); ?></p>
-					</div>	<!-- .container -->
-				</div> 
-			</footer> <!-- #main-footer -->
-		</div> <!-- #et-main-area -->
+					// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
+					echo et_core_fix_unclosed_html_tags( et_core_esc_previously( et_get_footer_credits() ) );
+					// phpcs:enable
+				?>
+					</div>
+				</div>
+			</footer>
+		</div>
 
 <?php endif; // ! is_page_template( 'page-template-blank.php' ) ?>
 
-	</div> <!-- #page-container -->
+	</div>
 
 	<?php wp_footer(); ?>
-
-	<script>
-	Voonto.ready.then(function(app) {
-		window.googletag.pubads().setRequestNonPersonalizedAds(1);
-		app.when('consent:advertising').then(function(result) {
-			window.googletag.pubads().setRequestNonPersonalizedAds(result ? 0 : 1);
-		});
-		app.on('consent:updated:advertising', function(event, result) {
-			window.googletag.pubads().setRequestNonPersonalizedAds(result ? 0 : 1);
-		});
-	});
-</script>
 </body>
 </html>
