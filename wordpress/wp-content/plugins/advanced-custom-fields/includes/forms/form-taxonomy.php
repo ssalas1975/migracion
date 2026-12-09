@@ -1,13 +1,14 @@
 <?php
-/**
- * @package ACF
- * @author  WP Engine
- *
- * © 2026 Advanced Custom Fields (ACF®). All rights reserved.
- * "ACF" is a trademark of WP Engine.
- * Licensed under the GNU General Public License v2 or later.
- * https://www.gnu.org/licenses/gpl-2.0.html
- */
+
+/*
+*  ACF Taxonomy Form Class
+*
+*  All the logic for adding fields to taxonomy terms
+*
+*  @class       acf_form_taxonomy
+*  @package     ACF
+*  @subpackage  Forms
+*/
 
 if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 
@@ -16,16 +17,19 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 		var $view = 'add';
 
 
-		/**
-		 * This function will setup the class functionality
-		 *
-		 * @type    function
-		 * @date    5/03/2014
-		 * @since   5.0.0
-		 *
-		 * @param   n/a
-		 * @return  n/a
-		 */
+		/*
+		*  __construct
+		*
+		*  This function will setup the class functionality
+		*
+		*  @type    function
+		*  @date    5/03/2014
+		*  @since   5.0.0
+		*
+		*  @param   n/a
+		*  @return  n/a
+		*/
+
 		function __construct() {
 
 			// actions
@@ -37,19 +41,23 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 
 			// delete
 			add_action( 'delete_term', array( $this, 'delete_term' ), 10, 4 );
+
 		}
 
 
-		/**
-		 * This function will check if the current page is for a post/page edit form
-		 *
-		 * @type    function
-		 * @date    23/06/12
-		 * @since   3.1.8
-		 *
-		 * @param   n/a
-		 * @return  (boolean)
-		 */
+		/*
+		*  validate_page
+		*
+		*  This function will check if the current page is for a post/page edit form
+		*
+		*  @type    function
+		*  @date    23/06/12
+		*  @since   3.1.8
+		*
+		*  @param   n/a
+		*  @return  (boolean)
+		*/
+
 		function validate_page() {
 
 			// global
@@ -57,7 +65,9 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 
 			// validate page
 			if ( $pagenow === 'edit-tags.php' || $pagenow === 'term.php' ) {
+
 				return true;
+
 			}
 
 			// return
@@ -65,22 +75,27 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 		}
 
 
-		/**
-		 * This action is run after post query but before any admin script / head actions.
-		 * It is a good place to register all actions.
-		 *
-		 * @type    action (admin_enqueue_scripts)
-		 * @date    26/01/13
-		 * @since   3.6.0
-		 *
-		 * @param   N/A
-		 * @return  N/A
-		 */
+		/*
+		*  admin_enqueue_scripts
+		*
+		*  This action is run after post query but before any admin script / head actions.
+		*  It is a good place to register all actions.
+		*
+		*  @type    action (admin_enqueue_scripts)
+		*  @date    26/01/13
+		*  @since   3.6.0
+		*
+		*  @param   N/A
+		*  @return  N/A
+		*/
+
 		function admin_enqueue_scripts() {
 
 			// validate page
 			if ( ! $this->validate_page() ) {
+
 				return;
+
 			}
 
 			// vars
@@ -94,19 +109,23 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 			add_action( 'admin_footer', array( $this, 'admin_footer' ), 10, 1 );
 			add_action( "{$taxonomy}_add_form_fields", array( $this, 'add_term' ), 10, 1 );
 			add_action( "{$taxonomy}_edit_form", array( $this, 'edit_term' ), 10, 2 );
+
 		}
 
 
-		/**
-		 * description
-		 *
-		 * @type    function
-		 * @date    8/10/13
-		 * @since   5.0.0
-		 *
-		 * @param   $post_id (int)
-		 * @return  $post_id (int)
-		 */
+		/*
+		*  add_term
+		*
+		*  description
+		*
+		*  @type    function
+		*  @date    8/10/13
+		*  @since   5.0.0
+		*
+		*  @param   $post_id (int)
+		*  @return  $post_id (int)
+		*/
+
 		function add_term( $taxonomy ) {
 
 			// vars
@@ -139,25 +158,30 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 				// loop
 				foreach ( $field_groups as $field_group ) {
 						$fields = acf_get_fields( $field_group );
-						acf_render_fields( $fields, $post_id, 'div', 'field', array( 'render_id' => $post_id . '/' . $taxonomy ) );
+						acf_render_fields( $fields, $post_id, 'div', 'field' );
 				}
 
 				// wrap
 				echo '</div>';
+
 			}
+
 		}
 
 
-		/**
-		 * description
-		 *
-		 * @type    function
-		 * @date    8/10/13
-		 * @since   5.0.0
-		 *
-		 * @param   $post_id (int)
-		 * @return  $post_id (int)
-		 */
+		/*
+		*  edit_term
+		*
+		*  description
+		*
+		*  @type    function
+		*  @date    8/10/13
+		*  @since   5.0.0
+		*
+		*  @param   $post_id (int)
+		*  @return  $post_id (int)
+		*/
+
 		function edit_term( $term, $taxonomy ) {
 
 			// vars
@@ -175,6 +199,7 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 
 			// render
 			if ( ! empty( $field_groups ) ) {
+
 				acf_form_data(
 					array(
 						'screen'  => 'taxonomy',
@@ -183,31 +208,37 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 				);
 
 				foreach ( $field_groups as $field_group ) {
-					// title
-					if ( $field_group['style'] === 'default' ) {
-						echo '<h2>' . acf_esc_html( acf_get_field_group_title( $field_group ) ) . '</h2>';
+
+						// title
+					if ( $field_group['style'] == 'default' ) {
+						echo '<h2>' . $field_group['title'] . '</h2>';
 					}
 
-					// fields
-					echo '<table class="form-table">';
+						// fields
+						echo '<table class="form-table">';
 					$fields = acf_get_fields( $field_group );
 					acf_render_fields( $fields, $post_id, 'tr', 'field' );
-					echo '</table>';
+						echo '</table>';
+
 				}
 			}
+
 		}
 
 
-		/**
-		 * description
-		 *
-		 * @type    function
-		 * @date    27/03/2015
-		 * @since   5.1.5
-		 *
-		 * @param   $post_id (int)
-		 * @return  $post_id (int)
-		 */
+		/*
+		*  admin_footer
+		*
+		*  description
+		*
+		*  @type    function
+		*  @date    27/03/2015
+		*  @since   5.1.5
+		*
+		*  @param   $post_id (int)
+		*  @return  $post_id (int)
+		*/
+
 		function admin_footer() {
 
 			?>
@@ -215,7 +246,7 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 (function($) {
 	
 	// Define vars.
-	var view = '<?php echo esc_attr( $this->view ); ?>';
+	var view = '<?php echo $this->view; ?>';
 	var $form = $('#' + view + 'tag');
 	var $submit = $('#' + view + 'tag input[type="submit"]:last');
 	
@@ -289,19 +320,23 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 })(jQuery);	
 </script>
 			<?php
+
 		}
 
 
-		/**
-		 * description
-		 *
-		 * @type    function
-		 * @date    8/10/13
-		 * @since   5.0.0
-		 *
-		 * @param   $post_id (int)
-		 * @return  $post_id (int)
-		 */
+		/*
+		*  save_term
+		*
+		*  description
+		*
+		*  @type    function
+		*  @date    8/10/13
+		*  @since   5.0.0
+		*
+		*  @param   $post_id (int)
+		*  @return  $post_id (int)
+		*/
+
 		function save_term( $term_id, $tt_id, $taxonomy ) {
 
 			// vars
@@ -312,34 +347,28 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 				return $term_id;
 			}
 
-			// Only accept fields rendered for this term (or the taxonomy's Add form), or from field groups located on the taxonomy.
-			acf_restrict_save_input(
-				array(
-					'context'    => 'taxonomy',
-					'post_id'    => $post_id,
-					'render_ids' => array( current_action() === 'create_term' ? 'term_0/' . $taxonomy : $post_id ),
-					'screen'     => array( 'taxonomy' => $taxonomy ),
-				)
-			);
-
 			// valied and show errors
 			acf_validate_save_post( true );
 
 			// save
 			acf_save_post( $post_id );
+
 		}
 
 
-		/**
-		 * description
-		 *
-		 * @type    function
-		 * @date    15/10/13
-		 * @since   5.0.0
-		 *
-		 * @param   $post_id (int)
-		 * @return  $post_id (int)
-		 */
+		/*
+		*  delete_term
+		*
+		*  description
+		*
+		*  @type    function
+		*  @date    15/10/13
+		*  @since   5.0.0
+		*
+		*  @param   $post_id (int)
+		*  @return  $post_id (int)
+		*/
+
 		function delete_term( $term, $tt_id, $taxonomy, $deleted_term ) {
 
 			// bail early if termmeta table exists
@@ -351,8 +380,13 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 			global $wpdb;
 
 			// vars
-			$search  = $wpdb->esc_like( $taxonomy . '_' . $term . '_' ) . '%';
-			$_search = $wpdb->esc_like( '_' . $taxonomy . '_' . $term . '_' ) . '%';
+			$search  = $taxonomy . '_' . $term . '_%';
+			$_search = '_' . $search;
+
+			// escape '_'
+			// http://stackoverflow.com/questions/2300285/how-do-i-escape-in-sql-server
+			$search  = str_replace( '_', '\_', $search );
+			$_search = str_replace( '_', '\_', $_search );
 
 			// delete
 			$result = $wpdb->query(
@@ -362,10 +396,13 @@ if ( ! class_exists( 'acf_form_taxonomy' ) ) :
 					$_search
 				)
 			);
+
 		}
+
 	}
 
 	new acf_form_taxonomy();
+
 endif;
 
 

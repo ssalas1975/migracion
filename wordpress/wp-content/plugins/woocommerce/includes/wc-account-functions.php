@@ -8,9 +8,6 @@
  * @version 2.6.0
  */
 
-use Automattic\WooCommerce\Enums\OrderStatus;
-use Automattic\WooCommerce\Enums\PaymentGatewayFeature;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -25,13 +22,8 @@ function wc_lostpassword_url( $default_url = '' ) {
 		return $default_url;
 	}
 
-	// Don't change the admin form.
-	if ( did_action( 'login_form_login' ) ) {
-		return $default_url;
-	}
-
 	// Don't redirect to the woocommerce endpoint on global network admin lost passwords.
-	if ( is_multisite() && isset( $_GET['redirect_to'] ) && false !== strpos( wp_unslash( $_GET['redirect_to'] ), network_admin_url() ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Value is compared only with network_admin_url(); it is not used as a redirect.
+	if ( is_multisite() && isset( $_GET['redirect_to'] ) && false !== strpos( wp_unslash( $_GET['redirect_to'] ), network_admin_url() ) ) { // WPCS: input var ok, sanitization ok, CSRF ok.
 		return $default_url;
 	}
 
@@ -107,10 +99,10 @@ function wc_get_account_menu_items() {
 		'dashboard'       => __( 'Dashboard', 'woocommerce' ),
 		'orders'          => __( 'Orders', 'woocommerce' ),
 		'downloads'       => __( 'Downloads', 'woocommerce' ),
-		'edit-address'    => _n( 'Address', 'Addresses', ( ! wc_ship_to_billing_address_only() && wc_shipping_enabled() ) ? 2 : 1, 'woocommerce' ),
+		'edit-address'    => _n( 'Addresses', 'Address', (int) wc_shipping_enabled(), 'woocommerce' ),
 		'payment-methods' => __( 'Payment methods', 'woocommerce' ),
 		'edit-account'    => __( 'Account details', 'woocommerce' ),
-		'customer-logout' => __( 'Log out', 'woocommerce' ),
+		'customer-logout' => __( 'Logout', 'woocommerce' ),
 	);
 
 	// Remove missing endpoints.
@@ -124,7 +116,7 @@ function wc_get_account_menu_items() {
 	if ( isset( $items['payment-methods'] ) ) {
 		$support_payment_methods = false;
 		foreach ( WC()->payment_gateways->get_available_payment_gateways() as $gateway ) {
-			if ( $gateway->supports( PaymentGatewayFeature::ADD_PAYMENT_METHOD ) || $gateway->supports( PaymentGatewayFeature::TOKENIZATION ) ) {
+			if ( $gateway->supports( 'add_payment_method' ) || $gateway->supports( 'tokenization' ) ) {
 				$support_payment_methods = true;
 				break;
 			}
@@ -139,15 +131,21 @@ function wc_get_account_menu_items() {
 }
 
 /**
- * Find current item in account menu.
+ * Get account menu item classes.
  *
- * @since 9.3.0
+ * @since 2.6.0
  * @param string $endpoint Endpoint.
- * @return bool
+ * @return string
  */
-function wc_is_current_account_menu_item( $endpoint ) {
+function wc_get_account_menu_item_classes( $endpoint ) {
 	global $wp;
 
+	$classes = array(
+		'woocommerce-MyAccount-navigation-link',
+		'woocommerce-MyAccount-navigation-link--' . $endpoint,
+	);
+
+	// Set current item class.
 	$current = isset( $wp->query_vars[ $endpoint ] );
 	if ( 'dashboard' === $endpoint && ( isset( $wp->query_vars['page'] ) || empty( $wp->query_vars ) ) ) {
 		$current = true; // Dashboard is not an endpoint, so needs a custom check.
@@ -157,23 +155,7 @@ function wc_is_current_account_menu_item( $endpoint ) {
 		$current = true;
 	}
 
-	return $current;
-}
-
-/**
- * Get account menu item classes.
- *
- * @since 2.6.0
- * @param string $endpoint Endpoint.
- * @return string
- */
-function wc_get_account_menu_item_classes( $endpoint ) {
-	$classes = array(
-		'woocommerce-MyAccount-navigation-link',
-		'woocommerce-MyAccount-navigation-link--' . $endpoint,
-	);
-
-	if ( wc_is_current_account_menu_item( $endpoint ) ) {
+	if ( $current ) {
 		$classes[] = 'is-active';
 	}
 
@@ -194,13 +176,11 @@ function wc_get_account_endpoint_url( $endpoint ) {
 		return wc_get_page_permalink( 'myaccount' );
 	}
 
-	$url = wc_get_endpoint_url( $endpoint, '', wc_get_page_permalink( 'myaccount' ) );
-
 	if ( 'customer-logout' === $endpoint ) {
-		return wp_nonce_url( $url, 'customer-logout' );
+		return wc_logout_url();
 	}
 
-	return $url;
+	return wc_get_endpoint_url( $endpoint, '', wc_get_page_permalink( 'myaccount' ) );
 }
 
 /**
@@ -210,13 +190,7 @@ function wc_get_account_endpoint_url( $endpoint ) {
  * @return array
  */
 function wc_get_account_orders_columns() {
-	/**
-	 * Filters the array of My Account > Orders columns.
-	 *
-	 * @since 2.6.0
-	 * @param array $columns Array of column labels keyed by column IDs.
-	 */
-	return apply_filters(
+	$columns = apply_filters(
 		'woocommerce_account_orders_columns',
 		array(
 			'order-number'  => __( 'Order', 'woocommerce' ),
@@ -226,6 +200,9 @@ function wc_get_account_orders_columns() {
 			'order-actions' => __( 'Actions', 'woocommerce' ),
 		)
 	);
+
+	// Deprecated filter since 2.6.0.
+	return apply_filters( 'woocommerce_my_account_my_orders_columns', $columns );
 }
 
 /**
@@ -299,28 +276,18 @@ function wc_get_account_orders_actions( $order ) {
 		$order    = wc_get_order( $order_id );
 	}
 
-	if ( ! $order instanceof WC_Order ) {
-		return array();
-	}
-
 	$actions = array(
 		'pay'    => array(
-			'url'        => $order->get_checkout_payment_url(),
-			'name'       => __( 'Pay', 'woocommerce' ),
-			/* translators: %s: order number */
-			'aria-label' => sprintf( __( 'Pay for order %s', 'woocommerce' ), $order->get_order_number() ),
+			'url'  => $order->get_checkout_payment_url(),
+			'name' => __( 'Pay', 'woocommerce' ),
 		),
 		'view'   => array(
-			'url'        => $order->get_view_order_url(),
-			'name'       => __( 'View', 'woocommerce' ),
-			/* translators: %s: order number */
-			'aria-label' => sprintf( __( 'View order %s', 'woocommerce' ), $order->get_order_number() ),
+			'url'  => $order->get_view_order_url(),
+			'name' => __( 'View', 'woocommerce' ),
 		),
 		'cancel' => array(
-			'url'        => $order->get_cancel_order_url( wc_get_page_permalink( 'myaccount' ) ),
-			'name'       => __( 'Cancel', 'woocommerce' ),
-			/* translators: %s: order number */
-			'aria-label' => sprintf( __( 'Cancel order %s', 'woocommerce' ), $order->get_order_number() ),
+			'url'  => $order->get_cancel_order_url( wc_get_page_permalink( 'myaccount' ) ),
+			'name' => __( 'Cancel', 'woocommerce' ),
 		),
 	);
 
@@ -328,52 +295,22 @@ function wc_get_account_orders_actions( $order ) {
 		unset( $actions['pay'] );
 	}
 
-	/**
-	 * Filters the valid order statuses for cancel action.
-	 *
-	 * @since 3.2.0
-	 *
-	 * @param array    $statuses_for_cancel Array of valid order statuses for cancel action.
-	 * @param WC_Order $order                Order instance.
-	 */
-	$statuses_for_cancel = apply_filters( 'woocommerce_valid_order_statuses_for_cancel', array( OrderStatus::PENDING, OrderStatus::FAILED ), $order );
-	if ( ! in_array( $order->get_status(), $statuses_for_cancel, true ) ) {
+	if ( ! in_array( $order->get_status(), apply_filters( 'woocommerce_valid_order_statuses_for_cancel', array( 'pending', 'failed' ), $order ), true ) ) {
 		unset( $actions['cancel'] );
 	}
 
-	/**
-	 * Filters the actions available for an order on the My Account orders list.
-	 *
-	 * @since 2.0.0
-	 *
-	 * @param array    $actions Array of order actions, keyed by action slug. Each action is an array with 'url' and 'name' keys.
-	 * @param WC_Order $order   Order instance.
-	 */
-	$actions = apply_filters( 'woocommerce_my_account_my_orders_actions', $actions, $order );
-
-	if ( ! is_array( $actions ) ) {
-		return array();
-	}
-
-	// Filter out malformed action entries from third-party extensions.
-	return array_filter(
-		$actions,
-		static function ( $action ) {
-			return is_array( $action )
-				&& isset( $action['name'], $action['url'] )
-				&& is_string( $action['name'] )
-				&& is_string( $action['url'] );
-		}
-	);
+	return apply_filters( 'woocommerce_my_account_my_orders_actions', $actions, $order );
 }
 
 /**
  * Get account formatted address.
  *
  * @since  3.2.0
- * @param  string $address_type Type of address; 'billing' or 'shipping'.
+ * @param  string $address_type Address type.
+ *                              Accepts: 'billing' or 'shipping'.
+ *                              Default to 'billing'.
  * @param  int    $customer_id  Customer ID.
- *                              Defaults to 0.
+ *                              Default to 0.
  * @return string
  */
 function wc_get_account_formatted_address( $address_type = 'billing', $customer_id = 0 ) {
@@ -412,13 +349,12 @@ function wc_get_account_saved_payment_methods_list( $list, $customer_id ) {
 
 		$type            = strtolower( $payment_token->get_type() );
 		$list[ $type ][] = array(
-			'method'       => array(
+			'method'     => array(
 				'gateway' => $payment_token->get_gateway_id(),
 			),
-			'expires'      => esc_html__( 'N/A', 'woocommerce' ),
-			'is_default'   => $payment_token->is_default(),
-			'display_name' => $payment_token->get_display_name(),
-			'actions'      => array(
+			'expires'    => esc_html__( 'N/A', 'woocommerce' ),
+			'is_default' => $payment_token->is_default(),
+			'actions'    => array(
 				'delete' => array(
 					'url'  => $delete_url,
 					'name' => esc_html__( 'Delete', 'woocommerce' ),
@@ -456,7 +392,7 @@ function wc_get_account_saved_payment_methods_list_item_cc( $item, $payment_toke
 
 	$card_type               = $payment_token->get_card_type();
 	$item['method']['last4'] = $payment_token->get_last4();
-	$item['method']['brand'] = ( ! empty( $card_type ) ? ucwords( str_replace( '_', ' ', $card_type ) ) : esc_html__( 'Credit card', 'woocommerce' ) );
+	$item['method']['brand'] = ( ! empty( $card_type ) ? ucfirst( $card_type ) : esc_html__( 'Credit card', 'woocommerce' ) );
 	$item['expires']         = $payment_token->get_expiry_month() . '/' . substr( $payment_token->get_expiry_year(), -2 );
 
 	return $item;

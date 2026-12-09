@@ -27,7 +27,7 @@ class Yoast_Network_Settings_API {
 	/**
 	 * The singleton instance of this class.
 	 *
-	 * @var Yoast_Network_Settings_API|null
+	 * @var Yoast_Network_Settings_API
 	 */
 	private static $instance = null;
 
@@ -155,7 +155,9 @@ class Yoast_Network_Settings_API {
 	 */
 	public static function get() {
 
-		self::$instance ??= new self();
+		if ( self::$instance === null ) {
+			self::$instance = new self();
+		}
 
 		return self::$instance;
 	}

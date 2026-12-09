@@ -8,16 +8,6 @@
  * @since   2.6.0
  */
 
-use Automattic\WooCommerce\Enums\ProductStatus;
-use Automattic\WooCommerce\Enums\ProductStockStatus;
-use Automattic\WooCommerce\Enums\ProductTaxStatus;
-use Automattic\WooCommerce\Enums\ProductType;
-use Automattic\WooCommerce\Enums\CatalogVisibility;
-use Automattic\WooCommerce\Internal\RestApi\ProductRequestPreparationTrait;
-use Automattic\WooCommerce\Internal\Traits\RestApiCache;
-use Automattic\WooCommerce\Utilities\I18nUtil;
-use Automattic\WooCommerce\Utilities\MetaDataUtil;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -27,9 +17,6 @@ defined( 'ABSPATH' ) || exit;
  * @extends WC_REST_CRUD_Controller
  */
 class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
-
-	use ProductRequestPreparationTrait;
-	use RestApiCache;
 
 	/**
 	 * Endpoint namespace.
@@ -64,70 +51,6 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 	 */
 	public function __construct() {
 		add_action( "woocommerce_rest_insert_{$this->post_type}_object", array( $this, 'clear_transients' ) );
-		$this->initialize_rest_api_cache();
-	}
-
-	/**
-	 * Get the default entity type for response caching.
-	 *
-	 * @return string|null The entity type.
-	 */
-	protected function get_default_response_entity_type(): ?string {
-		return 'product';
-	}
-
-	/**
-	 * Get the hooks relevant to response caching.
-	 *
-	 * @param WP_REST_Request<array<string, mixed>> $request     The request object.
-	 * @param string|null                           $endpoint_id Optional endpoint identifier.
-	 * @return array Array of hook names to track for cache invalidation.
-	 */
-	protected function get_hooks_relevant_to_caching( WP_REST_Request $request, ?string $endpoint_id = null ): array { // phpcs:ignore Squiz.Commenting.FunctionComment.IncorrectTypeHint
-		return array(
-			'woocommerce_rest_prepare_product_object',
-			'woocommerce_product_type_query',
-			'woocommerce_product_class',
-			'woocommerce_short_description',
-			'woocommerce_rest_product_object_query',
-		);
-	}
-
-	/**
-	 * Get data for ETag generation, excluding fields that change on each request.
-	 *
-	 * @param array                                 $data        Response data.
-	 * @param WP_REST_Request<array<string, mixed>> $request The request object.
-	 * @param string|null                           $endpoint_id Optional endpoint identifier.
-	 * @return array Cleaned data for ETag generation.
-	 */
-	protected function get_data_for_etag( array $data, WP_REST_Request $request, ?string $endpoint_id = null ): array { // phpcs:ignore Squiz.Commenting.FunctionComment.IncorrectTypeHint
-		return $this->remove_related_ids_from_response_data( $data );
-	}
-
-	/**
-	 * Remove related_ids from response data for ETag calculation.
-	 *
-	 * The related_ids field contains a random sample of related products,
-	 * so it should not be used for ETag calculation.
-	 *
-	 * @param array $data Response data.
-	 * @return array Response data without related_ids.
-	 */
-	private function remove_related_ids_from_response_data( array $data ): array {
-		// Handle single product response.
-		if ( isset( $data['related_ids'] ) ) {
-			unset( $data['related_ids'] );
-		}
-
-		// Handle collection response (array of products).
-		foreach ( $data as $key => $item ) {
-			if ( is_array( $item ) && isset( $item['related_ids'] ) ) {
-				unset( $data[ $key ]['related_ids'] );
-			}
-		}
-
-		return $data;
 	}
 
 	/**
@@ -140,13 +63,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 			array(
 				array(
 					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => $this->with_cache(
-						array( $this, 'get_items' ),
-						array(
-							'endpoint_id'              => 'get_products',
-							'relevant_version_strings' => array( 'list_products' ),
-						)
-					),
+					'callback'            => array( $this, 'get_items' ),
 					'permission_callback' => array( $this, 'get_items_permissions_check' ),
 					'args'                => $this->get_collection_params(),
 				),
@@ -172,23 +89,13 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				),
 				array(
 					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => $this->with_cache(
-						array( $this, 'get_item' ),
-						array( 'endpoint_id' => 'get_product' )
-					),
+					'callback'            => array( $this, 'get_item' ),
 					'permission_callback' => array( $this, 'get_item_permissions_check' ),
 					'args'                => array(
-						'context'    => $this->get_context_param(
+						'context' => $this->get_context_param(
 							array(
 								'default' => 'view',
 							)
-						),
-						'image_size' => array(
-							'description'       => __( 'Image size to return. Accepts any registered WordPress image size.', 'woocommerce' ),
-							'type'              => 'string',
-							'default'           => 'full',
-							'sanitize_callback' => 'sanitize_text_field',
-							'validate_callback' => 'rest_validate_request_arg',
 						),
 					),
 				),
@@ -227,24 +134,6 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				'schema' => array( $this, 'get_public_batch_schema' ),
 			)
 		);
-
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/(?P<id>[\d]+)/related',
-			array(
-				'args' => array(
-					'id' => array(
-						'description' => __( 'Unique identifier for the resource.', 'woocommerce' ),
-						'type'        => 'integer',
-					),
-				),
-				array(
-					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => array( $this, 'get_related_products' ),
-					'permission_callback' => array( $this, 'get_item_permissions_check' ),
-				),
-			)
-		);
 	}
 
 	/**
@@ -260,29 +149,6 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 	}
 
 	/**
-	 * Bulk create, update, and delete items.
-	 *
-	 * This method extends the parent batch_items functionality by deferring term counting
-	 * to optimize performance when processing multiple products that may share common terms.
-	 *
-	 * @param WP_REST_Request $request Full details about the request containing arrays of
-	 *                                 products to create, update, or delete.
-	 *
-	 * @return array Array of WP_Error or WP_REST_Response objects for each processed item.
-	 * @since 10.4.0 Added term counting optimization for bulk operations.
-	 */
-	public function batch_items( $request ) {
-		$already_deferred = wp_defer_term_counting();
-		wp_defer_term_counting( true );
-		try {
-			return parent::batch_items( $request );
-		} finally {
-			// Be sure to trigger term counting already processed terms even if there was an exception unless something had already deferred it.
-			wp_defer_term_counting( $already_deferred );
-		}
-	}
-
-	/**
 	 * Prepare a single product output for response.
 	 *
 	 * @param WC_Data         $object  Object data.
@@ -292,12 +158,22 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function prepare_object_for_response( $object, $request ) {
-		$context = ! empty( $request['context'] ) ? $request['context'] : 'view';
-		// @phpstan-ignore-next-line property.notFound (Deliberately dynamic to avoid adding inherited state that can fatal subclasses.)
+		$context       = ! empty( $request['context'] ) ? $request['context'] : 'view';
 		$this->request = $request;
+		$data          = $this->get_product_data( $object, $context, $request );
 
-		$data = $this->prepare_object_for_response_core( $object, $request, $context );
+		// Add variations to variable products.
+		if ( $object->is_type( 'variable' ) && $object->has_child() ) {
+			$data['variations'] = $object->get_children();
+		}
 
+		// Add grouped products data.
+		if ( $object->is_type( 'grouped' ) && $object->has_child() ) {
+			$data['grouped_products'] = $object->get_children();
+		}
+
+		$data     = $this->add_additional_fields_to_object( $data, $request );
+		$data     = $this->filter_response_by_context( $data, $context );
 		$response = rest_ensure_response( $data );
 		$response->add_links( $this->prepare_links( $object, $request ) );
 
@@ -312,33 +188,6 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 		 * @param WP_REST_Request  $request  Request object.
 		 */
 		return apply_filters( "woocommerce_rest_prepare_{$this->post_type}_object", $response, $object, $request );
-	}
-
-	/**
-	 * Core function to prepare a single product output for response
-	 * (doesn't fire hooks, ensure_response, or add links).
-	 *
-	 * @param WC_Data         $object_data Object data.
-	 * @param WP_REST_Request $request Request object.
-	 * @param string          $context Request context.
-	 * @return array Product data to be included in the response.
-	 */
-	protected function prepare_object_for_response_core( $object_data, $request, $context ): array {
-		$data = $this->get_product_data( $object_data, $context, $request );
-
-		// Add variations to variable products.
-		if ( $object_data->is_type( ProductType::VARIABLE ) && $object_data->has_child() ) {
-			$data['variations'] = $object_data->get_children();
-		}
-
-		// Add grouped products data.
-		if ( $object_data->is_type( ProductType::GROUPED ) && $object_data->has_child() ) {
-			$data['grouped_products'] = $object_data->get_children();
-		}
-
-		$data = $this->add_additional_fields_to_object( $data, $request );
-		$data = $this->filter_response_by_context( $data, $context );
-		return $data;
 	}
 
 	/**
@@ -398,7 +247,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 		}
 
 		if ( ! empty( $tax_query ) ) {
-			$args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Product taxonomy filters use WordPress's canonical indexed taxonomy tables.
+			$args['tax_query'] = $tax_query; // WPCS: slow query ok.
 		}
 
 		// Filter featured.
@@ -419,7 +268,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				$skus[] = $request['sku'];
 			}
 
-			$args['meta_query'] = $this->add_meta_query( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Exact _sku match; wc_product_meta_lookup truncates SKUs to 100 chars and is empty while it regenerates, so it is not an equivalent path.
+			$args['meta_query'] = $this->add_meta_query( // WPCS: slow query ok.
 				$args,
 				array(
 					'key'     => '_sku',
@@ -431,7 +280,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 
 		// Filter by tax class.
 		if ( ! empty( $request['tax_class'] ) ) {
-			$args['meta_query'] = $this->add_meta_query( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- wc_product_meta_lookup.tax_class is unindexed and holds NULL where _tax_class is unset, so it is neither faster nor equivalent.
+			$args['meta_query'] = $this->add_meta_query( // WPCS: slow query ok.
 				$args,
 				array(
 					'key'   => '_tax_class',
@@ -442,42 +291,29 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 
 		// Price filter.
 		if ( ! empty( $request['min_price'] ) || ! empty( $request['max_price'] ) ) {
-			$args['meta_query'] = $this->add_meta_query( $args, wc_get_min_max_price_meta_query( $request ) );  // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- _price is stored once per child price; wc_product_meta_lookup keeps only min/max and would match a wider range.
+			$args['meta_query'] = $this->add_meta_query( $args, wc_get_min_max_price_meta_query( $request ) );  // WPCS: slow query ok.
 		}
 
 		// Filter product in stock or out of stock.
 		if ( is_bool( $request['in_stock'] ) ) {
-			$args['meta_query'] = $this->add_meta_query( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Postmeta stays correct while wc_product_meta_lookup is stale or regenerating; the _stock_status meta_key index bounds the scan.
+			$args['meta_query'] = $this->add_meta_query( // WPCS: slow query ok.
 				$args,
 				array(
 					'key'   => '_stock_status',
-					'value' => true === $request['in_stock'] ? ProductStockStatus::IN_STOCK : ProductStockStatus::OUT_OF_STOCK,
+					'value' => true === $request['in_stock'] ? 'instock' : 'outofstock',
 				)
 			);
 		}
 
 		// Filter by on sale products.
 		if ( is_bool( $request['on_sale'] ) ) {
+			$on_sale_key = $request['on_sale'] ? 'post__in' : 'post__not_in';
 			$on_sale_ids = wc_get_product_ids_on_sale();
 
 			// Use 0 when there's no on sale products to avoid return all products.
 			$on_sale_ids = empty( $on_sale_ids ) ? array( 0 ) : $on_sale_ids;
 
-			if ( $request['on_sale'] || ! empty( $args['post__in'] ) ) {
-				$post_in = empty( $args['post__in'] ) ? $on_sale_ids : $args['post__in'];
-
-				// WP_Query ignores post__not_in when post__in is set, so the on_sale filter and exclude are applied to post__in.
-				if ( $request['on_sale'] ) {
-					$post_in = array_intersect( $post_in, $on_sale_ids );
-				} else {
-					$post_in = array_diff( $post_in, $on_sale_ids );
-				}
-				$post_in = array_diff( $post_in, (array) $args['post__not_in'] );
-
-				$args['post__in'] = empty( $post_in ) ? array( 0 ) : array_values( $post_in );
-			} else {
-				$args['post__not_in'] = array_merge( (array) $args['post__not_in'], $on_sale_ids );
-			}
+			$args[ $on_sale_key ] += $on_sale_ids;
 		}
 
 		// Force the post_type argument, since it's not a user input variable.
@@ -543,9 +379,6 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 	 * @return array
 	 */
 	protected function get_images( $product ) {
-		$image_size = $this->request['image_size'] ?? 'full';
-		$image_size = is_string( $image_size ) && '' !== $image_size ? sanitize_text_field( $image_size ) : 'full';
-
 		$images         = array();
 		$attachment_ids = array();
 
@@ -557,11 +390,6 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 		// Add gallery images.
 		$attachment_ids = array_merge( $attachment_ids, $product->get_gallery_image_ids() );
 
-		if ( ! empty( $attachment_ids ) ) {
-			// Prime caches to reduce future queries.
-			_prime_post_caches( $attachment_ids );
-		}
-
 		// Build image data.
 		foreach ( $attachment_ids as $position => $attachment_id ) {
 			$attachment_post = get_post( $attachment_id );
@@ -569,7 +397,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				continue;
 			}
 
-			$attachment = wp_get_attachment_image_src( $attachment_id, $image_size );
+			$attachment = wp_get_attachment_image_src( $attachment_id, 'full' );
 			if ( ! is_array( $attachment ) ) {
 				continue;
 			}
@@ -614,10 +442,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 	 * @return     string
 	 */
 	protected function get_attribute_taxonomy_label( $name ) {
-		$tax = get_taxonomy( $name );
-		if ( ! $tax ) {
-			return wc_attribute_taxonomy_slug( $name );
-		}
+		$tax    = get_taxonomy( $name );
 		$labels = get_taxonomy_labels( $tax );
 
 		return $labels->singular_name;
@@ -635,12 +460,8 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 	protected function get_attribute_taxonomy_name( $slug, $product ) {
 		// Format slug so it matches attributes of the product.
 		$slug       = wc_attribute_taxonomy_slug( $slug );
-		$attributes = array_combine(
-			array_map( 'wc_sanitize_taxonomy_name', array_keys( $product->get_attributes() ) ),
-			array_values( $product->get_attributes() )
-		);
-
-		$attribute = false;
+		$attributes = $product->get_attributes();
+		$attribute  = false;
 
 		// pa_ attributes.
 		if ( isset( $attributes[ wc_attribute_taxonomy_name( $slug ) ] ) ) {
@@ -656,7 +477,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 		// Taxonomy attribute name.
 		if ( $attribute->is_taxonomy() ) {
 			$taxonomy = $attribute->get_taxonomy_object();
-			return $taxonomy ? $taxonomy->attribute_label : $slug;
+			return $taxonomy->attribute_label;
 		}
 
 		// Custom product attribute name.
@@ -673,7 +494,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 	protected function get_default_attributes( $product ) {
 		$default = array();
 
-		if ( $product->is_type( ProductType::VARIABLE ) ) {
+		if ( $product->is_type( 'variable' ) ) {
 			foreach ( array_filter( (array) $product->get_default_attributes(), 'strlen' ) as $key => $value ) {
 				if ( 0 === strpos( $key, 'pa_' ) ) {
 					$default[] = array(
@@ -728,7 +549,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 	protected function get_attributes( $product ) {
 		$attributes = array();
 
-		if ( $product->is_type( ProductType::VARIATION ) ) {
+		if ( $product->is_type( 'variation' ) ) {
 			$_product = wc_get_product( $product->get_parent_id() );
 			foreach ( $product->get_variation_attributes() as $attribute_name => $attribute ) {
 				$name = str_replace( 'attribute_', '', $attribute_name );
@@ -743,14 +564,12 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 					$attributes[] = array(
 						'id'     => wc_attribute_taxonomy_id_by_name( $name ),
 						'name'   => $this->get_attribute_taxonomy_name( $name, $_product ),
-						'slug'   => rawurldecode( $name ),
-						'option' => $option_term && ! is_wp_error( $option_term ) ? rawurldecode( $option_term->name ) : rawurldecode( $attribute ),
+						'option' => $option_term && ! is_wp_error( $option_term ) ? $option_term->name : $attribute,
 					);
 				} else {
 					$attributes[] = array(
 						'id'     => 0,
 						'name'   => $this->get_attribute_taxonomy_name( $name, $_product ),
-						'slug'   => $name,
 						'option' => $attribute,
 					);
 				}
@@ -760,7 +579,6 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				$attributes[] = array(
 					'id'        => $attribute['is_taxonomy'] ? wc_attribute_taxonomy_id_by_name( $attribute['name'] ) : 0,
 					'name'      => $this->get_attribute_taxonomy_name( $attribute['name'], $product ),
-					'slug'      => $attribute['name'],
 					'position'  => (int) $attribute['position'],
 					'visible'   => (bool) $attribute['is_visible'],
 					'variation' => (bool) $attribute['is_variation'],
@@ -797,26 +615,6 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 	}
 
 	/**
-	 * Get related products for a specific product.
-	 *
-	 * @param WP_REST_Request<array<string, mixed>> $request Full details about the request.
-	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
-	 *
-	 * @internal
-	 */
-	public function get_related_products( $request ) {
-		$product = $this->get_object( (int) $request['id'] );
-
-		if ( ! $product instanceof \WC_Product || 0 === $product->get_id() ) {
-			return new WP_Error( 'woocommerce_rest_product_invalid_id', __( 'Invalid product ID.', 'woocommerce' ), array( 'status' => 404 ) );
-		}
-
-		$related_ids = $this->api_get_related_ids( $product, 'view' );
-
-		return rest_ensure_response( array( 'related_ids' => $related_ids ) );
-	}
-
-	/**
 	 * Fetch meta data.
 	 *
 	 * @param WC_Product $product Product object.
@@ -825,13 +623,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 	 * @return array
 	 */
 	protected function api_get_meta_data( $product, $context ) {
-		$meta_data = $product->get_meta_data();
-
-		if ( ! isset( $this->request ) || ! $this->request instanceof WP_REST_Request ) {
-			return $meta_data;
-		}
-
-		return $this->get_meta_data_for_response( $this->request, $meta_data );
+		return $product->get_meta_data();
 	}
 
 	/**
@@ -945,10 +737,10 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 					$base_data['download_expiry'] = $product->get_download_expiry( $context );
 					break;
 				case 'external_url':
-					$base_data['external_url'] = $product->is_type( ProductType::EXTERNAL ) ? $product->get_product_url( $context ) : '';
+					$base_data['external_url'] = $product->is_type( 'external' ) ? $product->get_product_url( $context ) : '';
 					break;
 				case 'button_text':
-					$base_data['button_text'] = $product->is_type( ProductType::EXTERNAL ) ? $product->get_button_text( $context ) : '';
+					$base_data['button_text'] = $product->is_type( 'external' ) ? $product->get_button_text( $context ) : '';
 					break;
 				case 'tax_status':
 					$base_data['tax_status'] = $product->get_tax_status( $context );
@@ -1026,9 +818,6 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				case 'categories':
 					$base_data['categories'] = $this->get_taxonomy_terms( $product );
 					break;
-				case 'brands':
-					$base_data['brands'] = $this->get_taxonomy_terms( $product, 'brand' );
-					break;
 				case 'tags':
 					$base_data['tags'] = $this->get_taxonomy_terms( $product, 'tag' );
 					break;
@@ -1097,10 +886,31 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 	 * @return WP_Error|WC_Data
 	 */
 	protected function prepare_object_for_database( $request, $creating = false ) {
-		$product = $this->get_product_for_rest_request( $request );
+		$id = isset( $request['id'] ) ? absint( $request['id'] ) : 0;
 
-		if ( is_wp_error( $product ) ) {
-			return $product;
+		// Type is the most important part here because we need to be using the correct class and methods.
+		if ( isset( $request['type'] ) ) {
+			$classname = WC_Product_Factory::get_classname_from_product_type( $request['type'] );
+
+			if ( ! class_exists( $classname ) ) {
+				$classname = 'WC_Product_Simple';
+			}
+
+			$product = new $classname( $id );
+		} elseif ( isset( $request['id'] ) ) {
+			$product = wc_get_product( $id );
+		} else {
+			$product = new WC_Product_Simple();
+		}
+
+		if ( 'variation' === $product->get_type() ) {
+			return new WP_Error(
+				"woocommerce_rest_invalid_{$this->post_type}_id",
+				__( 'To manipulate product variations you should use the /products/&lt;product_id&gt;/variations/&lt;id&gt; endpoint.', 'woocommerce' ),
+				array(
+					'status' => 404,
+				)
+			);
 		}
 
 		// Post title.
@@ -1120,7 +930,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 
 		// Post status.
 		if ( isset( $request['status'] ) ) {
-			$product->set_status( get_post_status_object( $request['status'] ) ? $request['status'] : ProductStatus::DRAFT );
+			$product->set_status( get_post_status_object( $request['status'] ) ? $request['status'] : 'draft' );
 		}
 
 		// Post slug.
@@ -1243,7 +1053,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 		}
 
 		// Sales and prices.
-		if ( in_array( $product->get_type(), array( ProductType::VARIABLE, ProductType::GROUPED ), true ) ) {
+		if ( in_array( $product->get_type(), array( 'variable', 'grouped' ), true ) ) {
 			$product->set_regular_price( '' );
 			$product->set_sale_price( '' );
 			$product->set_date_on_sale_to( '' );
@@ -1289,7 +1099,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 
 		// Stock status.
 		if ( isset( $request['in_stock'] ) ) {
-			$stock_status = true === $request['in_stock'] ? ProductStockStatus::IN_STOCK : ProductStockStatus::OUT_OF_STOCK;
+			$stock_status = true === $request['in_stock'] ? 'instock' : 'outofstock';
 		} else {
 			$stock_status = $product->get_stock_status();
 		}
@@ -1306,19 +1116,19 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				$product->set_backorders( $request['backorders'] );
 			}
 
-			if ( $product->is_type( ProductType::GROUPED ) ) {
+			if ( $product->is_type( 'grouped' ) ) {
 				$product->set_manage_stock( 'no' );
 				$product->set_backorders( 'no' );
 				$product->set_stock_quantity( '' );
 				$product->set_stock_status( $stock_status );
-			} elseif ( $product->is_type( ProductType::EXTERNAL ) ) {
+			} elseif ( $product->is_type( 'external' ) ) {
 				$product->set_manage_stock( 'no' );
 				$product->set_backorders( 'no' );
 				$product->set_stock_quantity( '' );
-				$product->set_stock_status( ProductStockStatus::IN_STOCK );
+				$product->set_stock_status( 'instock' );
 			} elseif ( $product->get_manage_stock() ) {
 				// Stock status is always determined by children so sync later.
-				if ( ! $product->is_type( ProductType::VARIABLE ) ) {
+				if ( ! $product->is_type( 'variable' ) ) {
 					$product->set_stock_status( $stock_status );
 				}
 
@@ -1336,7 +1146,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				$product->set_stock_quantity( '' );
 				$product->set_stock_status( $stock_status );
 			}
-		} elseif ( ! $product->is_type( ProductType::VARIABLE ) ) {
+		} elseif ( ! $product->is_type( 'variable' ) ) {
 			$product->set_stock_status( $stock_status );
 		}
 
@@ -1407,23 +1217,23 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 		}
 
 		// Product url and button text for external products.
-		if ( $product->is_type( ProductType::EXTERNAL ) ) {
+		if ( $product->is_type( 'external' ) ) {
 			if ( isset( $request['external_url'] ) ) {
 				$product->set_product_url( $request['external_url'] );
 			}
 
 			if ( isset( $request['button_text'] ) ) {
-				$product->set_button_text( sanitize_text_field( $request['button_text'] ) );
+				$product->set_button_text( $request['button_text'] );
 			}
 		}
 
 		// Save default attributes for variable products.
-		if ( $product->is_type( ProductType::VARIABLE ) ) {
+		if ( $product->is_type( 'variable' ) ) {
 			$product = $this->save_default_attributes( $product, $request );
 		}
 
 		// Set children for a grouped product.
-		if ( $product->is_type( ProductType::GROUPED ) && isset( $request['grouped_products'] ) ) {
+		if ( $product->is_type( 'grouped' ) && isset( $request['grouped_products'] ) ) {
 			$product->set_children( $request['grouped_products'] );
 		}
 
@@ -1433,7 +1243,11 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 		}
 
 		// Allow set meta_data.
-		MetaDataUtil::update( $request['meta_data'], $product );
+		if ( is_array( $request['meta_data'] ) ) {
+			foreach ( $request['meta_data'] as $meta ) {
+				$product->update_meta_data( $meta['key'], $meta['value'], isset( $meta['id'] ) ? $meta['id'] : '' );
+			}
+		}
 
 		/**
 		 * Filters an object before it is inserted via the REST API.
@@ -1661,7 +1475,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 					$_attribute = $attributes[ $attribute_name ];
 
 					if ( $_attribute['is_variation'] ) {
-						$value = isset( $attribute['option'] ) ? wc_clean( rawurldecode( stripslashes( $attribute['option'] ) ) ) : '';
+						$value = isset( $attribute['option'] ) ? wc_clean( stripslashes( $attribute['option'] ) ) : '';
 
 						if ( ! empty( $_attribute['is_taxonomy'] ) ) {
 							// If dealing with a taxonomy, we need to get the slug from the name posted to the API.
@@ -1720,7 +1534,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 			);
 		}
 
-		if ( ProductType::VARIATION === $object->get_type() ) {
+		if ( 'variation' === $object->get_type() ) {
 			return new WP_Error(
 				"woocommerce_rest_invalid_{$this->post_type}_id",
 				__( 'To manipulate product variations you should use the /products/&lt;product_id&gt;/variations/&lt;id&gt; endpoint.', 'woocommerce' ),
@@ -1758,7 +1572,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 
 		// If we're forcing, then delete permanently.
 		if ( $force ) {
-			if ( $object->is_type( ProductType::VARIABLE ) ) {
+			if ( $object->is_type( 'variable' ) ) {
 				foreach ( $object->get_children() as $child_id ) {
 					$child = wc_get_product( $child_id );
 					if ( ! empty( $child ) ) {
@@ -1793,7 +1607,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 
 			// Otherwise, only trash if we haven't already.
 			if ( is_callable( array( $object, 'get_status' ) ) ) {
-				if ( ProductStatus::TRASH === $object->get_status() ) {
+				if ( 'trash' === $object->get_status() ) {
 					return new WP_Error(
 						'woocommerce_rest_already_trashed',
 						/* translators: %s: post type */
@@ -1805,7 +1619,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				}
 
 				$object->delete();
-				$result = ProductStatus::TRASH === $object->get_status();
+				$result = 'trash' === $object->get_status();
 			}
 		}
 
@@ -1843,9 +1657,9 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 	 * @return array
 	 */
 	public function get_item_schema() {
-		$weight_unit_label    = I18nUtil::get_weight_unit_label( get_option( 'woocommerce_weight_unit', 'kg' ) );
-		$dimension_unit_label = I18nUtil::get_dimensions_unit_label( get_option( 'woocommerce_dimension_unit', 'cm' ) );
-		$schema               = array(
+		$weight_unit    = get_option( 'woocommerce_weight_unit' );
+		$dimension_unit = get_option( 'woocommerce_dimension_unit' );
+		$schema         = array(
 			'$schema'    => 'http://json-schema.org/draft-04/schema#',
 			'title'      => $this->post_type,
 			'type'       => 'object',
@@ -1900,7 +1714,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				'type'                  => array(
 					'description' => __( 'Product type.', 'woocommerce' ),
 					'type'        => 'string',
-					'default'     => ProductType::SIMPLE,
+					'default'     => 'simple',
 					'enum'        => array_keys( wc_get_product_types() ),
 					'context'     => array( 'view', 'edit' ),
 				),
@@ -1908,7 +1722,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 					'description' => __( 'Product status (post status).', 'woocommerce' ),
 					'type'        => 'string',
 					'default'     => 'publish',
-					'enum'        => array_merge( array_keys( get_post_statuses() ), array( ProductStatus::FUTURE ) ),
+					'enum'        => array_merge( array_keys( get_post_statuses() ), array( 'future' ) ),
 					'context'     => array( 'view', 'edit' ),
 				),
 				'featured'              => array(
@@ -1920,8 +1734,8 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				'catalog_visibility'    => array(
 					'description' => __( 'Catalog visibility.', 'woocommerce' ),
 					'type'        => 'string',
-					'default'     => CatalogVisibility::VISIBLE,
-					'enum'        => array( CatalogVisibility::VISIBLE, CatalogVisibility::CATALOG, CatalogVisibility::SEARCH, CatalogVisibility::HIDDEN ),
+					'default'     => 'visible',
+					'enum'        => array( 'visible', 'catalog', 'search', 'hidden' ),
 					'context'     => array( 'view', 'edit' ),
 				),
 				'description'           => array(
@@ -2062,8 +1876,8 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				'tax_status'            => array(
 					'description' => __( 'Tax status.', 'woocommerce' ),
 					'type'        => 'string',
-					'default'     => ProductTaxStatus::TAXABLE,
-					'enum'        => array( ProductTaxStatus::TAXABLE, ProductTaxStatus::SHIPPING, ProductTaxStatus::NONE ),
+					'default'     => 'taxable',
+					'enum'        => array( 'taxable', 'shipping', 'none' ),
 					'context'     => array( 'view', 'edit' ),
 				),
 				'tax_class'             => array(
@@ -2079,7 +1893,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				),
 				'stock_quantity'        => array(
 					'description' => __( 'Stock quantity.', 'woocommerce' ),
-					'type'        => wc_is_stock_amount_integer() ? 'integer' : 'number',
+					'type'        => 'integer',
 					'context'     => array( 'view', 'edit' ),
 				),
 				'in_stock'              => array(
@@ -2115,7 +1929,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 				),
 				'weight'                => array(
 					/* translators: %s: weight unit */
-					'description' => sprintf( __( 'Product weight (%s).', 'woocommerce' ), $weight_unit_label ),
+					'description' => sprintf( __( 'Product weight (%s).', 'woocommerce' ), $weight_unit ),
 					'type'        => 'string',
 					'context'     => array( 'view', 'edit' ),
 				),
@@ -2126,19 +1940,19 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 					'properties'  => array(
 						'length' => array(
 							/* translators: %s: dimension unit */
-							'description' => sprintf( __( 'Product length (%s).', 'woocommerce' ), $dimension_unit_label ),
+							'description' => sprintf( __( 'Product length (%s).', 'woocommerce' ), $dimension_unit ),
 							'type'        => 'string',
 							'context'     => array( 'view', 'edit' ),
 						),
 						'width'  => array(
 							/* translators: %s: dimension unit */
-							'description' => sprintf( __( 'Product width (%s).', 'woocommerce' ), $dimension_unit_label ),
+							'description' => sprintf( __( 'Product width (%s).', 'woocommerce' ), $dimension_unit ),
 							'type'        => 'string',
 							'context'     => array( 'view', 'edit' ),
 						),
 						'height' => array(
 							/* translators: %s: dimension unit */
-							'description' => sprintf( __( 'Product height (%s).', 'woocommerce' ), $dimension_unit_label ),
+							'description' => sprintf( __( 'Product height (%s).', 'woocommerce' ), $dimension_unit ),
 							'type'        => 'string',
 							'context'     => array( 'view', 'edit' ),
 						),
@@ -2477,7 +2291,7 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 			'default'           => 'any',
 			'description'       => __( 'Limit result set to products assigned a specific status.', 'woocommerce' ),
 			'type'              => 'string',
-			'enum'              => array_merge( array( 'any', ProductStatus::FUTURE, ProductStatus::TRASH ), array_keys( get_post_statuses() ) ),
+			'enum'              => array_merge( array( 'any', 'future', 'trash' ), array_keys( get_post_statuses() ) ),
 			'sanitize_callback' => 'sanitize_key',
 			'validate_callback' => 'rest_validate_request_arg',
 		);
@@ -2541,52 +2355,27 @@ class WC_REST_Products_V2_Controller extends WC_REST_CRUD_Controller {
 			);
 		}
 
-		$params['in_stock']     = array(
+		$params['in_stock']  = array(
 			'description'       => __( 'Limit result set to products in stock or out of stock.', 'woocommerce' ),
 			'type'              => 'boolean',
 			'sanitize_callback' => 'wc_string_to_bool',
 			'validate_callback' => 'rest_validate_request_arg',
 		);
-		$params['on_sale']      = array(
+		$params['on_sale']   = array(
 			'description'       => __( 'Limit result set to products on sale.', 'woocommerce' ),
 			'type'              => 'boolean',
 			'sanitize_callback' => 'wc_string_to_bool',
 			'validate_callback' => 'rest_validate_request_arg',
 		);
-		$params['min_price']    = array(
+		$params['min_price'] = array(
 			'description'       => __( 'Limit result set to products based on a minimum price.', 'woocommerce' ),
 			'type'              => 'string',
 			'sanitize_callback' => 'sanitize_text_field',
 			'validate_callback' => 'rest_validate_request_arg',
 		);
-		$params['max_price']    = array(
+		$params['max_price'] = array(
 			'description'       => __( 'Limit result set to products based on a maximum price.', 'woocommerce' ),
 			'type'              => 'string',
-			'sanitize_callback' => 'sanitize_text_field',
-			'validate_callback' => 'rest_validate_request_arg',
-		);
-		$params['include_meta'] = array(
-			'default'           => array(),
-			'description'       => __( 'Limit meta_data to specific keys.', 'woocommerce' ),
-			'type'              => 'array',
-			'items'             => array(
-				'type' => 'string',
-			),
-			'sanitize_callback' => 'wp_parse_list',
-		);
-		$params['exclude_meta'] = array(
-			'default'           => array(),
-			'description'       => __( 'Ensure meta_data excludes specific keys.', 'woocommerce' ),
-			'type'              => 'array',
-			'items'             => array(
-				'type' => 'string',
-			),
-			'sanitize_callback' => 'wp_parse_list',
-		);
-		$params['image_size']   = array(
-			'description'       => __( 'Image size to return. Accepts any registered WordPress image size.', 'woocommerce' ),
-			'type'              => 'string',
-			'default'           => 'full',
 			'sanitize_callback' => 'sanitize_text_field',
 			'validate_callback' => 'rest_validate_request_arg',
 		);

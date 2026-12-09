@@ -6,7 +6,7 @@ require_once( $parse_uri[0] . 'wp-load.php' );
 require_once dirname(__FILE__) . '/Classes/PHPExcel.php';
 global $wpdb;
 
-$blogusers = get_users( 'blog_id=12&role=subscriber' );
+$blogusers = get_users( 'blog_id=16&role=subscriber' );
 
 
 $objPHPExcel = new PHPExcel();
@@ -25,13 +25,9 @@ $objPHPExcel->setActiveSheetIndex(0);
 $rowCount = 0;
 // Sheet cells
 $cell_definition = array(
-        'A' => 'Nombre de Familia',
+    'A' => 'Nombre de Usuario',
 		'B' => 'Email de contacto',
-        'C' => 'Número de Adultos',
-		'D' => 'Número de Niños',
-		'E' => 'Número de Mascotas',
-		'F' => 'Como nos ha conocido',
-		'G' => 'CONSENTIMIENTO'
+		'C' => 'Ponencia / Practica',
 );
 // Build headers
 foreach( $cell_definition as $column => $value )
@@ -41,13 +37,9 @@ foreach( $cell_definition as $column => $value )
 foreach ( $blogusers as $user )
 {
 		$cell = $rowCount + 2;
-		$objPHPExcel->getActiveSheet()->setCellValue('A'.$cell, $user->user_login);
+		$objPHPExcel->getActiveSheet()->setCellValue('A'.$cell, $user->last_name .  ", " . $user->first_name);
 		$objPHPExcel->getActiveSheet()->setCellValue('B'.$cell, $user->user_email);
-		$objPHPExcel->getActiveSheet()->setCellValue('C'.$cell, get_user_meta( $user->ID, 'numadultos', true ));
-		$objPHPExcel->getActiveSheet()->setCellValue('D'.$cell, get_user_meta( $user->ID, 'numchild', true ));
-		$objPHPExcel->getActiveSheet()->setCellValue('E'.$cell, get_user_meta( $user->ID, 'nummascota', true ));
-		$objPHPExcel->getActiveSheet()->setCellValue('F'.$cell, get_user_meta( $user->ID, 'comonosconocio', true ));
-		$objPHPExcel->getActiveSheet()->setCellValue('G'.$cell, get_user_meta( $user->ID, 'acepto', true ));
+		$objPHPExcel->getActiveSheet()->setCellValue('C'.$cell, get_user_meta($user->ID, 'inscripcionevento', true));
 		$rowCount++;
 }
 

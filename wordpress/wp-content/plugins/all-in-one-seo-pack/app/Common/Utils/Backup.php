@@ -22,22 +22,12 @@ class Backup {
 	private $optionsName = 'aioseo_settings_backup';
 
 	/**
-	 * The database lock that serializes writes to the backup list.
-	 *
-	 * @since 5.0.6
-	 *
-	 * @var string
-	 */
-	private $lockName = 'aioseo_settings_backup_lock';
-
-	/**
 	 * Get all backups.
 	 *
 	 * @return array An array of backups.
 	 */
 	public function all() {
-		$rawBackups = get_option( $this->optionsName );
-		$backups    = is_string( $rawBackups ) ? json_decode( $rawBackups, true ) : $rawBackups;
+		$backups = json_decode( get_option( $this->optionsName ), true );
 		if ( empty( $backups ) ) {
 			$backups = [];
 		}
@@ -53,29 +43,16 @@ class Backup {
 	 * @return void
 	 */
 	public function create() {
-		// Concurrent requests would otherwise read the same list and pick the same free timestamp.
-		$locked = aioseo()->core->db->acquireLock( $this->lockName, 10 );
+		$backupTime = time();
+		$options    = $this->getOptions();
 
-		try {
-			$backups    = $this->all();
-			$backupTime = time();
-			$options    = $this->getOptions();
+		update_option( $this->optionsName . '_' . $backupTime, wp_json_encode( $options ) );
 
-			// Backups are keyed on their timestamp, so a same-second backup would overwrite the previous one.
-			while ( in_array( $backupTime, $backups, true ) ) {
-				$backupTime++;
-			}
+		$backups = $this->all();
 
-			update_option( $this->optionsName . '_' . $backupTime, wp_json_encode( $options ), 'no' );
+		$backups[] = $backupTime;
 
-			$backups[] = $backupTime;
-
-			update_option( $this->optionsName, wp_json_encode( $backups ), 'no' );
-		} finally {
-			if ( $locked ) {
-				aioseo()->core->db->releaseLock( $this->lockName );
-			}
-		}
+		update_option( $this->optionsName, wp_json_encode( $backups ) );
 	}
 
 	/**
@@ -86,65 +63,30 @@ class Backup {
 	 * @return void
 	 */
 	public function delete( $backupTime ) {
-		$locked = aioseo()->core->db->acquireLock( $this->lockName, 10 );
+		delete_option( $this->optionsName . '_' . $backupTime );
 
-		try {
-			delete_option( $this->optionsName . '_' . $backupTime );
+		$backups = $this->all();
 
-			$backups = $this->all();
-
-			foreach ( $backups as $key => $backup ) {
-				if ( (int) $backup === (int) $backupTime ) {
-					unset( $backups[ $key ] );
-				}
-			}
-
-			update_option( $this->optionsName, wp_json_encode( array_values( $backups ) ), 'no' );
-		} finally {
-			if ( $locked ) {
-				aioseo()->core->db->releaseLock( $this->lockName );
+		foreach ( $backups as $key => $backup ) {
+			if ( $backup === $backupTime ) {
+				unset( $backups[ $key ] );
 			}
 		}
-	}
 
-	/**
-	 * Checks whether a backup is in the list of backups.
-	 *
-	 * @since 5.0.6
-	 *
-	 * @param  int  $backupTime The backup timestamp.
-	 * @return bool             Whether the backup exists.
-	 */
-	public function exists( $backupTime ) {
-		return in_array( (int) $backupTime, array_map( 'intval', $this->all() ), true );
+		update_option( $this->optionsName, wp_json_encode( array_values( $backups ) ) );
 	}
 
 	/**
 	 * Restores a backup of the settings.
 	 *
-	 * @since   4.0.0
-	 * @version 5.0.6 Returns whether the backup was restored.
+	 * @since 4.0.0
 	 *
-	 * @return bool Whether the backup was restored.
+	 * @return void
 	 */
 	public function restore( $backupTime ) {
-		$rawBackup = get_option( $this->optionsName . '_' . $backupTime );
-		$backup    = is_string( $rawBackup ) ? json_decode( $rawBackup, true ) : $rawBackup;
-		if ( ! is_array( $backup ) || ! is_array( $backup['options'] ?? null ) || ! is_array( $backup['internalOptions'] ?? null ) ) {
-			return false;
-		}
-
-		if ( ! empty( $backup['options']['tools']['robots']['rules'] ) ) {
-			$backup['options']['tools']['robots']['rules'] = array_merge(
-				aioseo()->robotsTxt->extractSearchAppearanceRules(),
-				$backup['options']['tools']['robots']['rules']
-			);
-		}
-
+		$backup = json_decode( get_option( $this->optionsName . '_' . $backupTime ), true );
 		aioseo()->options->sanitizeAndSave( $backup['options'] );
 		aioseo()->internalOptions->sanitizeAndSave( $backup['internalOptions'] );
-
-		return true;
 	}
 
 	/**

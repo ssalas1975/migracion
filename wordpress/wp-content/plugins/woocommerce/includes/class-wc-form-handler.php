@@ -5,11 +5,6 @@
  * @package WooCommerce\Classes\
  */
 
-use Automattic\WooCommerce\Enums\OrderStatus;
-use Automattic\WooCommerce\Enums\PaymentGatewayFeature;
-use Automattic\WooCommerce\Enums\ProductType;
-use Automattic\WooCommerce\Internal\Utilities\Users;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -18,36 +13,10 @@ defined( 'ABSPATH' ) || exit;
 class WC_Form_Handler {
 
 	/**
-	 * User meta key tracking the last time the set-password link was resent. Used to rate-limit resends.
-	 */
-	const SET_PASSWORD_RESEND_META = '_wc_set_password_resend_at';
-
-	/**
-	 * Minimum seconds between back-to-back set-password resend requests.
-	 */
-	const SET_PASSWORD_RESEND_RATE_LIMIT_SECONDS = 60;
-
-	/**
-	 * IDs of orders whose cancellation requests cancel_order() handled without an explicit redirect in this request, as keys.
-	 *
-	 * @var array<int, true>
-	 */
-	private static $handled_cancel_order_ids = array();
-
-	/**
-	 * Whether redirect_after_cancel_order() should redirect once wp_loaded finishes.
-	 *
-	 * @var bool
-	 */
-	private static $cancel_order_redirect_pending = false;
-
-	/**
 	 * Hook in methods.
 	 */
 	public static function init() {
-		add_filter( 'wp_headers', array( __CLASS__, 'set_reset_password_bridge_headers' ), 10 );
 		add_action( 'template_redirect', array( __CLASS__, 'redirect_reset_password_link' ) );
-		add_action( 'template_redirect', array( __CLASS__, 'resend_set_password' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'save_address' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'save_account_details' ) );
 		add_action( 'wp_loaded', array( __CLASS__, 'checkout_action' ), 20 );
@@ -56,7 +25,6 @@ class WC_Form_Handler {
 		add_action( 'wp_loaded', array( __CLASS__, 'process_lost_password' ), 20 );
 		add_action( 'wp_loaded', array( __CLASS__, 'process_reset_password' ), 20 );
 		add_action( 'wp_loaded', array( __CLASS__, 'cancel_order' ), 20 );
-		add_action( 'wp_loaded', array( __CLASS__, 'redirect_after_cancel_order' ), PHP_INT_MAX );
 		add_action( 'wp_loaded', array( __CLASS__, 'update_cart_action' ), 20 );
 		add_action( 'wp_loaded', array( __CLASS__, 'add_to_cart_action' ), 20 );
 
@@ -68,44 +36,10 @@ class WC_Form_Handler {
 	}
 
 	/**
-	 * Prevent storage and referrer disclosure of password-reset bridge handles.
-	 *
-	 * @since 11.2.0
-	 * @internal
-	 *
-	 * @param array<string, string> $headers Response headers.
-	 * @return array<string, string> Filtered response headers.
-	 */
-	public static function set_reset_password_bridge_headers( $headers ) {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( empty( $_GET['reset-token'] ) || empty( $_GET['show-reset-form'] ) ) {
-			return $headers;
-		}
-
-		$bridge_handle = wc_clean( wp_unslash( $_GET['reset-token'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! WC_Shortcode_My_Account::is_password_reset_bridge_handle( $bridge_handle ) || ! is_account_page() ) {
-			return $headers;
-		}
-
-		WC_Cache_Helper::set_nocache_constants();
-		$headers = array_merge( $headers, wp_get_nocache_headers() );
-
-		/*
-		 * WC_Cache_Helper::prevent_caching() drops no-store for logged-out visitors to preserve
-		 * bfcache, and wp_get_nocache_headers() is filterable. Spell the directives out so a page
-		 * carrying a reset credential is never stored, whatever those two decided.
-		 */
-		$headers['Cache-Control']   = 'no-cache, no-store, must-revalidate, max-age=0, private';
-		$headers['Referrer-Policy'] = 'no-referrer';
-
-		return $headers;
-	}
-
-	/**
 	 * Remove key and user ID (or user login, as a fallback) from query string, set cookie, and redirect to account page to show the form.
 	 */
 	public static function redirect_reset_password_link() {
-		if ( is_account_page() && isset( $_GET['key'] ) && is_string( $_GET['key'] ) && ( isset( $_GET['id'] ) || isset( $_GET['login'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( is_account_page() && isset( $_GET['key'] ) && ( isset( $_GET['id'] ) || isset( $_GET['login'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 			// If available, get $user_id from query string parameter for fallback purposes.
 			if ( isset( $_GET['login'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -113,7 +47,6 @@ class WC_Form_Handler {
 				$user_id = $user ? $user->ID : 0;
 			} else {
 				$user_id = absint( $_GET['id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$user    = get_userdata( $user_id );
 			}
 
 			// If the reset token is not for the current user, ignore the reset request (don't redirect).
@@ -123,79 +56,20 @@ class WC_Form_Handler {
 				return;
 			}
 
-			$action        = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$reset_key     = wp_unslash( $_GET['key'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$value         = sprintf( '%d:%s', $user_id, $reset_key );
-			$redirect_args = array(
-				'show-reset-form' => 'true',
-				'action'          => $action,
-			);
-
-			$validated_user = $user ? check_password_reset_key( $reset_key, $user->user_login ) : null;
-			$bridge_token   = WC_Shortcode_My_Account::create_password_reset_bridge_token( $validated_user );
-
-			if ( $bridge_token ) {
-				$redirect_args['reset-token'] = $bridge_token;
-			}
-
+			$action = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : '';
+			$value   = sprintf( '%d:%s', $user_id, wp_unslash( $_GET['key'] ) ); // phpcs:ignore
 			WC_Shortcode_My_Account::set_reset_password_cookie( $value );
-			nocache_headers();
-			wp_safe_redirect( add_query_arg( $redirect_args, wc_lostpassword_url() ) );
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'show-reset-form' => 'true',
+						'action'          => $action,
+					),
+					wc_lostpassword_url()
+				)
+			);
 			exit;
 		}
-	}
-
-	/**
-	 * Resend the change-password link to a logged-in customer who still has a temporary password.
-	 *
-	 * Triggered by the temporary-password notice on the My Account pages. Generates a fresh
-	 * password-reset key for the current user and dispatches the reset-password email, mirroring
-	 * the lost-password flow but for the already-authenticated user.
-	 *
-	 * @since 11.0.0
-	 */
-	public static function resend_set_password(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! isset( $_GET['wc-resend-set-password'] ) || ! is_user_logged_in() ) {
-			return;
-		}
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$nonce_value = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
-
-		if ( ! wp_verify_nonce( $nonce_value, 'wc-resend-set-password' ) ) {
-			return;
-		}
-
-		$user     = wp_get_current_user();
-		$redirect = wc_get_page_permalink( 'myaccount' );
-
-		// Rate-limit resends so the button can't be used to spam the customer's inbox.
-		$last_sent_at = (int) get_user_meta( $user->ID, self::SET_PASSWORD_RESEND_META, true );
-		if ( $last_sent_at > 0 && ( time() - $last_sent_at ) < self::SET_PASSWORD_RESEND_RATE_LIMIT_SECONDS ) {
-			wc_add_notice( __( 'Please wait a moment before requesting another link to change your password.', 'woocommerce' ), 'notice' );
-			wp_safe_redirect( $redirect );
-			exit;
-		}
-
-		$key = get_password_reset_key( $user );
-
-		if ( is_wp_error( $key ) ) {
-			wc_add_notice( __( 'Sorry, we were unable to resend the link. Please try again.', 'woocommerce' ), 'error' );
-		} else {
-			// Persist the rate-limit timestamp before dispatching so two near-simultaneous requests can't both pass.
-			// This timestamp also suppresses the temporary-password notice during the cooldown — see
-			// WC_Shortcode_My_Account::my_account_add_notices() — so the confirmation below isn't contradicted.
-			update_user_meta( $user->ID, self::SET_PASSWORD_RESEND_META, (string) time() );
-			// Load email classes so the reset-password notification has a listener.
-			WC()->mailer();
-			// phpcs:ignore WooCommerce.Commenting.CommentHooks -- Re-fires woocommerce_reset_password_notification, documented in WC_Shortcode_My_Account::retrieve_password().
-			do_action( 'woocommerce_reset_password_notification', $user->user_login, $key );
-			wc_add_notice( __( 'We have emailed you a new link to change your password.', 'woocommerce' ) );
-		}
-
-		wp_safe_redirect( $redirect );
-		exit;
 	}
 
 	/**
@@ -229,13 +103,13 @@ class WC_Form_Handler {
 			return;
 		}
 
-		$address_type = isset( $wp->query_vars['edit-address'] ) ? wc_edit_address_i18n( sanitize_title( $wp->query_vars['edit-address'] ), true ) : 'billing';
+		$load_address = isset( $wp->query_vars['edit-address'] ) ? wc_edit_address_i18n( sanitize_title( $wp->query_vars['edit-address'] ), true ) : 'billing';
 
-		if ( ! isset( $_POST[ $address_type . '_country' ] ) ) {
+		if ( ! isset( $_POST[ $load_address . '_country' ] ) ) {
 			return;
 		}
 
-		$address = WC()->countries->get_address_fields( wc_clean( wp_unslash( $_POST[ $address_type . '_country' ] ) ), $address_type . '_' );
+		$address = WC()->countries->get_address_fields( wc_clean( wp_unslash( $_POST[ $load_address . '_country' ] ) ), $load_address . '_' );
 
 		foreach ( $address as $key => $field ) {
 			if ( ! isset( $field['type'] ) ) {
@@ -253,7 +127,7 @@ class WC_Form_Handler {
 			$value = apply_filters( 'woocommerce_process_myaccount_field_' . $key, $value );
 
 			// Validation: Required fields.
-			if ( ! empty( $field['required'] ) && true !== ( $field['hidden'] ?? false ) && empty( $value ) ) {
+			if ( ! empty( $field['required'] ) && empty( $value ) ) {
 				/* translators: %s: Field name. */
 				wc_add_notice( sprintf( __( '%s is a required field.', 'woocommerce' ), $field['label'] ), 'error', array( 'id' => $key ) );
 			}
@@ -264,7 +138,7 @@ class WC_Form_Handler {
 					foreach ( $field['validate'] as $rule ) {
 						switch ( $rule ) {
 							case 'postcode':
-								$country = wc_clean( wp_unslash( $_POST[ $address_type . '_country' ] ) );
+								$country = wc_clean( wp_unslash( $_POST[ $load_address . '_country' ] ) );
 								$value   = wc_format_postcode( $value, $country );
 
 								if ( '' !== $value && ! WC_Validation::is_postcode( $value, $country ) ) {
@@ -279,13 +153,7 @@ class WC_Form_Handler {
 								}
 								break;
 							case 'phone':
-								$country = wc_clean( wp_unslash( $_POST[ $address_type . '_country' ] ) );
-								$country = is_string( $country ) ? $country : '';
-								// Strip before validating, so a customer is not rejected over
-								// characters they cannot see. A value that is nothing but those
-								// characters is not a phone number.
-								$value = wc_remove_non_displayable_chars( (string) $value );
-								if ( '' === $value || ! WC_Validation::is_phone( $value, $country ) ) {
+								if ( '' !== $value && ! WC_Validation::is_phone( $value ) ) {
 									/* translators: %s: Phone number. */
 									wc_add_notice( sprintf( __( '%s is not a valid phone number.', 'woocommerce' ), '<strong>' . $field['label'] . '</strong>' ), 'error' );
 								}
@@ -323,13 +191,12 @@ class WC_Form_Handler {
 		 *
 		 * Allow developers to add custom validation logic and throw an error to prevent save.
 		 *
-		 * @since 3.6.0
 		 * @param int         $user_id User ID being saved.
-		 * @param string      $address_type Type of address; 'billing' or 'shipping'.
+		 * @param string      $load_address Type of address e.g. billing or shipping.
 		 * @param array       $address The address fields.
-		 * @param WC_Customer $customer The customer object being saved.
+		 * @param WC_Customer $customer The customer object being saved. @since 3.6.0
 		 */
-		do_action( 'woocommerce_after_save_address_validation', $user_id, $address_type, $address, $customer );
+		do_action( 'woocommerce_after_save_address_validation', $user_id, $load_address, $address, $customer );
 
 		if ( 0 < wc_notice_count( 'error' ) ) {
 			return;
@@ -337,24 +204,10 @@ class WC_Form_Handler {
 
 		$customer->save();
 
-		/**
-		 * Hook: woocommerce_customer_save_address.
-		 *
-		 * Fires after a customer address has been saved.
-		 *
-		 * @since 3.6.0
-		 * @param int    $user_id User ID being saved.
-		 * @param string $address_type Type of address; 'billing' or 'shipping'.
-		 * @param array  $address The address fields. Since 9.8.0.
-		 * @param WC_Customer $customer The customer object being saved. Since 9.8.0.
-		 */
-		do_action( 'woocommerce_customer_save_address', $user_id, $address_type, $address, $customer );
-
-		if ( 0 < wc_notice_count( 'error' ) ) {
-			return;
-		}
-
 		wc_add_notice( __( 'Address changed successfully.', 'woocommerce' ) );
+
+		do_action( 'woocommerce_customer_save_address', $user_id, $load_address );
+
 		wp_safe_redirect( wc_get_endpoint_url( 'edit-address', '', wc_get_page_permalink( 'myaccount' ) ) );
 		exit;
 	}
@@ -391,12 +244,10 @@ class WC_Form_Handler {
 		$save_pass            = true;
 
 		// Current user data.
-		/** @var WP_User $current_user */ // phpcs:ignore Generic.Commenting.DocComment.MissingShort -- Type hint for PHPStan.
-		$current_user         = get_user_by( 'id', $user_id );
-		$current_first_name   = $current_user->first_name;
-		$current_last_name    = $current_user->last_name;
-		$current_email        = $current_user->user_email;
-		$current_display_name = wc_clean( $current_user->display_name );
+		$current_user       = get_user_by( 'id', $user_id );
+		$current_first_name = $current_user->first_name;
+		$current_last_name  = $current_user->last_name;
+		$current_email      = $current_user->user_email;
 
 		// New user data.
 		$user               = new stdClass();
@@ -405,9 +256,9 @@ class WC_Form_Handler {
 		$user->last_name    = $account_last_name;
 		$user->display_name = $account_display_name;
 
-		// Prevent display name from being changed to an email address.
-		if ( is_email( $account_display_name ) && $account_display_name !== $current_display_name ) {
-			wc_add_notice( __( 'Display name cannot be changed to email address due to privacy concern.', 'woocommerce' ), 'error', array( 'id' => 'account_display_name' ) );
+		// Prevent display name to be changed to email.
+		if ( is_email( $account_display_name ) ) {
+			wc_add_notice( __( 'Display name cannot be changed to email address due to privacy concern.', 'woocommerce' ), 'error' );
 		}
 
 		// Handle required fields.
@@ -473,11 +324,11 @@ class WC_Form_Handler {
 			wp_update_user( $user );
 
 			// Update customer object to keep data in sync.
-			try {
-				$customer = new WC_Customer( $user->ID );
+			$customer = new WC_Customer( $user->ID );
 
+			if ( $customer ) {
 				// Keep billing data in sync if data changed.
-				if ( isset( $user->user_email ) && is_email( $user->user_email ) && $current_email !== $user->user_email ) {
+				if ( is_email( $user->user_email ) && $current_email !== $user->user_email ) {
 					$customer->set_billing_email( $user->user_email );
 				}
 
@@ -490,34 +341,14 @@ class WC_Form_Handler {
 				}
 
 				$customer->save();
-			} catch ( WC_Data_Exception $e ) {
-				// These error messages are already translated.
-				wc_add_notice( $e->getMessage(), 'error' );
-			} catch ( \Exception $e ) {
-				wc_add_notice(
-					sprintf(
-						/* translators: %s: Error message. */
-						__( 'An error occurred while saving account details: %s', 'woocommerce' ),
-						esc_html( $e->getMessage() )
-					),
-					'error'
-				);
 			}
 
-			/**
-			 * Hook: woocommerce_save_account_details.
-			 *
-			 * @since 3.6.0
-			 * @param int $user_id User ID being saved.
-			 */
+			wc_add_notice( __( 'Account details changed successfully.', 'woocommerce' ) );
+
 			do_action( 'woocommerce_save_account_details', $user->ID );
 
-			// Notices are checked here so that if something created a notice during the save hooks above, the redirect will not happen.
-			if ( 0 === wc_notice_count( 'error' ) ) {
-				wc_add_notice( __( 'Account details changed successfully.', 'woocommerce' ) );
-				wp_safe_redirect( wc_get_endpoint_url( 'edit-account', '', wc_get_page_permalink( 'myaccount' ) ) );
-				exit;
-			}
+			wp_safe_redirect( wc_get_page_permalink( 'myaccount' ) );
+			exit;
 		}
 	}
 
@@ -559,16 +390,11 @@ class WC_Form_Handler {
 			ob_start();
 
 			// Pay for existing order.
-			$order_key = is_string( $_GET['key'] ) ? wp_unslash( $_GET['key'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$order_id  = absint( $wp->query_vars['order-pay'] ?? 0 );
+			$order_key = wp_unslash( $_GET['key'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$order_id  = absint( $wp->query_vars['order-pay'] );
 			$order     = wc_get_order( $order_id );
 
-			// needs_payment() is true for a checkout-draft, but a draft has not passed checkout validation yet.
-			if ( $order instanceof WC_Order && $order_id === $order->get_id() && hash_equals( $order->get_order_key(), $order_key ) && $order->needs_payment() && ! $order->has_status( OrderStatus::CHECKOUT_DRAFT ) ) {
-				// The order-pay page explains the refusal: login form, ownership error or email verification.
-				if ( ! current_user_can( 'pay_for_order', $order_id ) || Users::should_user_verify_order_email( $order_id, null, 'order-pay' ) ) {
-					return;
-				}
+			if ( $order_id === $order->get_id() && hash_equals( $order->get_order_key(), $order_key ) && $order->needs_payment() ) {
 
 				do_action( 'woocommerce_before_pay_action', $order );
 
@@ -687,7 +513,7 @@ class WC_Form_Handler {
 			if ( isset( $available_gateways[ $payment_method_id ] ) ) {
 				$gateway = $available_gateways[ $payment_method_id ];
 
-				if ( ! $gateway->supports( PaymentGatewayFeature::ADD_PAYMENT_METHOD ) && ! $gateway->supports( PaymentGatewayFeature::TOKENIZATION ) ) {
+				if ( ! $gateway->supports( 'add_payment_method' ) && ! $gateway->supports( 'tokenization' ) ) {
 					wc_add_notice( __( 'Invalid payment gateway.', 'woocommerce' ), 'error' );
 					return;
 				}
@@ -738,6 +564,7 @@ class WC_Form_Handler {
 			wp_safe_redirect( wc_get_account_endpoint_url( 'payment-methods' ) );
 			exit();
 		}
+
 	}
 
 	/**
@@ -762,6 +589,7 @@ class WC_Form_Handler {
 			wp_safe_redirect( wc_get_account_endpoint_url( 'payment-methods' ) );
 			exit();
 		}
+
 	}
 
 	/**
@@ -771,8 +599,6 @@ class WC_Form_Handler {
 		if ( ! ( isset( $_REQUEST['apply_coupon'] ) || isset( $_REQUEST['remove_coupon'] ) || isset( $_REQUEST['remove_item'] ) || isset( $_REQUEST['undo_item'] ) || isset( $_REQUEST['update_cart'] ) || isset( $_REQUEST['proceed'] ) ) ) {
 			return;
 		}
-
-		wc_maybe_define_constant( 'WOOCOMMERCE_CART', true );
 
 		wc_nocache_headers();
 
@@ -789,19 +615,7 @@ class WC_Form_Handler {
 			$cart_item     = WC()->cart->get_cart_item( $cart_item_key );
 
 			if ( $cart_item ) {
-				$removed = WC()->cart->remove_cart_item( $cart_item_key );
-
-				if ( $removed ) {
-					/**
-					 * Fires when a cart item is removed from a user request.
-					 *
-					 * @param string   $cart_item_key Cart item key.
-					 * @param \WC_Cart $cart          Cart object.
-					 *
-					 * @since 10.6.0
-					 */
-					do_action( 'internal_woocommerce_cart_item_removed_from_user_request', $cart_item_key, WC()->cart );
-				}
+				WC()->cart->remove_cart_item( $cart_item_key );
 
 				$product = wc_get_product( $cart_item['product_id'] );
 
@@ -821,10 +635,10 @@ class WC_Form_Handler {
 				wc_add_notice( $removed_notice, apply_filters( 'woocommerce_cart_item_removed_notice_type', 'success' ) );
 			}
 
-			if ( wp_get_referer() ) {
-				wp_safe_redirect( remove_query_arg( array( 'remove_item', 'add-to-cart', 'added-to-cart', 'order_again', '_wpnonce' ), add_query_arg( 'removed_item', '1', wp_get_referer() ) ) );
-				exit;
-			}
+			$referer = wp_get_referer() ? remove_query_arg( array( 'remove_item', 'add-to-cart', 'added-to-cart', 'order_again', '_wpnonce' ), add_query_arg( 'removed_item', '1', wp_get_referer() ) ) : wc_get_cart_url();
+			wp_safe_redirect( $referer );
+			exit;
+
 		} elseif ( ! empty( $_GET['undo_item'] ) && isset( $_GET['_wpnonce'] ) && wp_verify_nonce( $nonce_value, 'woocommerce-cart' ) ) {
 
 			// Undo Cart Item.
@@ -832,10 +646,10 @@ class WC_Form_Handler {
 
 			WC()->cart->restore_cart_item( $cart_item_key );
 
-			if ( wp_get_referer() ) {
-				wp_safe_redirect( remove_query_arg( array( 'undo_item', '_wpnonce' ), wp_get_referer() ) );
-				exit;
-			}
+			$referer = wp_get_referer() ? remove_query_arg( array( 'undo_item', '_wpnonce' ), wp_get_referer() ) : wc_get_cart_url();
+			wp_safe_redirect( $referer );
+			exit;
+
 		}
 
 		// Update Cart - checks apply_coupon too because they are in the same form.
@@ -872,21 +686,8 @@ class WC_Form_Handler {
 					}
 
 					if ( $passed_validation ) {
-						$old_quantity = $values['quantity'];
 						WC()->cart->set_quantity( $cart_item_key, $quantity, false );
 						$cart_updated = true;
-
-						/**
-						 * Fires when a cart item quantity is updated from a user request.
-						 *
-						 * @param string   $cart_item_key Cart item key.
-						 * @param int|float $quantity     New quantity.
-						 * @param int|float $old_quantity Old quantity.
-						 * @param \WC_Cart $cart          Cart object.
-						 *
-						 * @since 10.6.0
-						 */
-						do_action( 'internal_woocommerce_cart_item_updated_from_user_request', $cart_item_key, $quantity, $old_quantity, WC()->cart );
 					}
 				}
 			}
@@ -903,11 +704,9 @@ class WC_Form_Handler {
 				exit;
 			} elseif ( $cart_updated ) {
 				wc_add_notice( __( 'Cart updated.', 'woocommerce' ), apply_filters( 'woocommerce_cart_updated_notice_type', 'success' ) );
-
-				if ( wp_get_referer() ) {
-					wp_safe_redirect( remove_query_arg( array( 'remove_coupon', 'add-to-cart' ), wp_get_referer() ) );
-					exit;
-				}
+				$referer = remove_query_arg( array( 'remove_coupon', 'add-to-cart' ), ( wp_get_referer() ? wp_get_referer() : wc_get_cart_url() ) );
+				wp_safe_redirect( $referer );
+				exit;
 			}
 		}
 	}
@@ -933,42 +732,18 @@ class WC_Form_Handler {
 		) {
 			wc_nocache_headers();
 
-			$order_key = is_string( $_GET['order'] ) ? wp_unslash( $_GET['order'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$order_id  = absint( $_GET['order_id'] );
-
-			if ( doing_action( 'wp_loaded' ) ) {
-				// Only a wp_loaded dispatch arms the deferred clean redirect. Without an explicit redirect, calls outside wp_loaded return control to the caller.
-				self::$cancel_order_redirect_pending = true;
-			}
-
-			if ( isset( self::$handled_cancel_order_ids[ $order_id ] ) ) {
-				// Already handled earlier in this request, for example by a direct call from another callback.
-				return;
-			}
-
-			$order = wc_get_order( $order_id );
-			/**
-			 * Filter valid order statuses for cancel.
-			 *
-			 * @since 3.5.0
-			 *
-			 * @param array    $valid_statuses Array of valid order statuses for cancel.
-			 * @param WC_Order $order          Order object.
-			 */
-			$valid_statuses   = apply_filters( 'woocommerce_valid_order_statuses_for_cancel', array( OrderStatus::PENDING, OrderStatus::FAILED ), $order );
+			$order_key        = wp_unslash( $_GET['order'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$order_id         = absint( $_GET['order_id'] );
+			$order            = wc_get_order( $order_id );
 			$user_can_cancel  = current_user_can( 'cancel_order', $order_id );
-			$order_can_cancel = $order->has_status( $valid_statuses );
+			$order_can_cancel = $order->has_status( apply_filters( 'woocommerce_valid_order_statuses_for_cancel', array( 'pending', 'failed' ), $order ) );
 			$redirect         = isset( $_GET['redirect'] ) ? wp_unslash( $_GET['redirect'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-
-			if ( WC()->session instanceof WC_Session_Handler && ! WC()->session->has_session() ) {
-				WC()->session->set_customer_session_cookie( true );
-			}
 
 			if ( $user_can_cancel && $order_can_cancel && $order->get_id() === $order_id && hash_equals( $order->get_order_key(), $order_key ) ) {
 
 				// Cancel the order + restore stock.
 				WC()->session->set( 'order_awaiting_payment', false );
-				$order->update_status( OrderStatus::CANCELLED, __( 'Order cancelled by customer.', 'woocommerce' ) );
+				$order->update_status( 'cancelled', __( 'Order cancelled by customer.', 'woocommerce' ) );
 
 				wc_add_notice( apply_filters( 'woocommerce_order_cancelled_notice', __( 'Your order was cancelled.', 'woocommerce' ) ), apply_filters( 'woocommerce_order_cancelled_notice_type', 'notice' ) );
 
@@ -984,36 +759,7 @@ class WC_Form_Handler {
 				wp_safe_redirect( $redirect );
 				exit;
 			}
-
-			self::$handled_cancel_order_ids[ $order_id ] = true;
 		}
-	}
-
-	/**
-	 * Redirect to a clean URL after cancel_order() handled a request during wp_loaded without an explicit redirect.
-	 *
-	 * This runs at the end of wp_loaded, after a re-registered priority-20 cancel_order() callback.
-	 * Keeping the redirect out of cancel_order() preserves its return behavior for code
-	 * that calls it directly without an explicit redirect, while browser requests still
-	 * leave the state-changing URL.
-	 *
-	 * @since 11.2.0
-	 */
-	public static function redirect_after_cancel_order(): void {
-		if ( ! self::$cancel_order_redirect_pending ) {
-			return;
-		}
-
-		self::$cancel_order_redirect_pending = false;
-		self::$handled_cancel_order_ids      = array();
-
-		$request_uri = wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$redirect    = remove_query_arg( array( 'cancel_order', 'order', 'order_id', 'redirect', '_wpnonce' ), $request_uri );
-		$redirect    = $redirect ? $redirect : wc_get_cart_url();
-		$redirect    = $redirect ? $redirect : home_url();
-
-		wp_safe_redirect( $redirect );
-		exit;
 	}
 
 	/**
@@ -1040,10 +786,9 @@ class WC_Form_Handler {
 
 		$add_to_cart_handler = apply_filters( 'woocommerce_add_to_cart_handler', $adding_to_cart->get_type(), $adding_to_cart );
 
-		if ( ProductType::VARIABLE === $add_to_cart_handler || ProductType::VARIATION === $add_to_cart_handler ) {
+		if ( 'variable' === $add_to_cart_handler || 'variation' === $add_to_cart_handler ) {
 			$was_added_to_cart = self::add_to_cart_handler_variable( $product_id );
-			$product_id        = ! empty( $_REQUEST['variation_id'] ) ? absint( wp_unslash( $_REQUEST['variation_id'] ) ) : $product_id; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		} elseif ( ProductType::GROUPED === $add_to_cart_handler ) {
+		} elseif ( 'grouped' === $add_to_cart_handler ) {
 			$was_added_to_cart = self::add_to_cart_handler_grouped( $product_id );
 		} elseif ( has_action( 'woocommerce_add_to_cart_handler_' . $add_to_cart_handler ) ) {
 			do_action( 'woocommerce_add_to_cart_handler_' . $add_to_cart_handler, $url ); // Custom handler.
@@ -1053,18 +798,6 @@ class WC_Form_Handler {
 
 		// If we added the product to the cart we can now optionally do a redirect.
 		if ( $was_added_to_cart && 0 === wc_notice_count( 'error' ) ) {
-			$quantity = empty( $_REQUEST['quantity'] ) ? 1 : wc_stock_amount( wp_unslash( $_REQUEST['quantity'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-
-			/**
-			 * Fires when an item is added to the cart from a user request.
-			 *
-			 * @param int       $product_id Product ID.
-			 * @param int|float $quantity   Quantity added to the cart.
-			 *
-			 * @since 10.6.0
-			 */
-			do_action( 'internal_woocommerce_cart_item_added_from_user_request', $product_id, $quantity );
-
 			$url = apply_filters( 'woocommerce_add_to_cart_redirect', $url, $adding_to_cart );
 
 			if ( $url ) {
@@ -1085,11 +818,6 @@ class WC_Form_Handler {
 	 * @return bool success or not
 	 */
 	private static function add_to_cart_handler_simple( $product_id ) {
-		if ( ! WC()->cart ) {
-			wc_doing_it_wrong( __FUNCTION__, 'Cart is not initialized.', '10.5.0' );
-			return false;
-		}
-
 		$quantity          = empty( $_REQUEST['quantity'] ) ? 1 : wc_stock_amount( wp_unslash( $_REQUEST['quantity'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$passed_validation = apply_filters( 'woocommerce_add_to_cart_validation', true, $product_id, $quantity );
 
@@ -1116,9 +844,8 @@ class WC_Form_Handler {
 			$quantity_set = false;
 
 			foreach ( $items as $item => $quantity ) {
-				$item     = absint( $item );
 				$quantity = wc_stock_amount( $quantity );
-				if ( ! $item || $quantity <= 0 ) {
+				if ( $quantity <= 0 ) {
 					continue;
 				}
 				$quantity_set = true;
@@ -1164,7 +891,7 @@ class WC_Form_Handler {
 		$quantity     = empty( $_REQUEST['quantity'] ) ? 1 : wc_stock_amount( wp_unslash( $_REQUEST['quantity'] ) );  // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$variations   = array();
 
-		$product = wc_get_product( $product_id );
+		$product      = wc_get_product( $product_id );
 
 		foreach ( $_REQUEST as $key => $value ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			if ( 'attribute_' !== substr( $key, 0, 10 ) ) {
@@ -1181,20 +908,9 @@ class WC_Form_Handler {
 		}
 
 		// Prevent parent variable product from being added to cart.
-		if ( empty( $variation_id ) && $product && $product->is_type( ProductType::VARIABLE ) && $product->is_viewable() ) {
-			$current_url        = isset( $_SERVER['REQUEST_URI'] ) ? wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) : '';
-			$product_url        = wp_parse_url( get_permalink( $product_id ), PHP_URL_PATH );
-			$is_in_product_page = $current_url && $product_url && untrailingslashit( $current_url ) === untrailingslashit( $product_url );
-
-			if ( $is_in_product_page ) {
-				/* translators: 1: product name */
-				$error_message = sprintf( __( 'Please choose product options for %1$s.', 'woocommerce' ), esc_html( $product->get_name() ) );
-			} else {
-				/* translators: 1: product link, 2: product name */
-				$error_message = sprintf( __( 'Please choose product options by visiting <a href="%1$s" title="%2$s">%2$s</a>.', 'woocommerce' ), esc_url( get_permalink( $product_id ) ), esc_html( $product->get_name() ) );
-			}
-
-			wc_add_notice( $error_message, 'error' );
+		if ( empty( $variation_id ) && $product && $product->is_type( 'variable' ) ) {
+			/* translators: 1: product link, 2: product name */
+			wc_add_notice( sprintf( __( 'Please choose product options by visiting <a href="%1$s" title="%2$s">%2$s</a>.', 'woocommerce' ), esc_url( get_permalink( $product_id ) ), esc_html( $product->get_name() ) ), 'error' );
 
 			return false;
 		}
@@ -1213,17 +929,10 @@ class WC_Form_Handler {
 	 * @throws Exception On login error.
 	 */
 	public static function process_login() {
+		// The global form-login.php template used `_wpnonce` in template versions < 3.3.0.
+		$nonce_value = wc_get_var( $_REQUEST['woocommerce-login-nonce'], wc_get_var( $_REQUEST['_wpnonce'], '' ) ); // @codingStandardsIgnoreLine.
 
-		static $valid_nonce = null;
-
-		if ( null === $valid_nonce ) {
-			// The global form-login.php template used `_wpnonce` in template versions < 3.3.0.
-			$nonce_value = wc_get_var( $_REQUEST['woocommerce-login-nonce'], wc_get_var( $_REQUEST['_wpnonce'], '' ) ); // @codingStandardsIgnoreLine.
-
-			$valid_nonce = wp_verify_nonce( $nonce_value, 'woocommerce-login' );
-		}
-
-		if ( isset( $_POST['login'], $_POST['username'], $_POST['password'] ) && is_string( $_POST['username'] ) && is_string( $_POST['password'] ) && $valid_nonce ) {
+		if ( isset( $_POST['login'], $_POST['username'], $_POST['password'] ) && wp_verify_nonce( $nonce_value, 'woocommerce-login' ) ) {
 
 			try {
 				$creds = array(
@@ -1243,17 +952,21 @@ class WC_Form_Handler {
 					throw new Exception( '<strong>' . __( 'Error:', 'woocommerce' ) . '</strong> ' . __( 'Username is required.', 'woocommerce' ) );
 				}
 
+				// On multisite, ensure user exists on current site, if not add them before allowing login.
+				if ( is_multisite() ) {
+					$user_data = get_user_by( is_email( $creds['user_login'] ) ? 'email' : 'login', $creds['user_login'] );
+
+					if ( $user_data && ! is_user_member_of_blog( $user_data->ID, get_current_blog_id() ) ) {
+						add_user_to_blog( get_current_blog_id(), $user_data->ID, 'customer' );
+					}
+				}
+
 				// Perform the login.
 				$user = wp_signon( apply_filters( 'woocommerce_login_credentials', $creds ), is_ssl() );
 
 				if ( is_wp_error( $user ) ) {
 					throw new Exception( $user->get_error_message() );
 				} else {
-
-					// On multisite, ensure user exists on current site, if not add them.
-					if ( is_multisite() && ! is_user_member_of_blog( $user->ID, get_current_blog_id() ) ) {
-						add_user_to_blog( get_current_blog_id(), $user->ID, 'customer' );
-					}
 
 					if ( ! empty( $_POST['redirect'] ) ) {
 						$redirect = wp_unslash( $_POST['redirect'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
@@ -1263,9 +976,7 @@ class WC_Form_Handler {
 						$redirect = wc_get_page_permalink( 'myaccount' );
 					}
 
-					$redirect = remove_query_arg( array( 'wc_error', 'password-reset' ), $redirect );
-
-					wp_redirect( wp_validate_redirect( apply_filters( 'woocommerce_login_redirect', $redirect, $user ), wc_get_page_permalink( 'myaccount' ) ) ); // phpcs:ignore
+					wp_redirect( wp_validate_redirect( apply_filters( 'woocommerce_login_redirect', remove_query_arg( 'wc_error', $redirect ), $user ), wc_get_page_permalink( 'myaccount' ) ) ); // phpcs:ignore
 					exit;
 				}
 			} catch ( Exception $e ) {
@@ -1360,11 +1071,6 @@ class WC_Form_Handler {
 		$nonce_value = isset( $_POST['woocommerce-register-nonce'] ) ? wp_unslash( $_POST['woocommerce-register-nonce'] ) : $nonce_value; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		if ( isset( $_POST['register'], $_POST['email'] ) && wp_verify_nonce( $nonce_value, 'woocommerce-register' ) ) {
-			if ( 'yes' !== get_option( 'woocommerce_enable_myaccount_registration' ) ) {
-				wc_add_notice( __( 'Registration is disabled.', 'woocommerce' ), 'error' );
-				return;
-			}
-
 			$username = 'no' === get_option( 'woocommerce_registration_generate_username' ) && isset( $_POST['username'] ) ? wp_unslash( $_POST['username'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$password = 'no' === get_option( 'woocommerce_registration_generate_password' ) && isset( $_POST['password'] ) ? $_POST['password'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
 			$email    = wp_unslash( $_POST['email'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized

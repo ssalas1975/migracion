@@ -1,13 +1,4 @@
 <?php
-/**
- * @package ACF
- * @author  WP Engine
- *
- * © 2026 Advanced Custom Fields (ACF®). All rights reserved.
- * "ACF" is a trademark of WP Engine.
- * Licensed under the GNU General Public License v2 or later.
- * https://www.gnu.org/licenses/gpl-2.0.html
- */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
@@ -39,10 +30,10 @@ if ( ! class_exists( 'ACF_Location_Attachment' ) ) :
 		 * @date    9/4/20
 		 * @since   5.9.0
 		 *
-		 * @param   array $rule        The location rule.
-		 * @param   array $screen      The screen args.
+		 * @param   array $rule The location rule.
+		 * @param   array $screen The screen args.
 		 * @param   array $field_group The field group settings.
-		 * @return  boolean
+		 * @return  bool
 		 */
 		public function match( $rule, $screen, $field_group ) {
 
@@ -57,13 +48,12 @@ if ( ! class_exists( 'ACF_Location_Attachment' ) ) :
 			$mime_type = get_post_mime_type( $attachment );
 
 			// Allow for unspecific mim_type matching such as "image" or "video".
-			$rule_value = $rule['value'] ?? '';
-			if ( $rule_value && ! strpos( $rule_value, '/' ) ) {
+			if ( ! strpos( $rule['value'], '/' ) ) {
 
 				// Explode mime_type into bits ([0] => type, [1] => subtype) and match type.
 				$bits = explode( '/', $mime_type );
-				if ( $bits[0] === $rule_value ) {
-					$mime_type = $rule_value;
+				if ( $bits[0] === $rule['value'] ) {
+					$mime_type = $rule['value'];
 				}
 			}
 			return $this->compare_to_rule( $mime_type, $rule );
@@ -102,4 +92,5 @@ if ( ! class_exists( 'ACF_Location_Attachment' ) ) :
 
 	// Register.
 	acf_register_location_type( 'ACF_Location_Attachment' );
+
 endif; // class_exists check

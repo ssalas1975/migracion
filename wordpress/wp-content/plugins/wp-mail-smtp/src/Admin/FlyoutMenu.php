@@ -40,38 +40,48 @@ class FlyoutMenu {
 			return;
 		}
 
-		$label = __( 'See Quick Links', 'wp-mail-smtp' );
-		?>
-		<div id="wp-mail-smtp-flyout">
-			<div id="wp-mail-smtp-flyout-items"><?php $this->render_items(); ?></div>
-			<a href="#" class="wp-mail-smtp-flyout-button wp-mail-smtp-flyout-head">
-				<div class="wp-mail-smtp-flyout-label"><?php echo esc_html( $label ); ?></div>
-				<figure><img src="<?php echo esc_url( wp_mail_smtp()->assets_url . '/images/flyout-menu/mascot.svg' ); ?>" alt="<?php echo esc_attr( $label ); ?>"/></figure>
-			</a>
-		</div>
-		<?php
+		printf(
+			'<div id="wp-mail-smtp-flyout">
+				<div id="wp-mail-smtp-flyout-items">%1$s</div>
+				<a href="#" class="wp-mail-smtp-flyout-button wp-mail-smtp-flyout-head">
+					<div class="wp-mail-smtp-flyout-label">%2$s</div>
+					<figure><img src="%3$s" alt="%2$s"/></figure>
+				</a>
+			</div>',
+			$this->get_items_html(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			esc_html__( 'See Quick Links', 'wp-mail-smtp' ),
+			esc_url( wp_mail_smtp()->assets_url . '/images/flyout-menu/mascot.svg' )
+		);
 	}
 
 	/**
-	 * Print the menu items.
+	 * Generate menu items HTML.
 	 *
 	 * @since 3.0.0
-	 * @since 4.10.5 Prints the items instead of returning their markup.
+	 *
+	 * @return string Menu items HTML.
 	 */
-	private function render_items() {
+	private function get_items_html() {
 
-		$items = array_reverse( $this->menu_items() );
+		$items      = array_reverse( $this->menu_items() );
+		$items_html = '';
 
 		foreach ( $items as $item_key => $item ) {
-			?>
-			<a href="<?php echo esc_url( $item['url'] ); ?>" target="_blank" rel="noopener noreferrer" class="wp-mail-smtp-flyout-button wp-mail-smtp-flyout-item wp-mail-smtp-flyout-item-<?php echo (int) $item_key; ?>"
-				<?php echo empty( $item['bgcolor'] ) ? '' : 'style="background-color: ' . esc_attr( $item['bgcolor'] ) . '"'; ?>
-				<?php echo empty( $item['hover_bgcolor'] ) ? '' : 'onMouseOver="this.style.backgroundColor=\'' . esc_attr( $item['hover_bgcolor'] ) . '\'" onMouseOut="this.style.backgroundColor=\'' . esc_attr( $item['bgcolor'] ) . '\'"'; ?>>
-				<div class="wp-mail-smtp-flyout-label"><?php echo esc_html( $item['title'] ); ?></div>
-				<img src="<?php echo esc_url( $item['icon'] ); ?>" alt="<?php echo esc_attr( $item['title'] ); ?>">
-			</a>
-			<?php
+			$items_html .= sprintf(
+				'<a href="%1$s" target="_blank" rel="noopener noreferrer" class="wp-mail-smtp-flyout-button wp-mail-smtp-flyout-item wp-mail-smtp-flyout-item-%2$d"%5$s%6$s>
+					<div class="wp-mail-smtp-flyout-label">%3$s</div>
+					<img src="%4$s" alt="%3$s">
+				</a>',
+				esc_url( $item['url'] ),
+				(int) $item_key,
+				esc_html( $item['title'] ),
+				esc_url( $item['icon'] ),
+				! empty( $item['bgcolor'] ) ? ' style="background-color: ' . esc_attr( $item['bgcolor'] ) . '"' : '',
+				! empty( $item['hover_bgcolor'] ) ? ' onMouseOver="this.style.backgroundColor=\'' . esc_attr( $item['hover_bgcolor'] ) . '\'" onMouseOut="this.style.backgroundColor=\'' . esc_attr( $item['bgcolor'] ) . '\'"' : ''
+			);
 		}
+
+		return $items_html;
 	}
 
 	/**
@@ -83,20 +93,22 @@ class FlyoutMenu {
 	 */
 	private function menu_items() {
 
-		$icons_url = wp_mail_smtp()->assets_url . '/images/flyout-menu';
+		$is_pro = wp_mail_smtp()->is_pro();
+
+		$utm_campaign = $is_pro ? 'plugin' : 'liteplugin';
+		$icons_url    = wp_mail_smtp()->assets_url . '/images/flyout-menu';
 
 		$items = [
 			[
 				'title'         => esc_html__( 'Upgrade to WP Mail SMTP Pro', 'wp-mail-smtp' ),
 				'url'           => wp_mail_smtp()->get_upgrade_link( [ 'medium' => 'quick-link-menu' ] ),
 				'icon'          => $icons_url . '/star.svg',
-				'bgcolor'       => '#E27730',
-				'hover_bgcolor' => '#B85A1B',
+				'bgcolor'       => '#FF982D ',
+				'hover_bgcolor' => '#F97F00',
 			],
 			[
 				'title' => esc_html__( 'Support & Docs', 'wp-mail-smtp' ),
-				// phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
-				'url'   => esc_url( wp_mail_smtp()->get_utm_url( 'https://wpmailsmtp.com/docs/', [ 'medium' => 'quick-link-menu', 'content' => 'Support' ] ) ),
+				'url'   => 'https://wpmailsmtp.com/docs/?utm_source=WordPress&utm_medium=quick-link-menu&utm_campaign=' . $utm_campaign . '&utm_content=Support',
 				'icon'  => $icons_url . '/life-ring.svg',
 			],
 			[
@@ -106,13 +118,12 @@ class FlyoutMenu {
 			],
 			[
 				'title' => esc_html__( 'Suggest a Feature', 'wp-mail-smtp' ),
-				// phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
-				'url'   => esc_url( wp_mail_smtp()->get_utm_url( 'https://wpmailsmtp.com/suggest-a-feature/', [ 'medium' => 'quick-link-menu', 'content' => 'Feature' ] ) ),
+				'url'   => 'https://wpmailsmtp.com/suggest-a-feature/?utm_source=WordPress&utm_medium=quick-link-menu&utm_campaign=' . $utm_campaign . '&utm_content=Feature',
 				'icon'  => $icons_url . '/lightbulb.svg',
 			],
 		];
 
-		if ( wp_mail_smtp()->is_pro() ) {
+		if ( $is_pro ) {
 			array_shift( $items );
 		}
 

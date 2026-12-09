@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "es5",
+    "module": "commonjs",
+    "outDir": "dist",
+    "sourceMap": false,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "esModuleInterop": true,
+    "lib": ["dom", "dom.iterable", "esnext", "es2019"]
+  },
+  "exclude": ["node_modules", "dist"]
+}

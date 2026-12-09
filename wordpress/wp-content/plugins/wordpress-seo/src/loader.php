@@ -2,7 +2,6 @@
 
 namespace Yoast\WP\SEO;
 
-use Throwable;
 use WP_CLI;
 use YoastSEO_Vendor\Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -65,62 +64,62 @@ class Loader {
 	/**
 	 * Registers an integration.
 	 *
-	 * @param string $integration_class The class name of the integration to be loaded.
+	 * @param string $class The class name of the integration to be loaded.
 	 *
 	 * @return void
 	 */
-	public function register_integration( $integration_class ) {
-		$this->integrations[] = $integration_class;
+	public function register_integration( $class ) {
+		$this->integrations[] = $class;
 	}
 
 	/**
 	 * Registers an initializer.
 	 *
-	 * @param string $initializer_class The class name of the initializer to be loaded.
+	 * @param string $class The class name of the initializer to be loaded.
 	 *
 	 * @return void
 	 */
-	public function register_initializer( $initializer_class ) {
-		$this->initializers[] = $initializer_class;
+	public function register_initializer( $class ) {
+		$this->initializers[] = $class;
 	}
 
 	/**
 	 * Registers a route.
 	 *
-	 * @param string $route_class The class name of the route to be loaded.
+	 * @param string $class The class name of the route to be loaded.
 	 *
 	 * @return void
 	 */
-	public function register_route( $route_class ) {
-		$this->routes[] = $route_class;
+	public function register_route( $class ) {
+		$this->routes[] = $class;
 	}
 
 	/**
 	 * Registers a command.
 	 *
-	 * @param string $command_class The class name of the command to be loaded.
+	 * @param string $class The class name of the command to be loaded.
 	 *
 	 * @return void
 	 */
-	public function register_command( $command_class ) {
-		$this->commands[] = $command_class;
+	public function register_command( $class ) {
+		$this->commands[] = $class;
 	}
 
 	/**
 	 * Registers a migration.
 	 *
-	 * @param string $plugin          The plugin the migration belongs to.
-	 * @param string $version         The version of the migration.
-	 * @param string $migration_class The class name of the migration to be loaded.
+	 * @param string $plugin  The plugin the migration belongs to.
+	 * @param string $version The version of the migration.
+	 * @param string $class   The class name of the migration to be loaded.
 	 *
 	 * @return void
 	 */
-	public function register_migration( $plugin, $version, $migration_class ) {
+	public function register_migration( $plugin, $version, $class ) {
 		if ( ! \array_key_exists( $plugin, $this->migrations ) ) {
 			$this->migrations[ $plugin ] = [];
 		}
 
-		$this->migrations[ $plugin ][ $version ] = $migration_class;
+		$this->migrations[ $plugin ][ $version ] = $class;
 	}
 
 	/**
@@ -163,24 +162,11 @@ class Loader {
 	/**
 	 * Loads all registered commands.
 	 *
-	 * Commands that opt in to conditional loading by implementing
-	 * Loadable_Interface are skipped when their conditionals are not met.
-	 *
 	 * @return void
 	 */
 	protected function load_commands() {
 		foreach ( $this->commands as $class ) {
-			if ( \is_subclass_of( $class, Loadable_Interface::class )
-				&& ! $this->conditionals_are_met( $class )
-			) {
-				continue;
-			}
-
-			$command = $this->get_class( $class );
-
-			if ( $command === null ) {
-				continue;
-			}
+			$command = $this->container->get( $class );
 
 			WP_CLI::add_command( $class::get_namespace(), $command );
 		}
@@ -197,13 +183,7 @@ class Loader {
 				continue;
 			}
 
-			$initializer = $this->get_class( $class );
-
-			if ( $initializer === null ) {
-				continue;
-			}
-
-			$initializer->initialize();
+			$this->container->get( $class )->initialize();
 		}
 	}
 
@@ -218,13 +198,7 @@ class Loader {
 				continue;
 			}
 
-			$integration = $this->get_class( $class );
-
-			if ( $integration === null ) {
-				continue;
-			}
-
-			$integration->register_hooks();
+			$this->container->get( $class )->register_hooks();
 		}
 	}
 
@@ -239,73 +213,25 @@ class Loader {
 				continue;
 			}
 
-			$route = $this->get_class( $class );
-
-			if ( $route === null ) {
-				continue;
-			}
-
-			$route->register_routes();
+			$this->container->get( $class )->register_routes();
 		}
 	}
 
 	/**
-	 * Checks if all conditionals of a given loadable are met.
+	 * Checks if all conditionals of a given integration are met.
 	 *
-	 * @param string $loadable_class The class name of the loadable.
+	 * @param Loadable_Interface $class The class name of the integration.
 	 *
-	 * @return bool Whether all conditionals of the loadable are met.
+	 * @return bool Whether or not all conditionals of the integration are met.
 	 */
-	protected function conditionals_are_met( $loadable_class ) {
-		// In production environments do not fatal if the class does not exist but log and fail gracefully.
-		if ( \YOAST_ENVIRONMENT === 'production' && ! \class_exists( $loadable_class ) ) {
-			if ( \defined( 'WP_DEBUG' ) && \WP_DEBUG ) {
-				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				\error_log(
-					\sprintf(
-						/* translators: %1$s expands to Yoast SEO, %2$s expands to the name of the class that could not be found. */
-						\__( '%1$s attempted to load the class %2$s but it could not be found.', 'wordpress-seo' ),
-						'Yoast SEO',
-						$loadable_class,
-					),
-				);
-			}
-			return false;
-		}
-
-		$conditionals = $loadable_class::get_conditionals();
-		foreach ( $conditionals as $class ) {
-			$conditional = $this->get_class( $class );
-			if ( $conditional === null || ! $conditional->is_met() ) {
+	protected function conditionals_are_met( $class ) {
+		$conditionals = $class::get_conditionals();
+		foreach ( $conditionals as $conditional ) {
+			if ( ! $this->container->get( $conditional )->is_met() ) {
 				return false;
 			}
 		}
 
 		return true;
-	}
-
-	/**
-	 * Gets a class from the container.
-	 *
-	 * @param string $class_name The class name.
-	 *
-	 * @return object|null The class or, in production environments, null if it does not exist.
-	 *
-	 * @throws Throwable If the class does not exist in development environments.
-	 */
-	protected function get_class( $class_name ) {
-		try {
-			return $this->container->get( $class_name );
-		} catch ( Throwable $e ) {
-			// In production environments do not fatal if the class could not be constructed but log and fail gracefully.
-			if ( \YOAST_ENVIRONMENT === 'production' ) {
-				if ( \defined( 'WP_DEBUG' ) && \WP_DEBUG ) {
-					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-					\error_log( $e->getMessage() );
-				}
-				return null;
-			}
-			throw $e;
-		}
 	}
 }

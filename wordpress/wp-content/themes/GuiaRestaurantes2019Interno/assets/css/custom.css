@@ -1,0 +1,14 @@
+﻿figure.imagen.completa amp-img {
+    max-width: 100%;
+    text-align: center;
+    margin: auto;
+}
+
+
+article.detalle-entrada iframe {
+    max-width: 100%;
+}
+
+.sobre-autor .data .info .detalle {
+    height: auto;
+}

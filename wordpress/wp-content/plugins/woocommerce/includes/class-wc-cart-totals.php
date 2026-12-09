@@ -13,7 +13,6 @@
  * @version 3.2.0
  */
 
-use Automattic\WooCommerce\Enums\ProductTaxStatus;
 use Automattic\WooCommerce\Utilities\NumberUtil;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,6 +34,14 @@ final class WC_Cart_Totals {
 	 * @var WC_Cart
 	 */
 	protected $cart;
+
+	/**
+	 * Reference to customer object.
+	 *
+	 * @since 3.2.0
+	 * @var array
+	 */
+	protected $customer;
 
 	/**
 	 * Line items to calculate.
@@ -67,13 +74,6 @@ final class WC_Cart_Totals {
 	 * @var array
 	 */
 	protected $coupons = array();
-
-	/**
-	 * Coupon application positions keyed by coupon object ID.
-	 *
-	 * @var array<int, int>
-	 */
-	private $coupon_application_positions = array();
 
 	/**
 	 * Item/coupon discount totals.
@@ -118,13 +118,6 @@ final class WC_Cart_Totals {
 	);
 
 	/**
-	 * Cache of tax rates for a given tax class.
-	 *
-	 * @var array
-	 */
-	protected $item_tax_rates;
-
-	/**
 	 * Sets up the items provided, and calculate totals.
 	 *
 	 * @since 3.2.0
@@ -136,12 +129,8 @@ final class WC_Cart_Totals {
 			throw new Exception( 'A valid WC_Cart object is required' );
 		}
 
-		// Check if customer is VAT exempt, if customer is defined.
-		$customer               = $cart->get_customer();
-		$is_customer_vat_exempt = $customer && $customer->get_is_vat_exempt();
-
 		$this->cart          = $cart;
-		$this->calculate_tax = wc_tax_enabled() && ! $is_customer_vat_exempt;
+		$this->calculate_tax = wc_tax_enabled() && ! $cart->get_customer()->get_is_vat_exempt();
 		$this->calculate();
 	}
 
@@ -234,7 +223,7 @@ final class WC_Cart_Totals {
 			$item->key                     = $cart_item_key;
 			$item->object                  = $cart_item;
 			$item->tax_class               = $cart_item['data']->get_tax_class();
-			$item->taxable                 = ProductTaxStatus::TAXABLE === $cart_item['data']->get_tax_status();
+			$item->taxable                 = 'taxable' === $cart_item['data']->get_tax_status();
 			$item->price_includes_tax      = wc_prices_include_tax();
 			$item->quantity                = $cart_item['quantity'];
 			$item->price                   = wc_add_number_precision_deep( (float) $cart_item['data']->get_price() * (float) $cart_item['quantity'] );
@@ -341,23 +330,24 @@ final class WC_Cart_Totals {
 	 * @since 3.2.0
 	 */
 	protected function get_shipping_from_cart() {
-		$default_shipping_props = $this->get_default_shipping_props();
-		$this->shipping         = array_map(
-			function ( $shipping_object ) use ( $default_shipping_props ) {
-				$shipping_line            = clone $default_shipping_props;
-				$shipping_line->object    = $shipping_object;
-				$shipping_line->tax_class = get_option( 'woocommerce_shipping_tax_class', 'inherit' );
-				$shipping_line->taxable   = true;
-				$shipping_line->total     = wc_add_number_precision_deep( $shipping_object->cost );
-				$shipping_line->taxes     = array_map(
-					array( $this, 'round_item_subtotal' ),
-					wc_add_number_precision_deep( $shipping_object->taxes, false )
-				);
-				$shipping_line->total_tax = array_sum( $shipping_line->taxes );
-				return $shipping_line;
-			},
-			$this->cart->calculate_shipping()
-		);
+		$this->shipping = array();
+
+		if ( ! $this->cart->show_shipping() ) {
+			return;
+		}
+
+		foreach ( $this->cart->calculate_shipping() as $key => $shipping_object ) {
+			$shipping_line            = $this->get_default_shipping_props();
+			$shipping_line->object    = $shipping_object;
+			$shipping_line->tax_class = get_option( 'woocommerce_shipping_tax_class' );
+			$shipping_line->taxable   = true;
+			$shipping_line->total     = wc_add_number_precision_deep( $shipping_object->cost );
+			$shipping_line->taxes     = wc_add_number_precision_deep( $shipping_object->taxes, false );
+			$shipping_line->taxes     = array_map( array( $this, 'round_item_subtotal' ), $shipping_line->taxes );
+			$shipping_line->total_tax = array_sum( $shipping_line->taxes );
+
+			$this->shipping[ $key ] = $shipping_line;
+		}
 	}
 
 	/**
@@ -367,19 +357,9 @@ final class WC_Cart_Totals {
 	 * @since  3.2.0
 	 */
 	protected function get_coupons_from_cart() {
-		$this->coupons                      = $this->cart->get_coupons();
-		$this->coupon_application_positions = array();
-
-		// The position tie-break only applies once two coupons can tie, and this setting is not autoloaded,
-		// so skip the option read for coupon-free and single-coupon carts.
-		$sequential_discounts = count( $this->coupons ) > 1 && 'yes' === get_option( 'woocommerce_calc_discounts_sequentially' );
-		$position             = 0;
+		$this->coupons = $this->cart->get_coupons();
 
 		foreach ( $this->coupons as $coupon ) {
-			if ( $sequential_discounts ) {
-				$this->coupon_application_positions[ spl_object_id( $coupon ) ] = $position++;
-			}
-
 			switch ( $coupon->get_discount_type() ) {
 				case 'fixed_product':
 					$coupon->sort = 1;
@@ -408,7 +388,6 @@ final class WC_Cart_Totals {
 	 * In order of priority;
 	 *  - sort param
 	 *  - usage restriction
-	 *  - application position for sequential discounts
 	 *  - coupon value
 	 *  - ID
 	 *
@@ -419,14 +398,6 @@ final class WC_Cart_Totals {
 	protected function sort_coupons_callback( $a, $b ) {
 		if ( $a->sort === $b->sort ) {
 			if ( $a->get_limit_usage_to_x_items() === $b->get_limit_usage_to_x_items() ) {
-				$a_position = $this->coupon_application_positions[ spl_object_id( $a ) ] ?? null;
-				$b_position = $this->coupon_application_positions[ spl_object_id( $b ) ] ?? null;
-
-				// Equal positions must fall through to the amount fallback, so the inequality check stays outside the helper.
-				if ( null !== $a_position && null !== $b_position && $a_position !== $b_position ) {
-					return wc_uasort_comparison( $a_position, $b_position );
-				}
-
 				if ( $a->get_amount() === $b->get_amount() ) {
 					return $b->get_id() - $a->get_id();
 				}
@@ -451,7 +422,7 @@ final class WC_Cart_Totals {
 			} else {
 				/**
 				 * If we want all customers to pay the same price on this store, we should not remove base taxes from a VAT exempt user's price,
-				 * but just the relevant tax rate. See issue #20911.
+				 * but just the relevent tax rate. See issue #20911.
 				 */
 				$base_tax_rates = $item->tax_rates;
 			}
@@ -499,17 +470,12 @@ final class WC_Cart_Totals {
 	 *
 	 * @since  3.2.0
 	 * @param  object $item_key Item to get the price of.
-	 * @return int|float
+	 * @return int
 	 */
 	protected function get_discounted_price_in_cents( $item_key ) {
-		$item = $this->items[ $item_key ];
-
-		if ( ! isset( $this->coupon_discount_totals[ $item_key ] ) ) {
-			return $item->price;
-		}
-
-		// A coupon can't push a line below zero, but a line with a negative price keeps that price.
-		return max( min( 0, $item->price ), $item->price - $this->coupon_discount_totals[ $item_key ] );
+		$item  = $this->items[ $item_key ];
+		$price = isset( $this->coupon_discount_totals[ $item_key ] ) ? $item->price - $this->coupon_discount_totals[ $item_key ] : $item->price;
+		return $price;
 	}
 
 	/**
@@ -691,17 +657,15 @@ final class WC_Cart_Totals {
 			$item->total_tax = 0;
 
 			if ( has_filter( 'woocommerce_get_discounted_price' ) ) {
+				/**
+				 * Allow plugins to filter this price like in the legacy cart class.
+				 *
+				 * This is legacy and should probably be deprecated in the future.
+				 * $item->object is the cart item object.
+				 * $this->cart is the cart object.
+				 */
 				$item->total = wc_add_number_precision(
-					/**
-					 * Allow plugins to filter this price like in the legacy cart class.
-					 *
-					 * This is legacy and should probably be deprecated in the future.
-					 * $item->object is the cart item object.
-					 * $this->cart is the cart object.
-					 *
-					 * @since 3.2.0
-					 */
-					(float) apply_filters( 'woocommerce_get_discounted_price', wc_remove_number_precision( $item->total ), $item->object, $this->cart )
+					apply_filters( 'woocommerce_get_discounted_price', wc_remove_number_precision( $item->total ), $item->object, $this->cart )
 				);
 			}
 
@@ -749,8 +713,7 @@ final class WC_Cart_Totals {
 		$merged_subtotal_taxes = array(); // Taxes indexed by tax rate ID for storage later.
 
 		$adjust_non_base_location_prices = apply_filters( 'woocommerce_adjust_non_base_location_prices', true );
-		$customer                        = $this->cart->get_customer();
-		$is_customer_vat_exempt          = $customer && $customer->get_is_vat_exempt();
+		$is_customer_vat_exempt          = $this->cart->get_customer()->get_is_vat_exempt();
 
 		foreach ( $this->items as $item_key => $item ) {
 			if ( $item->price_includes_tax ) {
@@ -789,7 +752,7 @@ final class WC_Cart_Totals {
 
 		// Prices are not rounded here because they should already be rounded based on settings in `get_rounded_items_total` and in `round_line_tax` method calls.
 		$this->set_total( 'items_subtotal', $items_subtotal );
-		$this->set_total( 'items_subtotal_tax', array_sum( $merged_subtotal_taxes ) );
+		$this->set_total( 'items_subtotal_tax', array_sum( $merged_subtotal_taxes ), 0 );
 
 		$this->cart->set_subtotal( $this->get_total( 'items_subtotal' ) );
 		$this->cart->set_subtotal_tax( $this->get_total( 'items_subtotal_tax' ) );
@@ -901,7 +864,7 @@ final class WC_Cart_Totals {
 	protected function calculate_totals() {
 		$this->set_total( 'total', NumberUtil::round( $this->get_total( 'items_total', true ) + $this->get_total( 'fees_total', true ) + $this->get_total( 'shipping_total', true ) + array_sum( $this->get_merged_taxes( true ) ), 0 ) );
 		$items_tax = array_sum( $this->get_merged_taxes( false, array( 'items' ) ) );
-		// Shipping and fee taxes are rounded separately because they were entered excluding taxes (as opposed to item prices, which may or may not be including taxes depending upon settings).
+		// Shipping and fee taxes are rounded seperately because they were entered excluding taxes (as opposed to item prices, which may or may not be including taxes depending upon settings).
 		$shipping_and_fee_taxes = NumberUtil::round( array_sum( $this->get_merged_taxes( false, array( 'fees', 'shipping' ) ) ), wc_get_price_decimals() );
 		$this->cart->set_total_tax( $items_tax + $shipping_and_fee_taxes );
 

@@ -10,20 +10,9 @@
  * @package     WooCommerce\Classes
  */
 
-use Automattic\WooCommerce\Caches\OrderCache;
-use Automattic\WooCommerce\Enums\OrderStatus;
-use Automattic\WooCommerce\Enums\ProductTaxStatus;
-use Automattic\WooCommerce\Enums\ProductType;
-use Automattic\WooCommerce\Enums\TaxBasedOn;
-use Automattic\WooCommerce\Enums\TaxDisplayMode;
-use Automattic\WooCommerce\Internal\CostOfGoodsSold\CogsAwareTrait;
-use Automattic\WooCommerce\Internal\Customers\SearchService as CustomersSearchService;
-use Automattic\WooCommerce\Internal\Orders\PaymentInfo;
-use Automattic\WooCommerce\Internal\Tax\TaxRateDataStore;
 use Automattic\WooCommerce\Proxies\LegacyProxy;
 use Automattic\WooCommerce\Utilities\ArrayUtil;
 use Automattic\WooCommerce\Utilities\NumberUtil;
-use Automattic\WooCommerce\Utilities\OrderUtil;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,14 +23,6 @@ require_once WC_ABSPATH . 'includes/legacy/abstract-wc-legacy-order.php';
  */
 abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	use WC_Item_Totals;
-	use CogsAwareTrait;
-
-	/**
-	 * The exception that stopped the last save(), or null when the last save() wrote the order.
-	 *
-	 * @var Exception|null
-	 */
-	private $last_save_error = null;
 
 	/**
 	 * Order Data array. This is the core order data exposed in APIs since 3.0.0.
@@ -53,38 +34,27 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * @var array
 	 */
 	protected $data = array(
-		'parent_id'      => 0,
-		'status'         => '',
-		'currency'       => '',
-		'version'        => '',
-		'date_created'   => null,
-		'date_modified'  => null,
-		'discount_total' => 0,
-		'discount_tax'   => 0,
-		'shipping_total' => 0,
-		'shipping_tax'   => 0,
-		'cart_tax'       => 0,
-		'total'          => 0,
-		'total_tax'      => 0,
-	);
-
-	/**
-	 * List of properties that were earlier managed by data store. However, since DataStore is a not a stored entity in itself, they used to store data in metadata of the data object.
-	 * With custom tables, some of these are moved from metadata to their own columns, but existing code will still try to add them to metadata. This array is used to keep track of such properties.
-	 *
-	 * Only reason to add a property here is that you are moving properties from DataStore instance to data object. If you are adding a new property, consider adding it to to $data array instead.
-	 *
-	 * @var array
-	 */
-	protected $legacy_datastore_props = array(
-		'_recorded_coupon_usage_counts',
+		'parent_id'          => 0,
+		'status'             => '',
+		'currency'           => '',
+		'version'            => '',
+		'prices_include_tax' => false,
+		'date_created'       => null,
+		'date_modified'      => null,
+		'discount_total'     => 0,
+		'discount_tax'       => 0,
+		'shipping_total'     => 0,
+		'shipping_tax'       => 0,
+		'cart_tax'           => 0,
+		'total'              => 0,
+		'total_tax'          => 0,
 	);
 
 	/**
 	 * Order items will be stored here, sometimes before they persist in the DB.
 	 *
 	 * @since 3.0.0
-	 * @var array<string, array<\WC_Order_Item>>
+	 * @var array
 	 */
 	protected $items = array();
 
@@ -92,71 +62,9 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * Order items that need deleting are stored here.
 	 *
 	 * @since 3.0.0
-	 * @var array<\WC_Order_Item>
+	 * @var array
 	 */
 	protected $items_to_delete = array();
-
-	/**
-	 * Monotonic counter used to build collision-free temporary array keys for
-	 * not-yet-persisted items.
-	 *
-	 * Using count() is not safe for this: when items are removed and re-added before
-	 * save(), the count repeats a previous value, so two distinct unsaved items
-	 * map to the same 'new:<type><N>' key and the second silently overwrites the
-	 * first (it is then lost on save()). A never-reused counter guarantees a
-	 * unique key for every unsaved item for the lifetime of the object.
-	 *
-	 * @since 11.1.0
-	 * @var int
-	 */
-	protected $temp_item_id_counter = 0;
-
-	/**
-	 * Whether the data store supports deferred item deletion.
-	 *
-	 * @var bool|null Null until first checked.
-	 */
-	private $data_store_supports_deferred_item_deletion = null;
-
-	/**
-	 * Bulk order item types scheduled for deletion on save().
-	 *
-	 * Populated by remove_order_items() with a specific item type and processed by
-	 * save_items(), so that deletion happens atomically alongside persistence of any
-	 * replacement items. Superseded by $bulk_delete_all_items_pending, which removes
-	 * every item type.
-	 *
-	 * @since 11.0.0
-	 * @var array<string>
-	 */
-	protected $item_types_to_bulk_delete = array();
-
-	/**
-	 * Item IDs captured for bulk delete by type.
-	 *
-	 * @since 11.1.0
-	 * @var array<string, array<int>>
-	 */
-	protected $item_ids_to_bulk_delete_by_type = array();
-
-	/**
-	 * Whether every order item type should be deleted on the next save().
-	 *
-	 * Set by remove_order_items() when called with no type (so every item type
-	 * should be removed). Processed and reset in save_items().
-	 *
-	 * @since 11.0.0
-	 * @var bool
-	 */
-	protected $bulk_delete_all_items_pending = false;
-
-	/**
-	 * IDs of items captured when a full deferred removal is requested.
-	 *
-	 * @since 11.1.0
-	 * @var array<int>
-	 */
-	protected $item_ids_to_bulk_delete = array();
 
 	/**
 	 * Stores meta in cache for future reads.
@@ -190,12 +98,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * @param  int|object|WC_Order $order Order to read.
 	 */
 	public function __construct( $order = 0 ) {
-		if ( $this->has_cogs() && $this->cogs_is_enabled() ) {
-			$this->data['cogs_total_value'] = 0;
-		}
-
-		$this->data['prices_include_tax'] = 'yes' === get_option( 'woocommerce_prices_include_tax' );
-
 		parent::__construct( $order );
 
 		if ( is_numeric( $order ) && $order > 0 ) {
@@ -214,17 +116,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 			$this->data_store->read( $this );
 		}
 	}
-
-	/**
-	 * This method overwrites the base class's clone method to make it a no-op. In base class WC_Data, we are unsetting the meta_id to clone.
-	 * It seems like this was done to avoid conflicting the metadata when duplicating products. However, doing that does not seems necessary for orders.
-	 * In-fact, when we do that for orders, we lose the capability to clone orders with custom meta data by caching plugins. This is because, when we clone an order object for caching, it will clone the metadata without the ID. Unfortunately, when this cached object with nulled meta ID is retrieved, WC_Data will consider it as a new meta and will insert it as a new meta-data causing duplicates.
-	 *
-	 * Eventually, we should move away from overwriting the __clone method in base class itself, since it's easily possible to still duplicate the product without having to hook into the __clone method.
-	 *
-	 * @since 7.6.0
-	 */
-	public function __clone() {}
 
 	/**
 	 * Get internal type.
@@ -283,9 +174,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 			return $this->get_id();
 		}
 
-		$persisted             = false;
-		$this->last_save_error = null;
-
 		try {
 			/**
 			 * Trigger action before saving to the DB. Allows you to adjust object props before save.
@@ -303,8 +191,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 
 			$this->save_items();
 
-			$persisted = true;
-
 			/**
 			 * Trigger action after saving to the DB.
 			 *
@@ -314,36 +200,10 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 			do_action( 'woocommerce_after_' . $this->object_type . '_object_save', $this, $this->data_store );
 
 		} catch ( Exception $e ) {
-			// A callback on the after-save action throwing doesn't mean the order wasn't saved.
-			if ( ! $persisted ) {
-				$this->last_save_error = $e;
-			}
-
-			$message_id = $this->get_id() ? $this->get_id() : __( '(no ID)', 'woocommerce' );
-			$this->handle_exception(
-				$e,
-				wp_kses_post(
-					sprintf(
-						/* translators: 1: Order ID or "(no ID)" if not known. */
-						__( 'Error saving order ID %1$s.', 'woocommerce' ),
-						$message_id
-					)
-				)
-			);
+			$this->handle_exception( $e, __( 'Error saving order.', 'woocommerce' ) );
 		}
 
 		return $this->get_id();
-	}
-
-	/**
-	 * Get the exception that stopped the last save(). save() logs that exception and does not throw it.
-	 *
-	 * @internal
-	 * @since 11.2.2
-	 * @return Exception|null The exception, or null when the last save() wrote the order.
-	 */
-	public function get_last_save_error(): ?Exception {
-		return $this->last_save_error;
 	}
 
 	/**
@@ -352,7 +212,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * @param Exception $e Exception object.
 	 * @param string    $message Message regarding exception thrown.
 	 * @since 3.7.0
-	 * @return void
 	 */
 	protected function handle_exception( $e, $message = 'Error' ) {
 		wc_get_logger()->error(
@@ -365,189 +224,10 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	}
 
 	/**
-	 * Deletes items in bulk if the data store supports it, otherwise deletes them one by one.
-	 *
-	 * @param array<int> $item_ids IDs of the items to delete.
-	 * @return void
-	 */
-	private function delete_items_by_ids( array $item_ids ): void {
-		/**
-		 * Data store wrapper.
-		 *
-		 * @var WC_Data_Store $data_store
-		 */
-		$data_store = $this->data_store;
-
-		if ( $data_store->has_callable( 'delete_items_by_ids' ) ) {
-			// @phpstan-ignore-next-line -- Optional data store method checked above.
-			$data_store->delete_items_by_ids( $this, $item_ids );
-		} else {
-			// Custom data stores may not support bulk deletion by IDs, so delete the snapshotted items individually
-			// so that items added *after* remove_order_items() are preserved.
-			foreach ( array_unique( $item_ids ) as $item_id ) {
-				$item = WC_Order_Factory::get_order_item( $item_id );
-
-				if ( $item && $this->get_id() === $item->get_order_id() ) {
-					$item->delete();
-				}
-			}
-		}
-	}
-
-	/**
-	 * Determine whether the data store supports deferred item deletion.
-	 *
-	 * @return bool
-	 */
-	private function data_store_supports_deferred_item_deletion(): bool {
-		if ( null !== $this->data_store_supports_deferred_item_deletion ) {
-			return $this->data_store_supports_deferred_item_deletion;
-		}
-
-		/**
-		 * Data store wrapper.
-		 *
-		 * @var WC_Data_Store $data_store
-		 */
-		$data_store = $this->data_store;
-
-		if ( ! $data_store->has_callable( 'delete_items' ) ) {
-			$this->data_store_supports_deferred_item_deletion = true;
-			return true;
-		}
-
-		$data_store_class = $data_store->get_current_class_name();
-		$is_cpt_store     = is_a( $data_store_class, Abstract_WC_Order_Data_Store_CPT::class, true );
-
-		if ( ! $is_cpt_store ) {
-			// Standalone data stores opt in to deferred deletion by providing this optional method.
-			$this->data_store_supports_deferred_item_deletion = $data_store->has_callable( 'delete_items_by_ids' );
-			return $this->data_store_supports_deferred_item_deletion;
-		}
-
-		$delete_items_method = new ReflectionMethod( $data_store_class, 'delete_items' );
-		if ( Abstract_WC_Order_Data_Store_CPT::class === $delete_items_method->getDeclaringClass()->getName() ) {
-			$this->data_store_supports_deferred_item_deletion = true;
-			return true;
-		}
-
-		if ( ! $data_store->has_callable( 'delete_items_by_ids' ) ) {
-			$this->data_store_supports_deferred_item_deletion = false;
-			return false;
-		}
-
-		$delete_items_by_ids_method = new ReflectionMethod( $data_store_class, 'delete_items_by_ids' );
-
-		$this->data_store_supports_deferred_item_deletion = Abstract_WC_Order_Data_Store_CPT::class !== $delete_items_by_ids_method->getDeclaringClass()->getName();
-		return $this->data_store_supports_deferred_item_deletion;
-	}
-
-	/**
-	 * Get IDs of items currently persisted for this order.
-	 *
-	 * @param string|null $type Item type, or null for every registered item type.
-	 * @return array<int>
-	 */
-	private function get_persisted_item_ids( $type = null ): array {
-		/**
-		 * Data store wrapper.
-		 *
-		 * @var WC_Data_Store $data_store
-		 */
-		$data_store = $this->data_store;
-
-		if ( $data_store->has_callable( 'get_item_ids' ) ) {
-			// @phpstan-ignore-next-line -- Optional data store method checked above.
-			$item_ids = $data_store->get_item_ids( $this, $type );
-
-			return array_values(
-				array_unique(
-					array_filter(
-						array_map( 'intval', (array) $item_ids ),
-						static fn( $item_id ) => $item_id > 0
-					)
-				)
-			);
-		}
-
-		$types = null === $type
-			? array_keys( $this->get_item_types_to_group() )
-			: array( $type );
-
-		$item_ids = array();
-		foreach ( $types as $item_type ) {
-			if ( ! is_string( $item_type ) || '' === $item_type ) {
-				continue;
-			}
-
-			// @phpstan-ignore-next-line -- Required order data store method forwarded by WC_Data_Store::__call().
-			$items = $this->data_store->read_items( $this, $item_type );
-			foreach ( (array) $items as $item ) {
-				if ( ! $item instanceof WC_Order_Item ) {
-					continue;
-				}
-				$item_id = absint( $item->get_id() );
-
-				if ( $item_id && $this->get_id() === (int) $item->get_order_id() ) {
-					$item_ids[] = $item_id;
-				}
-			}
-		}
-
-		return array_values( array_unique( $item_ids ) );
-	}
-
-	/**
 	 * Save all order items which are part of this order.
-	 *
-	 * @return void
 	 */
 	protected function save_items() {
 		$items_changed = false;
-
-		if ( $this->bulk_delete_all_items_pending ) {
-			$this->delete_items_by_ids( $this->item_ids_to_bulk_delete );
-			$this->bulk_delete_all_items_pending   = false;
-			$this->item_ids_to_bulk_delete_by_type = array();
-			$this->item_ids_to_bulk_delete         = array();
-			$this->item_types_to_bulk_delete       = array();
-			$items_changed                         = true;
-
-			/**
-			 * Trigger action after removing all order line items from the database.
-			 *
-			 * @param  WC_Order  $this  The current order object.
-			 * @param  string|null $type Order item type. Default null.
-			 *
-			 * @since 7.8.0
-			 */
-			do_action( 'woocommerce_removed_order_items', $this, null );
-		} elseif ( ! empty( $this->item_types_to_bulk_delete ) ) {
-			// Drain the queue one type at a time, dropping each entry only after item deletion succeeds.
-			// If a delete or hook callback throws, save()'s catch handles it and any types that have not
-			// yet been processed remain queued for the next save() rather than being silently lost.
-			foreach ( array_values( array_unique( $this->item_types_to_bulk_delete ) ) as $type ) {
-				$item_ids = $this->item_ids_to_bulk_delete_by_type[ $type ] ?? array();
-				$this->delete_items_by_ids( $item_ids );
-				unset( $this->item_ids_to_bulk_delete_by_type[ $type ] );
-				$items_changed                   = true;
-				$this->item_types_to_bulk_delete = array_values(
-					array_filter(
-						$this->item_types_to_bulk_delete,
-						static function ( $pending ) use ( $type ) {
-							return $pending !== $type;
-						}
-					)
-				);
-
-				/**
-				 * This action is documented above.
-				 *
-				 * @since 7.8.0
-				 */
-				do_action( 'woocommerce_removed_order_items', $this, $type );
-			}//end foreach
-		}//end if
 
 		foreach ( $this->items_to_delete as $item ) {
 			$item->delete();
@@ -577,15 +257,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 		}
 
 		if ( $items_changed ) {
-			wp_cache_delete( 'order-needs-processing-' . $this->get_id(), 'orders' );
-
-			// Invalidate the order cache to prevent stale item data.
-			// This fixes a race condition where get_items() may have been called
-			// before items were saved, caching empty items arrays.
-			// See https://github.com/woocommerce/woocommerce/issues/62173.
-			if ( OrderUtil::orders_cache_usage_is_enabled() ) {
-				wc_get_container()->get( OrderCache::class )->remove( $this->get_id() );
-			}
+			delete_transient( 'wc_order_' . $this->get_id() . '_needs_processing' );
 		}
 	}
 
@@ -657,27 +329,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	}
 
 	/**
-	 * Get date_modified.
-	 *
-	 * @param  string $context View or edit context.
-	 * @return WC_DateTime|NULL object if the date is set or null if there is no date.
-	 */
-	public function get_date_paid( $context = 'view' ) {
-		return $this->get_prop( 'date_paid', $context );
-	}
-
-	/**
-	 * Get date_modified.
-	 *
-	 * @param  string $context View or edit context.
-	 * @return WC_DateTime|NULL object if the date is set or null if there is no date.
-	 */
-	public function get_date_completed( $context = 'view' ) {
-		return $this->get_prop( 'date_completed', $context );
-	}
-
-
-	/**
 	 * Return the order statuses without wc- internal prefix.
 	 *
 	 * @param  string $context View or edit context.
@@ -687,14 +338,8 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 		$status = $this->get_prop( 'status', $context );
 
 		if ( empty( $status ) && 'view' === $context ) {
-			/**
-			 * In view context, return the default status if no status has been set.
-			 *
-			 * @since 3.0.0
-			 *
-			 * @param string $status Default status.
-			 */
-			$status = apply_filters( 'woocommerce_default_order_status', OrderStatus::PENDING );
+			// In view context, return the default status if no status has been set.
+			$status = apply_filters( 'woocommerce_default_order_status', 'pending' );
 		}
 		return $status;
 	}
@@ -750,7 +395,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	}
 
 	/**
-	 * Gets order grand total including taxes, shipping cost, fees, and coupon discounts. Used in gateways.
+	 * Gets order grand total. incl. taxes. Used in gateways.
 	 *
 	 * @param  string $context View or edit context.
 	 * @return float
@@ -783,17 +428,15 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 */
 	public function get_total_discount( $ex_tax = true ) {
 		if ( $ex_tax ) {
-			$total_discount = (float) $this->get_discount_total();
+			$total_discount = $this->get_discount_total();
 		} else {
-			$total_discount = (float) $this->get_discount_total() + (float) $this->get_discount_tax();
+			$total_discount = $this->get_discount_total() + $this->get_discount_tax();
 		}
 		return apply_filters( 'woocommerce_order_get_total_discount', NumberUtil::round( $total_discount, WC_ROUNDING_PRECISION ), $this );
 	}
 
 	/**
-	 * Gets order subtotal. Order subtotal is the price of all items excluding taxes, fees, shipping cost, and coupon discounts.
-	 * If sale price is set on an item, the subtotal will include this sale discount. E.g. a product with a regular
-	 * price of $100 bought at a 50% discount will represent $50 of the subtotal for the order.
+	 * Gets order subtotal.
 	 *
 	 * @return float
 	 */
@@ -845,18 +488,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	}
 
 	/**
-	 * Whether the order can have a status.
-	 *
-	 * @since 11.3.0
-	 *
-	 * @param string $status Status slug, with or without the `wc-` prefix.
-	 * @return bool
-	 */
-	public function is_valid_status( string $status ): bool {
-		return in_array( 'wc-' . OrderUtil::remove_status_prefix( $status ), $this->get_valid_statuses(), true );
-	}
-
-	/**
 	 * Get user ID. Used by orders, not other order types like refunds.
 	 *
 	 * @param  string $context View or edit context.
@@ -875,38 +506,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 		return false;
 	}
 
-	/**
-	 * Gets information about whether coupon counts were updated.
-	 *
-	 * @param string $context What the value is for. Valid values are view and edit.
-	 *
-	 * @return bool True if coupon counts were updated, false otherwise.
-	 */
-	public function get_recorded_coupon_usage_counts( $context = 'view' ) {
-		return wc_string_to_bool( $this->get_prop( 'recorded_coupon_usage_counts', $context ) );
-	}
-
-	/**
-	 * Get basic order data in array format.
-	 *
-	 * @return array
-	 */
-	public function get_base_data() {
-		return array_merge(
-			array( 'id' => $this->get_id() ),
-			$this->data
-		);
-	}
-
-	/**
-	 * Get info about the card used for payment in the order.
-	 *
-	 * @return array
-	 */
-	public function get_payment_card_info() {
-		return PaymentInfo::get_card_info( $this );
-	}
-
 	/*
 	|--------------------------------------------------------------------------
 	| Setters
@@ -923,7 +522,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 *
 	 * @since 3.0.0
 	 * @param int $value Value to set.
-	 * @return void
 	 * @throws WC_Data_Exception Exception thrown if parent ID does not exist or is invalid.
 	 */
 	public function set_parent_id( $value ) {
@@ -942,32 +540,18 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 */
 	public function set_status( $new_status ) {
 		$old_status = $this->get_status();
-		$new_status = OrderUtil::remove_status_prefix( (string) $new_status );
-
-		$status_exceptions = array( OrderStatus::AUTO_DRAFT, OrderStatus::TRASH );
+		$new_status = 'wc-' === substr( $new_status, 0, 3 ) ? substr( $new_status, 3 ) : $new_status;
 
 		// If setting the status, ensure it's set to a valid status.
 		if ( true === $this->object_read ) {
 			// Only allow valid new status.
-			if (
-				! in_array( 'wc-' . $new_status, $this->get_valid_statuses(), true )
-				&& ! in_array( $new_status, $status_exceptions, true )
-			) {
-				$new_status = OrderStatus::PENDING;
+			if ( ! in_array( 'wc-' . $new_status, $this->get_valid_statuses(), true ) && 'trash' !== $new_status ) {
+				$new_status = 'pending';
 			}
 
 			// If the old status is set but unknown (e.g. draft) assume its pending for action usage.
-			if (
-				$old_status
-				&& (
-					OrderStatus::AUTO_DRAFT === $old_status
-					|| (
-						! in_array( 'wc-' . $old_status, $this->get_valid_statuses(), true )
-						&& ! in_array( $old_status, $status_exceptions, true )
-					)
-				)
-			) {
-				$old_status = OrderStatus::PENDING;
+			if ( $old_status && ! in_array( 'wc-' . $old_status, $this->get_valid_statuses(), true ) && 'trash' !== $old_status ) {
+				$old_status = 'pending';
 			}
 		}
 
@@ -983,7 +567,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * Set order_version.
 	 *
 	 * @param string $value Value to set.
-	 * @return void
 	 * @throws WC_Data_Exception Exception may be thrown if value is invalid.
 	 */
 	public function set_version( $value ) {
@@ -994,7 +577,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * Set order_currency.
 	 *
 	 * @param string $value Value to set.
-	 * @return void
 	 * @throws WC_Data_Exception Exception may be thrown if value is invalid.
 	 */
 	public function set_currency( $value ) {
@@ -1008,7 +590,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * Set prices_include_tax.
 	 *
 	 * @param bool $value Value to set.
-	 * @return void
 	 * @throws WC_Data_Exception Exception may be thrown if value is invalid.
 	 */
 	public function set_prices_include_tax( $value ) {
@@ -1019,7 +600,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * Set date_created.
 	 *
 	 * @param  string|integer|null $date UTC timestamp, or ISO 8601 DateTime. If the DateTime string has no timezone or offset, WordPress site timezone will be assumed. Null if there is no date.
-	 * @return void
 	 * @throws WC_Data_Exception Exception may be thrown if value is invalid.
 	 */
 	public function set_date_created( $date = null ) {
@@ -1030,7 +610,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * Set date_modified.
 	 *
 	 * @param  string|integer|null $date UTC timestamp, or ISO 8601 DateTime. If the DateTime string has no timezone or offset, WordPress site timezone will be assumed. Null if there is no date.
-	 * @return void
 	 * @throws WC_Data_Exception Exception may be thrown if value is invalid.
 	 */
 	public function set_date_modified( $date = null ) {
@@ -1041,44 +620,40 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * Set discount_total.
 	 *
 	 * @param string $value Value to set.
-	 * @return void
 	 * @throws WC_Data_Exception Exception may be thrown if value is invalid.
 	 */
 	public function set_discount_total( $value ) {
-		$this->set_prop( 'discount_total', wc_format_decimal( $value, false, true ) );
+		$this->set_prop( 'discount_total', wc_format_decimal( $value ) );
 	}
 
 	/**
 	 * Set discount_tax.
 	 *
 	 * @param string $value Value to set.
-	 * @return void
 	 * @throws WC_Data_Exception Exception may be thrown if value is invalid.
 	 */
 	public function set_discount_tax( $value ) {
-		$this->set_prop( 'discount_tax', wc_format_decimal( $value, false, true ) );
+		$this->set_prop( 'discount_tax', wc_format_decimal( $value ) );
 	}
 
 	/**
 	 * Set shipping_total.
 	 *
 	 * @param string $value Value to set.
-	 * @return void
 	 * @throws WC_Data_Exception Exception may be thrown if value is invalid.
 	 */
 	public function set_shipping_total( $value ) {
-		$this->set_prop( 'shipping_total', wc_format_decimal( $value, false, true ) );
+		$this->set_prop( 'shipping_total', wc_format_decimal( $value ) );
 	}
 
 	/**
 	 * Set shipping_tax.
 	 *
 	 * @param string $value Value to set.
-	 * @return void
 	 * @throws WC_Data_Exception Exception may be thrown if value is invalid.
 	 */
 	public function set_shipping_tax( $value ) {
-		$this->set_prop( 'shipping_tax', wc_format_decimal( $value, false, true ) );
+		$this->set_prop( 'shipping_tax', wc_format_decimal( $value ) );
 		$this->set_total_tax( (float) $this->get_cart_tax() + (float) $this->get_shipping_tax() );
 	}
 
@@ -1086,11 +661,10 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * Set cart tax.
 	 *
 	 * @param string $value Value to set.
-	 * @return void
 	 * @throws WC_Data_Exception Exception may be thrown if value is invalid.
 	 */
 	public function set_cart_tax( $value ) {
-		$this->set_prop( 'cart_tax', wc_format_decimal( $value, false, true ) );
+		$this->set_prop( 'cart_tax', wc_format_decimal( $value ) );
 		$this->set_total_tax( (float) $this->get_cart_tax() + (float) $this->get_shipping_tax() );
 	}
 
@@ -1098,7 +672,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * Sets order tax (sum of cart and shipping tax). Used internally only.
 	 *
 	 * @param string $value Value to set.
-	 * @return void
 	 * @throws WC_Data_Exception Exception may be thrown if value is invalid.
 	 */
 	protected function set_total_tax( $value ) {
@@ -1120,23 +693,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 			wc_deprecated_argument( 'total_type', '3.0', 'Use dedicated total setter methods instead.' );
 			return $this->legacy_set_total( $value, $deprecated );
 		}
-
-		if ( ! is_string( $value ) || 0 === strlen( $value ) ) {
-			$value = (float) $value;
-		}
-
 		$this->set_prop( 'total', wc_format_decimal( $value, wc_get_price_decimals() ) );
-	}
-
-	/**
-	 * Stores information about whether the coupon usage were counted.
-	 *
-	 * @param bool|string $value True if counted, false if not.
-	 *
-	 * @return void
-	 */
-	public function set_recorded_coupon_usage_counts( $value ) {
-		$this->set_prop( 'recorded_coupon_usage_counts', wc_string_to_bool( $value ) );
 	}
 
 	/*
@@ -1151,116 +708,20 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	/**
 	 * Remove all line items (products, coupons, shipping, taxes) from the order.
 	 *
-	 * The items are cleared from the in-memory order immediately, but core data stores defer
-	 * database deletion until the next call to save(). Custom stores overriding `delete_items()`
-	 * without also overriding `delete_items_by_ids()` retain the historical synchronous behavior.
-	 *
-	 * @param string|null $type Order item type. Default null (remove every type).
-	 * @throws Exception If persisted item IDs cannot be read or synchronous item deletion fails.
-	 * @return void
+	 * @param string $type Order item type. Default null.
 	 */
 	public function remove_order_items( $type = null ) {
-
-		// Guard against extension code passing non-string values. Anything not
-		// a string or null is ignored so it never reaches the deferred queue or
-		// the data store. Surface the misuse so it's traceable rather than silent.
-		if ( null !== $type && ! is_string( $type ) ) {
-			wc_doing_it_wrong(
-				__METHOD__,
-				/* translators: %s: PHP type that was passed instead of a string. */
-				sprintf( esc_html__( 'remove_order_items() expects a string item type or null; received %s.', 'woocommerce' ), esc_html( gettype( $type ) ) ),
-				'11.0.0'
-			);
-			return;
-		}
-
-		/**
-		 * Trigger action before removing all order line items. Allows you to track order items.
-		 *
-		 * @param  WC_Order  $this  The current order object.
-		 * @param  string|null $type Order item type. Default null.
-		 *
-		 * @since 7.8.0
-		 */
-		do_action( 'woocommerce_remove_order_items', $this, $type );
-
-		// Unsaved orders (id 0) have no persisted items — there's nothing to defer for deletion.
-		$has_persisted_items  = $this->get_id() > 0;
-		$delete_synchronously = ! $this->data_store_supports_deferred_item_deletion();
-
-		if ( $delete_synchronously && $has_persisted_items ) {
-			// @phpstan-ignore-next-line -- Required order data store method forwarded by WC_Data_Store::__call().
-			$this->data_store->delete_items( $this, $type );
-		}
-
 		if ( ! empty( $type ) ) {
-			if ( $has_persisted_items && ! $delete_synchronously ) {
-				$item_ids = $this->get_persisted_item_ids( $type );
-
-				if ( $this->bulk_delete_all_items_pending ) {
-					$this->item_ids_to_bulk_delete = array_values(
-						array_unique(
-							array_merge( $this->item_ids_to_bulk_delete, $item_ids )
-						)
-					);
-				} else {
-					$this->item_types_to_bulk_delete[]              = $type;
-					$this->item_ids_to_bulk_delete_by_type[ $type ] = array_values(
-						array_unique(
-							array_merge(
-								$this->item_ids_to_bulk_delete_by_type[ $type ] ?? array(),
-								$item_ids
-							)
-						)
-					);
-				}
-			}
+			$this->data_store->delete_items( $this, $type );
 
 			$group = $this->type_to_group( $type );
 
 			if ( $group ) {
-				// Set to an empty array (rather than unset) so that subsequent get_items() calls
-				// return the in-memory "removed" state without re-reading the still-present rows
-				// from the data store.
-				$this->items[ $group ] = array();
+				unset( $this->items[ $group ] );
 			}
 		} else {
-			if ( $has_persisted_items && ! $delete_synchronously ) {
-				$item_ids = $this->get_persisted_item_ids();
-
-				foreach ( $this->item_ids_to_bulk_delete_by_type as $typed_item_ids ) {
-					$item_ids = array_merge( $item_ids, $typed_item_ids );
-				}
-
-				$this->bulk_delete_all_items_pending   = true;
-				$this->item_ids_to_bulk_delete         = array_values(
-					array_unique(
-						array_merge( $this->item_ids_to_bulk_delete, $item_ids )
-					)
-				);
-				$this->item_types_to_bulk_delete       = array();
-				$this->item_ids_to_bulk_delete_by_type = array();
-			}
-			$type_to_group = $this->get_item_types_to_group();
-			// Union with currently populated keys so any group already loaded into
-			// $this->items (including by direct manipulation) is reset too. This
-			// matches the historical "wipe everything" semantics that the original
-			// $this->items = array() provided.
-			$groups = array_unique(
-				array_merge( array_values( $type_to_group ), array_keys( $this->items ) )
-			);
-			foreach ( $groups as $group ) {
-				$this->items[ $group ] = array();
-			}
-		}
-
-		if ( $delete_synchronously ) {
-			/**
-			 * This action is documented in save_items().
-			 *
-			 * @since 7.8.0
-			 */
-			do_action( 'woocommerce_removed_order_items', $this, $type );
+			$this->data_store->delete_items( $this );
+			$this->items = array();
 		}
 	}
 
@@ -1271,47 +732,18 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * @return string
 	 */
 	protected function type_to_group( $type ) {
-		$type_to_group = $this->get_item_types_to_group();
-		return $type_to_group[ $type ] ?? '';
-	}
-
-	/**
-	 * Return the item type -> group mapping, after applying the
-	 * woocommerce_order_type_to_group filter so extension-registered types are
-	 * included.
-	 *
-	 * @since 11.0.0
-	 * @return array<string, string>
-	 */
-	protected function get_item_types_to_group() {
-		/**
-		 * Filter the order item type -> group mapping.
-		 *
-		 * Allows extensions to register custom order item types so they participate
-		 * in operations such as get_items() grouping and bulk in-memory clearing.
-		 *
-		 * @since 3.0.0
-		 *
-		 * @param array<string, string> $item_types_to_group The default mapping.
-		 */
-		return (array) apply_filters(
+		$type_to_group = apply_filters(
 			'woocommerce_order_type_to_group',
-			$this->item_types_to_group
+			array(
+				'line_item' => 'line_items',
+				'tax'       => 'tax_lines',
+				'shipping'  => 'shipping_lines',
+				'fee'       => 'fee_lines',
+				'coupon'    => 'coupon_lines',
+			)
 		);
+		return isset( $type_to_group[ $type ] ) ? $type_to_group[ $type ] : '';
 	}
-
-	/**
-	 * Mappings of order item types to groups.
-	 *
-	 * @var array
-	 */
-	protected array $item_types_to_group = array(
-		'line_item' => 'line_items',
-		'tax'       => 'tax_lines',
-		'shipping'  => 'shipping_lines',
-		'fee'       => 'fee_lines',
-		'coupon'    => 'coupon_lines',
-	);
 
 	/**
 	 * Return an array of items/products within this order.
@@ -1328,23 +760,11 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 
 			if ( $group ) {
 				if ( ! isset( $this->items[ $group ] ) ) {
-					$read_items = array_filter( $this->data_store->read_items( $this, $type ) );
-
-					// Prime the product cache to ensure that methods such as needs_processing, get_downloadable_items, and has_downloadable_item run
-					// on warm post meta caches for products. This addresses scenarios where the order object was not populated during a batch population.
-					if ( 'line_item' === $type && ! empty( $read_items ) ) {
-						$product_ids = array_map( static fn( $item ) => $item->get_variation_id() ? $item->get_variation_id() : $item->get_product_id(), $read_items );
-						_prime_post_caches( array_unique( array_filter( $product_ids ) ) );
-					}
-
-					// Set the back-reference to the parent order on each loaded item.
-					array_walk( $read_items, fn( $item ) => $item instanceof WC_Order_Item && $item->set_order( $this ) );
-
-					$this->items[ $group ] = $read_items;
+					$this->items[ $group ] = array_filter( $this->data_store->read_items( $this, $type ) );
 				}
 				// Don't use array_merge here because keys are numeric.
 				$items = $items + $this->items[ $group ];
-			}//end if
+			}
 		}
 
 		return apply_filters( 'woocommerce_order_get_items', $items, $this, $types );
@@ -1360,7 +780,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	protected function get_values_for_total( $field ) {
 		$items = array_map(
 			function ( $item ) use ( $field ) {
-				return wc_add_number_precision( (float) $item[ $field ], false );
+				return wc_add_number_precision( $item[ $field ], false );
 			},
 			array_values( $this->get_items() )
 		);
@@ -1457,7 +877,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 *
 	 * @since  3.0.0
 	 * @param  int  $item_id ID of item to get.
-	 * @param  bool $load_from_db Prior to 3.2 this item was loaded direct from WC_Order_Factory, not this object. This param is here for backwards compatibility with that. If false, uses the local items variable instead.
+	 * @param  bool $load_from_db Prior to 3.2 this item was loaded direct from WC_Order_Factory, not this object. This param is here for backwards compatility with that. If false, uses the local items variable instead.
 	 * @return WC_Order_Item|false
 	 */
 	public function get_item( $item_id, $load_from_db = true ) {
@@ -1540,38 +960,22 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 		if ( ! $items_key ) {
 			return false;
 		}
+
 		// Make sure existing items are loaded so we can append this new one.
 		if ( ! isset( $this->items[ $items_key ] ) ) {
 			$this->items[ $items_key ] = $this->get_items( $item->get_type() );
 		}
 
 		// Set parent.
-		$item instanceof WC_Order_Item ? $item->set_order( $this ) : $item->set_order_id( $this->get_id() );
+		$item->set_order_id( $this->get_id() );
 
 		// Append new row with generated temporary ID.
 		$item_id = $item->get_id();
 
 		if ( $item_id ) {
 			$this->items[ $items_key ][ $item_id ] = $item;
-
-			// Scrub this item from deferred bulk deletion snapshots, in case it was removed and then re-added before save().
-			$this->item_ids_to_bulk_delete = array_values(
-				array_filter(
-					$this->item_ids_to_bulk_delete,
-					static fn( $deleted_item_id ) => $deleted_item_id !== $item_id
-				)
-			);
-
-			foreach ( $this->item_ids_to_bulk_delete_by_type as $type => $item_ids ) {
-				$this->item_ids_to_bulk_delete_by_type[ $type ] = array_values(
-					array_filter(
-						$item_ids,
-						static fn( $deleted_item_id ) => $deleted_item_id !== $item_id
-					)
-				);
-			}
 		} else {
-			$this->items[ $items_key ][ 'new:' . $items_key . $this->temp_item_id_counter++ ] = $item;
+			$this->items[ $items_key ][ 'new:' . $items_key . count( $this->items[ $items_key ] ) ] = $item;
 		}
 	}
 
@@ -1583,7 +987,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * @throws Exception When not able to apply coupon.
 	 *
 	 * @param string $billing_email Billing email of order.
-	 * @return void
 	 */
 	public function hold_applied_coupons( $billing_email ) {
 		$held_keys          = array();
@@ -1610,16 +1013,10 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 
 					if ( ! isset( $user_ids_and_emails ) ) {
 						$user_alias          = get_current_user_id() ? wp_get_current_user()->ID : sanitize_email( $billing_email );
-						$user_ids_and_emails = $this->get_billing_and_current_user_ids_and_aliases( $billing_email );
+						$user_ids_and_emails = $this->get_billing_and_current_user_aliases( $billing_email );
 					}
 
-					$coupon_data_store = $coupon->get_data_store();
-					$coupon_aliases    = $user_ids_and_emails;
-					if ( $coupon_data_store instanceof WC_Data_Store && $coupon_data_store->has_callable( 'add_recorded_user_ids_to_aliases' ) ) {
-						// @phpstan-ignore-next-line method.notFound (Guarded by has_callable() and called via __call() on the coupon data store instance.)
-						$coupon_aliases = $coupon_data_store->add_recorded_user_ids_to_aliases( $coupon, $user_ids_and_emails );
-					}
-					$held_key_for_user = $this->hold_coupon_for_users( $coupon, $coupon_aliases, $user_alias );
+					$held_key_for_user = $this->hold_coupon_for_users( $coupon, $user_ids_and_emails, $user_alias );
 
 					if ( $held_key_for_user ) {
 						$held_keys_for_user[ $coupon->get_id() ] = $held_key_for_user;
@@ -1684,34 +1081,24 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	}
 
 	/**
-	 * Helper method to get all aliases and IDs for current user and provided billing email.
+	 * Helper method to get all aliases for current user and provide billing email.
 	 *
-	 * A logged in customer's uses and holds are recorded under their user ID, so the list includes the current
-	 * user's ID and the ID of the account that owns each email.
+	 * @param string $billing_email Billing email provided in form.
 	 *
-	 * @param string $billing_email Billing email to look up for.
-	 *
-	 * @return array     Array of all aliases and IDs.
+	 * @return array     Array of all aliases.
 	 * @throws Exception When validation fails.
 	 */
-	private function get_billing_and_current_user_ids_and_aliases( $billing_email ): array {
-		$emails   = array( $billing_email );
-		$user_ids = array();
+	private function get_billing_and_current_user_aliases( $billing_email ) {
+		$emails = array( $billing_email );
 		if ( get_current_user_id() ) {
-			$emails[]   = wp_get_current_user()->user_email;
-			$user_ids[] = get_current_user_id();
+			$emails[] = wp_get_current_user()->user_email;
 		}
-		$emails   = array_unique( array_map( 'strtolower', array_map( 'sanitize_email', $emails ) ) );
-		$user_ids = array_merge( $user_ids, wc_get_container()->get( CustomersSearchService::class )->find_user_ids_by_billing_email_for_coupons_usage_lookup( $emails ) );
-
-		foreach ( array_filter( $emails ) as $email ) {
-			$user = get_user_by( 'email', $email );
-			if ( $user ) {
-				$user_ids[] = $user->ID;
-			}
-		}
-
-		return array_merge( array_unique( array_map( 'intval', $user_ids ) ), $emails );
+		$emails              = array_unique(
+			array_map( 'strtolower', array_map( 'sanitize_email', $emails ) )
+		);
+		$customer_data_store = WC_Data_Store::load( 'customer' );
+		$user_ids            = $customer_data_store->get_user_ids_for_billing_email( $emails );
+		return array_merge( $user_ids, $emails );
 	}
 
 	/**
@@ -1728,7 +1115,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 			$code   = wc_format_coupon_code( $raw_coupon );
 			$coupon = new WC_Coupon( $code );
 
-			if ( ! wc_is_same_coupon( $coupon->get_code(), $code ) ) {
+			if ( $coupon->get_code() !== $code ) {
 				return new WP_Error( 'invalid_coupon', __( 'Invalid coupon code', 'woocommerce' ) );
 			}
 		} else {
@@ -1738,15 +1125,8 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 		// Check to make sure coupon is not already applied.
 		$applied_coupons = $this->get_items( 'coupon' );
 		foreach ( $applied_coupons as $applied_coupon ) {
-			if ( wc_is_same_coupon( $applied_coupon->get_code(), $coupon->get_code() ) ) {
-				return new WP_Error(
-					'invalid_coupon',
-					sprintf(
-						/* translators: %s: coupon code */
-						esc_html__( 'Coupon code "%s" already applied!', 'woocommerce' ),
-						esc_html( $coupon->get_code() )
-					)
-				);
+			if ( $applied_coupon->get_code() === $coupon->get_code() ) {
+				return new WP_Error( 'invalid_coupon', __( 'Coupon code already applied!', 'woocommerce' ) );
 			}
 		}
 
@@ -1759,10 +1139,8 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 
 		$data_store = $coupon->get_data_store();
 
-		// Check specific for guest checkouts here as well since WC_Cart handles that separately in check_customer_coupons.
-		// Order types without a customer ID are treated as guests.
-		$customer_id = is_callable( array( $this, 'get_customer_id' ) ) ? $this->get_customer_id() : 0;
-		if ( $data_store && 0 === $customer_id && is_callable( array( $this, 'get_billing_email' ) ) ) {
+		// Check specific for guest checkouts here as well since WC_Cart handles that seperately in check_customer_coupons.
+		if ( $data_store && 0 === $this->get_customer_id() ) {
 			$usage_count = $data_store->get_usage_by_email( $coupon, $this->get_billing_email() );
 			if ( 0 < $coupon->get_usage_limit_per_user() && $usage_count >= $coupon->get_usage_limit_per_user() ) {
 				return new WP_Error(
@@ -1775,16 +1153,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 			}
 		}
 
-		/**
-		 * Action to signal that a coupon has been applied to an order.
-		 *
-		 * @param  WC_Coupon $coupon The applied coupon object.
-		 * @param  WC_Order  $order  The current order object.
-		 *
-		 * @since 7.3
-		 */
-		do_action( 'woocommerce_order_applied_coupon', $coupon, $this );
-
 		$this->set_coupon_discount_amounts( $discounts );
 		$this->save();
 
@@ -1794,124 +1162,18 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 		// Record usage so counts and validation is correct.
 		$used_by = $this->get_user_id();
 
-		if ( ! $used_by && is_callable( array( $this, 'get_billing_email' ) ) ) {
+		if ( ! $used_by ) {
 			$used_by = $this->get_billing_email();
 		}
 
-		/**
-		 * Data store wrapper.
-		 *
-		 * @var WC_Data_Store $order_data_store
-		 */
 		$order_data_store = $this->get_data_store();
-		// @phpstan-ignore-next-line method.notFound (Guarded by has_callable() and called via __call() on the underlying order data store instance.)
-		if ( $order_data_store->has_callable( 'get_recorded_coupon_usage_counts' ) && $order_data_store->get_recorded_coupon_usage_counts( $this ) ) {
-			$coupon->increase_usage_count( $used_by, $this instanceof WC_Order ? $this : null );
+		if ( $order_data_store->get_recorded_coupon_usage_counts( $this ) ) {
+			$coupon->increase_usage_count( $used_by );
 		}
 
 		wc_update_coupon_usage_counts( $this->get_id() );
 
 		return true;
-	}
-
-	/**
-	 * Apply a coupon treating manually edited line item totals as the pre-discount price.
-	 *
-	 * When the order has no coupons yet, line items whose total differs from their subtotal
-	 * adopt that total as the new subtotal, so the discount is calculated from the edited
-	 * price and recalculations keep the manual adjustment. On failure the original subtotals
-	 * are restored. Call this only where a subtotal/total difference is meant to be treated
-	 * as a manual edit, such as the admin order editor; otherwise use apply_coupon().
-	 *
-	 * @since 11.2.0
-	 * @param string|WC_Coupon $raw_coupon Coupon code or object.
-	 * @return true|WP_Error True if applied, error if not.
-	 */
-	public function apply_coupon_using_edited_totals( $raw_coupon ) {
-		// With coupons already applied the subtotal/total difference also contains their
-		// discounts and the manual portion cannot be separated out, so it is left alone.
-		$original_subtotals = empty( $this->get_items( 'coupon' ) ) ? $this->sync_subtotals_with_manually_edited_totals() : array();
-
-		$applied = $this->apply_coupon( $raw_coupon );
-
-		if ( is_wp_error( $applied ) ) {
-			$this->restore_item_subtotals( $original_subtotals );
-		}
-
-		return $applied;
-	}
-
-	/**
-	 * Sync the subtotal of line items whose total was manually edited, adopting the edited
-	 * total as the new pre-discount price that discounts are calculated from.
-	 *
-	 * Only called when the order has no coupons applied, since applied coupons make the
-	 * subtotal/total difference ambiguous (coupon discount vs manual adjustment).
-	 *
-	 * @return array Original tax and subtotal values of the changed items, keyed by item ID.
-	 */
-	private function sync_subtotals_with_manually_edited_totals() {
-		$original_subtotals = array();
-
-		foreach ( $this->get_items() as $item_id => $item ) {
-			if ( ! $item instanceof WC_Order_Item_Product ) {
-				continue;
-			}
-
-			if ( (float) $item->get_subtotal( 'edit' ) === (float) $item->get_total( 'edit' ) && (float) $item->get_subtotal_tax( 'edit' ) === (float) $item->get_total_tax( 'edit' ) ) {
-				continue;
-			}
-
-			$taxes = $item->get_taxes( 'edit' );
-
-			$original_subtotals[ $item_id ] = array(
-				'subtotal'     => $item->get_subtotal( 'edit' ),
-				'subtotal_tax' => $item->get_subtotal_tax( 'edit' ),
-				'total_tax'    => $item->get_total_tax( 'edit' ),
-				'taxes'        => $taxes,
-			);
-
-			$item->set_subtotal( $item->get_total( 'edit' ) );
-
-			// set_taxes() keeps the per-rate tax array and the subtotal_tax/total_tax totals in
-			// sync, so consumers see the same value whichever one they read. It is skipped when
-			// there is no per-rate data, since it would then zero out the stored tax totals.
-			if ( ! empty( $taxes['total'] ) ) {
-				$taxes['subtotal'] = $taxes['total'];
-				$item->set_taxes( $taxes );
-			} else {
-				$item->set_subtotal_tax( $item->get_total_tax( 'edit' ) );
-			}
-		}
-
-		return $original_subtotals;
-	}
-
-	/**
-	 * Restore item subtotals changed by sync_subtotals_with_manually_edited_totals(), so
-	 * that a failed coupon application leaves the in-memory order unchanged.
-	 *
-	 * @param array $original_subtotals Original tax and subtotal values, keyed by item ID.
-	 * @return void
-	 */
-	private function restore_item_subtotals( array $original_subtotals ) {
-		foreach ( $original_subtotals as $item_id => $original ) {
-			$item = $this->get_item( $item_id, false );
-
-			if ( ! $item instanceof WC_Order_Item_Product ) {
-				continue;
-			}
-
-			// Restoring the per-rate taxes recomputes both tax totals, so it runs before the
-			// stored totals are put back.
-			if ( ! empty( $original['taxes']['total'] ) ) {
-				$item->set_taxes( $original['taxes'] );
-			}
-
-			$item->set_subtotal( $original['subtotal'] );
-			$item->set_subtotal_tax( $original['subtotal_tax'] );
-			$item->set_total_tax( $original['total_tax'] );
-		}
 	}
 
 	/**
@@ -1925,107 +1187,23 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * Manual discounts are not affected; those are separate and do not affect
 	 * stored line totals.
 	 *
-	 * @since 3.2.0
-	 * @since 7.6.0 Returns a boolean indicating success.
-	 *
+	 * @since  3.2.0
 	 * @param  string $code Coupon code.
-	 * @return bool TRUE if coupon was removed, FALSE otherwise.
+	 * @return void
 	 */
 	public function remove_coupon( $code ) {
 		$coupons = $this->get_items( 'coupon' );
 
 		// Remove the coupon line.
 		foreach ( $coupons as $item_id => $coupon ) {
-			if ( wc_is_same_coupon( $coupon->get_code(), $code ) ) {
-				$stored_item = $this->get_item( $item_id, false );
+			if ( $coupon->get_code() === $code ) {
 				$this->remove_item( $item_id );
 				$coupon_object = new WC_Coupon( $code );
-				if ( $this->has_recorded_coupon_usage() && $this->delete_counted_coupon_line( $stored_item ) ) {
-					$coupon_object->decrease_usage_count( $this->get_user_id() );
-				}
+				$coupon_object->decrease_usage_count( $this->get_user_id() );
 				$this->recalculate_coupons();
-
-				/**
-				 * Action hook fired when a coupon is removed from an order.
-				 *
-				 * @param  WC_Coupon $coupon_object The removed coupon object.
-				 * @param  WC_Order  $order         The current order object.
-				 *
-				 * @since 10.8.0
-				 */
-				do_action( 'woocommerce_order_removed_coupon', $coupon_object, $this );
-
-				return true;
+				break;
 			}
 		}
-
-		return false;
-	}
-
-	/**
-	 * Delete the coupon line of an order that counted its use, and tell whether this call should give the use back.
-	 *
-	 * Only the call that deleted the line gives the use back, and only while the stored order is still counted, so
-	 * parallel removals and a parallel cancellation give it back at most once.
-	 * If a cancellation runs at the same moment, both can skip it and the count stays one too high.
-	 *
-	 * @param WC_Order_Item|false $stored_item Removed coupon line, as stored in this order.
-	 * @return bool|null True if this call should give the coupon's use back, false if not, null if another call deleted the line or the delete failed.
-	 */
-	private function delete_counted_coupon_line( $stored_item ): ?bool {
-		if ( ! $stored_item instanceof WC_Order_Item_Coupon || ! $stored_item->get_id() ) {
-			return true;
-		}
-
-		/**
-		 * Data store wrapper.
-		 *
-		 * @var WC_Data_Store $item_data_store
-		 */
-		$item_data_store = $stored_item->get_data_store();
-		$deleted         = $item_data_store->delete( $stored_item );
-		if ( false === $deleted ) {
-			// A database error. The delete that remove_item() queued runs again on save.
-			return null;
-		}
-
-		// The row is gone, so the delete that remove_item() queued for save() must not run again.
-		$stored_item->set_id( 0 );
-
-		// No row deleted: another call deleted the line first. Item data stores that return nothing (custom or
-		// overridden) cannot report it, so only the counted check below applies to them.
-		if ( null !== $deleted && ! $deleted ) {
-			return null;
-		}
-
-		/**
-		 * Data store wrapper.
-		 *
-		 * @var WC_Data_Store $order_data_store
-		 */
-		$order_data_store = $this->get_data_store();
-		if ( ! $order_data_store->has_callable( 'get_stored_recorded_coupon_usage_counts' ) ) {
-			return true;
-		}
-
-		// @phpstan-ignore-next-line method.notFound (Guarded by has_callable() and called via __call() on the underlying order data store instance.)
-		return $order_data_store->get_stored_recorded_coupon_usage_counts( $this );
-	}
-
-	/**
-	 * Whether the stored order has its coupon usage recorded.
-	 *
-	 * @return bool
-	 */
-	private function has_recorded_coupon_usage(): bool {
-		/**
-		 * Data store wrapper.
-		 *
-		 * @var WC_Data_Store $order_data_store
-		 */
-		$order_data_store = $this->get_data_store();
-		// @phpstan-ignore-next-line method.notFound (Guarded by has_callable() and called via __call() on the underlying order data store instance.)
-		return $order_data_store->has_callable( 'get_recorded_coupon_usage_counts' ) && $order_data_store->get_recorded_coupon_usage_counts( $this );
 	}
 
 	/**
@@ -2033,7 +1211,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * This method is public since WooCommerce 3.8.0.
 	 *
 	 * @since 3.2.0
-	 * @return void
 	 */
 	public function recalculate_coupons() {
 		// Reset line item totals.
@@ -2055,7 +1232,8 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 			} else {
 
 				// If we do not have a coupon ID (was it virtual? has it been deleted?) we must create a temporary coupon using what data we have stored during checkout.
-				$coupon_object = $this->get_temporary_coupon( $coupon_item );
+				$coupon_object = new WC_Coupon();
+				$coupon_object->set_props( (array) $coupon_item->get_meta( 'coupon_data', true ) );
 				$coupon_object->set_code( $coupon_code );
 				$coupon_object->set_virtual( true );
 
@@ -2064,7 +1242,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 
 					// If the order originally had prices including tax, remove the discount + discount tax.
 					if ( $this->get_prices_include_tax() ) {
-						$coupon_object->set_amount( (float) $coupon_item->get_discount() + (float) $coupon_item->get_discount_tax() );
+						$coupon_object->set_amount( $coupon_item->get_discount() + $coupon_item->get_discount_tax() );
 					} else {
 						$coupon_object->set_amount( $coupon_item->get_discount() );
 					}
@@ -2073,7 +1251,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 			}
 
 			/**
-			 * Allow developers to filter this coupon before it gets re-applied to the order.
+			 * Allow developers to filter this coupon before it get's re-applied to the order.
 			 *
 			 * @since 3.2.0
 			 */
@@ -2092,54 +1270,22 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	}
 
 	/**
-	 * Get a coupon object populated from order line item metadata, to be used when reapplying coupons
-	 * if the original coupon no longer exists.
-	 *
-	 * @since 8.7.0
-	 *
-	 * @param WC_Order_Item_Coupon $coupon_item The order item corresponding to the coupon to reapply.
-	 * @returns WC_Coupon Coupon object populated from order line item metadata, or empty if no such metadata exists (should never happen).
-	 */
-	private function get_temporary_coupon( WC_Order_Item_Coupon $coupon_item ): WC_Coupon {
-		$coupon_object = new WC_Coupon();
-
-		// Since WooCommerce 8.7 a succinct 'coupon_info' line item meta entry is created
-		// whenever a coupon is applied to an order. Previously a more verbose 'coupon_data' was created.
-
-		$coupon_info = $coupon_item->get_meta( 'coupon_info', true );
-		if ( $coupon_info ) {
-			$coupon_object->set_short_info( $coupon_info );
-			return $coupon_object;
-		}
-
-		$coupon_data = $coupon_item->get_meta( 'coupon_data', true );
-		if ( $coupon_data ) {
-			$coupon_object->set_props( (array) $coupon_data );
-		}
-
-		return $coupon_object;
-	}
-
-	/**
 	 * After applying coupons via the WC_Discounts class, update line items.
 	 *
 	 * @since 3.2.0
 	 * @param WC_Discounts $discounts Discounts class.
-	 * @return void
 	 */
 	protected function set_item_discount_amounts( $discounts ) {
 		$item_discounts = $discounts->get_discounts_by_item();
-		$is_vat_exempt  = $this->is_vat_exempt();
-
-		$tax_location = $this->get_tax_location();
-		$tax_location = array( $tax_location['country'], $tax_location['state'], $tax_location['postcode'], $tax_location['city'] );
+		$tax_location   = $this->get_tax_location();
+		$tax_location   = array( $tax_location['country'], $tax_location['state'], $tax_location['postcode'], $tax_location['city'] );
 
 		if ( $item_discounts ) {
 			foreach ( $item_discounts as $item_id => $amount ) {
 				$item = $this->get_item( $item_id, false );
 
 				// If the prices include tax, discounts should be taken off the tax inclusive prices like in the cart.
-				if ( ! $is_vat_exempt && $this->get_prices_include_tax() && wc_tax_enabled() && ProductTaxStatus::TAXABLE === $item->get_tax_status() ) {
+				if ( $this->get_prices_include_tax() && wc_tax_enabled() && 'taxable' === $item->get_tax_status() ) {
 					$taxes = WC_Tax::calc_tax( $amount, $this->get_tax_rates( $item->get_tax_class(), $tax_location ), true );
 
 					// Use unrounded taxes so totals will be re-calculated accurately, like in cart.
@@ -2156,17 +1302,14 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 *
 	 * @since 3.2.0
 	 * @param WC_Discounts $discounts Discounts class.
-	 * @return void
 	 */
 	protected function set_coupon_discount_amounts( $discounts ) {
 		$coupons           = $this->get_items( 'coupon' );
 		$coupon_code_to_id = wc_list_pluck( $coupons, 'get_id', 'get_code' );
 		$all_discounts     = $discounts->get_discounts();
 		$coupon_discounts  = $discounts->get_discounts_by_coupon();
-		$is_vat_exempt     = $this->is_vat_exempt();
-
-		$tax_location = $this->get_tax_location();
-		$tax_location = array(
+		$tax_location      = $this->get_tax_location();
+		$tax_location      = array(
 			$tax_location['country'],
 			$tax_location['state'],
 			$tax_location['postcode'],
@@ -2185,8 +1328,11 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 					$coupon_id = wc_get_coupon_id_by_code( $coupon_code );
 					$coupon    = new WC_Coupon( $coupon_id );
 
-					$coupon_info = $coupon->get_short_info();
-					$coupon_item->add_meta_data( 'coupon_info', $coupon_info );
+					// Avoid storing used_by - it's not needed and can get large.
+					$coupon_data = $coupon->get_data();
+					unset( $coupon_data['used_by'] );
+
+					$coupon_item->add_meta_data( 'coupon_data', $coupon_data );
 				} else {
 					$coupon_item = $this->get_item( $item_id, false );
 				}
@@ -2197,7 +1343,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 				foreach ( $all_discounts[ $coupon_code ] as $item_id => $item_discount_amount ) {
 					$item = $this->get_item( $item_id, false );
 
-					if ( $is_vat_exempt || ProductTaxStatus::TAXABLE !== $item->get_tax_status() || ! wc_tax_enabled() ) {
+					if ( 'taxable' !== $item->get_tax_status() || ! wc_tax_enabled() ) {
 						continue;
 					}
 
@@ -2227,7 +1373,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 *
 	 * @param  WC_Product $product Product object.
 	 * @param  int        $qty Quantity to add.
-	 * @param  array      $args Args for the added product, including an optional tax location for its price.
+	 * @param  array      $args Args for the added product.
 	 * @return int
 	 */
 	public function add_product( $product, $qty = 1, $args = array() ) {
@@ -2236,18 +1382,17 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 			$total = wc_get_price_excluding_tax(
 				$product,
 				array(
-					'qty'          => $qty,
-					'order'        => $order,
-					'tax_location' => ArrayUtil::get_value_or_default( $args, 'tax_location' ),
+					'qty'   => $qty,
+					'order' => $order,
 				)
 			);
 
 			$default_args = array(
 				'name'         => $product->get_name(),
 				'tax_class'    => $product->get_tax_class(),
-				'product_id'   => $product->is_type( ProductType::VARIATION ) ? $product->get_parent_id() : $product->get_id(),
-				'variation_id' => $product->is_type( ProductType::VARIATION ) ? $product->get_id() : 0,
-				'variation'    => $product->is_type( ProductType::VARIATION ) ? $product->get_attributes() : array(),
+				'product_id'   => $product->is_type( 'variation' ) ? $product->get_parent_id() : $product->get_id(),
+				'variation_id' => $product->is_type( 'variation' ) ? $product->get_id() : 0,
+				'variation'    => $product->is_type( 'variation' ) ? $product->get_attributes() : array(),
 				'subtotal'     => $total,
 				'total'        => $total,
 				'quantity'     => $qty,
@@ -2280,7 +1425,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 		$item->save();
 		$this->add_item( $item );
 		wc_do_deprecated_action( 'woocommerce_order_add_product', array( $this->get_id(), $item->get_id(), $product, $qty, $args ), '3.0', 'woocommerce_new_order_item action instead' );
-		wp_cache_delete( 'order-needs-processing-' . $this->get_id(), 'orders' );
+		delete_transient( 'wc_order_' . $this->get_id() . '_needs_processing' );
 		return $item->get_id();
 	}
 
@@ -2342,7 +1487,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 		$shipping_total = 0;
 
 		foreach ( $this->get_shipping_methods() as $shipping ) {
-			$shipping_total += (float) $shipping->get_total();
+			$shipping_total += $shipping->get_total();
 		}
 
 		$this->set_shipping_total( $shipping_total );
@@ -2361,7 +1506,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 		$found_tax_classes = array();
 
 		foreach ( $this->get_items() as $item ) {
-			if ( is_callable( array( $item, 'get_tax_status' ) ) && in_array( $item->get_tax_status(), array( ProductTaxStatus::TAXABLE, ProductTaxStatus::SHIPPING ), true ) ) {
+			if ( is_callable( array( $item, 'get_tax_status' ) ) && in_array( $item->get_tax_status(), array( 'taxable', 'shipping' ), true ) ) {
 				$found_tax_classes[] = $item->get_tax_class();
 			}
 		}
@@ -2379,45 +1524,22 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	protected function get_tax_location( $args = array() ) {
 		$tax_based_on = get_option( 'woocommerce_tax_based_on' );
 
-		if ( TaxBasedOn::SHIPPING === $tax_based_on && ! $this->get_shipping_country() ) {
-			$tax_based_on = TaxBasedOn::BILLING;
+		if ( 'shipping' === $tax_based_on && ! $this->get_shipping_country() ) {
+			$tax_based_on = 'billing';
 		}
 
 		$args = wp_parse_args(
 			$args,
 			array(
-				'country'  => TaxBasedOn::BILLING === $tax_based_on ? $this->get_billing_country() : $this->get_shipping_country(),
-				'state'    => TaxBasedOn::BILLING === $tax_based_on ? $this->get_billing_state() : $this->get_shipping_state(),
-				'postcode' => TaxBasedOn::BILLING === $tax_based_on ? $this->get_billing_postcode() : $this->get_shipping_postcode(),
-				'city'     => TaxBasedOn::BILLING === $tax_based_on ? $this->get_billing_city() : $this->get_shipping_city(),
+				'country'  => 'billing' === $tax_based_on ? $this->get_billing_country() : $this->get_shipping_country(),
+				'state'    => 'billing' === $tax_based_on ? $this->get_billing_state() : $this->get_shipping_state(),
+				'postcode' => 'billing' === $tax_based_on ? $this->get_billing_postcode() : $this->get_shipping_postcode(),
+				'city'     => 'billing' === $tax_based_on ? $this->get_billing_city() : $this->get_shipping_city(),
 			)
 		);
 
-		/**
-		 * Filters whether apply base tax for local pickup shipping method or not.
-		 *
-		 * @since 6.8.0
-		 * @param boolean apply_base_tax Whether apply base tax for local pickup. Default true.
-		 */
-		$apply_base_tax = true === apply_filters( 'woocommerce_apply_base_tax_for_local_pickup', true );
-
-		/**
-		 * Filters local pickup shipping methods.
-		 *
-		 * @since 6.8.0
-		 * @param string[] $local_pickup_methods Local pickup shipping method IDs.
-		 */
-		$local_pickup_methods = apply_filters( 'woocommerce_local_pickup_methods', array( 'legacy_local_pickup', 'local_pickup' ) );
-
-		$shipping_method_ids = ArrayUtil::select( $this->get_shipping_methods(), 'get_method_id', ArrayUtil::SELECT_BY_OBJECT_METHOD );
-
-		// Set shop base address as a tax location if order has local pickup shipping method.
-		if ( $apply_base_tax && count( array_intersect( $shipping_method_ids, $local_pickup_methods ) ) > 0 ) {
-			$tax_based_on = TaxBasedOn::BASE;
-		}
-
 		// Default to base.
-		if ( TaxBasedOn::BASE === $tax_based_on || empty( $args['country'] ) ) {
+		if ( 'base' === $tax_based_on || empty( $args['country'] ) ) {
 			$args['country']  = WC()->countries->get_base_country();
 			$args['state']    = WC()->countries->get_base_state();
 			$args['postcode'] = WC()->countries->get_base_postcode();
@@ -2425,17 +1547,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 		}
 
 		return apply_filters( 'woocommerce_order_get_tax_location', $args, $this );
-	}
-
-	/**
-	 * Public wrapper for exposing get_tax_location() method, enabling 3rd parties to get the tax location for an order.
-	 *
-	 * @since 7.6.0
-	 * @param array $args array Override the location.
-	 * @return array
-	 */
-	public function get_taxable_location( $args = array() ) {
-		return $this->get_tax_location( $args );
 	}
 
 	/**
@@ -2454,24 +1565,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	}
 
 	/**
-	 * Get the filtered VAT exemption for this order.
-	 *
-	 * @return bool Whether the order is exempt from VAT.
-	 */
-	private function is_vat_exempt(): bool {
-		/**
-		 * Filters whether the order is exempt from VAT.
-		 *
-		 * @since 3.3.0
-		 * @since 11.3.0 Also applied to discounts.
-		 *
-		 * @param bool              $is_vat_exempt Whether the order is exempt from VAT.
-		 * @param WC_Abstract_Order $order         Order instance.
-		 */
-		return (bool) apply_filters( 'woocommerce_order_is_vat_exempt', 'yes' === $this->get_meta( 'is_vat_exempt' ), $this );
-	}
-
-	/**
 	 * Calculate taxes for all line items and shipping, and store the totals and tax rows.
 	 *
 	 * If by default the taxes are based on the shipping address and the current order doesn't
@@ -2480,7 +1573,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 * Will use the base country unless customer addresses are set.
 	 *
 	 * @param array $args Added in 3.0.0 to pass things like location.
-	 * @return void
 	 */
 	public function calculate_taxes( $args = array() ) {
 		do_action( 'woocommerce_order_before_calculate_taxes', $args, $this );
@@ -2491,14 +1583,9 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 		if ( 'inherit' === $shipping_tax_class ) {
 			$found_classes      = array_intersect( array_merge( array( '' ), WC_Tax::get_tax_class_slugs() ), $this->get_items_tax_classes() );
 			$shipping_tax_class = count( $found_classes ) ? current( $found_classes ) : false;
-
-			// Orders without product line items have no tax class to inherit, so use the standard class.
-			if ( false === $shipping_tax_class && 0 === count( $this->get_items() ) ) {
-				$shipping_tax_class = '';
-			}
 		}
 
-		$is_vat_exempt = $this->is_vat_exempt();
+		$is_vat_exempt = apply_filters( 'woocommerce_order_is_vat_exempt', 'yes' === $this->get_meta( 'is_vat_exempt' ), $this );
 
 		// Trigger tax recalculation for all items.
 		foreach ( $this->get_items( array( 'line_item', 'fee' ) ) as $item_id => $item ) {
@@ -2528,17 +1615,14 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	public function get_total_fees() {
 		return array_reduce(
 			$this->get_fees(),
-			function ( $carry, $item ) {
-				return $carry + (float) $item->get_total();
-			},
-			0.0
+			function( $carry, $item ) {
+				return $carry + $item->get_total();
+			}
 		);
 	}
 
 	/**
 	 * Update tax lines for the order based on the line item taxes themselves.
-	 *
-	 * @return void
 	 */
 	public function update_taxes() {
 		$cart_taxes     = array();
@@ -2564,31 +1648,21 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 					$tax_amount = wc_round_tax_total( $tax_amount );
 				}
 
-				$shipping_taxes[ $tax_rate_id ] = isset( $shipping_taxes[ $tax_rate_id ] ) ? (float) $shipping_taxes[ $tax_rate_id ] + $tax_amount : $tax_amount;
+				$shipping_taxes[ $tax_rate_id ] = isset( $shipping_taxes[ $tax_rate_id ] ) ? $shipping_taxes[ $tax_rate_id ] + $tax_amount : $tax_amount;
 			}
 		}
 
-		$tax_rate_objects = wc_get_container()->get( TaxRateDataStore::class )->get_rate_objects_for_ids( array_keys( $cart_taxes + $shipping_taxes ) );
-
 		foreach ( $existing_taxes as $tax ) {
-			$tax_rate_id = $tax->get_rate_id();
 			// Remove taxes which no longer exist for cart/shipping.
-			if ( ( ! array_key_exists( $tax_rate_id, $cart_taxes ) && ! array_key_exists( $tax_rate_id, $shipping_taxes ) ) || in_array( $tax_rate_id, $saved_rate_ids, true ) ) {
+			if ( ( ! array_key_exists( $tax->get_rate_id(), $cart_taxes ) && ! array_key_exists( $tax->get_rate_id(), $shipping_taxes ) ) || in_array( $tax->get_rate_id(), $saved_rate_ids, true ) ) {
 				$this->remove_item( $tax->get_id() );
 				continue;
 			}
-
-			$tax_rate_object_or_id = $tax_rate_objects[ $tax_rate_id ] ?? $tax_rate_id;
-
-			$tax->set_rate_id( $tax_rate_id );
-			$tax->set_rate_code( WC_Tax::get_rate_code( $tax_rate_object_or_id ) );
-			$tax->set_label( WC_Tax::get_rate_label( $tax_rate_object_or_id ) );
-			$tax->set_compound( WC_Tax::is_compound( $tax_rate_object_or_id ) );
-			$tax->set_rate_percent( WC_Tax::get_rate_percent_value( $tax_rate_object_or_id ) );
-			$tax->set_tax_total( $cart_taxes[ $tax_rate_id ] ?? 0 );
-			$tax->set_shipping_tax_total( ! empty( $shipping_taxes[ $tax_rate_id ] ) ? $shipping_taxes[ $tax_rate_id ] : 0 );
-
-			$saved_rate_ids[] = $tax_rate_id;
+			$saved_rate_ids[] = $tax->get_rate_id();
+			$tax->set_rate( $tax->get_rate_id() );
+			$tax->set_tax_total( isset( $cart_taxes[ $tax->get_rate_id() ] ) ? $cart_taxes[ $tax->get_rate_id() ] : 0 );
+			$tax->set_label( WC_Tax::get_rate_label( $tax->get_rate_id() ) );
+			$tax->set_shipping_tax_total( ! empty( $shipping_taxes[ $tax->get_rate_id() ] ) ? $shipping_taxes[ $tax->get_rate_id() ] : 0 );
 			$tax->save();
 		}
 
@@ -2596,17 +1670,10 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 
 		// New taxes.
 		foreach ( $new_rate_ids as $tax_rate_id ) {
-			$tax_rate_object_or_id = $tax_rate_objects[ $tax_rate_id ] ?? $tax_rate_id;
-
 			$item = new WC_Order_Item_Tax();
-			$item->set_rate_id( $tax_rate_id );
-			$item->set_rate_code( WC_Tax::get_rate_code( $tax_rate_object_or_id ) );
-			$item->set_label( WC_Tax::get_rate_label( $tax_rate_object_or_id ) );
-			$item->set_compound( WC_Tax::is_compound( $tax_rate_object_or_id ) );
-			$item->set_rate_percent( WC_Tax::get_rate_percent_value( $tax_rate_object_or_id ) );
-			$item->set_tax_total( $cart_taxes[ $tax_rate_id ] ?? 0 );
+			$item->set_rate( $tax_rate_id );
+			$item->set_tax_total( isset( $cart_taxes[ $tax_rate_id ] ) ? $cart_taxes[ $tax_rate_id ] : 0 );
 			$item->set_shipping_tax_total( ! empty( $shipping_taxes[ $tax_rate_id ] ) ? $shipping_taxes[ $tax_rate_id ] : 0 );
-
 			$this->add_item( $item );
 		}
 
@@ -2657,30 +1724,29 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 		$shipping_total    = 0;
 		$cart_subtotal_tax = 0;
 		$cart_total_tax    = 0;
-		$price_decimals    = wc_get_price_decimals();
 
 		$cart_subtotal = $this->get_cart_subtotal_for_order();
-		$cart_total    = (float) $this->get_cart_total_for_order();
+		$cart_total    = $this->get_cart_total_for_order();
 
 		// Sum shipping costs.
 		foreach ( $this->get_shipping_methods() as $shipping ) {
-			$shipping_total += NumberUtil::round( $shipping->get_total(), $price_decimals );
+			$shipping_total += NumberUtil::round( $shipping->get_total(), wc_get_price_decimals() );
 		}
 
 		$this->set_shipping_total( $shipping_total );
 
 		// Sum fee costs.
 		foreach ( $this->get_fees() as $item ) {
-			$fee_total = (float) $item->get_total();
+			$fee_total = $item->get_total();
 
 			if ( 0 > $fee_total ) {
-				$max_discount = NumberUtil::round( $cart_total + $fees_total + $shipping_total, $price_decimals ) * -1;
+				$max_discount = NumberUtil::round( $cart_total + $fees_total + $shipping_total, wc_get_price_decimals() ) * -1;
 
 				if ( $fee_total < $max_discount && 0 > $max_discount ) {
 					$item->set_total( $max_discount );
 				}
 			}
-			$fees_total += (float) $item->get_total();
+			$fees_total += $item->get_total();
 		}
 
 		// Calculate taxes for items, shipping, discounts. Note; this also triggers save().
@@ -2701,13 +1767,9 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 			}
 		}
 
-		$this->set_discount_total( NumberUtil::round( $cart_subtotal - $cart_total, $price_decimals ) );
+		$this->set_discount_total( NumberUtil::round( $cart_subtotal - $cart_total, wc_get_price_decimals() ) );
 		$this->set_discount_tax( wc_round_tax_total( $cart_subtotal_tax - $cart_total_tax ) );
-		$this->set_total( NumberUtil::round( $cart_total + $fees_total + (float) $this->get_shipping_total() + (float) $this->get_cart_tax() + (float) $this->get_shipping_tax(), $price_decimals ) );
-
-		if ( $this->has_cogs() && $this->cogs_is_enabled() ) {
-			$this->calculate_cogs_total_value();
-		}
+		$this->set_total( NumberUtil::round( $cart_total + $fees_total + $this->get_shipping_total() + $this->get_cart_tax() + $this->get_shipping_tax(), wc_get_price_decimals() ) );
 
 		do_action( 'woocommerce_order_after_calculate_totals', $and_taxes, $this );
 
@@ -2729,12 +1791,12 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 
 		if ( is_callable( array( $item, 'get_subtotal' ) ) && $item->get_quantity() ) {
 			if ( $inc_tax ) {
-				$subtotal = ( (float) $item->get_subtotal() + (float) $item->get_subtotal_tax() ) / $item->get_quantity();
+				$subtotal = ( $item->get_subtotal() + $item->get_subtotal_tax() ) / $item->get_quantity();
 			} else {
-				$subtotal = ( (float) $item->get_subtotal() ) / $item->get_quantity();
+				$subtotal = floatval( $item->get_subtotal() ) / $item->get_quantity();
 			}
 
-			$subtotal = $round ? NumberUtil::round( $subtotal, wc_get_price_decimals() ) : $subtotal;
+			$subtotal = $round ? number_format( (float) $subtotal, wc_get_price_decimals(), '.', '' ) : $subtotal;
 		}
 
 		return apply_filters( 'woocommerce_order_amount_item_subtotal', $subtotal, $this, $item, $inc_tax, $round );
@@ -2753,9 +1815,9 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 
 		if ( is_callable( array( $item, 'get_subtotal' ) ) ) {
 			if ( $inc_tax ) {
-				$subtotal = (float) $item->get_subtotal() + (float) $item->get_subtotal_tax();
+				$subtotal = $item->get_subtotal() + $item->get_subtotal_tax();
 			} else {
-				$subtotal = (float) $item->get_subtotal();
+				$subtotal = $item->get_subtotal();
 			}
 
 			$subtotal = $round ? NumberUtil::round( $subtotal, wc_get_price_decimals() ) : $subtotal;
@@ -2777,9 +1839,9 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 
 		if ( is_callable( array( $item, 'get_total' ) ) && $item->get_quantity() ) {
 			if ( $inc_tax ) {
-				$total = ( (float) $item->get_total() + (float) $item->get_total_tax() ) / $item->get_quantity();
+				$total = ( $item->get_total() + $item->get_total_tax() ) / $item->get_quantity();
 			} else {
-				$total = ( (float) $item->get_total() ) / $item->get_quantity();
+				$total = floatval( $item->get_total() ) / $item->get_quantity();
 			}
 
 			$total = $round ? NumberUtil::round( $total, wc_get_price_decimals() ) : $total;
@@ -2801,7 +1863,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 
 		if ( is_callable( array( $item, 'get_total' ) ) ) {
 			// Check if we need to add line tax to the line total.
-			$total = $inc_tax ? (float) $item->get_total() + (float) $item->get_total_tax() : (float) $item->get_total();
+			$total = $inc_tax ? $item->get_total() + $item->get_total_tax() : $item->get_total();
 
 			// Check if we need to round.
 			$total = $round ? NumberUtil::round( $total, wc_get_price_decimals() ) : $total;
@@ -2848,7 +1910,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	public function get_formatted_line_subtotal( $item, $tax_display = '' ) {
 		$tax_display = $tax_display ? $tax_display : get_option( 'woocommerce_tax_display_cart' );
 
-		if ( TaxDisplayMode::EXCLUSIVE === $tax_display ) {
+		if ( 'excl' === $tax_display ) {
 			$ex_tax_label = $this->get_prices_include_tax() ? 1 : 0;
 
 			$subtotal = wc_price(
@@ -2884,41 +1946,41 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 */
 	public function get_subtotal_to_display( $compound = false, $tax_display = '' ) {
 		$tax_display = $tax_display ? $tax_display : get_option( 'woocommerce_tax_display_cart' );
-		$subtotal    = (float) $this->get_cart_subtotal_for_order();
+		$subtotal    = $this->get_cart_subtotal_for_order();
 
 		if ( ! $compound ) {
 
-			if ( TaxDisplayMode::INCLUSIVE === $tax_display ) {
+			if ( 'incl' === $tax_display ) {
 				$subtotal_taxes = 0;
 				foreach ( $this->get_items() as $item ) {
-					$subtotal_taxes += self::round_line_tax( (float) $item->get_subtotal_tax(), false );
+					$subtotal_taxes += self::round_line_tax( $item->get_subtotal_tax(), false );
 				}
 				$subtotal += wc_round_tax_total( $subtotal_taxes );
 			}
 
 			$subtotal = wc_price( $subtotal, array( 'currency' => $this->get_currency() ) );
 
-			if ( TaxDisplayMode::EXCLUSIVE === $tax_display && $this->get_prices_include_tax() && wc_tax_enabled() ) {
+			if ( 'excl' === $tax_display && $this->get_prices_include_tax() && wc_tax_enabled() ) {
 				$subtotal .= ' <small class="tax_label">' . WC()->countries->ex_tax_or_vat() . '</small>';
 			}
 		} else {
-			if ( TaxDisplayMode::INCLUSIVE === $tax_display ) {
+			if ( 'incl' === $tax_display ) {
 				return '';
 			}
 
 			// Add Shipping Costs.
-			$subtotal += (float) $this->get_shipping_total();
+			$subtotal += $this->get_shipping_total();
 
 			// Remove non-compound taxes.
 			foreach ( $this->get_taxes() as $tax ) {
 				if ( $tax->is_compound() ) {
 					continue;
 				}
-				$subtotal = $subtotal + (float) $tax->get_tax_total() + (float) $tax->get_shipping_tax_total();
+				$subtotal = $subtotal + $tax->get_tax_total() + $tax->get_shipping_tax_total();
 			}
 
 			// Remove discounts.
-			$subtotal = $subtotal - (float) $this->get_total_discount();
+			$subtotal = $subtotal - $this->get_total_discount();
 			$subtotal = wc_price( $subtotal, array( 'currency' => $this->get_currency() ) );
 		}
 
@@ -2936,7 +1998,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 
 		if ( 0 < abs( (float) $this->get_shipping_total() ) ) {
 
-			if ( TaxDisplayMode::EXCLUSIVE === $tax_display ) {
+			if ( 'excl' === $tax_display ) {
 
 				// Show shipping excluding tax.
 				$shipping = wc_price( $this->get_shipping_total(), array( 'currency' => $this->get_currency() ) );
@@ -2947,7 +2009,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 			} else {
 
 				// Show shipping including tax.
-				$shipping = wc_price( (float) $this->get_shipping_total() + (float) $this->get_shipping_tax(), array( 'currency' => $this->get_currency() ) );
+				$shipping = wc_price( $this->get_shipping_total() + $this->get_shipping_tax(), array( 'currency' => $this->get_currency() ) );
 
 				if ( (float) $this->get_shipping_tax() > 0 && ! $this->get_prices_include_tax() ) {
 					$shipping .= apply_filters( 'woocommerce_order_shipping_to_display_tax_label', '&nbsp;<small class="tax_label">' . WC()->countries->inc_tax_or_vat() . '</small>', $this, $tax_display );
@@ -2975,13 +2037,7 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 */
 	public function get_discount_to_display( $tax_display = '' ) {
 		$tax_display = $tax_display ? $tax_display : get_option( 'woocommerce_tax_display_cart' );
-
-		/**
-		 * Filter the discount amount to display.
-		 *
-		 * @since 2.7.0.
-		 */
-		return apply_filters( 'woocommerce_order_discount_to_display', wc_price( $this->get_total_discount( TaxDisplayMode::EXCLUSIVE === $tax_display ), array( 'currency' => $this->get_currency() ) ), $this );
+		return apply_filters( 'woocommerce_order_discount_to_display', wc_price( $this->get_total_discount( 'excl' === $tax_display && 'excl' === get_option( 'woocommerce_tax_display_cart' ) ), array( 'currency' => $this->get_currency() ) ), $this );
 	}
 
 	/**
@@ -2989,14 +2045,12 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 *
 	 * @param array  $total_rows Reference to total rows array.
 	 * @param string $tax_display Excl or incl tax display mode.
-	 * @return void
 	 */
 	protected function add_order_item_totals_subtotal_row( &$total_rows, $tax_display ) {
 		$subtotal = $this->get_subtotal_to_display( false, $tax_display );
 
 		if ( $subtotal ) {
 			$total_rows['cart_subtotal'] = array(
-				'type'  => 'subtotal',
 				'label' => __( 'Subtotal:', 'woocommerce' ),
 				'value' => $subtotal,
 			);
@@ -3008,12 +2062,10 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 *
 	 * @param array  $total_rows Reference to total rows array.
 	 * @param string $tax_display Excl or incl tax display mode.
-	 * @return void
 	 */
 	protected function add_order_item_totals_discount_row( &$total_rows, $tax_display ) {
 		if ( $this->get_total_discount() > 0 ) {
 			$total_rows['discount'] = array(
-				'type'  => 'discount',
 				'label' => __( 'Discount:', 'woocommerce' ),
 				'value' => '-' . $this->get_discount_to_display( $tax_display ),
 			);
@@ -3025,15 +2077,12 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 *
 	 * @param array  $total_rows Reference to total rows array.
 	 * @param string $tax_display Excl or incl tax display mode.
-	 * @return void
 	 */
 	protected function add_order_item_totals_shipping_row( &$total_rows, $tax_display ) {
 		if ( $this->get_shipping_method() ) {
 			$total_rows['shipping'] = array(
-				'type'  => 'shipping',
 				'label' => __( 'Shipping:', 'woocommerce' ),
 				'value' => $this->get_shipping_to_display( $tax_display ),
-				'meta'  => $this->get_shipping_method(),
 			);
 		}
 	}
@@ -3043,7 +2092,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 *
 	 * @param array  $total_rows Reference to total rows array.
 	 * @param string $tax_display Excl or incl tax display mode.
-	 * @return void
 	 */
 	protected function add_order_item_totals_fee_rows( &$total_rows, $tax_display ) {
 		$fees = $this->get_fees();
@@ -3054,9 +2102,8 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 					continue;
 				}
 				$total_rows[ 'fee_' . $fee->get_id() ] = array(
-					'type'  => 'fee',
 					'label' => $fee->get_name() . ':',
-					'value' => wc_price( TaxDisplayMode::EXCLUSIVE === $tax_display ? (float) $fee->get_total() : (float) $fee->get_total() + (float) $fee->get_total_tax(), array( 'currency' => $this->get_currency() ) ),
+					'value' => wc_price( 'excl' === $tax_display ? $fee->get_total() : $fee->get_total() + $fee->get_total_tax(), array( 'currency' => $this->get_currency() ) ),
 				);
 			}
 		}
@@ -3067,22 +2114,19 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 *
 	 * @param array  $total_rows Reference to total rows array.
 	 * @param string $tax_display Excl or incl tax display mode.
-	 * @return void
 	 */
 	protected function add_order_item_totals_tax_rows( &$total_rows, $tax_display ) {
 		// Tax for tax exclusive prices.
-		if ( TaxDisplayMode::EXCLUSIVE === $tax_display && wc_tax_enabled() ) {
+		if ( 'excl' === $tax_display && wc_tax_enabled() ) {
 			if ( 'itemized' === get_option( 'woocommerce_tax_total_display' ) ) {
 				foreach ( $this->get_tax_totals() as $code => $tax ) {
 					$total_rows[ sanitize_title( $code ) ] = array(
-						'type'  => 'tax',
 						'label' => $tax->label . ':',
 						'value' => $tax->formatted_amount,
 					);
 				}
 			} else {
 				$total_rows['tax'] = array(
-					'type'  => 'tax',
 					'label' => WC()->countries->tax_or_vat() . ':',
 					'value' => wc_price( $this->get_total_tax(), array( 'currency' => $this->get_currency() ) ),
 				);
@@ -3095,11 +2139,9 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	 *
 	 * @param array  $total_rows Reference to total rows array.
 	 * @param string $tax_display Excl or incl tax display mode.
-	 * @return void
 	 */
 	protected function add_order_item_totals_total_row( &$total_rows, $tax_display ) {
 		$total_rows['order_total'] = array(
-			'type'  => 'total',
 			'label' => __( 'Total:', 'woocommerce' ),
 			'value' => $this->get_formatted_order_total( $tax_display ),
 		);
@@ -3160,41 +2202,6 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 	}
 
 	/**
-	 * Returns true if the order contains items that need shipping.
-	 *
-	 * @since 9.9.0
-	 * @return bool
-	 */
-	public function needs_shipping() {
-		if ( ! wc_shipping_enabled() || 0 === wc_get_shipping_method_count( true ) ) {
-			return false;
-		}
-		$needs_shipping = false;
-
-		foreach ( $this->get_items() as $item ) {
-			if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
-				continue;
-			}
-
-			$product = $item->get_product();
-			if ( is_a( $product, 'WC_Product' ) && $product->needs_shipping() ) {
-				$needs_shipping = true;
-				break;
-			}
-		}
-
-		/**
-		 * Filter to modify the needs shipping value for a given order.
-		 *
-		 * @since 9.9.0
-		 *
-		 * @param bool $needs_shipping The value originally calculated.
-		 * @param WC_Abstract_Order $order The order for which the value is calculated.
-		 */
-		return apply_filters( 'woocommerce_order_needs_shipping', $needs_shipping, $this );
-	}
-
-	/**
 	 * Returns true if the order contains a free product.
 	 *
 	 * @since 2.5.0
@@ -3207,139 +2214,5 @@ abstract class WC_Abstract_Order extends WC_Abstract_Legacy_Order {
 			}
 		}
 		return false;
-	}
-
-	/**
-	 * Get order title.
-	 *
-	 * @return string Order title.
-	 */
-	public function get_title(): string {
-		if ( method_exists( $this->data_store, 'get_title' ) ) {
-			return $this->data_store->get_title( $this );
-		} else {
-			return __( 'Order', 'woocommerce' );
-		}
-	}
-
-	/**
-	 * Indicates if the current order has an associated Cost of Goods Sold value.
-	 *
-	 * Derived classes representing orders that have a COGS value should override this method to return "true".
-	 *
-	 * @since 9.5.0
-	 *
-	 * @return bool True if this order has an associated Cost of Goods Sold value.
-	 */
-	public function has_cogs() {
-		return false;
-	}
-
-	/**
-	 * Calculate the Cost of Goods Sold value and set it as the actual value for this order.
-	 *
-	 * @since 9.5.0
-	 *
-	 * @return float The calculated value.
-	 */
-	public function calculate_cogs_total_value(): float {
-		if ( ! $this->has_cogs() || ! $this->cogs_is_enabled( __METHOD__ ) ) {
-			return 0;
-		}
-
-		$cogs_value = $this->calculate_cogs_total_value_core();
-
-		/**
-		 * Filter to modify the Cost of Goods Sold value that gets calculated for a given order.
-		 *
-		 * @since 9.5.0
-		 *
-		 * @param float $value The value originally calculated.
-		 * @param WC_Abstract_Order $order The order for which the value is calculated.
-		 */
-		$cogs_value = apply_filters( 'woocommerce_calculated_order_cogs_value', $cogs_value, $this );
-
-		$this->set_cogs_total_value( $cogs_value );
-
-		return $cogs_value;
-	}
-
-	/**
-	 * Core method to calculate the Cost of Goods Sold value for this order:
-	 * it doesn't check if COGS is enabled at class or system level, doesn't fire hooks, and doesn't set the value as the current one for the order.
-	 *
-	 * @return float The calculated value.
-	 */
-	protected function calculate_cogs_total_value_core(): float {
-
-		$value = 0;
-		foreach ( array_keys( $this->item_types_to_group ) as $item_type ) {
-			$order_items = $this->get_items( $item_type );
-			foreach ( $order_items as $item ) {
-				if ( $item->has_cogs() ) {
-					$item->calculate_cogs_value();
-					$value += $item->get_cogs_value();
-				}
-			}
-		}
-
-		return $value;
-	}
-
-	/**
-	 * Get the value of the Cost of Goods Sold for this order.
-	 *
-	 * WARNING! If the Cost of Goods Sold feature is disabled this method will always return zero.
-	 *
-	 * @return float The current value for this order.
-	 */
-	public function get_cogs_total_value(): float {
-		return (float) ( $this->has_cogs() && $this->cogs_is_enabled( __METHOD__ ) ? $this->get_prop( 'cogs_total_value' ) : 0 );
-	}
-
-	/**
-	 * Set the value of the Cost of Goods Sold for this order.
-	 *
-	 * WARNING! If the Cost of Goods Sold feature is disabled this method will have no effect.
-	 *
-	 * @param float $value The value to set for this order.
-	 * @return void
-	 *
-	 * @internal This method is intended for data store usage only, the value set here will be overridden by calculate_cogs_total_value.
-	 */
-	public function set_cogs_total_value( float $value ) {
-		if ( $this->has_cogs() && $this->cogs_is_enabled( __METHOD__ ) ) {
-			$this->set_prop( 'cogs_total_value', $value );
-		}
-	}
-
-	/**
-	 * Return the HTML to render the total Cost of Goods Sold for the order.
-	 *
-	 * @param array|null $wc_price_arg Arguments to be passed to wc_price, defaults to an array containing only the currency symbol.
-	 * @return string
-	 */
-	public function get_cogs_total_value_html( ?array $wc_price_arg = null ): string {
-		if ( ! $this->cogs_is_enabled( __METHOD__ ) || ! $this->has_cogs() ) {
-			return '';
-		}
-
-		$cogs_total_value = $this->get_cogs_total_value();
-
-		/**
-		 * Filter to customize the total Cost of Goods Sold (COGS) value HTML for a given order.
-		 *
-		 * @since 10.3.0
-		 *
-		 * @param string   $total_html The formatted total COGS HTML.
-		 * @param float    $total      The total COGS value.
-		 * @param WC_Abstract_Order $order The order object.
-		 */
-		return apply_filters(
-			'woocommerce_order_cogs_total_value_html',
-			wc_price( $cogs_total_value, $wc_price_arg ?? array( 'currency' => $this->get_currency() ) ),
-			$cogs_total_value,
-			$this
-		);
 	}
 }

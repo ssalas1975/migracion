@@ -1,0 +1,139 @@
+.main-footer {
+  background-color: $c10;
+  color: $bg;
+  .inner {
+    max-width: 844px;
+    margin: 0 auto;
+    padding: 47px 0 42px 0;
+    @media only screen and (max-width: $size2){
+      padding: 48px 24px;
+    }
+  }
+}
+
+.footer-row {
+  @include grid-row();
+  @media only screen and (max-width: $size2){
+    flex-direction: column;
+  }
+  .data-abc{
+    @include grid-col(9);
+    font-size: 16.3px;
+    font-family: sans-serif;
+    @media only screen and (max-width: $size2){
+      @include grid-col(12);
+    }
+    a {
+      color: $c3b;
+    }
+  }
+  .widget-container {
+    @include grid-col(3);
+    @media only screen and (max-width: $size2){
+      @include grid-col(12);
+      margin-top: 2rem;
+    }
+    a {
+      color: #FFF;
+    }
+    .bases-legales {
+      position: absolute;
+      margin: 0 0 0 0;
+      left: 50%;
+      transform: translateX(-50%);
+      @media only screen and (max-width: $size2){
+        position: static;
+        margin: 0 0 0 0;
+        left: 0;
+        transform: translateX(0%);
+      }
+    }
+    ul {
+      padding: 0 0 0 1.5rem;
+      list-style: none;
+    }
+  }
+  .widgettitle {
+    font-size: 1.2em;
+    margin-bottom: 1em;
+  }
+  .logo-abc {
+    background: url('img/logo-abc.png') no-repeat top left;
+    background-size: cover;
+    display: block;
+    font-size: 0;
+    width: 142px;
+    height: 48px;
+    margin: 0 0 21px 0;
+  }
+}
+.rrss {
+  position: fixed;    
+  top: 222px;
+  right: 0;
+  z-index: 999;
+  .face{
+    background: url('img/face-ico-cuad.png') no-repeat top left;
+    background-size: cover;
+    display: block;
+    font-size: 0;
+    width: 40px;
+    height: 40px;
+  }
+  .mail {
+    background: url('img/mail-ico-cuad.png') no-repeat top left;
+    background-size: cover;
+    display: block;
+    font-size: 0;
+    width: 40px;
+    height: 40px;
+  }
+  .whatsapp {
+    background: url('img/whatsapp-ico-cuad.png') no-repeat top left;
+    background-size: cover;
+    display: block;
+    font-size: 0;
+    width: 40px;
+    height: 40px;
+  }
+  .twit{
+    background: url('img/twit-ico-cuad.png') no-repeat top left;
+    background-size: cover;
+    display: block;
+    font-size: 0;
+    width: 40px;
+    height: 40px;
+  }
+  .gp{
+    background: url('img/gplus-ico-cuad.png') no-repeat top left;
+    background-size: cover;
+    display: block;
+    font-size: 0;
+    width: 40px;
+    height: 40px;
+  }
+  .pin{
+    background: url('img/pint-ico-cuad.png') no-repeat top left;
+    background-size: cover;
+    display: block;
+    font-size: 0;
+    width: 40px;
+    height: 40px;
+  }
+  .isn{
+    background: url('img/inst-ico-cuad.png') no-repeat top left;
+    background-size: cover;
+    display: block;
+    font-size: 0;
+    width: 40px;
+    height: 40px;
+  }
+  .yt{
+    background: url('img/yout-ico-cuad.png') no-repeat top left;
+    background-size: cover;
+    display: block;
+    font-size: 0;
+    width: 40px;
+    height: 40px;
+  }
+}

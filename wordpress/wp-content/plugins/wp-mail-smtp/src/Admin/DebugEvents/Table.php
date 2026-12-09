@@ -4,10 +4,6 @@ namespace WPMailSMTP\Admin\DebugEvents;
 
 use WPMailSMTP\Helpers\Helpers;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
-
 if ( ! class_exists( 'WP_List_Table', false ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
@@ -302,13 +298,11 @@ class Table extends \WP_List_Table {
 	 */
 	public function get_filtered_search() {
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( empty( $_REQUEST['search'] ) ) {
+		if ( empty( $_REQUEST['search'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return false;
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		return sanitize_text_field( wp_unslash( $_REQUEST['search'] ) );
+		return sanitize_text_field( $_REQUEST['search'] ); // phpcs:ignore
 	}
 
 	/**
@@ -400,16 +394,12 @@ class Table extends \WP_List_Table {
 		// Total amount for pagination with WHERE clause - super quick count DB request.
 		$total_items = ( new EventsCollection( $params ) )->get_count();
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! empty( $_REQUEST['orderby'] ) && in_array( sanitize_key( wp_unslash( $_REQUEST['orderby'] ) ), [ 'event', 'type', 'content', 'initiator', 'created_at' ], true ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$params['orderby'] = sanitize_key( $_REQUEST['orderby'] );
+		if ( ! empty( $_REQUEST['orderby'] ) ) { // phpcs:ignore
+			$params['orderby'] = $_REQUEST['orderby']; // phpcs:ignore
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! empty( $_REQUEST['order'] ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$params['order'] = strtoupper( sanitize_text_field( wp_unslash( $_REQUEST['order'] ) ) ) === 'DESC' ? 'DESC' : 'ASC';
+		if ( ! empty( $_REQUEST['order'] ) ) { // phpcs:ignore
+			$params['order'] = $_REQUEST['order']; // phpcs:ignore
 		}
 
 		$params['offset'] = ( $this->get_pagenum() - 1 ) * EventsCollection::$per_page;
@@ -443,21 +433,14 @@ class Table extends \WP_List_Table {
 			return;
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$search = ! empty( $_REQUEST['search'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['search'] ) ) : '';
+		$search = ! empty( $_REQUEST['search'] ) ? wp_unslash( $_REQUEST['search'] ) : ''; // phpcs:ignore WordPress.Security
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! empty( $_REQUEST['orderby'] ) && in_array( sanitize_key( wp_unslash( $_REQUEST['orderby'] ) ), [ 'event', 'type', 'content', 'initiator', 'created_at' ], true ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$order_by = sanitize_text_field( wp_unslash( $_REQUEST['orderby'] ) );
-			echo '<input type="hidden" name="orderby" value="' . esc_attr( $order_by ) . '" />';
+		if ( ! empty( $_REQUEST['orderby'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			echo '<input type="hidden" name="orderby" value="' . esc_attr( $_REQUEST['orderby'] ) . '" />'; // phpcs:ignore WordPress.Security
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! empty( $_REQUEST['order'] ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$order = strtoupper( sanitize_text_field( wp_unslash( $_REQUEST['order'] ) ) ) === 'DESC' ? 'DESC' : 'ASC';
-			echo '<input type="hidden" name="order" value="' . esc_attr( $order ) . '" />';
+		if ( ! empty( $_REQUEST['order'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			echo '<input type="hidden" name="order" value="' . esc_attr( $_REQUEST['order'] ) . '" />'; // phpcs:ignore WordPress.Security
 		}
 		?>
 
@@ -552,17 +535,17 @@ class Table extends \WP_List_Table {
 		?>
 		<div class="alignleft actions wp-mail-smtp-filter-date">
 
-			<input type="text" name="date" class="regular-text wp-mail-smtp-filter-date-selector wp-mail-smtp-filter-date__control"
+			<input type="text" name="date" class="regular-text wp-mail-smtp-filter-date-selector"
 						 placeholder="<?php esc_attr_e( 'Select a date range', 'wp-mail-smtp' ); ?>"
 						 value="<?php echo esc_attr( $date ); ?>">
 
-			<button type="submit" name="action" value="filter_date" class="button wp-mail-smtp-filter-date__btn">
+			<button type="submit" name="action" value="filter_date" class="button">
 				<?php esc_html_e( 'Filter', 'wp-mail-smtp' ); ?>
 			</button>
 
 		</div>
 		<?php
-		if ( current_user_can( wp_mail_smtp()->get_capability_manage_options() ) ) {
+		if ( current_user_can( 'manage_options' ) ) {
 			wp_nonce_field( 'wp_mail_smtp_debug_events', 'wp-mail-smtp-debug-events-nonce', false );
 			printf(
 				'<button id="wp-mail-smtp-delete-all-debug-events-button" type="button" class="button">%s</button>',

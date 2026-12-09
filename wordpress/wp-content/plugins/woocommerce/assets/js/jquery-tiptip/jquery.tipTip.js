@@ -4,10 +4,7 @@
  * www.drewwilson.com
  * code.drewwilson.com/entry/tiptip-jquery-plugin
  *
- * Version 1.3.1   -   Updated: Mar. 30, 2023
- *
- * This is a custom version of TipTip. This file has been locally modified for specific requirements.
- * Since the original version is no longer maintained, the changes were not submitted back to the original author.
+ * Version 1.3   -   Updated: Mar. 23, 2010
  *
  * This Plug-In will create a custom tooltip to replace the default
  * browser tooltip. It is extremely lightweight and very smart in
@@ -34,7 +31,7 @@
 			fadeIn: 200,
 			fadeOut: 200,
 			attribute: "title",
-			content: false, // HTML or String or callback to fill TipTIp with
+			content: false, // HTML or String to fill TipTIp with
 		  	enter: function(){},
 		  	exit: function(){}
 	  	};
@@ -57,10 +54,7 @@
 			if(opts.content){
 				var org_title = opts.content;
 			} else {
-				var org_title = DOMPurify.sanitize( org_elem.attr(opts.attribute), {
-					ALLOWED_TAGS: [ 'a', 'b', 'em', 'i', 'strong', 'p', 'br', 'pre', 'span', 'img' ],
-					ALLOWED_ATTR: [ 'target', 'href', 'rel', 'name', 'download', 'title', 'src', 'alt', 'class', 'style' ],
-				} );
+				var org_title = org_elem.attr(opts.attribute);
 			}
 			if(org_title != ""){
 				if(!opts.content){
@@ -104,12 +98,8 @@
 				}
 
 				function active_tiptip(){
-					var content = typeof opts.content === 'function' ? opts.content() : org_title;
-					if (!content) {
-						return;
-					}
 					opts.enter.call(this);
-					tiptip_content.html(content);
+					tiptip_content.html(org_title);
 					tiptip_holder.hide().css("margin","0");
 					tiptip_holder.removeAttr('class');
 					tiptip_arrow.removeAttr("style");

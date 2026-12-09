@@ -1,0 +1,233 @@
+.home-ultimas-videorecetas,
+.home-last-news {
+  .item-title {
+    color: #b3b43f;
+    font-size: 29px;
+    font-weight: 400;
+    margin-bottom: 34px;
+  }
+  .swiper-container {
+    margin: 0 98px;
+    @media only screen and (max-width: $size1){
+      margin: 0 44px;
+    }
+  }
+  .swiper-button-next, .swiper-button-prev {
+    filter: grayscale(1);
+    margin-top: 20px;
+  }
+}
+
+.home-ultimas-videorecetas {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 61px 0 80px 0;
+  text-align: center;
+  position: relative;
+}
+
+.home-last-news {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 26px 0 90px 0;
+  text-align: center;
+  position: relative;
+  .read-more {
+    color: $c7;
+    display: inline-block;
+    margin: 48px auto 0 auto;
+    position: absolute;
+    text-align: center;
+    text-decoration: none;
+    font-family: sans-serif;
+    font-size: 20px;
+    text-transform: uppercase;
+  }
+}
+
+.swiper-slide.last-videoreceta,
+.swiper-slide.last-news {
+  width: 195px;
+}
+
+.last-videoreceta {
+  text-align: left;
+  .img-destacada{
+    width: 100%;
+    height: 151px;
+    background-size: cover;
+    margin-bottom: 19px;
+    .video-js {
+      max-width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+  }
+  .receta-name{
+    font-size: 20px;
+    font-weight: 400;
+    margin-bottom: 5px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .receta-name-link{
+    color: #b3b43d;
+    text-decoration: none;
+  }
+  .receta-team{
+    display: block;
+    font-size: 17.5px;
+    margin-bottom: 5px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .receta-votes{
+    display: block;
+    font-size: 17.5px;
+    margin-bottom: 11px;
+  }
+  .btn.btn-votar,
+  .btn.btn-primary{
+    display: block;
+    border: 0px none;
+    border-radius: 8px;
+    background-color: $c4;
+    color: $bg;
+    text-align: center;
+    padding: 17px 0;
+    font-family: sans-serif;
+    width: 100%;
+    font-size: 20.5px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+}
+
+.dotted-separator {
+  border: 2px dashed $c1;
+}
+
+.btn.btn-votar,
+.btn.btn-primary {
+  cursor: pointer;
+  &:disabled {
+    background-color: #d0d0d0;
+    cursor: not-allowed;
+  }
+}
+
+.last-news {
+  text-align: left;
+  color: #666;
+  .img-destacada{
+    width: 100%;
+    height: 117px;
+    background-color: #f0f0f0;
+    background-size: cover;
+    margin-bottom: 18px;
+    margin-top: 8px;
+    @media only screen and (max-width: $size2){ 
+      background-color: transparent;
+    }
+  }
+  .post-name{
+    display: block;
+    font-size: 20px;
+    line-height: 1.2;
+    margin-bottom: 11px;
+    margin-top: -5px;
+  }
+  .post-name-link{
+    color: #666;
+    text-decoration: none;
+  }
+  .post-excerpt{
+    display: block;
+    line-height: 1.2;
+    margin: 0 0 0 0;
+    img {
+      position: absolute;
+      top: 0;
+      max-width: 100%;
+      @media only screen and (max-width: $size2){
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        max-height: 117px;
+      }
+    }
+  }
+}
+
+.supersanos-content {
+  line-height: 1.55;
+  margin: 3rem auto 4rem auto;
+  max-width: 1024px;
+  @media only screen and (max-width: $size2){
+    max-width: 99%;
+    padding: 0 24px;
+  }
+  h1 {
+    color: #aaa620;
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 1rem;
+  }
+  p{
+    margin: 0 0 1rem 0;
+    line-height: 1.55;
+  }
+  ul {
+    padding: 0 0 0 1.5rem;
+    padding: 0 0 0 1.5rem;
+    margin: 1rem 0;
+    li {
+      margin: 0 0 0.7rem 0;
+    }
+  }
+}
+
+.main-patrocinadores {
+  padding: 60px 0;
+  max-width: 1024px;
+  margin: 0 auto;
+  > .inner {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: no-wrap;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    @media only screen and (max-width: $size2){
+      flex-direction: column;
+    }
+  }
+  .item-title {
+    color: $c8;
+    font-size: $fsize1;
+    font-weight: 400;
+  }
+}
+
+.patrocinador-column {
+  margin: 24px;
+  &:first-child {
+    margin-left: 0;
+  }
+  &:last-child {
+    margin-right: 0;
+  }
+}
+
+.patrocinador__img {
+  display: block;
+  margin: 0 auto 20px auto;
+  img {
+    height: 122px;
+    width: auto;
+    display: block;
+    margin: 0 auto;
+  }
+}

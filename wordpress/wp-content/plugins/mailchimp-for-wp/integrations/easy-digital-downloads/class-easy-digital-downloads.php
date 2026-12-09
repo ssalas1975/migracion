@@ -1,116 +1,116 @@
 <?php
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) or exit;
 
 /**
  * Class MC4WP_Easy_Digital_Downloads_Integration
  *
  * @ignore
  */
-class MC4WP_Easy_Digital_Downloads_Integration extends MC4WP_Integration
-{
-    /**
-     * @var string
-     */
-    public $name = 'Easy Digital Downloads';
+class MC4WP_Easy_Digital_Downloads_Integration extends MC4WP_Integration {
 
-    /**
-     * @var string
-     */
-    public $description = 'Subscribes your Easy Digital Downloads customers.';
 
-    public function add_hooks()
-    {
-        if (! $this->options['implicit']) {
-            // TODO: Allow more positions
-            add_action('edd_purchase_form_user_info_fields', [ $this, 'output_checkbox' ], 1);
-            add_action('edd_payment_meta', [ $this, 'save_checkbox_value' ]);
-        }
+	/**
+	 * @var string
+	 */
+	public $name = 'Easy Digital Downloads';
 
-        add_action('edd_complete_purchase', [ $this, 'subscribe_from_edd' ], 50);
-    }
+	/**
+	 * @var string
+	 */
+	public $description = 'Subscribes your Easy Digital Downloads customers.';
 
-    /**
-     * @param array $meta
-     *
-     * @return array
-     */
-    public function save_checkbox_value($meta)
-    {
+	/**
+	 *
+	 */
+	public function add_hooks() {
+		if ( ! $this->options['implicit'] ) {
 
-        // don't save anything if the checkbox was not checked
-        if (! $this->checkbox_was_checked()) {
-            return $meta;
-        }
+			// TODO: Allow more positions
+			add_action( 'edd_purchase_form_user_info_fields', array( $this, 'output_checkbox' ), 1 );
+			add_action( 'edd_payment_meta', array( $this, 'save_checkbox_value' ) );
+		}
 
-        $meta['_mc4wp_optin'] = 1;
-        return $meta;
-    }
+		add_action( 'edd_complete_purchase', array( $this, 'subscribe_from_edd' ), 50 );
+	}
 
-    /**
-     * {@inheritdoc}
-     *
-     * @param $object_id
-     *
-     * @return bool
-     */
-    public function triggered($object_id = null)
-    {
-        if ($this->options['implicit']) {
-            return true;
-        }
+	/**
+	 * @param array $meta
+	 *
+	 * @return array
+	 */
+	public function save_checkbox_value( $meta ) {
 
-        if (! $object_id) {
-            return false;
-        }
+		// don't save anything if the checkbox was not checked
+		if ( ! $this->checkbox_was_checked() ) {
+			return $meta;
+		}
 
-        $meta = edd_get_payment_meta($object_id);
-        if (is_array($meta) && isset($meta['_mc4wp_optin']) && $meta['_mc4wp_optin']) {
-            return true;
-        }
+		$meta['_mc4wp_optin'] = 1;
+		return $meta;
+	}
 
-        return false;
-    }
+	/**
+	 * {@inheritdoc}
+	 *
+	 * @param $object_id
+	 *
+	 * @return bool
+	 */
+	public function triggered( $object_id = null ) {
+		if ( $this->options['implicit'] ) {
+			return true;
+		}
 
-    /**
-     * @param int $payment_id The ID of the payment
-     *
-     * @return bool|string
-     */
-    public function subscribe_from_edd($payment_id)
-    {
-        if (! $this->triggered($payment_id)) {
-            return false;
-        }
+		if ( ! $object_id ) {
+			return false;
+		}
 
-        $email = (string) edd_get_payment_user_email($payment_id);
-        $data  = [
-            'EMAIL' => $email,
-        ];
+		$meta = edd_get_payment_meta( $object_id );
+		if ( is_array( $meta ) && isset( $meta['_mc4wp_optin'] ) && $meta['_mc4wp_optin'] ) {
+			return true;
+		}
 
-        // add first and last name to merge vars, if given
-        $user_info = (array) edd_get_payment_meta_user_info($payment_id);
+		return false;
+	}
 
-        if (! empty($user_info['first_name']) && ! empty($user_info['last_name'])) {
-            $data['NAME'] = $user_info['first_name'] . ' ' . $user_info['last_name'];
-        }
+	/**
+	 * @param int $payment_id The ID of the payment
+	 *
+	 * @return bool|string
+	 */
+	public function subscribe_from_edd( $payment_id ) {
+		if ( ! $this->triggered( $payment_id ) ) {
+			return false;
+		}
 
-        if (! empty($user_info['first_name'])) {
-            $data['FNAME'] = $user_info['first_name'];
-        }
+		$email = (string) edd_get_payment_user_email( $payment_id );
+		$data  = array(
+			'EMAIL' => $email,
+		);
 
-        if (! empty($user_info['last_name'])) {
-            $data['LNAME'] = $user_info['last_name'];
-        }
+		// add first and last name to merge vars, if given
+		$user_info = (array) edd_get_payment_meta_user_info( $payment_id );
 
-        return $this->subscribe($data, $payment_id);
-    }
+		if ( ! empty( $user_info['first_name'] ) && ! empty( $user_info['last_name'] ) ) {
+			$data['NAME'] = $user_info['first_name'] . ' ' . $user_info['last_name'];
+		}
 
-    /**
-     * @return bool
-     */
-    public function is_installed()
-    {
-        return class_exists('Easy_Digital_Downloads');
-    }
+		if ( ! empty( $user_info['first_name'] ) ) {
+			$data['FNAME'] = $user_info['first_name'];
+		}
+
+		if ( ! empty( $user_info['last_name'] ) ) {
+			$data['LNAME'] = $user_info['last_name'];
+		}
+
+		return $this->subscribe( $data, $payment_id );
+	}
+
+	/**
+	 * @return bool
+	 */
+	public function is_installed() {
+		return class_exists( 'Easy_Digital_Downloads' );
+	}
 }

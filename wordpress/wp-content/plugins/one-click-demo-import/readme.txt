@@ -1,10 +1,10 @@
 === One Click Demo Import ===
 Contributors: ocdi, smub, jaredatch, capuderg
-Tags: import, content, widgets, settings, theme options
-Requires at least: 5.5
-Tested up to: 6.9
-Requires PHP: 7.4
-Stable tag: 3.4.1
+Tags: import, content, demo, data, widgets, settings, redux, theme options
+Requires at least: 4.9
+Tested up to: 5.7
+Requires PHP: 5.6
+Stable tag: 3.0.2
 License: GPLv3 or later
 
 Import your demo content, widgets and theme settings with one click. Theme authors! Enable simple theme demo import for your users.
@@ -59,7 +59,7 @@ You will find the import page in *wp-admin -> Appearance -> Import Demo Data*.
 
 = Where are the demo import files and the log files saved? =
 
-The files used in the demo import will be saved to the default WordPress uploads directory. An example of that directory would be: `../wp-content/uploads/2023/03/`.
+The files used in the demo import will be saved to the default WordPress uploads directory. An example of that directory would be: `../wp-content/uploads/2016/03/`.
 
 The log file will also be registered in the *wp-admin -> Media* section, so you can access it easily.
 
@@ -224,7 +224,7 @@ add_action( 'ocdi/before_widgets_import', 'ocdi_before_widgets_import' );
 
 = How can I import via the WP-CLI? =
 
-In the 2.4.0 version of this plugin we added two WP-CLI commands:
+In the 2.4.0 version of this pugin we added two WP-CLI commands:
 
 * `wp ocdi list` - Which will list any predefined demo imports currently active theme might have,
 * `wp ocdi import` - which has a few options that you can use to import the things you want (content/widgets/customizer/predefined demos). Let's look at these options below.
@@ -358,58 +358,6 @@ Please visit this [docs page](https://github.com/awesomemotive/one-click-demo-im
 4. How the Recommended & Required theme plugins step looks like, just before the import step.
 
 == Changelog ==
-
-= 3.4.1 =
-*Release Date - 22th April 2026*
-
-* Security update.
-
-= 3.4.0 =
-*Release Date - 11 September 2025*
-
-* Fixed a PHP fatal error on some imports. The fatal error happens when the passed `$widget` is not the expected array data type.
-* Changed the minimum required PHP version to PHP v7.4.
-
-= 3.3.0 =
-*Release Date - 10th October 2024*
-
-* Added support to WPForms.
-* Fixed a PHP warning notice.
-
-= 3.2.1 =
-*Release Date - 10th April 2024*
-
-* Fixed customizer security issue.
-
-= 3.2.0 =
-*Release Date - 23rd November 2023*
-
-* Added `ocdi/import_successful_buttons` filter hook that allow developers to add custom buttons in the import successful page.
-* Added `loading="lazy"` in import preview images for better performance.
-* Fixed PHP warning notice when importing non-string term metadata.
-* Fixed Navigation block not imported properly.
-* Fixed issue with failed media import resulting to infinite loop.
-* Fixed PHP deprecated notice when importing Redux Framework options.
-* Fixed issue with old action hook, `pt-{$hook}`, not running when the new `{$hook}` is also used.
-
-= 3.1.2 =
-
-*Release Date - 8th July 2022*
-
-* Fixed missing terms count update (fixes missing menu items after WP 6.0 update).
-
-= 3.1.1 =
-
-*Release Date - 22nd March 2022*
-
-* Fixed missing sanitization for the redux option name.
-
-= 3.1.0 =
-
-*Release Date - 18th March 2022*
-
-* Changed the minimal WordPress version to 5.2.
-* Fixed upload file types. Allow just whitelisted import file types.
 
 = 3.0.2 =
 

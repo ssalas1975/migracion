@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Main Command for WooCommerce CLI.
+ * Main Command for WooCommere CLI.
  *
  * Since a lot of WC operations can be handled via the REST API, we base our CLI
  * off of Restful to generate commands for each WooCommerce REST API endpoint
@@ -236,11 +236,7 @@ class WC_CLI_REST_Command {
 		}
 
 		if ( ! empty( $assoc_args['format'] ) && 'count' === $assoc_args['format'] ) {
-			if ( isset( $headers['X-WP-Total'] ) ) {
-				echo (int) $headers['X-WP-Total'];
-			} else {
-				WP_CLI::error( 'Count format not implemented yet.' );
-			}
+			echo (int) $headers['X-WP-Total'];
 		} elseif ( 'headers' === $assoc_args['format'] ) {
 			echo wp_json_encode( $headers );
 		} elseif ( 'body' === $assoc_args['format'] ) {
@@ -451,7 +447,7 @@ EOT;
 
 	/**
 	 * JSON can be passed in some more complicated objects, like the payment gateway settings array.
-	 * This function decodes the json (if present) and tries to get its value.
+	 * This function decodes the json (if present) and tries to get it's value.
 	 *
 	 * @param array $arr Array that will be scanned for JSON encoded values.
 	 *

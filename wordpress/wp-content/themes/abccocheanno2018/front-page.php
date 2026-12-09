@@ -1,0 +1,30 @@
+<?php get_header(); ?>
+	
+	<?php while ( have_posts() ) : the_post(); ?>
+	<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
+
+		<?php dynamic_sidebar( 'rev-slider-page' ); ?>
+        <div id="sticker-social-header-home" class="sticker-button-container">
+            <a href="#" class="ico-red ico-whatsapp"></a>
+            <a href="#" class="ico-red ico-facebook"></a>
+            <a href="#" class="ico-red ico-twitter"></a>
+            <a href="#" class="ico-red ico-mail"></a>
+        </div>
+		<div id="content-detalle-home">
+			<div class="entry home-entry">
+				<div class="title-container">
+					<?php the_title( '<h1 class="home-title">', '</h1>' ); ?><a href="#" class="ico-red ico-share share-button">comparte</a>
+				</div>
+		 		<?php the_content(); ?>
+			</div>
+			<div class="gallery-container">
+				<?php dynamic_sidebar( 'sidebar-after-home' ); ?>
+		 	</div>
+		</div>
+		<?php require("partial_templates/candidatos.php"); ?>
+		<div id="block-sidebar">
+			<?php dynamic_sidebar( 'sidebar-after-post' ); ?>
+		</div>
+	</article>
+	<?php endwhile;	?>
+<?php get_footer(); ?>

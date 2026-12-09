@@ -1,0 +1,57 @@
+<?php
+$src= guiarestaurantes_get_image($the_post, 'medium-home-desktop');
+?>
+<article class="restaurante-portada">
+
+    <?php
+    if ($src) {
+        ?>
+    <a class="imagen" href="<?php echo get_the_permalink($the_post) ?>" title="<?php echo $the_post->post_title ?>">
+        <img class="lzld" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="<?php echo $src ?>" alt="<?php echo $the_post->post_title ?>" />
+    </a>
+    <?php
+    }  ?>
+
+    <span class="textos">
+        <span class="antetitulo">
+            <?php echo get_term(get_post_meta($the_post->ID, 'localidad', true), 'localidad')->name ?>
+            <span class="valoracion">
+                <?php
+                $nota=get_post_meta($the_post->ID, 'nota', true);
+                if ($nota) {
+                    ?>
+                <span class="numero">
+                    <?php echo $nota ?>
+                </span>/10
+                <?php
+                }
+                ?>
+            </span>
+        </span>
+        <?php
+        $tipes = get_option('paywalloptions')["posttypes"];
+        if (in_array("post", $tipes)) {
+            if (get_post_meta($the_post->ID, "extra", true) == 'Yes' || get_post_meta($the_post->ID, "extra", true) == null) {
+                echo '<span class="antetitulo premium"><img src="https://static1.abc.es/assets/latest/img/icono-premium.svg" alt="Contenido solo para suscriptores">ABC Premium</span>';
+            }
+        } else {
+            if (get_post_meta($the_post->ID, "extra", true) == 'Yes') {
+                echo '<span class="antetitulo premium"><img src="https://static1.abc.es/assets/latest/img/icono-premium.svg" alt="Contenido solo para suscriptores">ABC Premium</span>';
+            }
+        }
+        ?>
+        <h3 class="titular l">
+            <a href="<?php echo get_the_permalink($the_post) ?>" title="<?php echo $the_post->post_title ?>">
+                <?php echo $the_post->post_title ?>
+            </a>
+
+        </h3>
+        <ul class="categorias">
+            <?php
+            foreach (wp_get_post_terms($the_post->ID, 'tipo-cocina') as $tipo_cocina) {
+                echo '<li><a href="'.get_term_link($tipo_cocina->term_id, 'tipo-cocina').'" title="'.$tipo_cocina->name.'">'.$tipo_cocina->name.'</a></li>';
+            }
+            ?>
+        </ul>
+    </span>
+</article>

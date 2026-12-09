@@ -8,8 +8,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-use Automattic\WooCommerce\Enums\ProductStockStatus;
-
 /**
  * Widget recently viewed.
  */
@@ -71,14 +69,14 @@ class WC_Widget_Recently_Viewed extends WC_Widget {
 		);
 
 		if ( 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) ) {
-			$query_args['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Required to exclude hidden out-of-stock products from the recently viewed widget.
+			$query_args['tax_query'] = array(
 				array(
 					'taxonomy' => 'product_visibility',
 					'field'    => 'name',
-					'terms'    => ProductStockStatus::OUT_OF_STOCK,
+					'terms'    => 'outofstock',
 					'operator' => 'NOT IN',
 				),
-			);
+			); // WPCS: slow query ok.
 		}
 
 		$r = new WP_Query( apply_filters( 'woocommerce_recently_viewed_products_widget_query_args', $query_args ) );
@@ -107,6 +105,6 @@ class WC_Widget_Recently_Viewed extends WC_Widget {
 
 		$content = ob_get_clean();
 
-		echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Buffered widget markup; each dynamic value is escaped or annotated where it is rendered.
+		echo $content; // WPCS: XSS ok.
 	}
 }

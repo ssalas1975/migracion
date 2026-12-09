@@ -5,8 +5,6 @@
  * @package WooCommerce\Emails
  */
 
-use Automattic\WooCommerce\Utilities\FeaturesUtil;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -31,7 +29,7 @@ if ( ! class_exists( 'WC_Email_Failed_Order', false ) ) :
 		public function __construct() {
 			$this->id             = 'failed_order';
 			$this->title          = __( 'Failed order', 'woocommerce' );
-			$this->email_group    = 'orders';
+			$this->description    = __( 'Failed order emails are sent to chosen recipient(s) when orders have been marked failed (if they were previously pending or on-hold).', 'woocommerce' );
 			$this->template_html  = 'emails/admin-failed-order.php';
 			$this->template_plain = 'emails/plain/admin-failed-order.php';
 			$this->placeholders   = array(
@@ -46,17 +44,8 @@ if ( ! class_exists( 'WC_Email_Failed_Order', false ) ) :
 			// Call parent constructor.
 			parent::__construct();
 
-			// Must be after parent's constructor which sets `email_improvements_enabled` property.
-			$this->description = $this->email_improvements_enabled
-				? __( 'Select who should be notified if an order that was previously processing or on-hold has failed.', 'woocommerce' )
-				: __( 'Failed order emails are sent to chosen recipient(s) when orders have been marked failed (if they were previously pending or on-hold).', 'woocommerce' );
-
 			// Other settings.
 			$this->recipient = $this->get_option( 'recipient', get_option( 'admin_email' ) );
-
-			if ( $this->block_email_editor_enabled ) {
-				$this->description = __( 'Notifies admins when an order that was processing or on hold has failed.', 'woocommerce' );
-			}
 		}
 
 		/**
@@ -76,9 +65,7 @@ if ( ! class_exists( 'WC_Email_Failed_Order', false ) ) :
 		 * @return string
 		 */
 		public function get_default_heading() {
-			return $this->email_improvements_enabled
-				? __( 'Order failed: #{order_number}', 'woocommerce' )
-				: __( 'Order Failed: #{order_number}', 'woocommerce' );
+			return __( 'Order Failed: #{order_number}', 'woocommerce' );
 		}
 
 		/**
@@ -100,7 +87,9 @@ if ( ! class_exists( 'WC_Email_Failed_Order', false ) ) :
 				$this->placeholders['{order_number}'] = $this->object->get_order_number();
 			}
 
-			$this->send_notification();
+			if ( $this->is_enabled() && $this->get_recipient() ) {
+				$this->send( $this->get_recipient(), $this->get_subject(), $this->get_content(), $this->get_headers(), $this->get_attachments() );
+			}
 
 			$this->restore_locale();
 		}
@@ -143,24 +132,6 @@ if ( ! class_exists( 'WC_Email_Failed_Order', false ) ) :
 			);
 		}
 
-
-		/**
-		 * Get block editor email template content.
-		 *
-		 * @return string
-		 */
-		public function get_block_editor_email_template_content() {
-			return wc_get_template_html(
-				$this->template_block_content,
-				array(
-					'order'         => $this->object,
-					'sent_to_admin' => true,
-					'plain_text'    => false,
-					'email'         => $this,
-				)
-			);
-		}
-
 		/**
 		 * Default content to show below main email content.
 		 *
@@ -168,9 +139,7 @@ if ( ! class_exists( 'WC_Email_Failed_Order', false ) ) :
 		 * @return string
 		 */
 		public function get_default_additional_content() {
-			return $this->email_improvements_enabled
-				? __( 'We hope they’ll be back soon! Read more about <a href="https://woocommerce.com/document/managing-orders/">troubleshooting failed payments</a>.', 'woocommerce' )
-				: __( 'Hopefully they’ll be back. Read more about <a href="https://woocommerce.com/document/managing-orders/">troubleshooting failed payments</a>.', 'woocommerce' );
+			return __( 'Hopefully they’ll be back. Read more about <a href="https://docs.woocommerce.com/document/managing-orders/">troubleshooting failed payments</a>.', 'woocommerce' );
 		}
 
 		/**
@@ -230,13 +199,6 @@ if ( ! class_exists( 'WC_Email_Failed_Order', false ) ) :
 					'desc_tip'    => true,
 				),
 			);
-			if ( FeaturesUtil::feature_is_enabled( 'email_improvements' ) ) {
-				$this->form_fields['cc']  = $this->get_cc_field();
-				$this->form_fields['bcc'] = $this->get_bcc_field();
-			}
-			if ( $this->block_email_editor_enabled ) {
-				$this->form_fields['preheader'] = $this->get_preheader_field();
-			}
 		}
 	}
 

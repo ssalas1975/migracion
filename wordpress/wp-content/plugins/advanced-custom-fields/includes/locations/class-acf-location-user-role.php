@@ -1,13 +1,4 @@
 <?php
-/**
- * @package ACF
- * @author  WP Engine
- *
- * © 2026 Advanced Custom Fields (ACF®). All rights reserved.
- * "ACF" is a trademark of WP Engine.
- * Licensed under the GNU General Public License v2 or later.
- * https://www.gnu.org/licenses/gpl-2.0.html
- */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
@@ -41,10 +32,10 @@ if ( ! class_exists( 'ACF_Location_User_Role' ) ) :
 		 * @date    9/4/20
 		 * @since   5.9.0
 		 *
-		 * @param   array $rule        The location rule.
-		 * @param   array $screen      The screen args.
+		 * @param   array $rule The location rule.
+		 * @param   array $screen The screen args.
 		 * @param   array $field_group The field group settings.
-		 * @return  boolean
+		 * @return  bool
 		 */
 		public function match( $rule, $screen, $field_group ) {
 
@@ -60,7 +51,7 @@ if ( ! class_exists( 'ACF_Location_User_Role' ) ) :
 					$user_role = get_option( 'default_role' );
 
 					// Check if user can, and if so, set the value allowing them to match.
-				} elseif ( ( $rule['value'] ?? '' ) && user_can( $user_id, $rule['value'] ) ) {
+				} elseif ( user_can( $user_id, $rule['value'] ) ) {
 					$user_role = $rule['value'];
 				}
 			} else {
@@ -93,4 +84,5 @@ if ( ! class_exists( 'ACF_Location_User_Role' ) ) :
 
 	// initialize
 	acf_register_location_type( 'ACF_Location_User_Role' );
+
 endif; // class_exists check

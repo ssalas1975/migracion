@@ -7,9 +7,6 @@
  */
 
 use Automattic\Jetpack\Constants;
-use Automattic\WooCommerce\Admin\Features\OnboardingTasks\Task;
-use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskLists;
-use Automattic\WooCommerce\Internal\Admin\Onboarding\OnboardingProfile;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
@@ -23,19 +20,40 @@ if ( ! class_exists( 'WC_Admin_Dashboard_Setup', false ) ) :
 	class WC_Admin_Dashboard_Setup {
 
 		/**
-		 * Check for task list initialization.
+		 * List of tasks.
+		 *
+		 * @var array
 		 */
-		private bool $initialized = false;
-
-		/**
-		 * The task list.
-		 */
-		private $task_list = null;
-
-		/**
-		 * The tasks.
-		 */
-		private $tasks = null;
+		private $tasks = array(
+			'store_details'        => array(
+				'completed'   => false,
+				'button_link' => 'admin.php?page=wc-admin&path=%2Fsetup-wizard',
+			),
+			'products'             => array(
+				'completed'   => false,
+				'button_link' => 'admin.php?page=wc-admin&task=products',
+			),
+			'woocommerce-payments' => array(
+				'completed'   => false,
+				'button_link' => 'admin.php?page=wc-admin&path=%2Fpayments%2Fconnect',
+			),
+			'payments'             => array(
+				'completed'   => false,
+				'button_link' => 'admin.php?page=wc-admin&task=payments',
+			),
+			'tax'                  => array(
+				'completed'   => false,
+				'button_link' => 'admin.php?page=wc-admin&task=tax',
+			),
+			'shipping'             => array(
+				'completed'   => false,
+				'button_link' => 'admin.php?page=wc-admin&task=shipping',
+			),
+			'appearance'           => array(
+				'completed'   => false,
+				'button_link' => 'admin.php?page=wc-admin&task=appearance',
+			),
+		);
 
 		/**
 		 * # of completed tasks.
@@ -49,6 +67,9 @@ if ( ! class_exists( 'WC_Admin_Dashboard_Setup', false ) ) :
 		 */
 		public function __construct() {
 			if ( $this->should_display_widget() ) {
+				$this->populate_general_tasks();
+				$this->populate_payment_tasks();
+				$this->completed_tasks_count = $this->get_completed_tasks_count();
 				add_meta_box(
 					'wc_admin_dashboard_setup',
 					__( 'WooCommerce Setup', 'woocommerce' ),
@@ -72,13 +93,9 @@ if ( ! class_exists( 'WC_Admin_Dashboard_Setup', false ) ) :
 				return;
 			}
 
-			$button_link            = $this->get_button_link( $task );
-			$task_header            = $this->get_task_header( $task );
-			$task_is_in_progress    = $task->is_in_progress();
-			$task_in_progress_label = $task_is_in_progress ? $task->in_progress_label() : '';
-			$completed_tasks_count  = $this->get_completed_tasks_count();
-			$step_number            = $completed_tasks_count + 1;
-			$tasks_count            = count( $this->get_tasks() );
+			$button_link           = $task['button_link'];
+			$completed_tasks_count = $this->completed_tasks_count;
+			$tasks_count           = count( $this->tasks );
 
 			// Given 'r' (circle element's r attr), dashoffset = ((100-$desired_percentage)/100) * PI * (r*2).
 			$progress_percentage = ( $completed_tasks_count / $tasks_count ) * 100;
@@ -89,104 +106,35 @@ if ( ! class_exists( 'WC_Admin_Dashboard_Setup', false ) ) :
 		}
 
 		/**
-		 * Get dashboard widget header data for a task.
-		 *
-		 * @param Task $task Task.
-		 * @return array
+		 * Populate tasks from the database.
 		 */
-		private function get_task_header( $task ) {
-			$asset_url = WC()->plugin_url() . '/assets/';
-			$task_json = $task->get_json();
-
-			$image_url = method_exists( $task, 'get_image_url' ) ? (string) $task->get_image_url() : '';
-			$image_alt = method_exists( $task, 'get_image_alt' ) ? (string) $task->get_image_alt() : '';
-
-			// Fallback to the generic WooCommerce setup illustration.
-			if ( '' === $image_url ) {
-				$image_url = $asset_url . 'images/dashboard-widget-setup.png';
-				$image_alt = __( 'WooCommerce setup illustration', 'woocommerce' );
-			}
-
-			return array(
-				'title'        => $task->get_title(),
-				'content'      => $task_json['content'] ?? '',
-				'button_label' => $task_json['actionLabel'] ?? $task->get_title(),
-				'image_url'    => $image_url,
-				'image_alt'    => $image_alt,
-			);
-		}
-
-		/**
-		 * Get the button link for a given task.
-		 *
-		 * @param Task $task Task.
-		 * @return string
-		 */
-		public function get_button_link( $task ) {
-			// Check if core profiler needs completion and redirect to it.
-			if ( class_exists( OnboardingProfile::class ) ) {
-				if ( OnboardingProfile::needs_completion() ) {
-					return wc_admin_url( '&path=/setup-wizard' );
+		private function populate_general_tasks() {
+			$tasks = get_option( 'woocommerce_task_list_tracked_completed_tasks', array() );
+			foreach ( $tasks as $task ) {
+				if ( isset( $this->tasks[ $task ] ) ) {
+					$this->tasks[ $task ]['completed']   = true;
+					$this->tasks[ $task ]['button_link'] = wc_admin_url( $this->tasks[ $task ]['button_link'] );
 				}
 			}
-
-			$url = (string) $task->get_json()['actionUrl'];
-
-			if ( substr( $url, 0, 4 ) === 'http' ) {
-				return $url;
-			} elseif ( $url ) {
-				return wc_admin_url( '&path=' . $url );
-			}
-
-			return admin_url( 'admin.php?page=wc-admin&task=' . $task->get_id() );
 		}
 
 		/**
-		 * Get the task list.
-		 *
-		 * @return array
-		 */
-		public function get_task_list() {
-			if ( $this->task_list || $this->initialized ) {
-				return $this->task_list;
-			}
-
-			$this->set_task_list( TaskLists::get_list( 'setup' ) );
-			$this->initialized = true;
-			return $this->task_list;
-		}
-
-		/**
-		 * Set the task list.
-		 */
-		public function set_task_list( $task_list ) {
-			return $this->task_list = $task_list;
-		}
-
-		/**
-		 * Get the tasks.
+		 * Getter for $tasks
 		 *
 		 * @return array
 		 */
 		public function get_tasks() {
-			if ( $this->tasks ) {
-				return $this->tasks;
-			}
-
-			$this->tasks = $this->get_task_list()->get_viewable_tasks();
 			return $this->tasks;
 		}
 
 		/**
 		 * Return # of completed tasks
-		 *
-		 * @return integer
 		 */
 		public function get_completed_tasks_count() {
 			$completed_tasks = array_filter(
-				$this->get_tasks(),
+				$this->tasks,
 				function( $task ) {
-					return $task->is_complete();
+					return $task['completed'];
 				}
 			);
 
@@ -196,11 +144,11 @@ if ( ! class_exists( 'WC_Admin_Dashboard_Setup', false ) ) :
 		/**
 		 * Get the next task.
 		 *
-		 * @return Task|null
+		 * @return array|null
 		 */
 		private function get_next_task() {
 			foreach ( $this->get_tasks() as $task ) {
-				if ( false === $task->is_complete() ) {
+				if ( false === $task['completed'] ) {
 					return $task;
 				}
 			}
@@ -213,26 +161,51 @@ if ( ! class_exists( 'WC_Admin_Dashboard_Setup', false ) ) :
 		 *
 		 * @return bool
 		 */
-		public function should_display_widget() {
-			if ( ! class_exists( 'Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskLists' ) ) {
-				return false;
-			}
-
-			if ( ! WC()->is_wc_admin_active() ) {
-				return false;
-			}
-
-			if ( ! current_user_can( 'manage_woocommerce' ) ) {
-				return false;
-			}
-
-			if ( ! $this->get_task_list() || $this->get_task_list()->is_hidden() || $this->get_task_list()->is_complete() ) {
-				return false;
-			}
-
-			return true;
+		private function should_display_widget() {
+			return WC()->is_wc_admin_active() &&
+				'yes' !== get_option( 'woocommerce_task_list_complete' ) &&
+				'yes' !== get_option( 'woocommerce_task_list_hidden' );
 		}
 
+		/**
+		 * Populate payment tasks's visibility and completion
+		 */
+		private function populate_payment_tasks() {
+			$is_woo_payment_installed = is_plugin_active( 'woocommerce-payments/woocommerce-payments.php' );
+			$country                  = explode( ':', get_option( 'woocommerce_default_country', 'US:CA' ) )[0];
+
+			// woocommerce-payments requires its plugin activated and country must be US.
+			if ( ! $is_woo_payment_installed || 'US' !== $country ) {
+				unset( $this->tasks['woocommerce-payments'] );
+			}
+
+			// payments can't be used when woocommerce-payments exists and country is US.
+			if ( $is_woo_payment_installed && 'US' === $country ) {
+				unset( $this->tasks['payments'] );
+			}
+
+			if ( isset( $this->tasks['payments'] ) ) {
+				$gateways                             = WC()->payment_gateways->get_available_payment_gateways();
+				$enabled_gateways                     = array_filter(
+					$gateways,
+					function ( $gateway ) {
+						return 'yes' === $gateway->enabled;
+					}
+				);
+				$this->tasks['payments']['completed'] = ! empty( $enabled_gateways );
+			}
+
+			if ( isset( $this->tasks['woocommerce-payments'] ) ) {
+				$wc_pay_is_connected = false;
+				if ( class_exists( '\WC_Payments' ) ) {
+					$wc_payments_gateway = \WC_Payments::get_gateway();
+					$wc_pay_is_connected = method_exists( $wc_payments_gateway, 'is_connected' )
+						? $wc_payments_gateway->is_connected()
+						: false;
+				}
+				$this->tasks['woocommerce-payments']['completed'] = $wc_pay_is_connected;
+			}
+		}
 	}
 
 endif;

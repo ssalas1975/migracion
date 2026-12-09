@@ -10,8 +10,6 @@
  * @version 3.9.0
  */
 
-use Automattic\WooCommerce\Enums\DefaultCustomerAddress;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -47,10 +45,10 @@ class WC_Geolocation {
 	 * @var array
 	 */
 	private static $ip_lookup_apis = array(
-		'ipify'  => 'https://api64.ipify.org',
-		'ipecho' => 'https://ipecho.net/plain',
-		'ident'  => 'https://ident.me',
-		'tnedi'  => 'https://tnedi.me',
+		'ipify'             => 'http://api.ipify.org/',
+		'ipecho'            => 'http://ipecho.net/plain',
+		'ident'             => 'http://ident.me',
+		'whatismyipaddress' => 'http://bot.whatismyipaddress.com',
 	);
 
 	/**
@@ -60,7 +58,7 @@ class WC_Geolocation {
 	 */
 	private static $geoip_apis = array(
 		'ipinfo.io'  => 'https://ipinfo.io/%s/json',
-		'country.is' => 'https://api.country.is/%s',
+		'ip-api.com' => 'http://ip-api.com/json/%s',
 	);
 
 	/**
@@ -71,7 +69,7 @@ class WC_Geolocation {
 	 * @return bool
 	 */
 	private static function is_geolocation_enabled( $current_settings ) {
-		return in_array( $current_settings, array( DefaultCustomerAddress::GEOLOCATION, DefaultCustomerAddress::GEOLOCATION_AJAX ), true );
+		return in_array( $current_settings, array( 'geolocation', 'geolocation_ajax' ), true );
 	}
 
 	/**
@@ -85,15 +83,9 @@ class WC_Geolocation {
 		} elseif ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
 			// Proxy servers can send through this header like this: X-Forwarded-For: client1, proxy1, proxy2
 			// Make sure we always only send through the first IP in the list which should always be the client IP.
-			$value = trim( current( preg_split( '/,/', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) ) ) );
-			// Account for the '<IPv4 address>:<port>', '[<IPv6>]' and '[<IPv6>]:<port>' cases, removing the port.
-			// The regular expression is oversimplified on purpose, later 'rest_is_ip_address' will do the actual IP address validation.
-			$value = preg_replace( '/([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\:.*|\[([^]]+)\].*/', '$1$2', $value );
-			return (string) rest_is_ip_address( $value );
+			return (string) rest_is_ip_address( trim( current( preg_split( '/,/', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) ) ) ) );
 		} elseif ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
-			// Make sure we always only send through the first IP in the list which should always be the client IP.
-			$value = trim( current( preg_split( '/,/', sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) ) ) );
-			return (string) rest_is_ip_address( $value );
+			return sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
 		}
 		return '';
 	}
@@ -121,13 +113,7 @@ class WC_Geolocation {
 
 			foreach ( $ip_lookup_services_keys as $service_name ) {
 				$service_endpoint = $ip_lookup_services[ $service_name ];
-				$response         = wp_safe_remote_get(
-					$service_endpoint,
-					array(
-						'timeout'    => 2,
-						'user-agent' => 'WooCommerce/' . wc()->version,
-					)
-				);
+				$response         = wp_safe_remote_get( $service_endpoint, array( 'timeout' => 2 ) );
 
 				if ( ! is_wp_error( $response ) && rest_is_ip_address( $response['body'] ) ) {
 					$external_ip_address = apply_filters( 'woocommerce_geolocation_ip_lookup_api_response', wc_clean( $response['body'] ), $service_name );
@@ -150,16 +136,7 @@ class WC_Geolocation {
 	 * @return array
 	 */
 	public static function geolocate_ip( $ip_address = '', $fallback = false, $api_fallback = true ) {
-		/**
-		 * Filter to allow custom geolocation of the IP address.
-		 *
-		 * @since 3.9.0
-		 * @param string $geolocation Country code.
-		 * @param string $ip_address IP Address.
-		 * @param bool $fallback If true, fallbacks to alternative IP detection (can be slower).
-		 * @param bool $api_fallback If true, uses geolocation APIs if the database file doesn't exist (can be slower).
-		 * @return string
-		 */
+		// Filter to allow custom geolocation of the IP address.
 		$country_code = apply_filters( 'woocommerce_geolocate_ip', false, $ip_address, $fallback, $api_fallback );
 
 		if ( false !== $country_code ) {
@@ -186,7 +163,7 @@ class WC_Geolocation {
 		$geolocation = apply_filters(
 			'woocommerce_get_geolocation',
 			array(
-				'country'  => $country_code ? $country_code : '',
+				'country'  => $country_code,
 				'state'    => '',
 				'city'     => '',
 				'postcode' => '',
@@ -299,23 +276,15 @@ class WC_Geolocation {
 
 			foreach ( $geoip_services_keys as $service_name ) {
 				$service_endpoint = $geoip_services[ $service_name ];
-				$response         = wp_safe_remote_get(
-					sprintf( $service_endpoint, $ip_address ),
-					array(
-						'timeout'    => 2,
-						'user-agent' => 'WooCommerce/' . wc()->version,
-					)
-				);
+				$response         = wp_safe_remote_get( sprintf( $service_endpoint, $ip_address ), array( 'timeout' => 2 ) );
 
 				if ( ! is_wp_error( $response ) && $response['body'] ) {
 					switch ( $service_name ) {
 						case 'ipinfo.io':
-						case 'country.is':
 							$data         = json_decode( $response['body'] );
 							$country_code = isset( $data->country ) ? $data->country : '';
 							break;
 						case 'ip-api.com':
-							// Not a default provider (HTTP-only), but retained so extensions that re-add it via the woocommerce_geolocation_geoip_apis filter keep working.
 							$data         = json_decode( $response['body'] );
 							$country_code = isset( $data->countryCode ) ? $data->countryCode : ''; // @codingStandardsIgnoreLine
 							break;
@@ -361,7 +330,7 @@ class WC_Geolocation {
 		wc_deprecated_function( 'WC_Geolocation::disable_geolocation_on_legacy_php', '3.9.0' );
 
 		if ( self::is_geolocation_enabled( $default_customer_address ) ) {
-			$default_customer_address = DefaultCustomerAddress::BASE;
+			$default_customer_address = 'base';
 		}
 
 		return $default_customer_address;

@@ -1,0 +1,473 @@
+# Translation of Themes - Baskerville in Spanish (Spain)
+# This file is distributed under the same license as the Themes - Baskerville package.
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2020-05-01 12:47:09+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: GlotPress/3.0.0-alpha\n"
+"Language: es\n"
+"Project-Id-Version: Themes - Baskerville\n"
+
+#. Description of the theme
+msgid "Baskerville is a beautiful, responsive and retina-ready masonry theme for hoarders. It's the perfect way to showcase your posts, videos, images and galleries, and share your favorite quotes and links. Features responsive design, retina-ready assets, full-width header image, Block Editor support, support for all post formats, custom logo upload, custom widgets for Flickr and Dribbble, four page templates (including a contributors template), editor styling, like functionality via the ZillaLikes plugin and translation-ready code. Demo: https://www.andersnoren.se/themes/baskerville/"
+msgstr "Baskerville es un tema bonito, adaptable y con diseño de muro preparado para pantallas de retina. Es un escaparate perfecto para tus entradas, vídeos, imágenes y galerías y también para compartir tus citas y enlaces. Sus características son diseño adaptable, preparado para pantallas de retina, imagen de cabecera de ancho completo, compatibilidad con el edito de bloques, compatibilidad con todos las formatos de entradas, subida de logotipo personalizado, widgets personalizados para Flickr y Dribbble, cuatro plantillas de páginas (incluyendo un plantilla de los colaboradores), editor de estilo, funcionalidad de «me gusta» a través del plugin ZillaLikes y código con soporte para traducción. Demostración: https://www.andersnoren.se/themes/baskerville/"
+
+#. Theme Name of the theme
+msgid "Baskerville"
+msgstr "Baskerville"
+
+#: header.php:119
+msgid "Toggle search field"
+msgstr "Alternar el campo de búsqueda"
+
+#: header.php:25
+msgid "Skip to the content"
+msgstr "Saltar al contenido"
+
+#: functions.php:423
+msgid "Day"
+msgstr "Día"
+
+#: functions.php:386
+msgctxt "post format archive title"
+msgid "Chats"
+msgstr "Chats"
+
+#: functions.php:384
+msgctxt "post format archive title"
+msgid "Audio"
+msgstr "Audio"
+
+#: functions.php:382
+msgctxt "post format archive title"
+msgid "Statuses"
+msgstr "Estados"
+
+#: functions.php:380
+msgctxt "post format archive title"
+msgid "Links"
+msgstr "Enlaces"
+
+#: functions.php:378
+msgctxt "post format archive title"
+msgid "Quotes"
+msgstr "Citas"
+
+#: functions.php:376
+msgctxt "post format archive title"
+msgid "Videos"
+msgstr "Vídeos"
+
+#: functions.php:374
+msgctxt "post format archive title"
+msgid "Images"
+msgstr "Imágenes"
+
+#: functions.php:372
+msgctxt "post format archive title"
+msgid "Galleries"
+msgstr "Galerías"
+
+#: functions.php:370
+msgctxt "post format archive title"
+msgid "Asides"
+msgstr "Minientradas"
+
+#: searchform.php:9
+msgid "Search for:"
+msgstr "Buscar:"
+
+#: index.php:15
+msgid "Page %1$s of %2$s"
+msgstr "Página %1$s de %2$s"
+
+#: functions.php:683
+msgctxt "Short name of the larger font size in the Gutenberg editor."
+msgid "XL"
+msgstr "XL"
+
+#: functions.php:682
+msgctxt "Name of the larger font size in Gutenberg"
+msgid "Larger"
+msgstr "Más grande"
+
+#: functions.php:677
+msgctxt "Short name of the large font size in the Gutenberg editor."
+msgid "L"
+msgstr "L"
+
+#: functions.php:676
+msgctxt "Name of the large font size in Gutenberg"
+msgid "Large"
+msgstr "Grande"
+
+#: functions.php:671
+msgctxt "Short name of the regular font size in the Gutenberg editor."
+msgid "M"
+msgstr "M"
+
+#: functions.php:670
+msgctxt "Name of the regular font size in Gutenberg"
+msgid "Regular"
+msgstr "Normal"
+
+#: functions.php:665
+msgctxt "Short name of the small font size in the Gutenberg editor."
+msgid "S"
+msgstr "S"
+
+#: functions.php:664
+msgctxt "Name of the small font size in Gutenberg"
+msgid "Small"
+msgstr "Pequeña"
+
+#: functions.php:654
+msgctxt "Name of the white color in the Gutenberg palette"
+msgid "White"
+msgstr "Blanco"
+
+#: functions.php:649
+msgctxt "Name of the light gray color in the Gutenberg palette"
+msgid "Light Gray"
+msgstr "Gris claro"
+
+#: functions.php:644
+msgctxt "Name of the medium gray color in the Gutenberg palette"
+msgid "Medium Gray"
+msgstr "Gris medio"
+
+#: functions.php:639
+msgctxt "Name of the dark gray color in the Gutenberg palette"
+msgid "Dark Gray"
+msgstr "Gris oscuro"
+
+#: functions.php:634
+msgctxt "Name of the black color in the Gutenberg palette"
+msgid "Black"
+msgstr "Negro"
+
+#: functions.php:629
+msgctxt "Name of the cyan color in the Gutenberg palette"
+msgid "Cyan"
+msgstr "Cian"
+
+#: functions.php:107 functions.php:140 functions.php:708
+msgctxt "Google Fonts: on or off"
+msgid "on"
+msgstr "on"
+
+#: functions.php:56
+msgid "Primary Menu"
+msgstr "Menú principal"
+
+#: template-contributors.php:74
+msgid "%s post"
+msgid_plural "%s posts"
+msgstr[0] "%s publicación"
+msgstr[1] "%s publicaciones"
+
+#: functions.php:530
+msgctxt "[date] at [time of day]"
+msgid "%1$s at %2$s"
+msgstr "%s a las %s"
+
+#: widgets/dribbble-widget.php:11
+msgid "Dribbble Widget"
+msgstr "Widget de Dribbble"
+
+#: widgets/flickr-widget.php:14
+msgid "Flickr Widget"
+msgstr "Widget de Flickr"
+
+#. Template Name of the theme
+msgid "No sidebar template"
+msgstr "Plantilla sin barra lateral"
+
+#. Template Name of the theme
+msgid "Full width template"
+msgstr "Plantilla a pantalla completa"
+
+#. Template Name of the theme
+msgid "Contributors template"
+msgstr "Plantilla de colaboradores"
+
+#. Template Name of the theme
+msgid "Archive template"
+msgstr "Plantilla del archivo"
+
+#: widgets/flickr-widget.php:70
+msgid "Flickr ID (use <a target=\"_blank\" href=\"http://www.idgettr.com\">idGettr</a>):"
+msgstr "Flickr ID (usa <a target=\"_blank\" href=\"http://www.idgettr.com\">idGettr</a>):"
+
+#: widgets/flickr-widget.php:41
+msgid "More on Flickr"
+msgstr "Más en Flickr"
+
+#: widgets/flickr-widget.php:11
+msgid "Displays your latest Flickr photos."
+msgstr "Muestra tus últimas fotos en Flickr."
+
+#: widgets/flickr-widget.php:75 widgets/dribbble-widget.php:93
+msgid "Number of images to display:"
+msgstr "Número de imágenes a mostrar:"
+
+#: widgets/dribbble-widget.php:87
+msgid "Dribbble username"
+msgstr "Nombre de usuario de Dribbble"
+
+#: widgets/flickr-widget.php:65 widgets/dribbble-widget.php:81
+msgid "Title"
+msgstr "Título"
+
+#: widgets/dribbble-widget.php:54
+msgid "Follow %s on Dribbble"
+msgstr "Sigue a %s en Dribbble"
+
+#: widgets/dribbble-widget.php:10
+msgid "Displays your latest Dribbble photos."
+msgstr "Muestra tus últimas fotos en Dribbble."
+
+#: template-archives.php:130
+msgid "Archives by Day"
+msgstr "Archivo diario"
+
+#: template-archives.php:124
+msgid "Archives by Month"
+msgstr "Archivo mensual"
+
+#: template-archives.php:118
+msgid "Archives by Year"
+msgstr "Archivo anual"
+
+#: template-archives.php:112
+msgid "Contributors"
+msgstr "Colaboradores"
+
+#: template-archives.php:96
+msgid "Archives by Tags"
+msgstr "Archivo por etiquetas"
+
+#: template-archives.php:84
+msgid "Archives by Categories"
+msgstr "Archivo por categorías"
+
+#: template-archives.php:64
+msgid "Last 30 Posts"
+msgstr "Últimas 30 entradas"
+
+#: single.php:237
+msgid "Edit post"
+msgstr "Editar entrada"
+
+#: single.php:232
+msgid "Next post"
+msgstr "Entrada siguiente"
+
+#: single.php:224
+msgid "Previous post"
+msgstr "Entrada anterior"
+
+#: single.php:190
+msgid "Author website"
+msgstr "Sitio web del autor"
+
+#: single.php:182
+msgid "Author archive"
+msgstr "Archivo del Autor"
+
+#: functions.php:428 searchform.php:12
+msgid "Search"
+msgstr "Buscar"
+
+#: index.php:74
+msgid "No results. Try again, would you kindly?"
+msgstr "No hay resultados. Puedes intentarlo de nuevo."
+
+#: index.php:17
+msgid "Search results"
+msgstr "Resultados de la búsqueda"
+
+#: image.php:43
+msgid "About the attachment"
+msgstr "Acerca del adjunto"
+
+#: functions.php:593 functions.php:603
+msgid "Logo"
+msgstr "Logotipo"
+
+#: functions.php:548
+msgid "Awaiting moderation"
+msgstr "Pendiente de moderación"
+
+#: functions.php:536 functions.php:560
+msgid "Reply"
+msgstr "Responder"
+
+#: functions.php:534 functions.php:558
+msgid "Edit"
+msgstr "Editar"
+
+#: functions.php:508
+msgid "(Edit)"
+msgstr "(Editar)"
+
+#: functions.php:508
+msgid "Pingback:"
+msgstr "Pingback:"
+
+#: functions.php:307
+msgid "Continue Reading"
+msgstr "Seguir leyendo"
+
+#: functions.php:193
+msgid "Widgets in this area will be shown in the sidebar."
+msgstr "Los widgets en esta zona aparecerán en la barra lateral."
+
+#: functions.php:191
+msgid "Sidebar"
+msgstr "Barra lateral"
+
+#: functions.php:183
+msgid "Widgets in this area will be shown in the right column in the footer."
+msgstr "Los widgets de esta área se mostrarán en la columna derecha del pie de página."
+
+#: functions.php:181
+msgid "Footer C"
+msgstr "Pie de Página C"
+
+#: functions.php:173
+msgid "Widgets in this area will be shown in the middle column in the footer."
+msgstr "Los widgets de esta área se mostrarán en la columna central del pie de página."
+
+#: functions.php:171
+msgid "Footer B"
+msgstr "Pie de Página B"
+
+#: functions.php:163
+msgid "Widgets in this area will be shown in the left column in the footer."
+msgstr "Los widgets de esta área se mostrarán en la columna izquierda del pie de página."
+
+#: functions.php:161
+msgid "Footer A"
+msgstr "Pie de Página A"
+
+#: footer.php:69
+msgid "Up"
+msgstr "Ir arriba"
+
+#: footer.php:69
+msgid "Theme by <a href=\"%s\">Anders Noren</a>"
+msgstr "Tema realizado por <a href=\"%s\">Anders Noren</a>"
+
+#: footer.php:63
+msgid "Powered by <a href=\"%s\">WordPress</a>"
+msgstr "Funciona gracias a <a href=\"%s\">WordPress</a>"
+
+#: sidebar.php:60
+msgid "These widgets are displayed because you haven't added any widgets of your own yet. You can do so at Appearance > Widgets in the WordPress settings."
+msgstr "Estos widgets se muestran porque tú aún no has añadido ninguno. Puedes hacerlo en Apariencia > Widgets en los ajustes de WordPress."
+
+#: sidebar.php:56
+msgid "Text widget"
+msgstr "Widget de texto"
+
+#: sidebar.php:25
+msgid "Latest posts"
+msgstr "&Uacute;ltimas entradas"
+
+#: searchform.php:10
+msgid "Search form"
+msgstr "Formulario de búsqueda"
+
+#: content-link.php:7 content-gallery.php:7 content.php:7 content-image.php:1
+#: content-image.php:7 content-audio.php:7 content-video.php:7
+#: content-quote.php:7 content-status.php:7 content-aside.php:7
+msgid "Sticky post"
+msgstr "Entrada fija"
+
+#: template-contributors.php:88
+msgid "Website"
+msgstr "Web"
+
+#: comments.php:81
+msgid "Comments are closed."
+msgstr "Los comentarios están cerrados."
+
+#: comments.php:67
+msgid "Newer Comments"
+msgstr "Comentarios más recientes"
+
+#: comments.php:65
+msgid "Older Comments"
+msgstr "Comentarios anteriores"
+
+#: comments.php:47
+msgid "Pingback"
+msgid_plural "Pingbacks"
+msgstr[0] "Pingback"
+msgstr[1] "Pingbacks"
+
+#: comments.php:25
+msgid "Add yours"
+msgstr "Añade el tuyo"
+
+#: comments.php:19
+msgid "Comment"
+msgid_plural "Comments"
+msgstr[0] "Comentario"
+msgstr[1] "Comentarios"
+
+#: index.php:94
+msgid "Newer posts"
+msgstr "Entradas siguientes"
+
+#: index.php:92
+msgid "Older posts"
+msgstr "Entradas anteriores"
+
+#: functions.php:395 functions.php:430
+msgid "Archives"
+msgstr "Archivos"
+
+#: functions.php:417
+msgid "Author"
+msgstr "Autor"
+
+#: functions.php:415
+msgid "Tag"
+msgstr "Etiqueta"
+
+#: functions.php:413
+msgid "Category"
+msgstr "Categoría"
+
+#: functions.php:419
+msgid "Year"
+msgstr "Año"
+
+#: functions.php:421
+msgid "Month"
+msgstr "Mes"
+
+#: 404.php:19
+msgid "It seems like you have tried to open a page that doesn't exist. It could have been deleted, moved, or it never existed at all. You are welcome to search for what you are looking for with the form below."
+msgstr "Parece que has intentado abrir una página que no existe, o tal vez,  haya sido borrada o movida. Puede que encuentres lo que buscas usando el formulario de abajo."
+
+#: 404.php:13
+msgid "Error 404"
+msgstr "Error 404 "
+
+#. Author URI of the theme
+msgid "https://www.andersnoren.se"
+msgstr "https://www.andersnoren.se"
+
+#. Author of the theme
+msgid "Anders Norén"
+msgstr "Anders Norén"
+
+#. Theme URI of the theme
+msgid "https://www.andersnoren.se/teman/baskerville-wordpress-theme/"
+msgstr "https://www.andersnoren.se/teman/baskerville-wordpress-theme/"

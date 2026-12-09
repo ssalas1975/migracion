@@ -137,7 +137,7 @@ class td_block_social_counter extends td_block {
             case 'youtube':
                 return array(
                     'button' => __td('Subscribe'),
-                    'url' => (strpos('channel/', $user_id) >= 0) ? "http://www.youtube.com/$user_id" : "http://www.youtube.com/user/$user_id",
+                    'url' => (strpos('channel/', $user_id) >= 0) ? "https://www.youtube.com/$user_id" : "https://www.youtube.com/user/$user_id",
                     'text' => __td('Subscribers'),
                     'api' => $td_social_api->get_social_counter($service_id, $user_id, $access_token),
                 );

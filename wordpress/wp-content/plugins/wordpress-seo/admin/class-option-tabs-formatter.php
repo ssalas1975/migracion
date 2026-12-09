@@ -5,9 +5,6 @@
  * @package WPSEO\Admin\Options\Tabs
  */
 
-use Yoast\WP\SEO\Presenters\Admin\Beta_Badge_Presenter;
-use Yoast\WP\SEO\Presenters\Admin\Premium_Badge_Presenter;
-
 /**
  * Class WPSEO_Option_Tabs_Formatter.
  */
@@ -29,28 +26,16 @@ class WPSEO_Option_Tabs_Formatter {
 	 * Outputs the option tabs.
 	 *
 	 * @param WPSEO_Option_Tabs $option_tabs Option Tabs to get tabs from.
-	 *
-	 * @return void
 	 */
 	public function run( WPSEO_Option_Tabs $option_tabs ) {
 
 		echo '<h2 class="nav-tab-wrapper" id="wpseo-tabs">';
 		foreach ( $option_tabs->get_tabs() as $tab ) {
-			$label = esc_html( $tab->get_label() );
-
-			if ( $tab->is_beta() ) {
-				$label = '<span style="margin-right:4px;">' . $label . '</span>' . new Beta_Badge_Presenter( $tab->get_name() );
-			}
-			elseif ( $tab->is_premium() ) {
-				$label = '<span style="margin-right:4px;">' . $label . '</span>' . new Premium_Badge_Presenter( $tab->get_name() );
-			}
-
 			printf(
 				'<a class="nav-tab" id="%1$s" href="%2$s">%3$s</a>',
 				esc_attr( $tab->get_name() . '-tab' ),
 				esc_url( '#top#' . $tab->get_name() ),
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Reason: we do this on purpose
-				$label,
+				esc_html( $tab->get_label() )
 			);
 		}
 		echo '</h2>';
@@ -68,9 +53,10 @@ class WPSEO_Option_Tabs_Formatter {
 			 *
 			 * @internal For internal Yoast SEO use only.
 			 *
-			 * @param string|null       $tab_contents The content that should be displayed for this tab. Leave empty for default behaviour.
-			 * @param WPSEO_Option_Tabs $option_tabs  The registered option tabs.
-			 * @param WPSEO_Option_Tab  $tab          The tab that is being displayed.
+			 * @api      string|null The content that should be displayed for this tab. Leave empty for default behaviour.
+			 *
+			 * @param WPSEO_Option_Tabs $option_tabs The registered option tabs.
+			 * @param WPSEO_Option_Tab  $tab         The tab that is being displayed.
 			 */
 			$option_tab_content = apply_filters( 'wpseo_option_tab-' . $tab_filter_name, null, $option_tabs, $tab );
 			if ( ! empty( $option_tab_content ) ) {

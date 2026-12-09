@@ -46,13 +46,13 @@ class Person extends Abstract_Schema_Piece {
 			return false;
 		}
 
-		return $this->context->site_represents === 'person';
+		return $this->context->site_represents === 'person' || $this->context->indexable->object_type === 'user';
 	}
 
 	/**
 	 * Returns Person Schema data.
 	 *
-	 * @return bool|array<string|string[]> Person data on success, false on failure.
+	 * @return bool|array Person data on success, false on failure.
 	 */
 	public function generate() {
 		$user_id = $this->determine_user_id();
@@ -72,7 +72,7 @@ class Person extends Abstract_Schema_Piece {
 		/**
 		 * Filter: 'wpseo_schema_person_user_id' - Allows filtering of user ID used for person output.
 		 *
-		 * @param int|bool $user_id The user ID currently determined.
+		 * @api int|bool $user_id The user ID currently determined.
 		 */
 		$user_id = \apply_filters( 'wpseo_schema_person_user_id', $this->context->site_user_id );
 
@@ -87,8 +87,8 @@ class Person extends Abstract_Schema_Piece {
 	/**
 	 * Retrieve a list of social profile URLs for Person.
 	 *
-	 * @param string[] $same_as_urls Array of SameAs URLs.
-	 * @param int      $user_id      User ID.
+	 * @param array $same_as_urls Array of SameAs URLs.
+	 * @param int   $user_id      User ID.
 	 *
 	 * @return string[] A list of SameAs URLs.
 	 */
@@ -96,9 +96,10 @@ class Person extends Abstract_Schema_Piece {
 		/**
 		 * Filter: 'wpseo_schema_person_social_profiles' - Allows filtering of social profiles per user.
 		 *
-		 * @param string[] $social_profiles The array of social profiles to retrieve. Each should be a user meta field
-		 *                                  key. As they are retrieved using the WordPress function `get_the_author_meta`.
-		 * @param int      $user_id         The current user we're grabbing social profiles for.
+		 * @param int $user_id The current user we're grabbing social profiles for.
+		 *
+		 * @api string[] $social_profiles The array of social profiles to retrieve. Each should be a user meta field
+		 *                                key. As they are retrieved using the WordPress function `get_the_author_meta`.
 		 */
 		$social_profiles = \apply_filters( 'wpseo_schema_person_social_profiles', $this->social_profiles, $user_id );
 
@@ -125,12 +126,11 @@ class Person extends Abstract_Schema_Piece {
 	/**
 	 * Builds our array of Schema Person data for a given user ID.
 	 *
-	 * @param int  $user_id  The user ID to use.
-	 * @param bool $add_hash Wether or not the person's image url hash should be added to the image id.
+	 * @param int $user_id The user ID to use.
 	 *
-	 * @return array<string|string[]> An array of Schema Person data.
+	 * @return array An array of Schema Person data.
 	 */
-	protected function build_person_data( $user_id, $add_hash = false ) {
+	protected function build_person_data( $user_id ) {
 		$user_data = \get_userdata( $user_id );
 		$data      = [
 			'@type' => $this->type,
@@ -143,23 +143,12 @@ class Person extends Abstract_Schema_Piece {
 		}
 
 		$data['name'] = $this->helpers->schema->html->smart_strip_tags( $user_data->display_name );
-
-		$pronouns = $this->helpers->schema->html->smart_strip_tags( \get_the_author_meta( 'wpseo_pronouns', $user_id ) );
-		if ( ! empty( $pronouns ) ) {
-			$data['pronouns'] = $pronouns;
-		}
-
-		$data = $this->add_image( $data, $user_data, $add_hash );
+		$data         = $this->add_image( $data, $user_data );
 
 		if ( ! empty( $user_data->description ) ) {
 			$data['description'] = $this->helpers->schema->html->smart_strip_tags( $user_data->description );
 		}
 
-		if ( \is_array( $this->context->schema_page_type ) && \in_array( 'ProfilePage', $this->context->schema_page_type, true ) ) {
-			$data['mainEntityOfPage'] = [
-				'@id' => $this->context->main_schema_id,
-			];
-		}
 		$data = $this->add_same_as_urls( $data, $user_data, $user_id );
 
 		/**
@@ -176,23 +165,21 @@ class Person extends Abstract_Schema_Piece {
 	/**
 	 * Returns an ImageObject for the persons avatar.
 	 *
-	 * @param array<string|string[]> $data      The Person schema.
-	 * @param WP_User                $user_data User data.
-	 * @param bool                   $add_hash  Wether or not the person's image url hash should be added to the image id.
+	 * @param array   $data      The Person schema.
+	 * @param WP_User $user_data User data.
 	 *
-	 * @return array<string|string[]> The Person schema.
+	 * @return array The Person schema.
 	 */
-	protected function add_image( $data, $user_data, $add_hash = false ) {
+	protected function add_image( $data, $user_data ) {
 		$schema_id = $this->context->site_url . Schema_IDs::PERSON_LOGO_HASH;
 
-		$data = $this->set_image_from_options( $data, $schema_id, $add_hash, $user_data );
+		$data = $this->set_image_from_options( $data, $schema_id );
 		if ( ! isset( $data['image'] ) ) {
-			$data = $this->set_image_from_avatar( $data, $user_data, $add_hash );
+			$data = $this->set_image_from_avatar( $data, $user_data, $schema_id );
 		}
 
 		if ( \is_array( $this->type ) && \in_array( 'Organization', $this->type, true ) ) {
-			$data_logo    = ( $data['image']['@id'] ?? $schema_id );
-			$data['logo'] = [ '@id' => $data_logo ];
+			$data['logo'] = [ '@id' => $schema_id ];
 		}
 
 		return $data;
@@ -201,19 +188,17 @@ class Person extends Abstract_Schema_Piece {
 	/**
 	 * Generate the person image from our settings.
 	 *
-	 * @param array<string|string[]> $data      The Person schema.
-	 * @param string                 $schema_id The string used in the `@id` for the schema.
-	 * @param bool                   $add_hash  Whether or not the person's image url hash should be added to the image id.
-	 * @param WP_User|null           $user_data User data.
+	 * @param array  $data      The Person schema.
+	 * @param string $schema_id The string used in the `@id` for the schema.
 	 *
-	 * @return array<string|string[]> The Person schema.
+	 * @return array The Person schema.
 	 */
-	protected function set_image_from_options( $data, $schema_id, $add_hash = false, $user_data = null ) {
+	protected function set_image_from_options( $data, $schema_id ) {
 		if ( $this->context->site_represents !== 'person' ) {
 			return $data;
 		}
 		if ( \is_array( $this->context->person_logo_meta ) ) {
-			$data['image'] = $this->helpers->schema->image->generate_from_attachment_meta( $this->context->person_logo_meta['url'], $this->context->person_logo_meta, $data['name'], $add_hash );
+			$data['image'] = $this->helpers->schema->image->generate_from_attachment_meta( $schema_id, $this->context->person_logo_meta, $data['name'] );
 		}
 
 		return $data;
@@ -222,13 +207,13 @@ class Person extends Abstract_Schema_Piece {
 	/**
 	 * Generate the person logo from gravatar.
 	 *
-	 * @param array<string|string[]> $data      The Person schema.
-	 * @param WP_User                $user_data User data.
-	 * @param bool                   $add_hash  Wether or not the person's image url hash should be added to the image id.
+	 * @param array   $data      The Person schema.
+	 * @param WP_User $user_data User data.
+	 * @param string  $schema_id The string used in the `@id` for the schema.
 	 *
-	 * @return array<string|string[]> The Person schema.
+	 * @return array The Person schema.
 	 */
-	protected function set_image_from_avatar( $data, $user_data, $add_hash = false ) {
+	protected function set_image_from_avatar( $data, $user_data, $schema_id ) {
 		// If we don't have an image in our settings, fall back to an avatar, if we're allowed to.
 		$show_avatars = \get_option( 'show_avatars' );
 		if ( ! $show_avatars ) {
@@ -240,7 +225,7 @@ class Person extends Abstract_Schema_Piece {
 			return $data;
 		}
 
-		$data['image'] = $this->helpers->schema->image->simple_image_object( $url, $url, $user_data->display_name, $add_hash );
+		$data['image'] = $this->helpers->schema->image->simple_image_object( $schema_id, $url, $user_data->display_name );
 
 		return $data;
 	}
@@ -248,8 +233,8 @@ class Person extends Abstract_Schema_Piece {
 	/**
 	 * Returns an author's social site URL.
 	 *
-	 * @param string    $social_site The social site to retrieve the URL for.
-	 * @param int|false $user_id     The user ID to use function outside of the loop.
+	 * @param string $social_site The social site to retrieve the URL for.
+	 * @param mixed  $user_id     The user ID to use function outside of the loop.
 	 *
 	 * @return string
 	 */
@@ -257,7 +242,7 @@ class Person extends Abstract_Schema_Piece {
 		$url = \get_the_author_meta( $social_site, $user_id );
 
 		if ( ! empty( $url ) && $social_site === 'twitter' ) {
-			$url = 'https://x.com/' . $url;
+			$url = 'https://twitter.com/' . $url;
 		}
 
 		return $url;
@@ -266,11 +251,9 @@ class Person extends Abstract_Schema_Piece {
 	/**
 	 * Checks the site is represented by the same person as this indexable.
 	 *
-	 * @param WP_User|null $user_data User data.
-	 *
 	 * @return bool True when the site is represented by the same person as this indexable.
 	 */
-	protected function site_represents_current_author( $user_data = null ) {
+	protected function site_represents_current_author() {
 		// Can only be the case when the site represents a user.
 		if ( $this->context->site_represents !== 'person' ) {
 			return false;
@@ -282,9 +265,7 @@ class Person extends Abstract_Schema_Piece {
 			&& $this->helpers->schema->article->is_author_supported( $this->context->indexable->object_sub_type )
 			&& $this->context->schema_article_type !== 'None'
 		) {
-			$user_id = ( $user_data instanceof WP_User && isset( $user_data->ID ) ) ? $user_data->ID : $this->context->indexable->author_id;
-
-			return $this->context->site_user_id === $user_id;
+			return $this->context->site_user_id === $this->context->indexable->author_id;
 		}
 
 		// Author archive from the same user as the site represents.
@@ -294,11 +275,11 @@ class Person extends Abstract_Schema_Piece {
 	/**
 	 * Builds our SameAs array.
 	 *
-	 * @param array<string|string[]> $data      The Person schema data.
-	 * @param WP_User                $user_data The user data object.
-	 * @param int                    $user_id   The user ID to use.
+	 * @param array   $data      The Person schema data.
+	 * @param WP_User $user_data The user data object.
+	 * @param int     $user_id   The user ID to use.
 	 *
-	 * @return array<string|string[]> The Person schema data.
+	 * @return array The Person schema data.
 	 */
 	protected function add_same_as_urls( $data, $user_data, $user_id ) {
 		$same_as_urls = [];

@@ -151,11 +151,6 @@ font-weight:bold;
 width:100px;
     font-size: 12px;
 }
-.vcanly-fields pre {
-    margin: 10px 0 10px 20px;
-    white-space: pre-line;
-}
-
 .vcanly-c-lines{
     float: left;
     width: 100%;
@@ -528,7 +523,7 @@ form.vcanly_design_form input[type=submit] {
 
 .vcanly-fields-group.four .vcanly-field-group {
     float: left;
-    width: 16%;
+    width: 25%;
 }
 
 
@@ -560,7 +555,6 @@ tr.even {
 table#vcanly_opts-table {
     margin-top: 15px !important;
     margin-bottom: 15px !important;
-        width: 100% !important;
 }
 
 div#vcanly_opts-table_wrapper label {
@@ -643,29 +637,4 @@ div#vcanly_opts-table_wrapper label {
 .vcanly-softclick-opt {
 width:24%;
 float:left;
-}
-
-
-.addgacode {
-background-color:#47bae8;
-color:#fff;
-border-radius:100%;
-line-height: 25px;
-    width: 25px;
-text-align:center;
-float:right;
-cursor:pointer;
-
-}
-
-.removegacode {
-background-color:red;
-color:#fff;
-border-radius:100%;
-line-height: 25px;
-    width: 25px;
-text-align:center;
-float:right;
-cursor:pointer;
-
 }

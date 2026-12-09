@@ -1,0 +1,29 @@
+* {
+  margin: 0 0 0 0;
+  padding: 0 0 0 0;
+  line-height: 1;
+}
+
+html {
+  @media only screen and (max-width: $size1){
+    overflow-x: hidden;
+  }
+}
+
+body {
+  color: $c0;
+  font-weight: 400;
+  font-size: 16px;
+  font-family: 'Museo500-Regular';
+  @media only screen and (max-width: $size1){
+    overflow-x: hidden;
+  }
+}
+
+.btn{
+  appearance: none;
+}
+
+input, select, textarea {
+	font-family: Arial, sans-serif;
+}

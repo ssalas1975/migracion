@@ -16,35 +16,35 @@ class Yoast_Notification {
 	 *
 	 * @var string
 	 */
-	public const MATCH_ALL = 'all';
+	const MATCH_ALL = 'all';
 
 	/**
 	 * Type of capability check.
 	 *
 	 * @var string
 	 */
-	public const MATCH_ANY = 'any';
+	const MATCH_ANY = 'any';
 
 	/**
 	 * Notification type.
 	 *
 	 * @var string
 	 */
-	public const ERROR = 'error';
+	const ERROR = 'error';
 
 	/**
 	 * Notification type.
 	 *
 	 * @var string
 	 */
-	public const WARNING = 'warning';
+	const WARNING = 'warning';
 
 	/**
 	 * Notification type.
 	 *
 	 * @var string
 	 */
-	public const UPDATED = 'updated';
+	const UPDATED = 'updated';
 
 	/**
 	 * Options of this Notification.
@@ -59,8 +59,6 @@ class Yoast_Notification {
 	 * -     capabilities: Capabilities that a user must have for this Notification to show.
 	 * - capability_check: How to check capability pass: all or any.
 	 * -  wpseo_page_only: Only display on wpseo page or on every page.
-	 * -   yoast_branding: Whether to show the Yoast SEO branding in the notification.
-	 * -    resolve_nonce: Security nonce to use in case of resolving the notification.
 	 *
 	 * @var array
 	 */
@@ -74,7 +72,7 @@ class Yoast_Notification {
 	private $defaults = [
 		'type'             => self::UPDATED,
 		'id'               => '',
-		'user_id'          => null,
+		'user'             => null,
 		'nonce'            => null,
 		'priority'         => 0.5,
 		'data_json'        => [],
@@ -82,7 +80,6 @@ class Yoast_Notification {
 		'capabilities'     => [],
 		'capability_check' => self::MATCH_ALL,
 		'yoast_branding'   => false,
-		'resolve_nonce'    => '',
 	];
 
 	/**
@@ -113,14 +110,26 @@ class Yoast_Notification {
 	}
 
 	/**
-	 * Retrieve the id of the user to show the notification for.
+	 * Retrieve the user to show the notification for.
+	 *
+	 * @return WP_User The user to show this notification for.
+	 */
+	public function get_user() {
+		return $this->options['user'];
+	}
+
+	/**
+	 * Retrieve the is of the user to show the notification for.
 	 *
 	 * Returns the id of the current user if not user has been sent.
 	 *
 	 * @return int The user id
 	 */
 	public function get_user_id() {
-		return ( $this->options['user_id'] ?? get_current_user_id() );
+		if ( $this->get_user() !== null ) {
+			return $this->get_user()->ID;
+		}
+		return get_current_user_id();
 	}
 
 	/**
@@ -138,8 +147,6 @@ class Yoast_Notification {
 
 	/**
 	 * Make sure the nonce is up to date.
-	 *
-	 * @return void
 	 */
 	public function refresh_nonce() {
 		if ( $this->options['id'] ) {
@@ -165,15 +172,6 @@ class Yoast_Notification {
 	 */
 	public function get_priority() {
 		return $this->options['priority'];
-	}
-
-	/**
-	 * Get the nonce to resolve the alert.
-	 *
-	 * @return string
-	 */
-	public function get_resolve_nonce() {
-		return $this->options['resolve_nonce'];
 	}
 
 	/**
@@ -222,7 +220,7 @@ class Yoast_Notification {
 	 */
 	public function match_capabilities() {
 		// Super Admin can do anything.
-		if ( is_multisite() && is_super_admin( $this->options['user_id'] ) ) {
+		if ( is_multisite() && is_super_admin( $this->options['user']->ID ) ) {
 			return true;
 		}
 
@@ -282,15 +280,7 @@ class Yoast_Notification {
 	 * @return bool
 	 */
 	private function has_capability( $capability ) {
-		$user_id = $this->options['user_id'];
-		if ( ! is_numeric( $user_id ) ) {
-			return false;
-		}
-		$user = get_user_by( 'id', $user_id );
-		if ( ! $user ) {
-			return false;
-		}
-
+		$user = $this->options['user'];
 		return $user->has_cap( $capability );
 	}
 
@@ -346,19 +336,12 @@ class Yoast_Notification {
 			$message = $this->wrap_yoast_seo_icon( $this->message );
 		}
 
-		$message ??= wpautop( $this->message );
+		if ( $message === null ) {
+			$message = wpautop( $this->message );
+		}
 
 		// Build the output DIV.
 		return '<div ' . implode( ' ', $attributes ) . '>' . $message . '</div>' . PHP_EOL;
-	}
-
-	/**
-	 * Get the message for the notification.
-	 *
-	 * @return string The message.
-	 */
-	public function get_message() {
-		return wpautop( $this->message );
 	}
 
 	/**
@@ -373,7 +356,7 @@ class Yoast_Notification {
 			'<img src="%1$s" height="%2$d" width="%3$d" class="yoast-seo-icon" />',
 			esc_url( plugin_dir_url( WPSEO_FILE ) . 'packages/js/images/Yoast_SEO_Icon.svg' ),
 			60,
-			60,
+			60
 		);
 		$out .= '<div class="yoast-seo-icon-wrap">';
 		$out .= $message;
@@ -385,7 +368,7 @@ class Yoast_Notification {
 	/**
 	 * Get the JSON if provided.
 	 *
-	 * @return string|false
+	 * @return false|string
 	 */
 	public function get_json() {
 		if ( empty( $this->options['data_json'] ) ) {
@@ -413,8 +396,10 @@ class Yoast_Notification {
 			$options['capabilities'] = [ 'wpseo_manage_options' ];
 		}
 
-		// Set to the id of the current user if not supplied.
-		$options['user_id'] ??= get_current_user_id();
+		// Set to the current user if not supplied.
+		if ( $options['user'] === null ) {
+			$options['user'] = wp_get_current_user();
+		}
 
 		return $options;
 	}
@@ -424,8 +409,6 @@ class Yoast_Notification {
 	 *
 	 * @param string $value Attribute value.
 	 * @param string $key   Attribute name.
-	 *
-	 * @return void
 	 */
 	private function parse_attributes( &$value, $key ) {
 		$value = sprintf( '%s="%s"', sanitize_key( $key ), esc_attr( $value ) );

@@ -1,0 +1,43 @@
+.final,
+.final-content{
+	max-width: $size1;
+	margin: 0 auto;
+	position: relative;
+	@media only screen and (max-width: $size2){
+		width: 90%;
+		margin: 0 auto;
+		position: relative;
+		text-align: center;	
+		img{ 
+			width: 100%;
+			height: auto;
+		}
+	}
+	.item-title {
+		color: $c8;
+		font-size: $fsize1;
+		font-weight: 400;
+	}
+}
+.final-content{
+	padding: 56px 0 0 0;
+	.final-des{
+		p{
+			margin-top: 45px;
+			line-height: 1.5;
+		}
+	}
+	.final-list{
+		margin: 71px 0 70px 20px;
+		li{
+			margin-bottom: 33px;
+		}
+	}
+}
+.final{
+	padding: 70px 0 0 0;
+	display: grid;
+	.date{
+		margin-top: 14px;
+	}
+}

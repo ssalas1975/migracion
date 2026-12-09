@@ -1,0 +1,95 @@
+.item-title-premio {
+    max-width: $size1;
+    margin: 0 auto;
+    padding: 70px 0 0 0;
+    position: relative;
+    color: $c8;
+    font-size: $fsize1;
+    font-weight: 400;
+    @media only screen and (max-width: $size2){
+      width: 90%;
+      text-align: center;
+    }
+}
+
+.award-content{
+  max-width: $size1;
+  margin: 0 auto;
+  position: relative;
+  padding: 52px 0 0 0;
+  text-align: center;
+  .award-content-grid{
+    @include grid-row();
+    .award-1{
+      @include grid-col(6);
+      p{
+        margin-top: 12px;
+        font-size: 1.3em;
+        line-height: 1.4;
+      }
+      @media only screen and (max-width: $size2){
+        @include grid-col(12);
+        margin-bottom: 2rem;
+      }
+    }
+    .award-2{
+      @include grid-col(6);
+      p{
+        margin-top: 12px;
+        font-size: 1.3em;
+        line-height: 1.4;
+      }
+      @media only screen and (max-width: $size2){
+        @include grid-col(12);
+        margin-bottom: 0;
+      }
+    }
+
+  }
+}
+.award-3{
+  text-align: center;
+  p{
+    margin-top: 12px;
+    font-size: 1.3em;
+    line-height: 1.4;
+  }
+  img{
+    margin: 34px auto;
+    display: block;
+  }
+}
+.premio{ 
+  max-width: $size1;
+  padding: 70px 0 0 0;
+  position: relative;
+  margin: 36px auto;
+  text-align: center;
+  @media only screen and (max-width: $size2){
+    width: 90%;
+    margin: 0 auto;
+    position: relative;
+    text-align: center;
+  }
+  .swiper-wrapper{
+    margin-top: 22px;
+    .btn-premio{
+      margin: 0 auto;
+      position: relative;
+      display: block;
+      border: 0px none;
+      border-radius: 8px;
+      background-color: $c4;
+      color: $bg;
+      text-align: center;
+      padding: 17px 0;
+      font-family: sans-serif;
+      width: 268px;
+      font-size: 20.5px;
+      text-transform: uppercase;
+      font-weight: 700;
+      height: 24px;
+      text-decoration: none;
+    }
+  }
+}

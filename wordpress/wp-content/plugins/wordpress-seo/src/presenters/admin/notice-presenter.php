@@ -62,14 +62,12 @@ class Notice_Presenter extends Abstract_Presenter {
 	/**
 	 * Notice_Presenter constructor.
 	 *
-	 * @param string      $title          Title of the admin notice.
-	 * @param string      $content        Content of the admin notice.
-	 * @param string|null $image_filename Optional. The filename of the image of the admin notice,
-	 *                                    should be inside the 'images' folder.
-	 * @param string|null $button         Optional. An HTML string to be displayed after the main content,
-	 *                                    usually a button.
-	 * @param bool        $is_dismissible Optional. Whether the admin notice should be dismissible.
-	 * @param string      $id             Optional. The id of the notice.
+	 * @param string $title          Title of the admin notice.
+	 * @param string $content        Content of the admin notice.
+	 * @param string $image_filename Optional. The filename of the image of the admin notice, should be inside the 'images' folder.
+	 * @param string $button         Optional. An HTML string to be displayed after the main content, usually a button.
+	 * @param bool   $is_dismissible Optional. Whether the admin notice should be dismissible.
+	 * @param string $id             Optional. The id of the notice.
 	 */
 	public function __construct( $title, $content, $image_filename = null, $button = null, $is_dismissible = false, $id = '' ) {
 		$this->title          = $title;
@@ -104,20 +102,18 @@ class Notice_Presenter extends Abstract_Presenter {
 		$out .= '<div class="notice-yoast__header">';
 		$out .= '<span class="yoast-icon"></span>';
 		$out .= \sprintf(
-			'<h2 class="notice-yoast__header-heading yoast-notice-migrated-header">%s</h2>',
-			\esc_html( $this->title ),
+			'<h1 class="notice-yoast__header-heading">%s</h1>',
+			\esc_html( $this->title )
 		);
 		$out .= '</div>';
-		$out .= '<div class="notice-yoast-content">';
 		$out .= '<p>' . $this->content . '</p>';
-		if ( $this->button !== null ) {
+		if ( ! \is_null( $this->button ) ) {
 			$out .= '<p>' . $this->button . '</p>';
 		}
 		$out .= '</div>';
-		$out .= '</div>';
 
-		if ( $this->image_filename !== null ) {
-			$out .= '<img src="' . \esc_url( \plugin_dir_url( \WPSEO_FILE ) . 'images/' . $this->image_filename ) . '" alt="" height="60" width="75"/>';
+		if ( ! \is_null( $this->image_filename ) ) {
+			$out .= '<img src="' . \esc_url( plugin_dir_url( WPSEO_FILE ) . 'images/' . $this->image_filename ) . '" alt="" height="60" width="75"/>';
 		}
 
 		$out .= '</div>';

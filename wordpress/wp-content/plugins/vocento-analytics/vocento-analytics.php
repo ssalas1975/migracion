@@ -4,8 +4,8 @@ ob_start();
 /*
 Plugin Name: Vocento Analytics
 Description: Generador de códigos Analytics de varias redes
-Version:     1.3
-Author:      Javier Godoy | H/T David Navia
+Version:     1.0
+Author:      Javier Godoy
 Author URI:  http://www.meytel.net
 Text Domain: vocento-analytics
  */
@@ -19,14 +19,12 @@ define( 'vcanly_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 include_once ('vocento-analytics/classes/VocentoAnalyticsBase.php');
 include_once ('vocento-analytics/classes/VocentoAnalyticsComScore.php');
 include_once ('vocento-analytics/classes/VocentoAnalyticsChartBeat.php');
-include_once ('vocento-analytics/classes/VocentoAnalyticsAMP.php');
+include_once ('vocento-analytics/classes/VocentoAnalyticsAPM.php');
 include_once ('vocento-analytics/classes/VocentoAnalyticsGA.php');
 include_once ('vocento-analytics/classes/VocentoAnalyticsGTM.php');
 include_once ('vocento-analytics/classes/VocentoAnalyticsCrazyEgg.php');
 include_once ('vocento-analytics/classes/VocentoAnalyticsSoftClick.php');
 include_once ('vocento-analytics/classes/VocentoAnalyticsInspectlet.php');
-include_once ('vocento-analytics/classes/VocentoAnalyticsKrux.php');
-include_once ('vocento-analytics/classes/VocentoAnalyticsDTM.php');
 include_once ('vocento-analytics/classes/VocentoAnalyticsHOType.php');
 include_once ('vocento-analytics/classes/VocentoAnalyticsContainer.php');
 
@@ -35,8 +33,7 @@ include_once ('vocento-analytics/admin/VocentoAnalyticsAdminBase.php');
 include_once ('vocento-analytics/admin/VocentoAnalyticsAdminComScore.php');
 include_once ('vocento-analytics/admin/VocentoAnalyticsAdminGA.php');
 include_once ('vocento-analytics/admin/VocentoAnalyticsAdminGTM.php');
-include_once ('vocento-analytics/admin/VocentoAnalyticsAdminKrux.php');
-include_once ('vocento-analytics/admin/VocentoAnalyticsAdminAMP.php');
+include_once ('vocento-analytics/admin/VocentoAnalyticsAdminAPM.php');
 include_once ('vocento-analytics/admin/VocentoAnalyticsAdminChartBeat.php');
 include_once ('vocento-analytics/admin/VocentoAnalyticsAdminCrazyEgg.php');
 include_once ('vocento-analytics/admin/VocentoAnalyticsAdminWordpress.php');
@@ -45,9 +42,6 @@ include_once ('vocento-analytics/admin/VocentoAnalyticsAdminOverview.php');
 include_once ('vocento-analytics/admin/VocentoAnalyticsAdminSoftClick.php');
 include_once ('vocento-analytics/admin/VocentoAnalyticsAdminInspectlet.php');
 include_once ('vocento-analytics/admin/VocentoAnalyticsAdminHelp.php');
-include_once ('vocento-analytics/admin/VocentoAnalyticsAdminDTM.php');
-include_once ('vocento-analytics/admin/VocentoAnalyticsAdminImportExport.php');
-
 //Metabox
 include_once ('vocento-analytics/metaboxes/VocentoAnalyticsMB.php');
 
@@ -86,6 +80,9 @@ else{
     new VocentoAnalyticsFrontManager();
     new VocentoAnalyticsPageViewCandidate();
 }
+
+
+
 
 
 

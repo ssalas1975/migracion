@@ -1,150 +1,124 @@
 <?php
 
-defined('ABSPATH') || exit;
-
 
 /**
  * Class MC4WP_Form_Output_Manager
  *
  * @ignore
+ * @access private
  */
-class MC4WP_Form_Output_Manager
-{
-    /**
-     * @var int The # of forms outputted
-     */
-    public $count = 0;
+class MC4WP_Form_Output_Manager {
 
-    /**
-     * @const string
-     */
-    private const SHORTCODE = 'mc4wp_form';
+	/**
+	 * @var int The # of forms outputted
+	 */
+	public $count = 0;
 
-    /**
-     * Add hooks
-     */
-    public function add_hooks()
-    {
-        // enable shortcodes in form content
-        add_filter('mc4wp_form_content', 'do_shortcode');
-        add_action('init', [ $this, 'register_shortcode' ]);
-    }
+	/**
+	 * @const string
+	 */
+	const SHORTCODE = 'mc4wp_form';
 
-    /**
-     * Registers the [mc4wp_form] shortcode
-     */
-    public function register_shortcode()
-    {
-        add_shortcode(self::SHORTCODE, [ $this, 'shortcode' ]);
-    }
+	/**
+	 * Add hooks
+	 */
+	public function add_hooks() {
+		// enable shortcodes in form content
+		add_filter( 'mc4wp_form_content', 'do_shortcode' );
+		add_action( 'init', array( $this, 'register_shortcode' ) );
+	}
 
-    /**
-     * @param array $attributes
-     * @param string $content
-     * @return string
-     */
-    public function shortcode($attributes = [], $content = '')
-    {
-        $default_attributes = [
-            'id'            => '',
-            'lists'         => '',
-            'email_type'    => '',
-            'element_id'    => '',
-            'element_class' => '',
-        ];
+	/**
+	 * Registers the [mc4wp_form] shortcode
+	 */
+	public function register_shortcode() {
+		add_shortcode( self::SHORTCODE, array( $this, 'shortcode' ) );
+	}
 
-        $attributes = shortcode_atts(
-            $default_attributes,
-            $attributes,
-            self::SHORTCODE
-        );
+	/**
+	 * @param array $attributes
+	 * @param string $content
+	 * @return string
+	 */
+	public function shortcode( $attributes = array(), $content = '' ) {
+		$default_attributes = array(
+			'id'            => '',
+			'lists'         => '',
+			'email_type'    => '',
+			'element_id'    => '',
+			'element_class' => '',
+		);
 
-        $config = [
-            'element_id'    => $attributes['element_id'],
-            'lists'         => $attributes['lists'],
-            'email_type'    => $attributes['email_type'],
-            'element_class' => $attributes['element_class'],
-        ];
+		$attributes = shortcode_atts(
+			$default_attributes,
+			$attributes,
+			self::SHORTCODE
+		);
 
-        $form_id = (int) $attributes['id'];
-        return $this->output_form($form_id, $config, false);
-    }
+		$config = array(
+			'element_id'    => $attributes['element_id'],
+			'lists'         => $attributes['lists'],
+			'email_type'    => $attributes['email_type'],
+			'element_class' => $attributes['element_class'],
+		);
 
-    /**
-     * @param int   $id
-     * @param array $config
-     * @param bool $echo
-     *
-     * @return string
-     */
-    public function output_form($id = 0, $config = [], $echo = true)
-    {
-        $html = $this->generate_html($id, $config);
+		return $this->output_form( $attributes['id'], $config, false );
+	}
 
-        // echo content if necessary
-        if ($echo) {
-            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Form markup must be rendered as HTML.
-            echo $html;
-        }
+	/**
+	 * @param int   $id
+	 * @param array $config
+	 * @param bool $echo
+	 *
+	 * @return string
+	 */
+	public function output_form( $id = 0, $config = array(), $echo = true ) {
+		try {
+			$form = mc4wp_get_form( $id );
+		} catch ( Exception $e ) {
+			if ( current_user_can( 'manage_options' ) ) {
+				return sprintf( '<strong>Mailchimp for WordPress error:</strong> %s', $e->getMessage() );
+			}
 
-        return $html;
-    }
+			return '';
+		}
 
-    protected function generate_html($id = 0, $config = [])
-    {
-        try {
-            $form = mc4wp_get_form($id);
-        } catch (Exception $e) {
-            if (current_user_can('manage_options')) {
-                return '<p><strong style="color: indianred;">Mailchimp for WordPress error:</strong> ' . esc_html($e->getMessage()) . '.</p>';
-            }
+		$this->count++;
 
-            return '';
-        }
+		// set a default element_id if none is given
+		if ( empty( $config['element_id'] ) ) {
+			$config['element_id'] = 'mc4wp-form-' . $this->count;
+		}
 
-        $html = '';
+		$form_html = $form->get_html( $config['element_id'], $config );
 
-        if (!mc4wp_get_api_key()) {
-            if (current_user_can('manage_options')) {
-                $html .= '<p style="color: indianred;">' . esc_html__('You need to configure your Mailchimp API key for this form to work properly.', 'mailchimp-for-wp') . '</p>';
-            } else {
-                // show nothing if no API key set and request is for an unauthorized user
-                return '';
-            }
-        }
+		try {
+			// start new output buffer
+			ob_start();
 
-        ++$this->count;
+			/**
+			 * Runs just before a form element is outputted.
+			 *
+			 * @since 3.0
+			 *
+			 * @param MC4WP_Form $form
+			 */
+			do_action( 'mc4wp_output_form', $form );
 
-        // set a default element_id if none is given
-        if (empty($config['element_id'])) {
-            $config['element_id'] = 'mc4wp-form-' . $this->count;
-        }
+			// output the form (in output buffer)
+			echo $form_html;
 
-        $form_html = $form->get_html($config['element_id'], $config);
+			// grab all contents in current output buffer & then clean + end it.
+			$html = ob_get_clean();
+		} catch ( Error $e ) {
+			$html = $form_html;
+		}
 
-        try {
-            // start new output buffer
-            ob_start();
+		// echo content if necessary
+		if ( $echo ) {
+			echo $html;
+		}
 
-            /**
-             * Runs just before a form element is outputted.
-             *
-             * @since 3.0
-             *
-             * @param MC4WP_Form $form
-             */
-            do_action('mc4wp_output_form', $form);
-
-            // output the form (in output buffer)
-            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Form HTML is generated by the form builder and intentionally rendered.
-            echo $form_html;
-
-            // grab all contents in current output buffer & then clean + end it.
-            $html .= ob_get_clean();
-        } catch (Error $e) {
-            $html .= $form_html;
-        }
-
-        return $html;
-    }
+		return $html;
+	}
 }

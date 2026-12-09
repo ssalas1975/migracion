@@ -1,56 +1,24 @@
 <?php
-/**
- * @package ACF
- * @author  WP Engine
- *
- * © 2026 Advanced Custom Fields (ACF®). All rights reserved.
- * "ACF" is a trademark of WP Engine.
- * Licensed under the GNU General Public License v2 or later.
- * https://www.gnu.org/licenses/gpl-2.0.html
- */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
 if ( ! class_exists( 'ACF_Data' ) ) :
+
 	class ACF_Data {
 
-		/**
-		 * Unique identifier.
-		 * @var string
-		 */
-		public $cid = '';
+		/** @var string Unique identifier. */
+		var $cid = '';
 
-		/**
-		 * Storage for data.
-		 * @var array
-		 */
-		public $data = array();
+		/** @var array Storage for data. */
+		var $data = array();
 
-		/**
-		 * Storage for data aliases.
-		 * @var array
-		 */
-		public $aliases = array();
+		/** @var array Storage for data aliases. */
+		var $aliases = array();
 
-		/**
-		 * Enables unique data per site.
-		 * @var boolean
-		 */
-		public $multisite = false;
-
-		/**
-		 * Storage for multisite data.
-		 * @var array
-		 */
-		public $site_data = array();
-
-		/**
-		 * Storage for multisite aliases.
-		 * @var array
-		 */
-		public $site_aliases = array();
+		/** @var bool Enables unique data per site. */
+		var $multisite = false;
 
 		/**
 		 * __construct
@@ -100,7 +68,7 @@ if ( ! class_exists( 'ACF_Data' ) ) :
 		 * @date    9/1/19
 		 * @since   5.7.10
 		 *
-		 * @param   (string|array) $name  The data name or an array of data.
+		 * @param   (string|array) $name The data name or an array of data.
 		 * @param   mixed          $value The data value.
 		 * @return  ACF_Data
 		 */
@@ -125,7 +93,6 @@ if ( ! class_exists( 'ACF_Data' ) ) :
 		 * @return  type Description.
 		 */
 		function _key( $name = '' ) {
-			$name = $name ?? '';
 			return isset( $this->aliases[ $name ] ) ? $this->aliases[ $name ] : $name;
 		}
 
@@ -157,7 +124,7 @@ if ( ! class_exists( 'ACF_Data' ) ) :
 		 * @return  type Description.
 		 */
 		function is( $key = '' ) {
-			return isset( $this->data[ $key ?? '' ] );
+			return isset( $this->data[ $key ] );
 		}
 
 		/**
@@ -207,7 +174,7 @@ if ( ! class_exists( 'ACF_Data' ) ) :
 		 * @date    9/1/19
 		 * @since   5.7.10
 		 *
-		 * @param   (string|array) $name  The data name or an array of data.
+		 * @param   (string|array) $name The data name or an array of data.
 		 * @param   mixed          $value The data value.
 		 * @return  ACF_Data
 		 */
@@ -219,7 +186,7 @@ if ( ! class_exists( 'ACF_Data' ) ) :
 
 				// Set single.
 			} else {
-				$this->data[ $name ?? '' ] = $value;
+				$this->data[ $name ] = $value;
 			}
 
 			// Return this for chaining.
@@ -260,7 +227,7 @@ if ( ! class_exists( 'ACF_Data' ) ) :
 		function remove( $name = '' ) {
 
 			// Remove data.
-			unset( $this->data[ $name ?? '' ] );
+			unset( $this->data[ $name ] );
 
 			// Return this for chaining.
 			return $this;
@@ -291,7 +258,7 @@ if ( ! class_exists( 'ACF_Data' ) ) :
 		 * @since   5.7.10
 		 *
 		 * @param   void
-		 * @return  integer
+		 * @return  int
 		 */
 		function count() {
 			return count( $this->data );
@@ -306,7 +273,7 @@ if ( ! class_exists( 'ACF_Data' ) ) :
 		 * @since   5.7.10
 		 *
 		 * @param   void
-		 * @return  integer
+		 * @return  int
 		 */
 		function query( $args, $operator = 'AND' ) {
 			return wp_list_filter( $this->data, $args, $operator );
@@ -346,7 +313,7 @@ if ( ! class_exists( 'ACF_Data' ) ) :
 		 * @date    13/2/19
 		 * @since   5.7.11
 		 *
-		 * @param   integer                       $site_id New blog ID.
+		 * @param   int                           $site_id New blog ID.
 		 * @param   int prev_blog_id Prev blog ID.
 		 * @return  void
 		 */

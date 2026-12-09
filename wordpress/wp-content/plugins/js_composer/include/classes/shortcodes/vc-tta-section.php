@@ -211,22 +211,21 @@ class WPBakeryShortCode_Vc_Tta_Section extends WPBakeryShortCode_Vc_Tta_Accordio
 	public function getParamHeading( $atts, $content ) {
 		$isPageEditable = vc_is_page_editable();
 
-		$headingAttributes = array();
-		$headingClasses = array(
+		$h4attributes = array();
+		$h4classes = array(
 			'vc_tta-panel-title',
 		);
 		if ( $isPageEditable ) {
-			$headingAttributes[] = 'data-vc-tta-controls-icon-position=""';
+			$h4attributes[] = 'data-vc-tta-controls-icon-position=""';
 		} else {
 			$controlIconPosition = $this->getTemplateVariable( 'control-icon-position' );
 			if ( $controlIconPosition ) {
-				$headingClasses[] = $controlIconPosition;
+				$h4classes[] = $controlIconPosition;
 			}
 		}
-		$headingAttributes[] = 'class="' . implode( ' ', $headingClasses ) . '"';
-		$headingTag = apply_filters( 'vc_tta_section_param_heading_tag', 'h4', $atts );
+		$h4attributes[] = 'class="' . implode( ' ', $h4classes ) . '"';
 
-		$output = '<' . $headingTag . ' ' . implode( ' ', $headingAttributes ) . '>';
+		$output = '<h4 ' . implode( ' ', $h4attributes ) . '>'; // close h4
 
 		if ( $isPageEditable ) {
 			$output .= '<a href="javascript:;" data-vc-target=""';
@@ -247,7 +246,7 @@ class WPBakeryShortCode_Vc_Tta_Section extends WPBakeryShortCode_Vc_Tta_Accordio
 		}
 
 		$output .= '</a>';
-		$output .= '</' . $headingTag . '>'; // close heading tag
+		$output .= '</h4>'; // close h4 fix #2229
 
 		return $output;
 	}

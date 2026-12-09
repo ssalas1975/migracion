@@ -87,10 +87,9 @@ class Meta_Tags_Context_Memoizer {
 	public function for_current_page() {
 		if ( ! isset( $this->cache['current_page'] ) ) {
 			// First reset the query to ensure we actually have the current page.
-			global $wp_query, $post;
+			global $wp_query;
 
 			$old_wp_query = $wp_query;
-			$old_post     = $post;
 			// phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- Reason: The recommended function, wp_reset_postdata, doesn't reset wp_query.
 			\wp_reset_query();
 
@@ -105,8 +104,6 @@ class Meta_Tags_Context_Memoizer {
 				// Restore the previous query.
 				// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reason: we have to restore the query.
 				$GLOBALS['wp_query'] = $old_wp_query;
-				// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reason: we have to restore the post.
-				$GLOBALS['post'] = $old_post;
 
 				return $context;
 			}
@@ -115,8 +112,6 @@ class Meta_Tags_Context_Memoizer {
 			// Restore the previous query.
 			// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reason: we have to restore the query.
 			$GLOBALS['wp_query'] = $old_wp_query;
-			// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reason: we have to restore the post.
-			$GLOBALS['post'] = $old_post;
 		}
 
 		return $this->cache['current_page'];
@@ -132,10 +127,7 @@ class Meta_Tags_Context_Memoizer {
 	 * @return Meta_Tags_Context The meta tags context.
 	 */
 	public function get( Indexable $indexable, $page_type ) {
-		// An unsaved indexable has a null id; normalise it to a stable integer cache key.
-		$cache_key = (int) $indexable->id;
-
-		if ( ! isset( $this->cache[ $cache_key ] ) ) {
+		if ( ! isset( $this->cache[ $indexable->id ] ) ) {
 			$blocks = [];
 			$post   = null;
 			if ( $indexable->object_type === 'post' ) {
@@ -149,61 +141,31 @@ class Meta_Tags_Context_Memoizer {
 					'blocks'    => $blocks,
 					'post'      => $post,
 					'page_type' => $page_type,
-				],
+				]
 			);
 
 			$context->presentation = $this->presentation_memoizer->get( $indexable, $context, $page_type );
 
-			$this->cache[ $cache_key ] = $context;
+			$this->cache[ $indexable->id ] = $context;
 		}
 
-		return $this->cache[ $cache_key ];
+		return $this->cache[ $indexable->id ];
 	}
 
 	/**
 	 * Clears the memoization of either a specific indexable or all indexables.
 	 *
 	 * @param Indexable|int|string|null $indexable Optional. The indexable or indexable id to clear the memoization of.
-	 *
-	 * @return void
 	 */
 	public function clear( $indexable = null ) {
 		if ( $indexable instanceof Indexable ) {
-			$cache_key = (int) $indexable->id;
-			unset( $this->cache[ $cache_key ] );
-			$this->presentation_memoizer->clear( $cache_key );
+			unset( $this->cache[ $indexable->id ] );
 			return;
 		}
 		if ( $indexable !== null ) {
 			unset( $this->cache[ $indexable ] );
-			$this->presentation_memoizer->clear( $indexable );
 			return;
 		}
 		$this->cache = [];
-		$this->presentation_memoizer->clear();
-	}
-
-	/**
-	 * Clears the memoization of the current page.
-	 *
-	 * @return void
-	 */
-	public function clear_for_current_page() {
-		unset( $this->cache['current_page'] );
-	}
-
-	/**
-	 * Installs a context as the memoized current-page context.
-	 *
-	 * Allows callers to redirect what `for_current_page()` resolves to (e.g. while
-	 * iterating over indexables in the schema aggregator). The matching teardown
-	 * is `clear_for_current_page()`.
-	 *
-	 * @param Meta_Tags_Context $context The context to install.
-	 *
-	 * @return void
-	 */
-	public function set_for_current_page( Meta_Tags_Context $context ): void {
-		$this->cache['current_page'] = $context;
 	}
 }

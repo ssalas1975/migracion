@@ -30,8 +30,7 @@ class WC_Admin_Webhooks {
 	 * @return bool
 	 */
 	public function allow_save_settings( $allow ) {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! isset( $_GET['edit-webhook'] ) ) {
+		if ( ! isset( $_GET['edit-webhook'] ) ) { // WPCS: input var okay, CSRF ok.
 			return false;
 		}
 
@@ -44,8 +43,7 @@ class WC_Admin_Webhooks {
 	 * @return bool
 	 */
 	private function is_webhook_settings_page() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		return is_wc_admin_settings_page() && isset( $_GET['tab'], $_GET['section'] ) && 'advanced' === $_GET['tab'] && 'webhooks' === $_GET['section'];
+		return isset( $_GET['page'], $_GET['tab'], $_GET['section'] ) && 'wc-settings' === $_GET['page'] && 'advanced' === $_GET['tab'] && 'webhooks' === $_GET['section']; // WPCS: input var okay, CSRF ok.
 	}
 
 	/**
@@ -58,22 +56,19 @@ class WC_Admin_Webhooks {
 			wp_die( esc_html__( 'You do not have permission to update Webhooks', 'woocommerce' ) );
 		}
 
-		$errors = array();
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$webhook_id = isset( $_POST['webhook_id'] ) ? absint( $_POST['webhook_id'] ) : 0;
+		$errors     = array();
+		$webhook_id = isset( $_POST['webhook_id'] ) ? absint( $_POST['webhook_id'] ) : 0;  // WPCS: input var okay, CSRF ok.
 		$webhook    = new WC_Webhook( $webhook_id );
 
 		// Name.
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! empty( $_POST['webhook_name'] ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$name = sanitize_text_field( wp_unslash( $_POST['webhook_name'] ) );
+		if ( ! empty( $_POST['webhook_name'] ) ) { // WPCS: input var okay, CSRF ok.
+			$name = sanitize_text_field( wp_unslash( $_POST['webhook_name'] ) ); // WPCS: input var okay, CSRF ok.
 		} else {
 			$name = sprintf(
 				/* translators: %s: date */
 				__( 'Webhook created on %s', 'woocommerce' ),
 				// @codingStandardsIgnoreStart
-				(new DateTime('now'))->format( _x( 'M d, Y @ h:i A', 'Webhook created on date parsed by DateTime::format', 'woocommerce' ) )
+				strftime( _x( '%b %d, %Y @ %I:%M %p', 'Webhook created on date parsed by strftime', 'woocommerce' ) )
 				// @codingStandardsIgnoreEnd
 			);
 		}
@@ -85,39 +80,32 @@ class WC_Admin_Webhooks {
 		}
 
 		// Status.
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$webhook->set_status( ! empty( $_POST['webhook_status'] ) ? sanitize_text_field( wp_unslash( $_POST['webhook_status'] ) ) : 'disabled' );
+		$webhook->set_status( ! empty( $_POST['webhook_status'] ) ? sanitize_text_field( wp_unslash( $_POST['webhook_status'] ) ) : 'disabled' ); // WPCS: input var okay, CSRF ok.
 
 		// Delivery URL.
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$delivery_url = ! empty( $_POST['webhook_delivery_url'] ) ? esc_url_raw( wp_unslash( $_POST['webhook_delivery_url'] ) ) : '';
+		$delivery_url = ! empty( $_POST['webhook_delivery_url'] ) ? esc_url_raw( wp_unslash( $_POST['webhook_delivery_url'] ) ) : ''; // WPCS: input var okay, CSRF ok.
 
 		if ( wc_is_valid_url( $delivery_url ) ) {
 			$webhook->set_delivery_url( $delivery_url );
 		}
 
 		// Secret.
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$secret = ! empty( $_POST['webhook_secret'] ) ? sanitize_text_field( wp_unslash( $_POST['webhook_secret'] ) ) : wp_generate_password( 50, true, true );
+		$secret = ! empty( $_POST['webhook_secret'] ) ? sanitize_text_field( wp_unslash( $_POST['webhook_secret'] ) ) : wp_generate_password( 50, true, true ); // WPCS: input var okay, CSRF ok.
 		$webhook->set_secret( $secret );
 
 		// Topic.
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! empty( $_POST['webhook_topic'] ) ) {
+		if ( ! empty( $_POST['webhook_topic'] ) ) { // WPCS: input var okay, CSRF ok.
 			$resource = '';
 			$event    = '';
 
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			switch ( $_POST['webhook_topic'] ) {
+			switch ( $_POST['webhook_topic'] ) { // WPCS: input var okay, CSRF ok.
 				case 'action':
 					$resource = 'action';
-					// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-					$event = ! empty( $_POST['webhook_action_event'] ) ? sanitize_text_field( wp_unslash( $_POST['webhook_action_event'] ) ) : '';
+					$event    = ! empty( $_POST['webhook_action_event'] ) ? sanitize_text_field( wp_unslash( $_POST['webhook_action_event'] ) ) : ''; // WPCS: input var okay, CSRF ok.
 					break;
 
 				default:
-					// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-					list( $resource, $event ) = explode( '.', sanitize_text_field( wp_unslash( $_POST['webhook_topic'] ) ) );
+					list( $resource, $event ) = explode( '.', sanitize_text_field( wp_unslash( $_POST['webhook_topic'] ) ) ); // WPCS: input var okay, CSRF ok.
 					break;
 			}
 
@@ -132,8 +120,7 @@ class WC_Admin_Webhooks {
 
 		// API version.
 		$rest_api_versions = wc_get_webhook_rest_api_versions();
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$webhook->set_api_version( ! empty( $_POST['webhook_api_version'] ) ? sanitize_text_field( wp_unslash( $_POST['webhook_api_version'] ) ) : end( $rest_api_versions ) );
+		$webhook->set_api_version( ! empty( $_POST['webhook_api_version'] ) ? sanitize_text_field( wp_unslash( $_POST['webhook_api_version'] ) ) : end( $rest_api_versions ) ); // WPCS: input var okay, CSRF ok.
 
 		$webhook->save();
 
@@ -143,8 +130,7 @@ class WC_Admin_Webhooks {
 			// Redirect to webhook edit page to avoid settings save actions.
 			wp_safe_redirect( admin_url( 'admin.php?page=wc-settings&tab=advanced&section=webhooks&edit-webhook=' . $webhook->get_id() . '&error=' . rawurlencode( implode( '|', $errors ) ) ) );
 			exit();
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		} elseif ( isset( $_POST['webhook_status'] ) && 'active' === $_POST['webhook_status'] && $webhook->get_pending_delivery() ) {
+		} elseif ( isset( $_POST['webhook_status'] ) && 'active' === $_POST['webhook_status'] && $webhook->get_pending_delivery() ) { // WPCS: input var okay, CSRF ok.
 			// Ping the webhook at the first time that is activated.
 			$result = $webhook->deliver_ping();
 
@@ -171,9 +157,8 @@ class WC_Admin_Webhooks {
 			$webhook->delete( true );
 		}
 
-		$qty = count( $webhooks );
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$status = isset( $_GET['status'] ) ? '&status=' . sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '';
+		$qty    = count( $webhooks );
+		$status = isset( $_GET['status'] ) ? '&status=' . sanitize_text_field( wp_unslash( $_GET['status'] ) ) : ''; // WPCS: input var okay, CSRF ok.
 
 		// Redirect to webhooks page.
 		wp_safe_redirect( admin_url( 'admin.php?page=wc-settings&tab=advanced&section=webhooks' . $status . '&deleted=' . $qty ) );
@@ -186,13 +171,11 @@ class WC_Admin_Webhooks {
 	private function delete() {
 		check_admin_referer( 'delete-webhook' );
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_GET['delete'] ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$webhook_id = absint( $_GET['delete'] );
+		if ( isset( $_GET['delete'] ) ) { // WPCS: input var okay, CSRF ok.
+			$webhook_id = absint( $_GET['delete'] ); // WPCS: input var okay, CSRF ok.
 
 			if ( $webhook_id ) {
-				self::bulk_delete( array( $webhook_id ) );
+				$this->bulk_delete( array( $webhook_id ) );
 			}
 		}
 	}
@@ -203,14 +186,12 @@ class WC_Admin_Webhooks {
 	public function actions() {
 		if ( $this->is_webhook_settings_page() ) {
 			// Save.
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing
-			if ( isset( $_POST['save'] ) && isset( $_POST['webhook_id'] ) ) {
+			if ( isset( $_POST['save'] ) && isset( $_POST['webhook_id'] ) ) { // WPCS: input var okay, CSRF ok.
 				$this->save();
 			}
 
 			// Delete webhook.
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( isset( $_GET['delete'] ) ) {
+			if ( isset( $_GET['delete'] ) ) { // WPCS: input var okay, CSRF ok.
 				$this->delete();
 			}
 		}
@@ -223,13 +204,11 @@ class WC_Admin_Webhooks {
 		// Hide the save button.
 		$GLOBALS['hide_save_button'] = true;
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_GET['edit-webhook'] ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$webhook_id = absint( $_GET['edit-webhook'] );
+		if ( isset( $_GET['edit-webhook'] ) ) { // WPCS: input var okay, CSRF ok.
+			$webhook_id = absint( $_GET['edit-webhook'] ); // WPCS: input var okay, CSRF ok.
 			$webhook    = new WC_Webhook( $webhook_id );
 
-			include __DIR__ . '/settings/views/html-webhooks-edit.php';
+			include __DIR__ .  '/settings/views/html-webhooks-edit.php';
 			return;
 		}
 
@@ -240,29 +219,23 @@ class WC_Admin_Webhooks {
 	 * Notices.
 	 */
 	public static function notices() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_GET['deleted'] ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$deleted = absint( $_GET['deleted'] );
+		if ( isset( $_GET['deleted'] ) ) { // WPCS: input var okay, CSRF ok.
+			$deleted = absint( $_GET['deleted'] ); // WPCS: input var okay, CSRF ok.
 
 			/* translators: %d: count */
 			WC_Admin_Settings::add_message( sprintf( _n( '%d webhook permanently deleted.', '%d webhooks permanently deleted.', $deleted, 'woocommerce' ), $deleted ) );
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_GET['updated'] ) ) {
+		if ( isset( $_GET['updated'] ) ) { // WPCS: input var okay, CSRF ok.
 			WC_Admin_Settings::add_message( __( 'Webhook updated successfully.', 'woocommerce' ) );
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_GET['created'] ) ) {
+		if ( isset( $_GET['created'] ) ) { // WPCS: input var okay, CSRF ok.
 			WC_Admin_Settings::add_message( __( 'Webhook created successfully.', 'woocommerce' ) );
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_GET['error'] ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			foreach ( explode( '|', sanitize_text_field( wp_unslash( $_GET['error'] ) ) ) as $message ) {
+		if ( isset( $_GET['error'] ) ) { // WPCS: input var okay, CSRF ok.
+			foreach ( explode( '|', sanitize_text_field( wp_unslash( $_GET['error'] ) ) ) as $message ) { // WPCS: input var okay, CSRF ok.
 				WC_Admin_Settings::add_error( trim( $message ) );
 			}
 		}
@@ -274,8 +247,7 @@ class WC_Admin_Webhooks {
 	public function screen_option() {
 		global $webhooks_table_list;
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! isset( $_GET['edit-webhook'] ) && $this->is_webhook_settings_page() ) {
+		if ( ! isset( $_GET['edit-webhook'] ) && $this->is_webhook_settings_page() ) { // WPCS: input var okay, CSRF ok.
 			$webhooks_table_list = new WC_Admin_Webhooks_Table_List();
 
 			// Add screen option.
@@ -295,14 +267,14 @@ class WC_Admin_Webhooks {
 	private static function table_list_output() {
 		global $webhooks_table_list;
 
-		echo '<h2 class="wc-table-list-header">' . esc_html__( 'Webhooks', 'woocommerce' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=advanced&section=webhooks&edit-webhook=0' ) ) . '" class="page-title-action">' . esc_html__( 'Add webhook', 'woocommerce' ) . '</a></h2>';
+		echo '<h2 class="wc-table-list-header">' . esc_html__( 'Webhooks', 'woocommerce' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=advanced&section=webhooks&edit-webhook=0' ) ) . '" class="add-new-h2">' . esc_html__( 'Add webhook', 'woocommerce' ) . '</a></h2>';
 
 		// Get the webhooks count.
 		$data_store   = WC_Data_Store::load( 'webhook' );
 		$num_webhooks = $data_store->get_count_webhooks_by_status();
 		$count        = array_sum( $num_webhooks );
 
-		if ( $count > 0 ) {
+		if ( 0 < $count ) {
 			$webhooks_table_list->process_bulk_action();
 			$webhooks_table_list->prepare_items();
 
@@ -317,7 +289,7 @@ class WC_Admin_Webhooks {
 			echo '<div class="woocommerce-BlankState woocommerce-BlankState--webhooks">';
 			?>
 			<h2 class="woocommerce-BlankState-message"><?php esc_html_e( 'Webhooks are event notifications sent to URLs of your choice. They can be used to integrate with third-party services which support them.', 'woocommerce' ); ?></h2>
-			<a class="woocommerce-BlankState-cta button button-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=advanced&section=webhooks&edit-webhook=0' ) ); ?>"><?php esc_html_e( 'Create a new webhook', 'woocommerce' ); ?></a>
+			<a class="woocommerce-BlankState-cta button-primary button" href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=advanced&section=webhooks&edit-webhook=0' ) ); ?>"><?php esc_html_e( 'Create a new webhook', 'woocommerce' ); ?></a>
 			<style type="text/css">#posts-filter .wp-list-table, #posts-filter .tablenav.top, .tablenav.bottom .actions { display: none; }</style>
 			<?php
 		}

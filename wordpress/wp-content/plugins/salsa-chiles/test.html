@@ -1,0 +1,13 @@
+<script src="js/dist/index.js"></script>
+
+<script>
+
+    var participantProvider = new VOCPG.GigyaCookieParticipantDataProvider();
+    var voter = new VOCPG.SalsaChilesVoter(participantProvider, new VOCPG.DefaultVoteChecker(participantProvider));
+    voter.vote("idconcurso", "idparticipante").then(data => { console.log("MockedPArticipant", data) });
+
+    /*button.addEventListener("click", fucntion(event){
+        var candidate = event.target.getAttribute('data-candidate');
+    });*/
+
+</script>

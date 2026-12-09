@@ -23,14 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 		<div class="edit" style="display: none;">
 			<input type="hidden" name="shipping_method_id[]" value="<?php echo esc_attr( $item_id ); ?>" />
-			<input
-				type="text"
-				class="shipping_method_name"
-				placeholder="<?php esc_attr_e( 'Shipping name', 'woocommerce' ); ?>"
-				name="shipping_method_title[<?php echo esc_attr( $item_id ); ?>]"
-				value="<?php echo esc_attr( $item->get_name() ); ?>"
-				data-default-shipping-title="<?php esc_attr_e( 'Shipping', 'woocommerce' ); ?>"
-			/>
+			<input type="text" class="shipping_method_name" placeholder="<?php esc_attr_e( 'Shipping name', 'woocommerce' ); ?>" name="shipping_method_title[<?php echo esc_attr( $item_id ); ?>]" value="<?php echo esc_attr( $item->get_name() ); ?>" />
 			<select class="shipping_method" name="shipping_method[<?php echo esc_attr( $item_id ); ?>]">
 				<optgroup label="<?php esc_attr_e( 'Shipping method', 'woocommerce' ); ?>">
 					<option value=""><?php esc_html_e( 'N/A', 'woocommerce' ); ?></option>
@@ -64,9 +57,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	<?php do_action( 'woocommerce_admin_order_item_values', null, $item, absint( $item_id ) ); ?>
 
-	<?php if ( $cogs_is_enabled ) : ?>
-	<td class="item_cost_of_goods"></td>
-	<?php endif; ?>
 	<td class="item_cost" width="1%">&nbsp;</td>
 	<td class="quantity" width="1%">&nbsp;</td>
 
@@ -119,7 +109,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<td class="wc-order-edit-line-item">
 		<?php if ( $order->is_editable() ) : ?>
 			<div class="wc-order-edit-line-item-actions">
-				<a class="edit-order-item tips" href="#" data-tip="<?php esc_attr_e( 'Edit shipping', 'woocommerce' ); ?>" aria-label="<?php esc_attr_e( 'Edit shipping', 'woocommerce' ); ?>"></a><a class="delete-order-item tips" href="#" data-tip="<?php esc_attr_e( 'Delete shipping', 'woocommerce' ); ?>" aria-label="<?php esc_attr_e( 'Delete shipping', 'woocommerce' ); ?>"></a>
+				<a class="edit-order-item" href="#"></a><a class="delete-order-item" href="#"></a>
 			</div>
 		<?php endif; ?>
 	</td>

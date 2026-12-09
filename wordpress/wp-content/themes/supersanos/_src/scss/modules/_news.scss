@@ -1,0 +1,90 @@
+.news{
+  max-width: $size1;
+  margin: 0 auto;
+  padding: 70px 0 0 0;
+  position: relative;
+  @media only screen and (max-width: $size2){
+    width: 90%;
+    margin: 0 auto;
+    position: relative;
+    text-align: center; 
+  }
+  .item-title {
+    color: $c8;
+    font-size: $fsize1;
+    font-weight: 400;
+  }
+  .news-title{
+    margin-bottom: 26px;
+  }
+  .vm{
+    text-align: center;
+    color: #c6c6c6;
+    margin-top: 40px;
+    font-size: 1.6em;
+  }
+}
+.news-content{
+  padding: 58px 0 0 0;
+  position: relative;
+  .news-grid{
+    @include grid-row();
+    .news-image{
+      margin-bottom: 10px;
+      img{
+        width: 306px;
+        height: auto;
+      }
+      @include grid-col(6);
+      @media only screen and (max-width: $size2){
+        @include grid-col(12);
+      }
+    }
+    .news-description{
+      margin-bottom: 0;
+      @include grid-col(6);
+      .titulo-news{
+        margin-bottom: 24px;
+        a {
+          color: $c8;
+          font-size: 1em;
+          font-weight: 400;
+          text-decoration: none;
+          display: grid;
+          margin-bottom: 10px;
+        }
+        .subido-news{
+          color: $c0;
+          font-size: 1em;
+          font-weight: bold;
+        }
+      }
+      .description {
+        min-height: 200px;
+        img {
+          position: absolute;
+          left: 0;
+          top: 59px;
+          max-width: 46%;
+          @media only screen and (max-width: $size2){
+            position: static;
+            float: none;
+            display: block;
+            margin: 0 auto 1rem auto;
+            max-width: 90%;
+          }
+        }
+      }
+      @media only screen and (max-width: $size2){
+        @include grid-col(12);
+      }
+    }
+  }
+}
+.news-content{
+  .news-image{
+    img{
+
+    }
+  }
+}

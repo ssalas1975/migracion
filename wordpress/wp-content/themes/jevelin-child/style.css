@@ -7,3 +7,59 @@ Template: jevelin
 */
 
 /* Add your custom CSS below */
+
+.sh-team-image img {
+    max-width: 10%;
+    width: 10%;
+}
+
+ul.sub-menu {
+    width: auto !important;
+    opacity: 0.8;
+}
+
+.wpcf7-form label {
+    width: 100%;
+}
+
+.columInfoCurso {
+    text-align: center;
+}
+
+/* opacidad imagen del slider de la home */
+.tp-bgimg.defaultimg {
+    opacity: 0.8 !important;
+}
+
+input.wpcf7-form-control.wpcf7-submit {
+    width: auto !important;
+    border-radius: 100px !important;
+    /* height: 63px; */
+}
+
+input.wpcf7-form-control.wpcf7-text {
+    height: 50px;
+    margin-bottom: -10px;
+}
+
+.sh-cf7-style3 form p input, .sh-cf7-style3 form p textarea {
+    width: auto !important;
+    text-align: center;
+}
+
+
+
+.sh-back-to-top3 {
+    box-shadow: 0px 3px 13px 1px rgba(0,0,0,0.12);
+    background-color: #fe6f41;
+    border-width: 0px!important;
+    font-size: 20px;
+}
+
+.sh-back-to-top3:hover {
+    background-color: #fff !important; 
+}
+
+.sh-back-to-top3:hover, i.icon-arrow-up:hover {
+    color: #ccc;
+}

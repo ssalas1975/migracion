@@ -223,25 +223,11 @@ abstract class WC_Payment_Token extends WC_Legacy_Payment_Token {
 	 * @return boolean True if the passed data is valid
 	 */
 	public function validate() {
-		$invalid_fields = $this->get_invalid_token_fields();
-		if ( array() !== $invalid_fields ) {
+		$token = $this->get_prop( 'token', 'edit' );
+		if ( empty( $token ) ) {
 			return false;
 		}
 		return true;
 	}
 
-	/**
-	 * Get the invalid token fields.
-	 *
-	 * @since 11.3.0
-	 *
-	 * @return array<string, mixed> The invalid token fields with the field name as the key and the field value as the value.
-	 */
-	public function get_invalid_token_fields(): array {
-		$token = $this->get_prop( 'token', 'edit' );
-		if ( empty( $token ) ) {
-			return array( 'token' => $token );
-		}
-		return array();
-	}
 }

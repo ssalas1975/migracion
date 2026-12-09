@@ -1,0 +1,106 @@
+.contact,
+.contact-content{
+  max-width: $size1;
+  margin: 70px auto;
+  position: relative;
+  @media only screen and (max-width: $size2){
+    width: 90%;
+    margin: 70px auto;
+    position: relative;
+    text-align: center; 
+  }
+  .item-title {
+    color: $c8;
+    font-size: $fsize1;
+    font-weight: 400;
+  }
+}
+
+.contact-content{
+  input{    
+    height: 43px;
+  }
+  a{
+    text-decoration: none;
+    color: #5B9BD5;
+  }
+  .nombre{
+    @include grid-row();
+    .nom{
+      @include grid-col(6);
+      @media only screen and (max-width: $size2){
+        @include grid-col(12);
+        span {
+          margin: 0px auto;
+        }
+      }
+    }
+    .ap{
+      @include grid-col(6);
+      span {
+        float: right;
+      }
+      @media only screen and (max-width: $size2){
+        @include grid-col(12);
+        span {
+          float: none;
+          margin: 0px auto;
+        }
+      }
+
+    }
+  }
+  .telfono{
+    margin-top: 35px;
+    @include grid-row();
+    .mail{
+      @include grid-col(6);
+      @media only screen and (max-width: $size2){
+        @include grid-col(12);
+        span {
+          margin: 0px auto;
+        }
+      }
+    }
+    .tel{
+      @include grid-col(6);
+      span {
+        float: right;
+      }
+      @media only screen and (max-width: $size2){
+        @include grid-col(12);
+        span {
+          float: none;
+          margin: 0px auto;
+        }
+      }
+
+    }
+  }
+  .duda{
+    margin-top: 35px;
+    textarea{
+      width: 100%;
+    }
+  }
+  .enviar{
+    margin-top: 50px;
+    input{
+      margin: 0 auto;
+      position: relative;
+      display: block;
+      border: 0px none;
+      border-radius: 8px;
+      background-color: $c4;
+      color: $bg;
+      text-align: center;
+      padding: 17px 0;
+      font-family: sans-serif;
+      width: 268px;
+      height: 54px;
+      font-size: 20.5px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+  }
+}

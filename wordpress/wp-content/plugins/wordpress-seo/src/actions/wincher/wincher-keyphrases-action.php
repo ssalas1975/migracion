@@ -4,7 +4,7 @@ namespace Yoast\WP\SEO\Actions\Wincher;
 
 use Exception;
 use WP_Post;
-use WPSEO_Utils;
+use WPSEO_Meta;
 use Yoast\WP\SEO\Config\Wincher_Client;
 use Yoast\WP\SEO\Helpers\Options_Helper;
 use Yoast\WP\SEO\Repositories\Indexable_Repository;
@@ -19,21 +19,21 @@ class Wincher_Keyphrases_Action {
 	 *
 	 * @var string
 	 */
-	public const KEYPHRASES_ADD_URL = 'https://api.wincher.com/beta/websites/%s/keywords/bulk';
+	const KEYPHRASES_ADD_URL = 'https://api.wincher.com/beta/websites/%s/keywords/bulk';
 
 	/**
 	 * The Wincher tracked keyphrase retrieval URL.
 	 *
 	 * @var string
 	 */
-	public const KEYPHRASES_URL = 'https://api.wincher.com/beta/yoast/%s';
+	const KEYPHRASES_URL = 'https://api.wincher.com/beta/yoast/%s';
 
 	/**
 	 * The Wincher delete tracked keyphrase URL.
 	 *
 	 * @var string
 	 */
-	public const KEYPHRASE_DELETE_URL = 'https://api.wincher.com/beta/websites/%s/keywords/%s';
+	const KEYPHRASE_DELETE_URL = 'https://api.wincher.com/beta/websites/%s/keywords/%s';
 
 	/**
 	 * The Wincher_Client instance.
@@ -59,8 +59,8 @@ class Wincher_Keyphrases_Action {
 	/**
 	 * Wincher_Keyphrases_Action constructor.
 	 *
-	 * @param Wincher_Client       $client               The API client.
-	 * @param Options_Helper       $options_helper       The options helper.
+	 * @param Wincher_Client       $client         The API client.
+	 * @param Options_Helper       $options_helper The options helper.
 	 * @param Indexable_Repository $indexable_repository The indexables repository.
 	 */
 	public function __construct(
@@ -85,11 +85,11 @@ class Wincher_Keyphrases_Action {
 		try {
 			$endpoint = \sprintf(
 				self::KEYPHRASES_ADD_URL,
-				$this->options_helper->get( 'wincher_website_id' ),
+				$this->options_helper->get( 'wincher_website_id' )
 			);
 
 			// Enforce arrrays to ensure a consistent way of preparing the request.
-			if ( ! \is_array( $keyphrases ) ) {
+			if ( ! is_array( $keyphrases ) ) {
 				$keyphrases = [ $keyphrases ];
 			}
 
@@ -107,36 +107,36 @@ class Wincher_Keyphrases_Action {
 
 			$formatted_keyphrases = \array_values(
 				\array_map(
-					static function ( $keyphrase ) {
+					function ( $keyphrase ) {
 						return [
 							'keyword' => $keyphrase,
 							'groups'  => [],
 						];
 					},
-					$keyphrases,
-				),
+					$keyphrases
+				)
 			);
 
-			$results = $this->client->post( $endpoint, WPSEO_Utils::format_json_encode( $formatted_keyphrases ) );
+			$results = $this->client->post( $endpoint, \WPSEO_Utils::format_json_encode( $formatted_keyphrases ) );
 
 			if ( ! \array_key_exists( 'data', $results ) ) {
 				return $this->to_result_object( $results );
 			}
 
 			// The endpoint returns a lot of stuff that we don't want/need.
-			$results['data'] = \array_map(
-				static function ( $keyphrase ) {
+			$results['data'] = array_map(
+				function( $keyphrase ) {
 					return [
 						'id'         => $keyphrase['id'],
 						'keyword'    => $keyphrase['keyword'],
 					];
 				},
-				$results['data'],
+				$results['data']
 			);
 
 			$results['data'] = \array_combine(
 				\array_column( $results['data'], 'keyword' ),
-				\array_values( $results['data'] ),
+				\array_values( $results['data'] )
 			);
 
 			return $this->to_result_object( $results );
@@ -160,7 +160,7 @@ class Wincher_Keyphrases_Action {
 			$endpoint = \sprintf(
 				self::KEYPHRASE_DELETE_URL,
 				$this->options_helper->get( 'wincher_website_id' ),
-				$keyphrase_id,
+				$keyphrase_id
 			);
 
 			$this->client->delete( $endpoint );
@@ -180,56 +180,47 @@ class Wincher_Keyphrases_Action {
 	 * Gets the keyphrase data for the passed keyphrases.
 	 * Retrieves all available data if no keyphrases are provided.
 	 *
-	 * @param array|null  $used_keyphrases The currently used keyphrases. Optional.
-	 * @param string|null $permalink       The current permalink. Optional.
-	 * @param string|null $start_at        The position start date. Optional.
+	 * @param array  $used_keyphrases The currently used keyphrases. Optional.
+	 * @param string $permalink       The current permalink. Optional.
 	 *
 	 * @return object The keyphrase chart data.
 	 */
-	public function get_tracked_keyphrases( $used_keyphrases = null, $permalink = null, $start_at = null ) {
+	public function get_tracked_keyphrases( $used_keyphrases = null, $permalink = null ) {
 		try {
-			$used_keyphrases ??= $this->collect_all_keyphrases();
-
-			// If we still have no keyphrases the API will return an error, so
-			// don't even bother sending a request.
-			if ( empty( $used_keyphrases ) ) {
-				return $this->to_result_object(
-					[
-						'data'   => [],
-						'status' => 200,
-					],
-				);
+			if ( $used_keyphrases === null ) {
+				$used_keyphrases = $this->collect_all_keyphrases();
 			}
 
 			$endpoint = \sprintf(
 				self::KEYPHRASES_URL,
-				$this->options_helper->get( 'wincher_website_id' ),
+				$this->options_helper->get( 'wincher_website_id' )
 			);
 
 			$results = $this->client->post(
 				$endpoint,
-				WPSEO_Utils::format_json_encode(
+				\WPSEO_Utils::format_json_encode(
 					[
 						'keywords' => $used_keyphrases,
 						'url'      => $permalink,
-						'start_at' => $start_at,
-					],
+					]
 				),
 				[
 					'timeout' => 60,
-				],
+				]
 			);
 
 			if ( ! \array_key_exists( 'data', $results ) ) {
 				return $this->to_result_object( $results );
 			}
 
-			$results['data'] = $this->filter_results_by_used_keyphrases( $results['data'], $used_keyphrases );
+			if ( ! empty( $used_keyphrases ) ) {
+				$results['data'] = $this->filter_results_by_used_keyphrases( $results['data'], $used_keyphrases );
+			}
 
 			// Extract the positional data and assign it to the keyphrase.
 			$results['data'] = \array_combine(
 				\array_column( $results['data'], 'keyword' ),
-				\array_values( $results['data'] ),
+				\array_values( $results['data'] )
 			);
 
 			return $this->to_result_object( $results );
@@ -260,13 +251,13 @@ class Wincher_Keyphrases_Action {
 			$keyphrases[] = $primary_keyphrase->primary_focus_keyword;
 		}
 
-		/**
-		 * Filters the keyphrases collected by the Wincher integration from the post.
-		 *
-		 * @param array $keyphrases The keyphrases array.
-		 * @param int   $post_id    The ID of the post.
-		 */
-		return \apply_filters( 'wpseo_wincher_keyphrases_from_post', $keyphrases, $post->ID );
+		if ( YoastSEO()->helpers->product->is_premium() ) {
+			$additional_keywords = \json_decode( WPSEO_Meta::get_value( 'focuskeywords', $post->ID ), true );
+
+			$keyphrases = \array_merge( $keyphrases, $additional_keywords );
+		}
+
+		return $keyphrases;
 	}
 
 	/**
@@ -275,6 +266,8 @@ class Wincher_Keyphrases_Action {
 	 * @return array
 	 */
 	protected function collect_all_keyphrases() {
+		global $wpdb;
+
 		// Collect primary keyphrases first.
 		$keyphrases = \array_column(
 			$this->indexable_repository
@@ -285,15 +278,33 @@ class Wincher_Keyphrases_Action {
 				->where_not_equal( 'post_status', 'trash' )
 				->distinct()
 				->find_array(),
-			'primary_focus_keyword',
+			'primary_focus_keyword'
 		);
 
-		/**
-		 * Filters the keyphrases collected by the Wincher integration from all the posts.
-		 *
-		 * @param array $keyphrases The keyphrases array.
-		 */
-		$keyphrases = \apply_filters( 'wpseo_wincher_all_keyphrases', $keyphrases );
+		if ( YoastSEO()->helpers->product->is_premium() ) {
+			// Collect all related keyphrases.
+			$meta_key = WPSEO_Meta::$meta_prefix . 'focuskeywords';
+
+			$query = "
+				SELECT meta_value
+				FROM $wpdb->postmeta
+				JOIN $wpdb->posts ON {$wpdb->posts}.id = {$wpdb->postmeta}.post_id
+				WHERE meta_key = '$meta_key' AND post_status != 'trash'
+			";
+
+			// phpcs:ignore -- ignoring since it's complaining about not using prepare when it's perfectly safe here.
+			$results = $wpdb->get_results( $query );
+
+			if ( $results ) {
+				foreach ( $results as $row ) {
+					$additional_keywords = \json_decode( $row->meta_value, true );
+					if ( $additional_keywords !== null ) {
+						$additional_keywords = \array_column( $additional_keywords, 'keyword' );
+						$keyphrases          = \array_merge( $keyphrases, $additional_keywords );
+					}
+				}
+			}
+		}
 
 		// Filter out empty entries.
 		return \array_filter( $keyphrases );
@@ -310,9 +321,9 @@ class Wincher_Keyphrases_Action {
 	protected function filter_results_by_used_keyphrases( $results, $used_keyphrases ) {
 		return \array_filter(
 			$results,
-			static function ( $result ) use ( $used_keyphrases ) {
+			function( $result ) use ( $used_keyphrases ) {
 				return \in_array( $result['keyword'], \array_map( 'strtolower', $used_keyphrases ), true );
-			},
+			}
 		);
 	}
 
@@ -325,15 +336,15 @@ class Wincher_Keyphrases_Action {
 	 * @return bool Whether the limit is exceeded.
 	 */
 	protected function would_exceed_limits( $keyphrases, $limits ) {
-		if ( ! \is_array( $keyphrases ) ) {
+		if ( ! is_array( $keyphrases ) ) {
 			$keyphrases = [ $keyphrases ];
 		}
 
-		if ( $limits->limit === null ) {
+		if ( \is_null( $limits->limit ) ) {
 			return false;
 		}
 
-		return ( \count( $keyphrases ) + $limits->usage ) > $limits->limit;
+		return ( count( $keyphrases ) + $limits->usage ) > $limits->limit;
 	}
 
 	/**
@@ -345,7 +356,7 @@ class Wincher_Keyphrases_Action {
 	 */
 	protected function to_result_object( $result ) {
 		if ( \array_key_exists( 'data', $result ) ) {
-			$result['results'] = (object) $result['data'];
+			$result['results'] = $result['data'];
 
 			unset( $result['data'] );
 		}

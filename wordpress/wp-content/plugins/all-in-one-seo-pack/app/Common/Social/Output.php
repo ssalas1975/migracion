@@ -1,12 +1,11 @@
 <?php
+
 namespace AIOSEO\Plugin\Common\Social;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-
-use AIOSEO\Plugin\Common\Integrations\BuddyPress as BuddyPressIntegration;
 
 /**
  * Outputs our social meta.
@@ -23,10 +22,6 @@ class Output {
 	 * @return bool Whether or not the page should have social meta.
 	 */
 	public function isAllowed() {
-		if ( BuddyPressIntegration::isComponentPage() ) {
-			return false;
-		}
-
 		if (
 			! is_front_page() &&
 			! is_home() &&
@@ -58,7 +53,7 @@ class Output {
 			'og:type'        => aioseo()->social->facebook->getObjectType(),
 			'og:title'       => aioseo()->helpers->encodeOutputHtml( aioseo()->social->facebook->getTitle() ),
 			'og:description' => aioseo()->helpers->encodeOutputHtml( aioseo()->social->facebook->getDescription() ),
-			'og:url'         => esc_url( aioseo()->helpers->canonicalUrl() ),
+			'og:url'         => set_url_scheme( esc_url( aioseo()->helpers->canonicalUrl() ) ),
 			'fb:app_id'      => aioseo()->options->social->facebook->advanced->appId,
 			'fb:admins'      => implode( ',', array_map( 'trim', explode( ',', aioseo()->options->social->facebook->advanced->adminId ) ) ),
 		];

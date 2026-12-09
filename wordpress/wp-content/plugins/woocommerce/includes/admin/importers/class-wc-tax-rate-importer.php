@@ -51,18 +51,11 @@ class WC_Tax_Rate_Importer extends WP_Importer {
 	public $delimiter;
 
 	/**
-	 * Error message for import.
-	 *
-	 * @var string
-	 */
-	public $import_error_message;
-
-	/**
 	 * Constructor.
 	 */
 	public function __construct() {
 		$this->import_page = 'woocommerce_tax_rate_csv';
-		$this->delimiter   = empty( $_POST['delimiter'] ) ? ',' : (string) wc_clean( wp_unslash( $_POST['delimiter'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Constructor only sets the delimiter; import dispatch handles authorization.
+		$this->delimiter   = empty( $_POST['delimiter'] ) ? ',' : (string) wc_clean( wp_unslash( $_POST['delimiter'] ) ); // WPCS: CSRF ok.
 	}
 
 	/**
@@ -96,8 +89,6 @@ class WC_Tax_Rate_Importer extends WP_Importer {
 					add_filter( 'http_request_timeout', array( $this, 'bump_request_timeout' ) );
 
 					$this->import( $file );
-				} else {
-					$this->import_error( $this->import_error_message );
 				}
 				break;
 		}
@@ -115,6 +106,7 @@ class WC_Tax_Rate_Importer extends WP_Importer {
 		wc_set_time_limit( 0 );
 		@ob_flush();
 		@flush();
+		@ini_set( 'auto_detect_line_endings', '1' );
 	}
 
 	/**
@@ -146,8 +138,8 @@ class WC_Tax_Rate_Importer extends WP_Importer {
 		if ( false !== $handle ) {
 
 			$header = fgetcsv( $handle, 0, $this->delimiter );
-			$count  = is_countable( $header ) ? count( $header ) : 0;
-			if ( 10 === $count ) {
+
+			if ( 10 === count( $header ) ) {
 
 				$row = fgetcsv( $handle, 0, $this->delimiter );
 
@@ -202,15 +194,6 @@ class WC_Tax_Rate_Importer extends WP_Importer {
 	}
 
 	/**
-	 * Set the import error message.
-	 *
-	 * @param string $message Error message.
-	 */
-	protected function set_import_error_message( $message ) {
-		$this->import_error_message = $message;
-	}
-
-	/**
 	 * Handles the CSV upload and initial parsing of the file to prepare for.
 	 * displaying author import options.
 	 *
@@ -223,34 +206,25 @@ class WC_Tax_Rate_Importer extends WP_Importer {
 			$file = wp_import_handle_upload();
 
 			if ( isset( $file['error'] ) ) {
-				$this->set_import_error_message( $file['error'] );
-
-				return false;
+				$this->import_error( $file['error'] );
 			}
 
 			if ( ! wc_is_file_valid_csv( $file['file'], false ) ) {
 				// Remove file if not valid.
 				wp_delete_attachment( $file['id'], true );
 
-				$this->set_import_error_message( __( 'Invalid file type. The importer supports CSV and TXT file formats.', 'woocommerce' ) );
-
-				return false;
+				$this->import_error( __( 'Invalid file type. The importer supports CSV and TXT file formats.', 'woocommerce' ) );
 			}
 
 			$this->id = absint( $file['id'] );
-		} elseif (
-			( 0 === stripos( realpath( ABSPATH . $file_url ), ABSPATH ) ) &&
-			file_exists( ABSPATH . $file_url )
-		) {
+		} elseif ( file_exists( ABSPATH . $file_url ) ) {
 			if ( ! wc_is_file_valid_csv( ABSPATH . $file_url ) ) {
-				$this->set_import_error_message( __( 'Invalid file type. The importer supports CSV and TXT file formats.', 'woocommerce' ) );
-
-				return false;
+				$this->import_error( __( 'Invalid file type. The importer supports CSV and TXT file formats.', 'woocommerce' ) );
 			}
 
 			$this->file_url = esc_attr( $file_url );
 		} else {
-			return false;
+			$this->import_error();
 		}
 
 		return true;

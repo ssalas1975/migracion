@@ -17,7 +17,7 @@ class WPSEO_Export {
 	 *
 	 * @var string
 	 */
-	public const NONCE_ACTION = 'wpseo_export';
+	const NONCE_ACTION = 'wpseo_export';
 
 	/**
 	 * Holds the export data.
@@ -35,8 +35,6 @@ class WPSEO_Export {
 
 	/**
 	 * Handles the export request.
-	 *
-	 * @return void
 	 */
 	public function export() {
 		check_admin_referer( self::NONCE_ACTION );
@@ -46,8 +44,6 @@ class WPSEO_Export {
 
 	/**
 	 * Outputs the export.
-	 *
-	 * @return void
 	 */
 	public function output() {
 		if ( ! WPSEO_Capability_Utils::current_user_can( 'wpseo_manage_options' ) ) {
@@ -60,12 +56,12 @@ class WPSEO_Export {
 			/* translators: %1$s expands to Import settings */
 			esc_html__(
 				'Copy all these settings to another site\'s %1$s tab and click "%1$s" there.',
-				'wordpress-seo',
+				'wordpress-seo'
 			),
 			esc_html__(
 				'Import settings',
-				'wordpress-seo',
-			),
+				'wordpress-seo'
+			)
 		);
 		echo '</p>';
 		/* translators: %1$s expands to Yoast SEO */
@@ -75,8 +71,6 @@ class WPSEO_Export {
 
 	/**
 	 * Exports the current site's WP SEO settings.
-	 *
-	 * @return void
 	 */
 	private function export_settings() {
 		$this->export_header();
@@ -88,15 +82,13 @@ class WPSEO_Export {
 
 	/**
 	 * Writes the header of the export.
-	 *
-	 * @return void
 	 */
 	private function export_header() {
 		$header = sprintf(
 			/* translators: %1$s expands to Yoast SEO, %2$s expands to Yoast.com */
 			esc_html__( 'These are settings for the %1$s plugin by %2$s', 'wordpress-seo' ),
 			'Yoast SEO',
-			'Yoast.com',
+			'Yoast.com'
 		);
 		$this->write_line( '; ' . $header );
 	}
@@ -106,8 +98,6 @@ class WPSEO_Export {
 	 *
 	 * @param string $line          Line string.
 	 * @param bool   $newline_first Boolean flag whether to prepend with new line.
-	 *
-	 * @return void
 	 */
 	private function write_line( $line, $newline_first = false ) {
 		if ( $newline_first ) {
@@ -120,8 +110,6 @@ class WPSEO_Export {
 	 * Writes an entire option group to the export.
 	 *
 	 * @param string $opt_group Option group name.
-	 *
-	 * @return void
 	 */
 	private function write_opt_group( $opt_group ) {
 
@@ -137,8 +125,7 @@ class WPSEO_Export {
 			if ( is_array( $elem ) ) {
 				$count = count( $elem );
 				for ( $i = 0; $i < $count; $i++ ) {
-					$elem_check = ( $elem[ $i ] ?? null );
-					$this->write_setting( $key . '[]', $elem_check );
+					$this->write_setting( $key . '[]', $elem[ $i ] );
 				}
 			}
 			else {
@@ -152,8 +139,6 @@ class WPSEO_Export {
 	 *
 	 * @param string $key Key string.
 	 * @param string $val Value string.
-	 *
-	 * @return void
 	 */
 	private function write_setting( $key, $val ) {
 		if ( is_string( $val ) ) {

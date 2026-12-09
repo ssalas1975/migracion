@@ -119,7 +119,7 @@ class Meta {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching
 		return $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$this->table_name} WHERE {$this->primary_key} = %s LIMIT 1;", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				"SELECT * FROM {$this->table_name} WHERE {$this->primary_key} = %s LIMIT 1;", // phpcs:ignore
 				$row_id
 			)
 		);
@@ -146,7 +146,7 @@ class Meta {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching
 		return $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM $this->table_name WHERE $column = '%s' LIMIT 1;", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.QuotedSimplePlaceholder
+				"SELECT * FROM $this->table_name WHERE $column = '%s' LIMIT 1;", // phpcs:ignore
 				$row_id
 			)
 		);
@@ -173,7 +173,7 @@ class Meta {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching
 		return $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT $column FROM $this->table_name WHERE $this->primary_key = '%s' LIMIT 1;", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.QuotedSimplePlaceholder
+				"SELECT $column FROM $this->table_name WHERE $this->primary_key = '%s' LIMIT 1;", // phpcs:ignore
 				$row_id
 			)
 		);
@@ -194,14 +194,14 @@ class Meta {
 
 		global $wpdb;
 
-		if ( empty( $column ) || empty( $column_where ) || empty( $column_value ) || ! array_key_exists( $column, $this->get_columns() ) || ! array_key_exists( $column_where, $this->get_columns() ) ) {
+		if ( empty( $column ) || empty( $column_where ) || empty( $column_value ) || ! array_key_exists( $column, $this->get_columns() ) ) {
 			return false;
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching
 		return $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT $column FROM $this->table_name WHERE $column_where = %s LIMIT 1;", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				"SELECT $column FROM $this->table_name WHERE $column_where = %s LIMIT 1;", // phpcs:ignore
 				$column_value
 			)
 		);
@@ -274,10 +274,6 @@ class Meta {
 			$where = $this->primary_key;
 		}
 
-		if ( ! array_key_exists( $where, $this->get_columns() ) ) {
-			return false;
-		}
-
 		do_action( 'wp_mail_smtp_pre_update_' . $type, $data );
 
 		// Initialise column format array.
@@ -326,8 +322,8 @@ class Meta {
 		do_action( 'wp_mail_smtp_pre_delete', $row_id );
 		do_action( 'wp_mail_smtp_pre_delete_' . $this->type, $row_id );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		if ( false === $wpdb->query( $wpdb->prepare( "DELETE FROM {$this->table_name} WHERE {$this->primary_key} = %d", $row_id ) ) ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( false === $wpdb->query( $wpdb->prepare( "DELETE FROM {$this->table_name} WHERE {$this->primary_key} = %d", $row_id ) ) ) { // phpcs:ignore
 			return false;
 		}
 
@@ -358,8 +354,8 @@ class Meta {
 		do_action( 'wp_mail_smtp_pre_delete', $column_value );
 		do_action( 'wp_mail_smtp_pre_delete_' . $this->type, $column_value );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		if ( false === $wpdb->query( $wpdb->prepare( "DELETE FROM {$this->table_name} WHERE $column = %s", $column_value ) ) ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( false === $wpdb->query( $wpdb->prepare( "DELETE FROM {$this->table_name} WHERE $column = %s", $column_value ) ) ) { // phpcs:ignore
 			return false;
 		}
 
@@ -390,10 +386,6 @@ class Meta {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching
 		$db_result = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
-
-		if ( is_null( $db_result ) ) {
-			return false;
-		}
 
 		return strtolower( $db_result ) === strtolower( $table );
 	}

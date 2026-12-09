@@ -8,79 +8,75 @@
  *
  * @ignore
  */
-class MC4WP_Upgrade_Routines
-{
-    /**
-     * @var string
-     */
-    protected $version_from;
+class MC4WP_Upgrade_Routines {
 
-    /**
-     * @var string
-     */
-    protected $version_to;
 
-    /**
-     * @var string
-     */
-    protected $migrations_dir;
+	/**
+	 * @var float
+	 */
+	protected $version_from = 0;
 
-    /**
-     * @param string $from
-     * @param string $to
-     * @param string $migrations_dir
-     */
-    public function __construct($from, $to, $migrations_dir)
-    {
-        $this->version_from   = $from;
-        $this->version_to     = $to;
-        $this->migrations_dir = $migrations_dir;
-    }
+	/**
+	 * @var float
+	 */
+	protected $version_to = 0;
 
-    /**
-     * Run the various upgrade routines, all the way up to the latest version
-     */
-    public function run()
-    {
-        $migrations = $this->find_migrations();
+	/**
+	 * @var string
+	 */
+	protected $migrations_dir = '';
 
-        // run in sub-function for scope
-        array_map([ $this, 'run_migration' ], $migrations);
-    }
+	/**
+	 * @param float $from
+	 * @param float $to
+	 */
+	public function __construct( $from, $to, $migrations_dir ) {
+		$this->version_from   = $from;
+		$this->version_to     = $to;
+		$this->migrations_dir = $migrations_dir;
+	}
 
-    /**
-     * @return array
-     */
-    public function find_migrations()
-    {
-        $files      = glob(rtrim($this->migrations_dir, '/') . '/*.php');
-        $migrations = [];
+	/**
+	 * Run the various upgrade routines, all the way up to the latest version
+	 */
+	public function run() {
+		$migrations = $this->find_migrations();
 
-        // return empty array when glob returns non-array value.
-        if (! is_array($files)) {
-            return $migrations;
-        }
+		// run in sub-function for scope
+		array_map( array( $this, 'run_migration' ), $migrations );
+	}
 
-        foreach ($files as $file) {
-            $migration = basename($file);
-            $parts     = explode('-', $migration);
-            $version   = $parts[0];
+	/**
+	 * @return array
+	 */
+	public function find_migrations() {
+		$files      = glob( rtrim( $this->migrations_dir, '/' ) . '/*.php' );
+		$migrations = array();
 
-            if (version_compare($this->version_from, $version, '<')) {
-                $migrations[] = $file;
-            }
-        }
+		// return empty array when glob returns non-array value.
+		if ( ! is_array( $files ) ) {
+			return $migrations;
+		}
 
-        return $migrations;
-    }
+		foreach ( $files as $file ) {
+			$migration = basename( $file );
+			$parts     = explode( '-', $migration );
+			$version   = $parts[0];
 
-    /**
-     * Include a migration file and runs it.
-     *
-     * @param string $file
-     */
-    protected function run_migration($file)
-    {
-        include $file;
-    }
+			if ( version_compare( $this->version_from, $version, '<' ) ) {
+				$migrations[] = $file;
+			}
+		}
+
+		return $migrations;
+	}
+
+	/**
+	 * Include a migration file and runs it.
+	 *
+	 * @param string $file
+	 */
+	protected function run_migration( $file ) {
+		include $file;
+	}
 }

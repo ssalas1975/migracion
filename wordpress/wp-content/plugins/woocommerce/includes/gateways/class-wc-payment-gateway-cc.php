@@ -5,8 +5,6 @@
  * @package WooCommerce\Gateways
  */
 
-use Automattic\WooCommerce\Enums\PaymentGatewayFeature;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -26,7 +24,7 @@ class WC_Payment_Gateway_CC extends WC_Payment_Gateway {
 	 * @since 2.6.0
 	 */
 	public function payment_fields() {
-		if ( $this->supports( PaymentGatewayFeature::TOKENIZATION ) && is_checkout() ) {
+		if ( $this->supports( 'tokenization' ) && is_checkout() ) {
 			$this->tokenization_script();
 			$this->saved_payment_methods();
 			$this->form();
@@ -46,7 +44,7 @@ class WC_Payment_Gateway_CC extends WC_Payment_Gateway {
 	 * @return string
 	 */
 	public function field_name( $name ) {
-		return $this->supports( PaymentGatewayFeature::TOKENIZATION ) ? '' : ' name="' . esc_attr( $this->id . '-' . $name ) . '" ';
+		return $this->supports( 'tokenization' ) ? '' : ' name="' . esc_attr( $this->id . '-' . $name ) . '" ';
 	}
 
 	/**
@@ -75,7 +73,7 @@ class WC_Payment_Gateway_CC extends WC_Payment_Gateway {
 			</p>',
 		);
 
-		if ( ! $this->supports( PaymentGatewayFeature::CREDIT_CARD_FORM_CVC_ON_SAVED_METHOD ) ) {
+		if ( ! $this->supports( 'credit_card_form_cvc_on_saved_method' ) ) {
 			$default_fields['card-cvc-field'] = $cvc_field;
 		}
 
@@ -86,7 +84,7 @@ class WC_Payment_Gateway_CC extends WC_Payment_Gateway {
 			<?php do_action( 'woocommerce_credit_card_form_start', $this->id ); ?>
 			<?php
 			foreach ( $fields as $field ) {
-				echo $field; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The public gateway field filter intentionally returns HTML; default fields escape dynamic data.
+				echo $field; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
 			}
 			?>
 			<?php do_action( 'woocommerce_credit_card_form_end', $this->id ); ?>
@@ -94,8 +92,8 @@ class WC_Payment_Gateway_CC extends WC_Payment_Gateway {
 		</fieldset>
 		<?php
 
-		if ( $this->supports( PaymentGatewayFeature::CREDIT_CARD_FORM_CVC_ON_SAVED_METHOD ) ) {
-			echo '<fieldset>' . $cvc_field . '</fieldset>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $cvc_field is assembled from fixed markup and escaped dynamic values.
+		if ( $this->supports( 'credit_card_form_cvc_on_saved_method' ) ) {
+			echo '<fieldset>' . $cvc_field . '</fieldset>'; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
 		}
 	}
 }

@@ -5,9 +5,6 @@
  * @package  WooCommerce\Admin
  */
 
-use Automattic\WooCommerce\Internal\Features\FeaturesController;
-use Automattic\WooCommerce\Utilities\FeaturesUtil;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -34,41 +31,18 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 	}
 
 	/**
-	 * Setting page icon.
-	 *
-	 * @var string
-	 */
-	public $icon = 'more';
-
-	/**
 	 * Get own sections.
 	 *
 	 * @return array
 	 */
 	protected function get_own_sections() {
-		$sections = array(
-			''     => __( 'Page setup', 'woocommerce' ),
-			'keys' => __( 'REST API keys', 'woocommerce' ),
+		return array(
+			''                => __( 'Page setup', 'woocommerce' ),
+			'keys'            => __( 'REST API', 'woocommerce' ),
+			'webhooks'        => __( 'Webhooks', 'woocommerce' ),
+			'legacy_api'      => __( 'Legacy API', 'woocommerce' ),
+			'woocommerce_com' => __( 'WooCommerce.com', 'woocommerce' ),
 		);
-
-		$features_controller = wc_get_container()->get( FeaturesController::class );
-		if ( $features_controller->feature_is_enabled( 'rest_api_caching' ) ) {
-			$sections['rest_api_caching'] = __( 'REST API caching', 'woocommerce' );
-		}
-
-		$sections['webhooks'] = __( 'Webhooks', 'woocommerce' );
-
-		if ( has_filter( 'woocommerce_settings_rest_api' ) ) {
-			$sections['legacy_api'] = __( 'Legacy API', 'woocommerce' );
-		}
-
-		$sections['woocommerce_com'] = __( 'WooCommerce.com', 'woocommerce' );
-
-		if ( FeaturesUtil::feature_is_enabled( 'blueprint' ) ) {
-			$sections['blueprint'] = __( 'Blueprint (beta)', 'woocommerce' );
-		}
-
-		return $sections;
 	}
 
 	/**
@@ -81,7 +55,7 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 			array(
 				array(
 					'title' => __( 'Page setup', 'woocommerce' ),
-					'desc'  => __( 'Select the pages WooCommerce uses for the cart, checkout, accounts, and store policies.', 'woocommerce' ),
+					'desc'  => __( 'These pages need to be set so that WooCommerce knows where to send users to checkout.', 'woocommerce' ),
 					'type'  => 'title',
 					'id'    => 'advanced_page_options',
 				),
@@ -89,7 +63,7 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 				array(
 					'title'    => __( 'Cart page', 'woocommerce' ),
 					/* Translators: %s Page contents. */
-					'desc'     => __( 'Page where shoppers review their shopping cart', 'woocommerce' ),
+					'desc'     => sprintf( __( 'Page contents: [%s]', 'woocommerce' ), apply_filters( 'woocommerce_cart_shortcode_tag', 'woocommerce_cart' ) ),
 					'id'       => 'woocommerce_cart_page_id',
 					'type'     => 'single_select_page_with_search',
 					'default'  => '',
@@ -109,7 +83,7 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 				array(
 					'title'    => __( 'Checkout page', 'woocommerce' ),
 					/* Translators: %s Page contents. */
-					'desc'     => __( 'Page where shoppers go to finalize their purchase', 'woocommerce' ),
+					'desc'     => sprintf( __( 'Page contents: [%s]', 'woocommerce' ), apply_filters( 'woocommerce_checkout_shortcode_tag', 'woocommerce_checkout' ) ),
 					'id'       => 'woocommerce_checkout_page_id',
 					'type'     => 'single_select_page_with_search',
 					'default'  => wc_get_page_id( 'checkout' ),
@@ -160,31 +134,6 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 				),
 
 				array(
-					'title'    => __( 'Refund and returns policy', 'woocommerce' ),
-					'desc'     => __( 'Select the page describing your store\'s refund and returns policy. WooCommerce shares it with search engines once it is publicly available.', 'woocommerce' ),
-					'id'       => 'woocommerce_refund_returns_page_id',
-					'default'  => '',
-					'class'    => 'wc-page-search',
-					'css'      => 'min-width:300px;',
-					'type'     => 'single_select_page_with_search',
-					'args'     => array(
-						'exclude' => array_values(
-							array_filter(
-								array(
-									wc_get_page_id( 'cart' ),
-									wc_get_page_id( 'checkout' ),
-									wc_get_page_id( 'shop' ),
-									wc_get_page_id( 'myaccount' ),
-								),
-								static fn ( $page_id ) => $page_id > 0
-							)
-						),
-					),
-					'desc_tip' => true,
-					'autoload' => false,
-				),
-
-				array(
 					'type' => 'sectionend',
 					'id'   => 'advanced_page_options',
 				),
@@ -204,7 +153,7 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 					'checkboxgroup'   => 'start',
 					'show_if_checked' => 'option',
 					/* Translators: %s Docs URL. */
-					'desc_tip'        => sprintf( __( 'Force SSL (HTTPS) on the checkout pages (<a href="%s" target="_blank">an SSL Certificate is required</a>).', 'woocommerce' ), 'https://woocommerce.com/document/ssl-and-https/#section-3' ),
+					'desc_tip'        => sprintf( __( 'Force SSL (HTTPS) on the checkout pages (<a href="%s" target="_blank">an SSL Certificate is required</a>).', 'woocommerce' ), 'https://docs.woocommerce.com/document/ssl-and-https/#section-3' ),
 				),
 
 				'unforce_ssl_checkout' => array(
@@ -386,7 +335,7 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 					'title' => esc_html__( 'Usage Tracking', 'woocommerce' ),
 					'type'  => 'title',
 					'id'    => 'tracking_options',
-					'desc'  => __( 'Gathering usage data allows us to tailor your store setup experience, offer more relevant content, and help make WooCommerce better for everyone.', 'woocommerce' ),
+					'desc'  => __( 'Gathering usage data allows us to make WooCommerce better — your store will be considered as we evaluate new features, judge the quality of an update, or determine if an improvement makes sense.', 'woocommerce' ),
 				),
 				array(
 					'title'         => __( 'Enable tracking', 'woocommerce' ),
@@ -397,7 +346,7 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 					'type'          => 'checkbox',
 					'checkboxgroup' => 'start',
 					'default'       => 'no',
-					'autoload'      => true,
+					'autoload'      => false,
 				),
 				array(
 					'type' => 'sectionend',
@@ -412,7 +361,7 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 				array(
 					'title'         => __( 'Show Suggestions', 'woocommerce' ),
 					'desc'          => __( 'Display suggestions within WooCommerce', 'woocommerce' ),
-					'desc_tip'      => esc_html__( 'Leave this box unchecked if you do not want to pull suggested extensions from WooCommerce.com.', 'woocommerce' ),
+					'desc_tip'      => esc_html__( 'Leave this box unchecked if you do not want to see suggested extensions.', 'woocommerce' ),
 					'id'            => 'woocommerce_show_marketplace_suggestions',
 					'type'          => 'checkbox',
 					'checkboxgroup' => 'start',
@@ -431,107 +380,31 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 	/**
 	 * Get settings for the legacy API section.
 	 *
-	 * The section is only registered when an extension has hooked into the
-	 * `woocommerce_settings_rest_api` filter, so this acts purely as an
-	 * extension point — core no longer ships any settings of its own here.
-	 *
 	 * @return array
 	 */
 	protected function get_settings_for_legacy_api_section() {
-		/**
-		 * Filter the settings rendered in the Legacy API section of the Advanced settings tab.
-		 *
-		 * Core no longer ships any settings in this section; the section itself is only
-		 * registered when at least one callback is hooked into this filter.
-		 *
-		 * @since 3.4.0
-		 * @param array $settings Settings array. Empty by default.
-		 */
-		return apply_filters( 'woocommerce_settings_rest_api', array() );
-	}
-
-	/**
-	 * Get settings for the REST API caching section.
-	 *
-	 * @return array
-	 */
-	protected function get_settings_for_rest_api_caching_section() {
-		$has_object_cache = wp_using_ext_object_cache();
-
-		$settings = array(
-			array(
-				'title' => __( 'REST API response cache', 'woocommerce' ),
-				'type'  => 'title',
-				'desc'  => __( 'These settings control backend caching and cache control headers for REST API responses.', 'woocommerce' ),
-				'id'    => 'rest_api_cache_options',
-			),
-		);
-
-		if ( ! $has_object_cache ) {
-			$settings[] = array(
-				'type'        => 'notice',
-				'id'          => 'rest_api_cache_warning',
-				'notice_type' => 'warning',
-				'text'        => sprintf(
-					/* translators: %1$s and %2$s are opening and closing <a> tags */
-					__( 'Backend caching requires a WordPress object cache plugin (Redis, Memcached, etc.) to be installed and active. %1$sLearn more about object caching%2$s.', 'woocommerce' ),
-					'<a href="https://developer.wordpress.org/reference/classes/wp_object_cache/" target="_blank">',
-					'</a>'
-				),
-			);
-		}
-
-		$backend_caching_setting = array(
-			'title'       => __( 'Enable backend caching', 'woocommerce' ),
-			'desc'        => __( 'Cache REST API responses on the server', 'woocommerce' ),
-			'id'          => 'woocommerce_rest_api_enable_backend_caching',
-			'type'        => 'checkbox',
-			'default'     => 'no',
-			'disabled'    => ! $has_object_cache,
-			'fixed_value' => $has_object_cache ? null : 'no',
-			'desc_tip'    => __( 'Enables responses for REST API endpoints configured as cacheable. Requires an external object cache.<br/>This setting should be enabled only if no other plugins that handle caching are active.', 'woocommerce' ),
-		);
-
-		$settings[] = $backend_caching_setting;
-
-		$settings[] = array(
-			'title'    => __( 'Enable cache control headers', 'woocommerce' ),
-			'desc'     => __( 'Send cache control headers and support 304 Not Modified responses', 'woocommerce' ),
-			'id'       => 'woocommerce_rest_api_enable_cache_headers',
-			'type'     => 'checkbox',
-			'default'  => 'yes',
-			'desc_tip' => __( 'Enables including ETag and Cache-Control headers, and returning 304 Not Modified responses, for REST API endpoints configured as cacheable.', 'woocommerce' ),
-		);
-
-		$settings[] = array(
-			'type' => 'sectionend',
-			'id'   => 'rest_api_cache_options',
-		);
-
-		/**
-		 * Filter REST API cache settings.
-		 *
-		 * @since 10.5.0
-		 * @param array $settings REST API cache settings.
-		 */
-		return apply_filters( 'woocommerce_rest_api_cache_settings', $settings );
-	}
-
-	/**
-	 * Get settings for the Blueprint section.
-	 *
-	 * @return array
-	 */
-	protected function get_settings_for_blueprint_section() {
 		$settings =
 			array(
 				array(
-					'id'   => 'wc_settings_blueprint_slotfill',
-					'type' => 'slotfill_placeholder',
+					'title' => '',
+					'type'  => 'title',
+					'desc'  => '',
+					'id'    => 'legacy_api_options',
+				),
+				array(
+					'title'   => __( 'Legacy API', 'woocommerce' ),
+					'desc'    => __( 'Enable the legacy REST API', 'woocommerce' ),
+					'id'      => 'woocommerce_api_enabled',
+					'type'    => 'checkbox',
+					'default' => 'no',
+				),
+				array(
+					'type' => 'sectionend',
+					'id'   => 'legacy_api_options',
 				),
 			);
 
-		return $settings;
+		return apply_filters( 'woocommerce_settings_rest_api', $settings );
 	}
 
 	/**
@@ -565,11 +438,7 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 	 * Output the settings.
 	 */
 	public function output() {
-		global $current_section, $hide_save_button;
-
-		if ( 'blueprint' === $current_section ) {
-			$hide_save_button = true;
-		}
+		global $current_section;
 
 		if ( 'webhooks' === $current_section ) {
 			WC_Admin_Webhooks::page_output();
@@ -586,9 +455,6 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 	public function save() {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing
 		global $current_section;
-
-		$prev_value = 'yes' === get_option( 'woocommerce_allow_tracking', 'no' ) ? 'yes' : 'no';
-		$new_value  = isset( $_POST['woocommerce_allow_tracking'] ) && ( 'yes' === $_POST['woocommerce_allow_tracking'] || '1' === $_POST['woocommerce_allow_tracking'] ) ? 'yes' : 'no';
 
 		if ( apply_filters( 'woocommerce_rest_api_valid_to_save', ! in_array( $current_section, array( 'keys', 'webhooks' ), true ) ) ) {
 			// Prevent the T&Cs and checkout page from being set to the same page.
@@ -609,16 +475,8 @@ class WC_Settings_Advanced extends WC_Settings_Page {
 				}
 			}
 
-			if ( class_exists( 'WC_Tracks' ) && 'no' === $new_value && 'yes' === $prev_value ) {
-				WC_Tracks::track_woocommerce_allow_tracking_toggled( $prev_value, $new_value, 'settings' );
-			}
-
 			$this->save_settings_for_current_section();
 			$this->do_update_options_action();
-
-			if ( class_exists( 'WC_Tracks' ) && 'yes' === $new_value && 'no' === $prev_value ) {
-				WC_Tracks::track_woocommerce_allow_tracking_toggled( $prev_value, $new_value, 'settings' );
-			}
 		}
 		// phpcs:enable
 	}

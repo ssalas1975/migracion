@@ -1,0 +1,44 @@
+form.voc_header_api_form {
+    background: #fff;
+    padding: 20px;
+    box-shadow: 0px 0px 10px rgba(0,0,0,0.5);
+    width: calc(100% - 60px);
+    display: table;
+}
+
+    form.voc_header_api_form input[type="text"] {
+        width: 100%;
+        border: solid 1px #ddd;
+        color: #3e3e3e;
+    }
+
+.voc_header_api_page h2 span {
+    color: #53c1ec;
+}
+
+.voc_header_api_form label {
+    font-weight: bold;
+    margin-bottom: 10px;
+    float: left;
+}
+
+.voc_header_api_info {
+    padding: 10px;
+    background-color: #F5FCFF;
+    border: solid 1px #DCF3FF;
+}
+
+.notice {
+    padding: 10px !important;
+    width: 100%;
+    margin: 0px;
+    margin-bottom: 20px;
+}
+
+.notice-success, div.updated {
+    border-left-color: #46b450;
+}
+
+.notice-error, div.error {
+    border-left-color: #dc3232;
+}

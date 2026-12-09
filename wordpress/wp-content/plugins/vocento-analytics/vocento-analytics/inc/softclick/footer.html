@@ -1,4 +1,4 @@
-
+﻿
 
 <!--VOC:ANALYTICS  SoftClick -->
 <script>
@@ -9,47 +9,11 @@ jQuery("document").ready(function () {
 
     jQuery(VocentoWP_Analytics.softclick.data).each(function (i, val) {
         
-      
+        console.log(val);
         jQuery(val.selector).on("click", function () {
-            
-			if (val.event_type == "dax") {
-                ns_onclick(this, '', 'name=' + val.med + '&ns_site=' + VocentoWP_Analytics.comScore.data.voc_site, val.event);
-				return false;
-            }
-			
-            if (val.event_type == "ga") {
-			
-			//Si hay GA, lo asociamos a todos
-			 if (VocentoWP_Analytics.ga.enable) {
-					VocentoWP_Analytics.ga.data.UA.forEach(function (event_ga,i) {
-					
-						if(i==0)
-						{
-							ga('send', 'event', "'" + val.cat + "'", "'" + val.med + "'", "'"+document.title+"'");
-						}
-						else
-						{	 ga('client_' + i + '.send', 'event', "'" + val.cat + "'", "'" + val.med + "'","'"+document.title+"'");
-						}
-						
-					});
-				}
-				else{
-				//Si no hay GA pero hay GTM lo asociamos igual
-					 if (VocentoWP_Analytics.gtm.enable) {
-						
-						dataLayer.push({
-						  'eventAction': val.med,
-						  'eventCategory': val.cat,
-						  'eventLabel': document.title,
-						  'event':'VOCANLY_CLICK'
-						});
-						
-						//ga('send', 'event', "'" + val.cat + "'", "'" + val.med + "'", "'"+document.title+"'");
-					 }
-				}
-            }
-			
-            
+            console.log('name=' + val.med + '&ns_site=' + VocentoWP_Analytics.comScore.data.voc_site);
+            ns_onclick(this, '', 'name=' + val.med + '&ns_site=' + VocentoWP_Analytics.comScore.data.voc_site, val.event);
+            return false;
         });
     });
 

@@ -106,7 +106,9 @@ class WPSEO_Breadcrumbs {
 	 * @return static The instance.
 	 */
 	public static function get_instance() {
-		self::$instance ??= new self();
+		if ( is_null( self::$instance ) ) {
+			self::$instance = new self();
+		}
 
 		return self::$instance;
 	}
@@ -130,7 +132,6 @@ class WPSEO_Breadcrumbs {
 	private function render() {
 		$presenter = new Breadcrumbs_Presenter();
 		$context   = $this->context_memoizer->for_current_page();
-
 		/** This filter is documented in src/integrations/front-end-integration.php */
 		$presentation            = apply_filters( 'wpseo_frontend_presentation', $context->presentation, $context );
 		$presenter->presentation = $presentation;

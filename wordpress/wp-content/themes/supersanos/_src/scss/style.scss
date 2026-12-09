@@ -1,0 +1,32 @@
+/*
+Theme Name: Supersanos
+Theme URI: 
+Author: Neosistec
+Author URI: 
+Description: Tema personalizado para Supersanos
+Version: 1.0
+Text Domain: supersanos
+
+*/
+
+@import "pre-vendors";
+
+@import "utils/mixins";
+@import "utils/grid";
+
+@import "modules/fonts";
+
+@import "modules/variables";
+@import "modules/defaults";
+@import "modules/header";
+@import "modules/slider-home";
+@import "modules/footer";
+@import "modules/inscription";
+@import "modules/contact";
+@import "modules/recipes";
+@import "modules/finalist";
+@import "modules/news";
+@import "modules/award";
+@import "modules/calendario";
+
+@import "vendors/swiper";

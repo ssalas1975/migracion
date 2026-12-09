@@ -1,5 +1,5 @@
 <?php
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) or exit;
 
-add_action('mc4wp_refresh_mailchimp_lists', 'mc4wp_refresh_mailchimp_lists');
+add_action( 'mc4wp_refresh_mailchimp_lists', 'mc4wp_refresh_mailchimp_lists' );

@@ -1,0 +1,2324 @@
+@import 'https://fonts.googleapis.com/css?family=Raleway:100,300,400,500,600';
+/*
+Theme Name: Factoría de Arte/ ABC oro
+Theme URI: http://www.factoriarte.com/
+Author: Factoría de Arte y Desarrollo
+Author URI: http://www.factoriarte.com/
+Description:
+Version: 1.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: ABC oro theme.
+
+*/
+
+
+/* Change autocomplete styles in WebKit */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus
+input:-webkit-autofill, 
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: rgb(237, 237, 237);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+
+html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code, del, dfn, em, font, img, ins, kbd, q, s, samp, small, strike, strong, sub, sup, tt, var, b, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody, tfoot, thead, tr, th, td {
+ margin: 0;
+ padding: 0;
+ border: 0;
+ outline: 0;
+ font-size: 100%;
+ vertical-align: baseline;
+ background: transparent;
+ }
+
+ol, ul {
+ list-style: none;
+ }
+blockquote, q {
+ quotes: none;
+ }
+blockquote:before, blockquote:after, q:before, q:after {
+ content: '';
+ content: none;
+ }
+/* No olvides definir estilos para focus */
+ :focus {
+ outline: 0;
+ }
+/* No olvides resaltar de alguna manera el texto insertado/borrado */
+ins {
+ text-decoration: none;
+ }
+ del {
+ text-decoration: line-through;
+ }
+/* En el código HTML es necesario añadir cellspacing="0" */
+ table {
+ border-collapse: collapse;
+ border-spacing: 0;
+ }
+
+p{
+	line-height: normal;
+}
+
+
+
+*::-webkit-input-placeholder {
+    /* Google Chrome y Safari */
+    color: white;
+    opacity: 1;
+}
+*:-moz-placeholder {
+    /* Firefox anterior a 19 */
+    color: white;
+    opacity: 1;}
+*::-moz-placeholder {
+    /* Firefox 19 y superior */
+    color: white;
+    opacity: 1;}
+*:-ms-input-placeholder {
+    /* Internet Explorer 10 y superior */
+    color: white;
+    opacity: 1;}
+
+input[placeholder], [placeholder], *[placeholder] {
+    color: white;
+    opacity: 1;}
+
+.wpcf7-response-output{
+	display: none !important;
+}
+
+span.wpcf7-not-valid-tip{
+	text-align: center;
+	font-size: 12px !important;
+}
+
+
+body {
+	background-color:#000 !important;
+	color:#fff !important;
+	font-family:'Raleway',sans-serif !important;
+	margin:0 !important;
+	padding:0 !important;
+	text-align:center;
+	font-size:14px;
+	min-width:320px;
+	max-width: initial !important;
+		/*
+	background-image:url(images/164336829.jpg);
+	background-position:center top;
+	background-repeat:no-repeat;*/
+}
+
+* {
+	font-family:'Raleway',sans-serif;
+	font-weight:300;
+	outline: none;
+}
+
+#primary {
+	padding-top:95px;
+}
+
+
+.page-id-195 .contactoContainerForm h2{
+color: #caa307;
+font-size: 22px;
+margin-bottom: 0;
+margin-top: 20px;
+font-weight: lighter;
+padding: 0 20px;
+box-sizing: border-box;
+}
+
+
+
+
+
+
+.imagen-tarjeta img{
+	max-width: 320px;
+	width: 100%;
+}
+
+/*MENU PRINCIPAL*/
+#menu {
+	z-index:99;
+	position:fixed;
+	width:100%;
+	top: 0;
+}
+
+.menu-principal-container {
+	border-bottom:2px solid #CAA307;
+	background-color:rgba(0,0,0,0.9);
+}
+
+ul#menu-principal {
+	padding:0 10px;
+	text-align:right;
+	max-width:1020px;
+	margin:auto;
+	box-sizing:border-box;
+}
+
+ul#menu-principal li {
+	list-style:none;
+	display:inline-block;
+}
+
+ul#menu-principal li.current_page_item a {
+	cursor:pointer;
+	opacity:1;
+	color:#fff;
+}
+
+ul#menu-principal li a {
+	color:#CAA307;
+	font-size:16px;
+	text-decoration:none;
+	line-height:60px;
+	padding:0 15px;
+	display:block;
+	opacity:1;
+	transition:ease all .4s; font-weight: bold;
+}
+ul#menu-principal li.current-menu-item a:hover {
+cursor: default;
+color: white;
+}
+.page-id-248   #menu-item-26 a,
+.page-id-280  #menu-item-26 a,
+.page-id-285  #menu-item-26 a,
+.page-id-289  #menu-item-26 a{
+	cursor: default;
+color: white;
+}
+
+
+ul#menu-principal li a:hover {
+	opacity:1;	color:#ffe26e;
+
+	transition:ease all .4s;
+}
+
+ul#menu-principal li:first-child {
+	float:left;
+	opacity: 1;
+}
+
+ul#menu-principal li:first-child a {
+	text-indent:-99999px;
+	background-image:url();
+	background-position:center center;
+	font-size:0;
+	background-image:url(images/logo-ABC-ORO.png);
+	width:78px;
+	background-repeat:no-repeat;
+	background-position:center center;
+	height:60px;
+	opacity: 1;
+	padding-left: 0;
+}
+
+/*MENU SECUNDARIO*/
+.menu-secundario-container {
+	background-image:url(images/degra-dorado.png);
+	background-repeat:repeat-y;
+	background-position:center top;
+}
+
+ul#menu-secundario {
+	margin:0;
+	padding:0;
+	text-align:center;
+	background-repeat:repeat-y;
+	background-position:center center;
+}
+
+ul#menu-secundario li {
+	list-style:none;
+	display:inline-block;
+}
+ul#menu-secundario li.current-menu-item a{
+	color: white;
+	cursor: pointer;
+	opacity: 1;font-weight: bold;
+}
+
+.page-id-164 #menu-item-35 a,
+.page-id-166 #menu-item-35 a,
+.page-id-562 #menu-item-36 a,
+.page-id-177 #menu-item-36 a,
+.page-id-179 #menu-item-36 a,
+.page-id-33 #menu-item-37 a,
+.page-id-192 #menu-item-37 a,
+.page-id-386 #menu-item-37 a{
+		color: white;
+	cursor: default;
+	opacity: 1;font-weight: bold;
+}
+
+ul#menu-secundario li.current-menu-item a:hover{
+	cursor: default;
+}
+
+
+
+
+ul#menu-secundario li a {
+	text-decoration:none;
+	color:#fff;
+	opacity:1;
+	line-height:30px;
+	font-size:14px;
+	padding:0 10px;
+	transition:ease all .4s;
+}
+
+ul#menu-secundario li a:hover {
+	opacity:1;
+	font-weight: bold;
+	transition:ease all .4s;
+}
+
+/*INICIO************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+.queEsContainer {
+	padding:0 20px;
+	max-width:1020px;
+	margin:20px auto 0;
+	box-sizing:border-box;
+}
+
+.queEsContainer img {
+	height:auto;
+	width:100%;
+	max-width:350px;
+}
+
+.queEsContainer h1 {
+	color:#CAA307;
+	font-weight:thin;
+	font-size:40px; font-weight: lighter;
+	margin-bottom:15px;
+}
+
+.queEsContainer p {
+	box-sizing:border-box;
+	font-size:18px;
+	font-weight:lighter;
+	margin:20px auto 0;
+	max-width:890px;
+	padding:0;
+}
+.queEsContainer p strong{
+	font-weight: bold;
+}
+
+/*BLOQUE QUE ES*/
+.queEsContainerIconos {
+	text-align:center;
+	margin-top:40px;
+}
+
+.queEsContainerIconos > div {
+	display:inline-block;
+	vertical-align:top;
+	max-width:180px;
+	padding:0 20px;margin-bottom: 20px;
+}
+
+.queEsContainerIconos h3 {
+	color:#CAA307;
+	font-size:18px;
+	margin-bottom:0;
+	padding: 20px 0 10px;
+}
+
+.queEsContainerIconos p {
+	color:#fff;
+	font-size:14px;
+	margin-top:0;  line-height: normal;
+}
+
+.queEsContainerButton {
+	transition:ease all .4s;
+	background-image:url();
+	background-position:center bottom;
+	padding-bottom:55px;
+	display:inline-block;
+	margin-top:20px;
+}
+
+
+.queEsContainerButton a {
+	color:#fff;
+	border:2px solid #CAA307;
+	font-size:28px;
+padding: 10px 15px;
+border-radius:7px;
+	text-decoration:none;
+	line-height:normal;
+	display:inline-block;
+/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#CAA307+0,be801c+100 */
+	background:#CAA307;
+/* Old browsers */
+	background:-moz-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* FF3.6-15 */
+	background:-webkit-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* Chrome10-25,Safari5.1-6 */
+	background:linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#CAA307',endColorstr='#be801c',GradientType=1);
+/* IE6-9 fallback on horizontal gradient */
+	transition:ease all .4s;
+
+}
+
+.queEsContainerButton a:hover {
+	border:2px solid white;
+box-shadow: 0px 0px 15px rgba(181, 145, 0, 0.6);
+	transition:ease all .4s;
+}
+
+/*BLOQUE FORMAR PARTE*/
+.queEsContainerPorque h2,.queEsContainerPorque h1 {
+/*A ELIMINAR CUANDO ARREGLEN ESTRUCTURA*/
+    color: #caa307;
+    font-size: 40px;
+    padding: 40px 20px 20px;
+    box-sizing: border-box;
+    font-weight: lighter;
+}
+
+.queEsContainerIconosPorque {
+	padding:10px 20px;
+	max-width:1020px;
+	margin:auto;
+	box-sizing:border-box;
+
+	background-image: url(images/fondos/fondo-ciruculos.png);
+	background-position: center center;
+	background-repeat: no-repeat;
+	 background-size: 510px;
+}
+
+.queEsContainerIconosPorque > div {
+	display:inline-block;
+	width:230px;
+	vertical-align:top;
+	box-shadow:0 0 10px 0 #000;
+	position:relative;
+	margin:40px 20px;
+	border-radius:7px;
+	min-height:170px;
+	padding:40px 20px 20px;
+	box-sizing:border-box;
+	border:2px solid #CAA307;
+/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#CAA307+0,be801c+100 */
+	background:#CAA307;
+/* Old browsers */
+	background:-moz-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* FF3.6-15 */
+	background:-webkit-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* Chrome10-25,Safari5.1-6 */
+	background:linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#CAA307',endColorstr='#be801c',GradientType=1);
+/* IE6-9 fallback on horizontal gradient */
+}
+
+.queEsContainerIconosPorque > div span {
+	background-color:#fff;
+	width:60px;
+	height:60px;
+	line-height:60px;
+	text-align:center;
+	color:#CAA307;
+	font-size:40px;
+	font-weight:lighter;
+	border-radius:50%;
+	position:absolute;
+	left:50%;
+	margin-left:-30px;
+	top:-30px;
+	border:2px solid #CAA307;
+	font-family:arial,sans-serif;
+}
+
+.queEsContainerIconosPorque > div p {
+	font-size:12px;    line-height: normal;
+}
+.queEsContainerIconosPorque > div a{
+	color: white;
+
+}
+
+/*BLOQUE BENEFICIOS*/
+.queEsContainerPorqueBajada {
+	background:url(images/curva-sup-trato-especial.png) repeat-x scroll center top,rgba(0,0,0,0) url(images/curva-inf-trato-especial.png) repeat-x scroll center bottom;
+	font-size:40px;
+	padding:25px 20px;
+}
+
+.queEsContainerBeneficios h1,/*A ELIMINAR CUANDO ARREGLEN ESTRUCTURA*/
+.queEsContainerBeneficios h2 {
+	font-size:40px;
+	color:#CAA307;
+	padding: 40px 20px 20px;
+	font-weight: lighter;
+	box-sizing: border-box;
+}
+.queEsContainerIconosBeneficios{
+    background-image: url("images/fondos/fondo-beneficios-home.jpg");
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    background-size: 940px auto;
+    padding-bottom: 60px;
+    padding-top: 30px;
+}
+.beneficiosContainerIconos{
+	    padding-top: 30px;
+    padding-bottom: 60px;
+
+}
+.queEsContainerIconosBeneficios > div,
+.beneficiosContainerIconos > div {
+	display:inline-block;
+	width:260px;
+	vertical-align:top;
+	margin:0;
+	padding:0 20px;
+	box-sizing:border-box; margin-bottom: 20px;
+}
+
+.queEsContainerIconosBeneficios > div h3,
+.beneficiosContainerIconos > div h3 {
+   color: #caa307;
+    font-size: 18px;
+    margin-bottom: 0;
+    padding: 20px 0 10px;
+}
+
+.queEsContainerIconosBeneficios > div p {
+	margin-top:0;
+}
+
+.queEsContainerIconosBeneficios > div a,
+.beneficiosContainerIconos > div a {
+	display:inline-block;
+	color:#fff;
+	text-decoration:none;
+	border-radius:7px;
+	opacity:.6;
+	transition:ease all .4s;
+	border:2px solid #fff;
+	margin-top:20px;
+	padding:5px 10px;
+}
+
+.queEsContainerIconosBeneficios > div a:hover,
+.beneficiosContainerIconos > div a:hover {
+	opacity:1;
+	transition:ease all .4s;
+}
+
+/*SLIDER*/
+#slider {
+	background-color:#fff;
+}
+
+#slider .ls-fullwidth {
+	max-width:1020px!important;
+	margin:auto;
+	width:100%!important;
+}
+
+#slider .ls-fullwidth img {
+	width:100%!important;
+	height:auto!important;
+}
+
+/*BLOQUE NO TIENES LA TARJETA*/
+.page-id-5 footer{
+		padding-top: 20px;
+
+		background-image:url(images/fondos/fondo-ciruculos.png);
+	background-position:center 100px;
+	background-repeat:no-repeat;
+		background-color: black;
+
+}
+
+.cardContainer {
+}
+
+.cardContainer img{
+height: auto;
+max-width: 350px;
+width: 80%;
+}
+
+.cardContainer h2 {
+ box-sizing: border-box;
+    color: #caa307;
+    font-size: 40px;
+    padding: 40px 20px 20px;
+    font-weight: lighter;
+}
+
+.cardContainer p {
+	box-sizing:border-box;
+	font-size:18px;
+	font-weight:lighter;
+	margin:auto;
+	max-width:640px;
+	padding:0 70px;
+}
+
+.cardContainerButton{
+    background-image: url("images/fondos/arco-bloque-no-la-tienes.png");
+    background-position: center 75px;
+    background-repeat: no-repeat;
+    background-size: 940px auto;
+    box-sizing: border-box;
+    padding: 40px 20px 0;
+}
+.cardContainerButton a {
+	color:#fff;
+	border:2px solid #CAA307;
+	font-size:28px;
+	padding:0 15px;
+	border-radius:7px;
+	text-decoration:none;
+	line-height:50px;
+	display:inline-block;
+/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#CAA307+0,be801c+100 */
+	background:#CAA307;
+/* Old browsers */
+	background:-moz-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* FF3.6-15 */
+	background:-webkit-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* Chrome10-25,Safari5.1-6 */
+	background:linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#CAA307',endColorstr='#be801c',GradientType=1);
+/* IE6-9 fallback on horizontal gradient */
+
+	transition:ease all .4s;
+}
+
+.cardContainerButton a:hover {
+	border:2px solid white;
+box-shadow: 0px 0px 15px rgba(181, 145, 0, 0.6);
+	transition:ease all .4s;
+}
+
+
+
+
+
+
+
+
+.cardContainerBoth{
+	text-align: center;
+	background-color: white;
+	padding: 40px 20px;
+	box-sizing: border-box;
+
+	background-image: url(images/fondos/separador-solicitar.png);
+	background-position: center center;
+	background-repeat: no-repeat;
+}
+.cardContainerBoth > div{
+	display: inline-block;
+	vertical-align: top;
+	max-width: 400px;
+	margin: 0 40px 40px;
+
+}
+.cardContainerBoth  h3{
+ color: #caa307;
+    font-size: 24px;
+    padding-bottom: 20px;margin-top: 20px;
+}
+
+.cardContainerBoth p{
+   color: gray;
+    font-size: 18px;
+    min-height: 90px;
+    margin-bottom: 20px;
+
+}
+
+.cardContainerBoth a{
+	background: rgba(0, 0, 0, 0) linear-gradient(45deg, #caa307 0%, #be801c 100%) repeat scroll 0 0;
+    border: 2px solid #caa307;
+    border-radius: 7px;
+    color: #fff;
+    display: inline-block;
+    font-size: 18px;
+    padding: 5px 15px;
+    text-decoration: none;
+    opacity: 1;
+    transition:ease all 0.4s;
+}
+.cardContainerBoth a:hover{
+	border:2px solid white;
+box-shadow: 0px 0px 15px rgba(181, 145, 0, 0.6);
+	transition:ease all .4s;
+}
+
+
+
+/*PIE*/
+.copyContainer {
+	background-color:#000;
+	padding:40px 20px;
+	box-sizing:border-box;
+	border-top: 1px solid gray;
+}
+
+.copyContainer > div {
+	display:inline-block;
+	vertical-align:middle;
+}
+
+.copyContainerLogo {
+	margin-right:40px;
+}
+
+.copyContainerleft {
+	text-align:left;
+}
+
+.copyContainerleft p {
+	color:#caa307;
+	font-size:14px;
+	margin:0;
+	font-weight: normal;
+}
+
+.copyContainerleft ul {
+	margin:0;
+	padding:0;
+	text-align:left;
+}
+
+.copyContainerleft ul li {
+	list-style:none;
+}
+
+.copyContainerleft ul li a {
+	color:#fff;
+	padding-left:15px;
+	background-image:url(images/iconos/telefono.png);
+	background-position:left center;
+	background-repeat:no-repeat;
+	text-decoration:none;
+	background-size:10px;
+	line-height:22px;
+}
+
+.copyContainerleft ul li.email a {
+	background-image:url(images/iconos/mail-abc.png);
+	background-size:11px;
+}
+
+.copyContainerRight {
+	text-align:left;
+	margin-left:40px;
+}
+
+.copyContainerRight ul {
+	text-align:left;
+	margin:0;
+	padding:0 0 0 40px;
+	background-image:url(images/iconos/sep-footer.png);
+	background-position:left center;
+	background-repeat:no-repeat;
+}
+
+.copyContainerRight ul li {
+	list-style:none;
+}
+
+.copyContainerRight ul li a {
+    background-image: url("images/iconos/puntos-venta.png");
+    background-position: left center;
+    background-repeat: no-repeat;
+    background-size: 11px auto;
+    color: #caa307;
+    line-height: 22px;
+    padding-left: 16px;
+    text-decoration: none;
+}
+
+.copyContainerRight ul li.b_legales a {
+	background-image:url(images/iconos/bases-legales.png);
+}
+
+.copyContainerRight ul li.t_condiciones a {
+	background-image:url(images/iconos/terminos.png);
+}
+
+.copyContainerBottom > div{
+	display: inline-block;
+	line-height: 40px;
+}
+.copyContainerCopyright{
+	margin-right: 50px;
+}
+
+.copyContainerBottom *{
+	font-size: 12px;
+	color: gray;
+}
+.copyContainerEnlaces a{
+	display: inline-block;
+	padding: 0 10px;
+	text-decoration: none;
+	transition:ease all 0.4s;
+}
+.copyContainerEnlaces a:hover{
+	color: white;
+	transition:ease all 0.4s;
+}
+
+
+/*PUNTOS DE VENTA************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+
+
+.page-id-371 #primary #formulario{
+	margin-top: 40px;
+	display: block;
+	max-width: 300px;
+	margin: 40px auto 0;
+	padding: 0 20px;
+	box-sizing: border-box;
+}
+.page-id-371 #listado{
+	margin-bottom: 100px;
+	}
+
+	.page-id-371 input{
+		 background-color: rgba(0, 0, 0, 0.4);
+    border: 1px solid #b59025;
+    border-radius: 5px;
+    box-sizing: border-box;
+    color: white;
+    font-family: "Raleway",sans-serif;
+    font-size: 14px;
+    font-weight: lighter;
+    letter-spacing: 1px;
+    line-height: 20px;
+    margin-bottom: 0;
+    margin-top: 10px;
+    max-width: 100%;
+    padding: 5px;
+    width: 100%;
+    text-align: left;
+	}
+	.page-id-371  input#boton{
+	color:#fff;
+	border:2px solid #CAA307;
+	font-size:14px;
+	padding:5px 15px;
+	border-radius:7px;
+	text-decoration:none;
+	line-height:normal;
+	display:inline-block;
+/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#CAA307+0,be801c+100 */
+	background:#CAA307;
+/* Old browsers */
+	background:-moz-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* FF3.6-15 */
+	background:-webkit-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* Chrome10-25,Safari5.1-6 */
+	background:linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#CAA307',endColorstr='#be801c',GradientType=1);
+/* IE6-9 fallback on horizontal gradient */
+width: inherit;
+
+transition:ease all 0.4s;
+cursor: pointer;
+text-align: center;
+	}
+
+	input#boton:hover{
+    border: 2px solid white;
+    box-shadow: 0 0 15px rgba(181, 145, 0, 0.6);
+    transition: all 0.4s ease 0s;
+}
+
+.page-id-371 .desple {
+    background: rgba(0, 0, 0, 0) url("images/iconos/aspa-deplegable-abajo.png") no-repeat scroll 97% 22px;
+    margin-top: 0;
+    overflow: hidden;
+}
+.page-id-371  select{
+	   -moz-appearance: none !important;
+    background-color: transparent !important;
+    background-image: none;
+    border: 1px solid #b59025;
+    border-radius: 5px;
+    box-shadow: none;
+    box-sizing: border-box;
+    color: white;
+    font-family: "Raleway",sans-serif;
+    font-size: 14px;
+    font-weight: lighter;
+    letter-spacing: 1px;
+    margin-top: 10px;
+    max-width: 100%;
+    outline: medium none !important;
+    padding: 5px;
+    width: 100%;
+}
+
+.page-id-371 #valor-error{
+	display: none !important;
+}
+
+/*BENEFICIOS************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+.page-id-7 #primary
+{
+	background-image: url("images/fondos/fondo-beneficios.jpg");
+    background-position: center 60px;
+    background-repeat: no-repeat;
+    background-size: 960px auto;
+}
+.page-id-248  #primary,
+.page-id-280 #primary,
+.page-id-285 #primary,
+.page-id-289 #primary{
+	background-image: url("images/fondos/descuentos-abc.jpg");
+    background-position: center 60px;
+    background-repeat: no-repeat;
+    background-size: 960px auto;
+}
+.page-id-248  #primary{
+		background-image: url("images/fondos/fondo-promociones.jpg");
+
+}
+.page-id-289  #primary{
+		background-image: url("images/fondos/momentos-abc.jpg");
+
+}
+.page-id-280  #primary{
+		background-image: url("images/fondos/momentos-abc.jpg");
+
+}
+.page-id-285  #primary{
+		background-image: url("images/fondos/sorteos-abc.jpg");
+
+}
+
+
+
+.page-id-248   .accordion-section,
+.page-id-280  .accordion-section,
+.page-id-285  .accordion-section,
+.page-id-289 .accordion-section{
+	    margin-bottom: 110px;
+    }
+
+
+.page-id-248  .accordion,
+.page-id-280  .accordion,
+.page-id-285  .accordion,
+.page-id-289  .accordion{
+	    margin-top: 100px;
+    }
+.carousel-indicators img{
+	display: block;
+	border-radius: 5px 5px 0 0 !important;
+}
+.carousel-indicators li:last-child:first-child{
+	display: none !important;
+}
+
+    .containerEspecial{
+box-shadow: 0 0 10px gray;
+    border-radius: 5px;
+    display: inline-block;
+    margin: 10px;
+    vertical-align: top;
+    width: 190px;
+    }
+    .listItemH2{
+	    border-bottom: #caa307 2px solid;
+	    font-size: 18px;
+	    display: flex;
+	    align-items: center;
+	    height: 60px;justify-content: center;
+    }
+    .listItemH2 h2{
+	    margin: 0 !important;
+	    padding: 0 20px;
+	    box-sizing: border-box;
+	    display: table-cell;
+
+	    vertical-align: middle;	    display: flex;	    align-items: center;
+
+
+    }
+    .listItemContenido{
+display: flex;
+align-items: center;vertical-align: middle;
+min-height: 150px;
+    }
+        .listItemContenido p{
+	       font-size: 12px;
+ padding: 0 10px;
+box-sizing: border-box;
+}
+.containerEspecial .listItemPie{
+	color: white;
+	background-color: #caa307;
+	font-size: 14px;
+	border-radius: 0 0 5px 5px;  line-height: 25px;
+}
+
+.beneficiosContainer h1{
+	   color: #caa307;
+    font-size: 40px;
+    margin-bottom: 15px;
+     margin-top: 70px;
+     font-weight: lighter;
+}
+.beneficiosContainer h3,
+.beneficiosContainer .destacada{
+box-sizing: border-box;
+    font-size: 28px !important;
+    font-weight: lighter;
+    padding: 40px 20px 20px;
+}
+.beneficiosContainer p {
+    box-sizing: border-box;
+    font-size: 18px;
+    font-weight: lighter;
+    margin: 20px auto 0;
+    max-width: 890px;
+    padding: 0 20px;
+}
+
+
+
+
+
+/*FAQS************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+.page-id-10 #primary{
+    background-image: url("images/fondos/fondo-faq.jpg");
+    background-position: center 60px;
+    background-repeat: no-repeat;
+    background-size: 960px auto;
+}
+
+.preguntasContainer h1{
+    box-sizing: border-box;
+    font-size: 28px;
+    font-weight: lighter;
+    margin: 0;
+    padding: 90px 20px;}
+
+
+    .accordion{
+    box-sizing: border-box;
+    margin: 0 auto 100px;
+    max-width: 740px;
+    padding: 0 20px;
+    }
+    .accordion-section{
+	    	color:#fff;
+	border:2px solid #CAA307;
+	font-size:22px;
+	padding:0;
+	border-radius:7px;
+	text-decoration:none;
+	line-height:50px;
+	display:block;
+/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#CAA307+0,be801c+100 */
+	background:#CAA307;
+/* Old browsers */
+	background:-moz-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* FF3.6-15 */
+	background:-webkit-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* Chrome10-25,Safari5.1-6 */
+	background:linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#CAA307',endColorstr='#be801c',GradientType=1);
+/* IE6-9 fallback on horizontal gradient */
+margin-bottom: 20px;
+    }
+
+
+        .accordion-section > a{
+	        color: white;
+	        text-decoration: none;
+	        font-size: 24px;
+	         display: block;
+	         padding: 20px;
+	         box-sizing: border-box;
+	          line-height: normal;
+
+}
+
+.accordion-section-content{
+	background-color: white;
+		padding: 40px 20px;
+
+
+}
+
+p.tituloSorteo{
+background-image: url(images/fondos/degra-sup.jpg),url(images/fondos/degra-cen.jpg);
+background-position: center top, center center;
+background-repeat: no-repeat, repeat-y;
+font-size: 24px !important;
+padding-top: 30px;
+margin-bottom: 0 !important;
+padding-bottom: 10px;background-size: 100%;
+}
+
+p.contenidoSorteo{
+	background-image:url(images/fondos/degra-inf.jpg), url(images/fondos/degra-cen.jpg);
+	background-position: bottom center, center center;
+	background-repeat: no-repeat, repeat-y;
+	font-size: 18px !important;
+padding: 10px 40px 30px;
+box-sizing: border-box;
+margin-bottom: 0;background-size: 100%;
+}
+input#numerotarjeta{
+	border: 2px solid #CAA307;
+	padding: 5px;
+	font-size: 14px;
+	text-align: center;
+}
+input#enviarparticipacion{
+	color: #fff;
+border: 2px solid #CAA307;
+font-size: 14px;
+padding: 5px 10px;
+border-radius: 7px;
+text-decoration: none;
+line-height: normal;
+display: inline-block;
+background: #CAA307;
+background: -moz-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+background: -webkit-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+background: linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#CAA307',endColorstr='#be801c',GradientType=1);
+transition: ease all .4s;
+margin-top: 15px;
+cursor: pointer;
+font-weight: normal;
+letter-spacing: 1px;
+}
+input#enviarparticipacion:hover{
+	border: 2px solid white;
+box-shadow: 0px 0px 15px rgba(181, 145, 0, 0.6);
+transition: ease all .4s;
+}
+img.ajax-loader{
+	display: none !important;
+}
+
+
+.accordion-section-content.open p,
+.accordion-section-content p{
+	font-size: 14px;
+	color: gray;
+	box-sizing: border-box;
+	margin-top: 0;
+	line-height: normal;margin-bottom: 10px;line-height: 22px;
+}
+.accordion-section-content.open p strong,
+.accordion-section-content p strong{
+	font-weight: bold;
+}
+.accordion-section-content p:last-child,
+.accordion-section-content.open p:last-child{
+	margin-bottom: 0;
+}
+.accordion-section-content ul{
+	margin: 20px 0;
+	padding-left: 25px;
+}
+.accordion-section-content ul li{
+		font-size: 14px;
+	color: gray;
+	text-align: left;
+	line-height: 16px;
+	list-style: circle;
+	margin-bottom: 10px;
+}
+
+
+.accordion-section .accordion-section-content a{
+	color: #caa307 !important;
+	text-decoration: none !important;
+	text-transform: none !important;
+
+}
+.accordion-section label#fechaNacDia,
+.accordion-section span.wpcf7-form-control-wrap {
+	display: block;
+}
+.accordion-section span.wpcf7-form-control-wrap input{
+	border: 2px solid #caa307;
+    font-size: 14px;
+    padding: 5px;
+    text-align: center;
+}
+
+
+
+/*CONTACTO************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+.page-id-12 #primary{
+    background-image: url("images/fondos/fondo-contacto.jpg");
+    background-position: center 60px;
+    background-repeat: no-repeat;
+    background-size: 960px auto;
+}
+.contactoContainer h1 {
+color: #caa307;
+font-size: 40px;
+margin-bottom: 15px;
+margin-top: 70px;
+font-weight: lighter;
+max-width: 900px;
+margin: 70px auto 15px;
+padding: 0 20px;
+	  box-sizing: border-box;
+
+}
+.contactoContainerForm p,
+.contactoContainerForm ol,
+.contactoContainerForm ul{
+	  box-sizing: border-box;
+    font-size: 14px;
+    font-weight: lighter;
+    margin: 20px auto 0;
+    max-width: 890px;
+    padding: 0;
+    line-height: normal;
+}
+.contactoContainerForm ol,
+.contactoContainerForm ul{
+	margin: 20px auto;
+}
+
+/*.contactoContainerForm ul{
+	margin-left: -270px;
+}*/
+
+.contactoContainerForm ol li,
+.contactoContainerForm ul li{
+	margin:  0;
+}
+.contactoContainerForm > p{
+	padding: 0 20px;
+	box-sizing: border-box;
+}
+.contactoContainerForm a{
+	text-decoration: none;
+	color: white;font-weight: bold;
+}
+
+
+.contactoContainerForm form{
+	max-width: 700px;
+	margin: auto;
+	padding: 0 20px 80px;
+	box-sizing: border-box;
+}
+.contactoContainerForm input,
+.contactoContainerForm textarea{
+    background-color: rgba(0, 0, 0, 0.4);
+    border: 1px solid #b59025;
+    box-sizing: border-box;
+    color: white;
+    font-family: "Raleway",sans-serif;
+    font-size: 14px;
+    font-weight: lighter;
+    letter-spacing: 1px;
+    margin-bottom: 0;
+    max-width: 100%;
+    padding: 5px;
+    width: 100%;
+    border-radius: 5px;
+    line-height: 18px;
+    margin-top: 10px;
+}
+.contactoContainerForm textarea{
+	margin-bottom: 10px !important;
+}
+
+.contactoContainerForm input.wpcf7-not-valid,
+.contactoContainerForm textarea.wpcf7-not-valid{
+	border: 1px solid red;
+}
+.casillaverificacion input{
+	width: inherit !important;
+}
+.casillaverificacion span{
+	font-size: 12px;
+}
+#wpcf7-f173-o1 label,
+#wpcf7-f173-o1 span,
+#wpcf7-f187-o1 label,
+#wpcf7-f187-o1 span,
+#wpcf7-f381-o1 label,
+#wpcf7-f381-o1 span{
+	display: inline-block;
+	vertical-align: middle;
+	margin: 0 5px;
+
+}
+
+#wpcf7-f173-o1 label,
+#wpcf7-f187-o1 label,
+#wpcf7-f381-o1 label{
+width: 300px;
+text-align: center;
+display: inline-block;
+vertical-align: top;line-height: 37px;margin-top: 10px;
+}
+#wpcf7-f173-o1 .wpcf7-form-control-wrap,
+#wpcf7-f187-o1 .wpcf7-form-control-wrap,
+#wpcf7-f381-o1 .wpcf7-form-control-wrap{
+	background: url("images/iconos/aspa-deplegable-abajo.png") no-repeat 97% 23px;
+background-color: none;
+overflow: hidden;
+}
+#wpcf7-f173-o1 .wpcf7-form-control-wrap select,
+#wpcf7-f187-o1 .wpcf7-form-control-wrap select,
+#wpcf7-f381-o1 .wpcf7-form-control-wrap select{
+	border: 1px solid #b59025;
+padding: 5px 8px;
+width: 130%;
+box-shadow: none;
+background-image: none;
+appearance: none !important;
+-moz-appearance: none !important;
+-ms-appearance: none !important;
+-o-appearance: none !important;
+-webkit-appearance: none !important;
+background-color: transparent !important;
+box-sizing: border-box;
+color: white;
+font-family: "Raleway",sans-serif;
+font-size: 14px;
+font-weight: lighter;
+letter-spacing: 1px;
+margin-top: 10px;
+max-width: 100%;
+padding: 5px;
+width: 100%;
+outline: none !important;
+border-radius: 5px;
+}
+
+.wpcf7-form-control-wrap.leootro {
+    width: 190px !important;
+    background: none !important;
+}
+
+
+.wpcf7-form h2{
+	font-size: 24px;
+	margin-top: 20px;
+	margin-bottom: 10px;
+}
+
+.wpcf7-form span.leootro{
+	display: block !important;
+	width: 100% !important;
+	text-align: center !important;
+}
+.wpcf7-form span.IndiqueCual {
+    width: 110px !important;
+    background: none !important;
+}
+
+span.wpcf7-form-control-wrap.FRECUENCIA{
+	width: 210px !important;
+	margin-top: 10px;
+}
+.wpcf7-form .containerMultiple > span{
+	text-align: right;
+}
+
+input#enviar{
+		color:#fff;
+	border:2px solid #CAA307;
+	font-size:16px;
+	padding:5px 15px;
+	border-radius:7px;
+	text-decoration:none;
+	line-height:normal;
+	display:inline-block;
+/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#CAA307+0,be801c+100 */
+	background:#CAA307;
+/* Old browsers */
+	background:-moz-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* FF3.6-15 */
+	background:-webkit-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* Chrome10-25,Safari5.1-6 */
+	background:linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#CAA307',endColorstr='#be801c',GradientType=1);
+/* IE6-9 fallback on horizontal gradient */
+width: inherit !important;
+opacity: 1;
+transition:ease all 0.4s;
+cursor: pointer;
+}
+input#enviar:hover{
+border: 2px solid white;
+box-shadow: 0px 0px 15px rgba(181, 145, 0, 0.6);
+transition: ease all .4s;
+}
+
+.wpcf7-form  span.miembros {
+	background: none !important;
+	width: 100% !important;
+	max-width: 250px !important;
+}
+.wpcf7-form  span.miembros input{
+		text-align: center !important;
+margin-top: 0;
+}
+
+.wpcf7-form  input[type=number] {
+appearance:textfield;
+    -moz-appearance:textfield;
+-ms-appearance:textfield;
+-o-appearance:textfield;
+-webkit-appearance:textfield;
+
+}
+
+
+/*UNETE AL PROGRAMA ************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+.page-id-29 #primary,
+.page-id-31 #primary,
+.page-id-33 #primary,
+.page-id-192 #primary,
+.page-id-386 #primary,
+.page-id-562 #primary,
+.page-id-177 #primary,
+.page-id-179 #primary,
+.page-id-164 #primary,
+.page-id-166 #primary{
+    background-image: url("images/fondos/fondo-activa-tu-tarjeta.jpg");
+    background-position: center 60px;
+    background-repeat: no-repeat;
+    background-size: 960px auto;
+}
+.page-id-31 #primary{
+    background-image: url("images/fondos/fondo-activa-tu-tarjeta.jpg");
+}
+.page-id-33 #primary{
+    background-image: url("images/fondos/fondo-activa-tu-tarjeta.jpg");
+}
+
+.page-id-29  h1,
+.page-id-31  h1 ,
+.page-id-33  h1  {
+	color: #caa307;
+    font-size: 40px;
+    font-weight: lighter;
+    margin-bottom: 15px;
+    margin-top: 70px;
+}
+
+.page-id-29 .contactoContainerForm p,
+.page-id-31 .contactoContainerForm p,
+.page-id-33 .contactoContainerForm p{
+	font-size: 14px;
+}
+
+#deseoNoticiasAbc {
+    display: block;
+    clear: both;
+}
+
+p.destacada{
+	  box-sizing: border-box;
+    font-size: 18px !important;
+    font-weight: lighter;
+    margin-bottom: 15px;
+}
+
+
+ul.pasos{
+	margin: 20px auto;
+	padding: 0;
+	display: inline-block;
+	text-align: center;
+}
+ul.pasos li{
+	display: table-cell;
+	padding-right: 15px;
+	list-style: none;
+	background-image: url(images/pixel-blanco.jpg);
+	background-position: center center;
+	background-repeat: repeat-x;
+
+}
+ul.pasos li:last-child{
+	padding-right: 0;
+}
+ul.pasos li.marked p{
+		background-color: #b59025;
+	border: 2px solid white;
+	color: white;
+
+}
+ul.pasos li p{
+	margin: 0;
+	padding: 0;
+font-size: 16px;
+font-weight: bold; font-family: arial,sans-serif;
+
+	background-color: black;
+	width: 30px;
+	height: 30px;
+	line-height: 27px;
+	border: 2px solid #b59025;
+	text-align: center;
+	color: black;
+	border-radius: 50%;
+	background-color: white;
+}
+.contactoContainerForm form > p{
+	font-size: 12px;
+	text-align: center;
+
+}
+.wpcf7-checkbox input,
+.DeseoRecibirNovedades input{
+	width: inherit;
+	margin: 0;
+}
+.wpcf7-checkbox label,
+.DeseoRecibirNovedades  span{
+	font-size: 12px;
+}
+
+
+.contactoContainerForm form > p:last-child{
+	text-align: center;
+	margin-bottom: 40px;
+}
+
+input#paso1,
+input#paso2,
+input#paso3,
+input#enviarformulario{
+	color:#fff;
+	border:2px solid #CAA307;
+	font-size:14px;
+	padding:5px 15px;
+	border-radius:7px;
+	text-decoration:none;
+	line-height:normal;
+	display:inline-block;
+/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#CAA307+0,be801c+100 */
+	background:#CAA307;
+/* Old browsers */
+	background:-moz-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* FF3.6-15 */
+	background:-webkit-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* Chrome10-25,Safari5.1-6 */
+	background:linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#CAA307',endColorstr='#be801c',GradientType=1);
+/* IE6-9 fallback on horizontal gradient */
+width: inherit;
+
+transition:ease all 0.4s;
+cursor: pointer;
+text-align: center;
+}
+
+input#paso1:hover,
+input#paso2:hover,
+input#paso3:hover,
+input#enviarformulario:hover{
+
+border: 2px solid white;
+box-shadow: 0px 0px 15px rgba(181, 145, 0, 0.6);
+transition: ease all .4s;}
+
+
+
+.containerMultiple,
+.containerDouble,
+.containerCheckForm {
+    display: block;
+    width: 100%;
+    clear: both;
+}
+
+.wpcf7-form .containerCheckForm,
+.containerTextForm{
+	text-align: left;
+	margin-top: 10px;
+	display: inline-block;
+}
+.containerTextForm p{
+	font-size: 12px !important;
+
+}
+
+
+
+option{
+	background-color: black !important;
+	color: white !important;
+}
+
+
+.containerCheckForm span{
+	line-height: normal;
+}
+
+.motivoDuplicado,
+.TipodeVia {
+    background: url("images/iconos/aspa-deplegable-abajo.png") no-repeat 98% 5px;
+background-color: none;
+
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.Genero{
+	    background: url("images/iconos/aspa-deplegable-abajo.png") no-repeat 97% 22px;
+background-color: none;
+
+  overflow: hidden;  margin-top: 0;
+
+}
+  .TipodeVia  {
+	    background: url("images/iconos/aspa-deplegable-abajo.png") no-repeat 97% 22px;
+background-color: none;
+
+  overflow: hidden;margin-top: 0;
+
+  }
+
+  .Genero select,
+  .motivoDuplicado select,
+  .TipodeVia  select{
+border: 1px solid #b59025;
+
+    padding: 5px 8px;
+    width: 130%;
+    box-shadow: none;
+    background-image: none;
+    appearance: none !important;
+    -moz-appearance:none !important;
+        -ms-appearance: none !important;
+    -o-appearance: none !important;
+    -webkit-appearance: none !important;
+
+background-color: transparent !important;
+    box-sizing: border-box;
+    color: white;
+    font-family: "Raleway",sans-serif;
+    font-size: 14px;
+    font-weight: lighter;
+    letter-spacing: 1px;
+    margin-top: 10px;
+    max-width: 100%;
+    padding: 5px;
+    width: 100%;
+    outline: none !important;
+    border-radius: 5px;
+
+  }
+
+
+.wpcf7-not-valid-tip{
+	margin-bottom: 0;
+}
+div.wpcf7{
+	margin-top: 20px !important;
+}
+div.wpcf7-validation-errors{
+border: none !important;
+background-color: #a40000;
+color: white;
+padding: 10px 15px !important;
+border-radius: 10px;
+display: inline-block !important;
+line-height: normal;
+font-size: 16px;
+}
+.ajax-loader{
+	display: none;
+}
+
+.containerDouble > span{
+width: 49%;
+display: inline-block;
+text-align: left;
+left: 0;
+float: left;
+}
+.containerDouble > span + span{
+	float: right;
+}
+
+.containerMultiple > span{
+	width: 95px;
+display: inline-block;
+text-align: left;
+margin-right: 10px;vertical-align: top;}
+
+.containerMultiple > span.CodigoP{
+	width: 130px;
+}
+
+.containerMultiple > span:last-child{
+	margin-right: 0;
+}
+
+
+
+
+
+/*FORMULARIOS ************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+
+/*SOLICITAR*/
+
+
+/*ACTIVAR*/
+.numerotarjeta input#numero{
+	text-align: center;
+	max-width: 340px;
+	margin: auto;
+}
+
+
+
+
+
+/*TEXTUALES ************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+#terminosABC{padding-bottom: 80px;}
+
+.page-id-238 #primary,
+.page-id-234 #primary,
+.page-id-195 #primary{
+    background-image: url("images/fondos/fondo-contacto.jpg");
+    background-position: center 60px;
+    background-repeat: no-repeat;
+    background-size: 960px auto;
+}
+
+
+/*BENEFICIOS INTERIORES ************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+.page-id-12 #primary{
+    background-image: url("images/fondos/fondo-contacto.jpg");
+    background-position: center 60px;
+    background-repeat: no-repeat;
+    background-size: 960px auto;
+}
+
+.accordion-section a .proximamente,
+.accordion-section a .finalizada{
+  background-image: url("images/label-prox.png");
+    background-repeat: no-repeat;
+    height: 40px;
+    left: 22px;
+    position: absolute;
+    top: -50px;
+    width: 242px;
+}
+.accordion-section a .finalizada{
+		    background-image: url("images/label-finalizada.png");
+
+}
+.fondo-img{
+	background-color: white;
+	margin-top: -100px;
+border: 2px solid white;
+border-radius: 10px;
+}
+.accordion-section.proximamente .fondo-img img,
+.accordion-section.finalizada .fondo-img img{
+	opacity: 0.6;
+	display: block;
+}
+
+.accordion-section.proximamente ,
+.accordion-section.finalizada{
+	/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#CAA307+0,be801c+100 */
+	background:#eed7b5;
+/* Old browsers */
+	background:-moz-linear-gradient(45deg,#eed7b5 0%,#eed7b5 100%);
+/* FF3.6-15 */
+	background:-webkit-linear-gradient(45deg,#eed7b5 0%,#eed7b5 100%);
+/* Chrome10-25,Safari5.1-6 */
+	background:linear-gradient(45deg,#eed7b5 0%,#eed7b5 100%);
+/* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#eed7b5',endColorstr='#eed7b5',GradientType=1);
+/* IE6-9 fallback on horizontal gradient */
+}
+.accordion-section.proximamente a,
+.accordion-section.finalizada a{
+	cursor: default;
+}
+
+.accordion-section-content.hide{
+	display: none !important;
+}
+
+
+.menuBeneficios ul{
+	margin: 40px 0 0;
+	padding: 0;
+	text-align: center;
+
+}
+.menuBeneficios ul li{
+	list-style: none;
+	display: inline-block;
+	padding: 0 20px;
+	max-width: 200px;
+	transition:ease all 0.4s;
+	margin-bottom: 20px;
+
+}
+.menuBeneficios ul li.active a{
+	color: white;
+
+}
+.menuBeneficios ul li.active:hover a{
+	cursor: default;
+	color: white;
+}
+
+.menuBeneficios ul li:hover a{
+	opacity: 1;
+	transition:ease all 0.4s;
+	color: #ffe26e;
+
+}
+.menuBeneficios ul li a{
+  background-image: url("images/iconos/promociones.png");
+    background-position: center top;
+    background-repeat: no-repeat;
+    color: #caa307;
+    display: block;
+    padding-top: 56px;
+    text-decoration: none;
+ }
+ .menuBeneficios ul li.descuentosE a{
+  background-image: url("images/iconos/descuentos.png");
+ }
+ .menuBeneficios ul li.sorteosA a{
+  background-image: url("images/iconos/sorteos.png");
+ }
+ .menuBeneficios ul li.momentosA a{
+  background-image: url("images/iconos/momentos.png");
+ }
+
+.promocionesExclusivasContainer{
+	margin: 40px 0;
+}
+.promocionesExclusivasContainer h1{
+	font-size: 32px;
+	color: #caa307;
+	line-height: normal;
+	font-weight: lighter;
+
+}
+
+.accordion-section a{
+	text-transform: uppercase;
+}
+#preguntasABC .accordion-section a{
+	text-transform: none;
+	 font-size: 18px;
+	  line-height: 22px;
+	  position: relative;
+}
+.accordion-section a{
+	position: relative;
+}
+
+ .flecha{
+	background-color: white;
+	width: 25px;
+	height: 25px;
+	border-radius: 50%;
+	position: absolute;
+	bottom: -12px;
+	left: 50%;
+	margin-left: -12px;
+	background-image: url(images/iconos/aspa-deplegable-abajo.png);
+	background-position: center center;
+background-repeat: no-repeat;
+background-size: 12px;
+border: 2px solid #caa307;
+box-shadow: 0px 0px 5px #9d7404;
+}
+ a.active .flecha{
+		background-image: url(images/iconos/aspa-deplegable.png);
+
+}
+
+.accordion-section img{
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+	border-radius: 10px;
+	display: block;
+}
+
+
+
+
+
+
+    .page-id-248  .accordion-section .accordion-section-title img,
+.page-id-280 .accordion-section  .accordion-section-title img,
+.page-id-285 .accordion-section .accordion-section-title  img,
+.page-id-289 .accordion-section  .accordion-section-title img{
+    }
+        .page-id-248  .accordion-section .containerEspecial  img,
+.page-id-280 .accordion-section  .containerEspecial  img,
+.page-id-285 .accordion-section .containerEspecial  img,
+.page-id-289 .accordion-section  .containerEspecial img{
+	  border-radius: 5px 5px 0 0 !important;
+	  display: block;
+    }
+
+   .accordion-section {
+    line-height: 20px;
+}
+.carousel-indicators li.active{
+	background-color: #CAA307;
+}
+.carousel-indicators li{
+	background-color: #cbcbcb;
+}
+.containerEspecial .carousel-indicators {
+    bottom: -8px;
+}
+
+.accordion-section-content h2{
+	   color: #caa307;
+	   margin-bottom: 10px;
+	   line-height: normal;
+
+}
+
+
+
+/*MENU RESPONSIVE*/
+ul#menu-principal li:last-child{
+	display: none;
+}
+
+
+
+
+
+/* Tablets en horizonal y escritorios normales ------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+	.queEsContainerPorqueBajada {
+	background-image:none;
+	/* Permalink - use to edit and share this gradient: http://colorzilla.com/gradient-editor/#CAA307+0,be801c+100 */
+	background:#CAA307;
+/* Old browsers */
+	background:-moz-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* FF3.6-15 */
+	background:-webkit-linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* Chrome10-25,Safari5.1-6 */
+	background:linear-gradient(45deg,#CAA307 0%,#be801c 100%);
+/* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#CAA307',endColorstr='#be801c',GradientType=1);
+/* IE6-9 fallback on horizontal gradient */
+	 }
+
+	 .cardContainerBoth{
+		 background-image: none;
+	 }
+
+	 }
+
+/* Móviles en horizontal o tablets en vertical ------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+
+	ul#menu-principal{
+		padding-left: 10px;
+	}
+		ul#menu-principal li{
+			display: none;
+		}
+
+		ul#menu-principal.abierto li:last-child{
+position: absolute;
+right: 10px;
+top: 0;
+width: inherit;
+height: inherit;
+		}
+
+
+
+		ul#menu-principal.abierto li{
+display: block;
+width: 100%;
+text-align: center;
+border-bottom: 1px solid #292929;
+}
+
+	ul#menu-principal li:last-child,
+	ul#menu-principal li:first-child{
+	display: inline-block;
+}
+.cardContainerBoth > div{
+	margin: 0 0 40px;
+}
+.copyContainer > div{
+	display: block;
+	text-align: center;
+	margin: 0 0 20px;
+}
+.copyContainerleft ul {
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    display: inline-block;
+}
+.copyContainerRight ul {
+    background-image: none;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+.copyContainer{
+	padding-bottom: 0;
+}
+.copyContainerBottom > div{
+	margin: 0;
+	display: block;
+	line-height: normal;
+}
+.copyContainerEnlaces a{
+	display: block;
+	padding: 5px;
+}
+.copyContainerCopyright{
+	padding-bottom: 10px;
+}
+}
+
+/* Móviles en vertical ------------------------------------------------------------------------- */
+@media (max-width: 570px) {
+	.queEsContainer {
+    margin-top: 80px ;
+}
+
+.menuBeneficios ul {
+	margin: 70px 0 0;
+}
+.menuBeneficios ul li{
+	width: 100%;
+	display: block;
+	max-width: 100%;
+	padding: 0 20px;
+	box-sizing: border-box;
+
+}
+.fondo-img{
+	margin-top: -50px;
+}
+.page-id-248 .accordion-section, .page-id-280 .accordion-section, .page-id-285 .accordion-section, .page-id-289 .accordion-section {
+    margin-bottom: 70px;
+}
+
+.accordion-section a .proximamente, .accordion-section a .finalizada {
+    background-image: url("images/label-prox.png");
+    background-repeat: no-repeat;
+    height: 30px;
+    left: 22px;
+    position: absolute;
+    top: -20px;
+    width: 160px;
+    background-size: contain;
+}
+.accordion-section a .finalizada {
+			    background-image: url("images/label-finalizada.png");
+
+}
+
+#wpcf7-f173-o1 label, #wpcf7-f187-o1 label, #wpcf7-f381-o1 label{
+	text-align: center;line-height: normal;
+}
+#wpcf7-f173-o1 .wpcf7-form-control-wrap select, #wpcf7-f187-o1 .wpcf7-form-control-wrap select, #wpcf7-f381-o1 .wpcf7-form-control-wrap select{
+	margin-top: 0 !important;
+}
+#wpcf7-f173-o1 .wpcf7-form-control-wrap, #wpcf7-f187-o1 .wpcf7-form-control-wrap, #wpcf7-f381-o1 .wpcf7-form-control-wrap {
+    background: url("images/iconos/aspa-deplegable-abajo.png") no-repeat 97% 13px;
+    background-color: none;
+    overflow: hidden;
+}
+.wpcf7-form span.leootro{
+	margin-top: 20px !important;
+}#indiquecual{
+	margin-bottom: 10px;
+	text-align: center;
+	width: 100%;
+}
+
+}
+
+.accordion-section-content input#numerotarjeta{
+color:gray !important;
+}
+
+#sorteosABC .accordion-section-content input {
+    max-width: 300px;
+    width: 100%;
+}
+
+::-moz-selection { /* Code for Firefox */
+    background: #000;
+}
+
+::selection {
+    background: #000;
+}
+
+select#selectevento {
+  width: 304px !important;
+}
+
+select#selectevento2 {
+	width: 304px !important;
+}
+
+select#selectevento3 {
+	width: 304px !important;
+}
+  
+select#selectevento4 {
+	width: 304px !important;
+}
+  
+
+#checkboxes {
+  border: 1px solid #b59025;
+  width: 304px;
+  top: 40px;
+  background-color: black;
+  position: absolute;
+  z-index: 2;
+  left: 223px;
+}
+#checkboxes2 {
+	border: 1px solid #b59025;
+	width: 304px;
+	top: 40px;
+	background-color: black;
+	position: absolute;
+	z-index: 2;
+	left: 223px;
+}
+#checkboxes3 {
+	border: 1px solid #b59025;
+	width: 304px;
+	top: 40px;
+	background-color: black;
+	position: absolute;
+	z-index: 2;
+	left: 223px;
+}
+#checkboxes4 {
+	border: 1px solid #b59025;
+	width: 304px;
+	top: 40px;
+	background-color: black;
+	position: absolute;
+	z-index: 2;
+	left: 223px;
+}
+
+
+.multiselect {
+  width: 200px;
+}
+
+.selectBox {
+  position: relative !important;
+}
+
+.selectBox select {
+  width: 100%;
+  font-weight: bold;
+}
+
+.overSelect {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+}
+
+#checkboxes label {
+  display: block;
+  text-align: left;
+  line-height: 32px;
+}
+#checkboxes2 label {
+	display: block;
+	text-align: left;
+	line-height: 32px;
+}
+#checkboxes3 label {
+	display: block;
+	text-align: left;
+	line-height: 32px;
+}
+#checkboxes4 label {
+	display: block;
+	text-align: left;
+	line-height: 32px;
+}
+
+.containerMultiple br, .containerMultiple p {
+  display: none;
+}
+
+.containerMultiple #checkboxes br {
+  display: none !important;
+}
+.containerMultiple #checkboxes2 br {
+	display: none !important;
+}
+.containerMultiple #checkboxes3 br {
+	display: none !important;
+}
+.containerMultiple #checkboxes4 br {
+	display: none !important;
+}
+
+#checkboxes input {
+  width: 40px;
+  float: left;
+} 
+#checkboxes2 input {
+	width: 40px;
+	float: left;
+}
+#checkboxes3 input {
+	width: 40px;
+	float: left;
+}
+#checkboxes4 input {
+	width: 40px;
+	float: left;
+} 
+   
+   
+  
+.containerMultiple li {
+  position: relative
+}
+
+#elmundo, #abc, #elpais, #larazon {
+  width: 80px !important;
+} 
+
+#selectevento option, #selectevento option:active, #selectevento option:focus, #selectevento option:visited {
+  display: none;
+  height: 0;
+  border: none;
+}
+
+#selectevento2 option, #selectevento2 option:active, #selectevento2 option:focus, #selectevento2 option:visited {
+	display: none;
+	height: 0;
+	border: none;
+}
+
+#selectevento3 option, #selectevento3 option:active, #selectevento3 option:focus, #selectevento3 option:visited {
+	display: none;
+	height: 0;
+	border: none;
+}
+
+#selectevento4 option, #selectevento4 option:active, #selectevento4 option:focus, #selectevento4 option:visited {
+	display: none;
+	height: 0;
+	border: none;
+}
+
+
+select.wpcf7-form-control.wpcf7-select {
+  height: 30px;
+}
+
+#checkboxes input[type="checkbox"] {
+  height: 15px;
+}
+#checkboxes2 input[type="checkbox"] {
+	height: 15px;
+}
+#checkboxes3 input[type="checkbox"] {
+	height: 15px;
+}
+#checkboxes4 input[type="checkbox"] {
+	height: 15px;
+}
+
+@media (max-width: 570px) {
+  #checkboxes {
+    top: 57px;
+    left: 15px;
+  }
+}
+@media (max-width: 570px) {
+	#checkboxes2 {
+		top: 57px;
+		left: 15px;
+	}
+}
+@media (max-width: 570px) {
+	#checkboxes3 {
+	  top: 57px;
+	  left: 15px;
+	}
+  }
+  @media (max-width: 570px) {
+	#checkboxes4 {
+	  top: 57px;
+	  left: 15px;
+	}
+  }
+
+.wp-die-message {
+	display: none !important;
+}

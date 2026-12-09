@@ -1,0 +1,62 @@
+.calendario-container {
+	background-color: #b3b33e;
+	background-image: url('img/triangulo-blanco-izq-der.svg');
+	background-repeat: no-repeat;
+	background-size: 100% auto;
+	background-position: top left;
+	padding: 48px 0;
+	> .calendario-inner {
+		max-width: 1024px;
+		margin: 0 auto;
+		display: flex;
+	    flex-direction: row;
+	    align-items: flex-start;
+	    justify-content: space-between;
+	    @media only screen and (max-width: $size2){
+	    	flex-direction: column;
+	    	padding: 0 24px;
+	    }
+	}
+	.calendario__title {
+		display: block;
+		color: #FFF;
+		text-align: center;
+		font-weight: 700;
+		font-size: 1.4rem;
+		padding: 40px 0;
+	}
+}
+
+.calendario-item {
+	background-color: #FFF;
+	background-image: url('img/calendario_triangle.jpg');
+	background-position: top right;
+	background-repeat: no-repeat;
+	color: #548235;
+	padding: 30px 48px;
+	max-width: 31%;
+    margin: 0 auto;
+	@media only screen and (max-width: $size2){
+		max-width: 90%;
+		margin: 0 auto 1rem auto;
+	}
+	.calendario-item__title {
+		padding: 16px 0 30px 0;
+		font-weight: 700;
+		display: block;
+		font-size: 1.4rem;
+		text-align: center;
+	}
+}
+
+.calendario-item__content {
+	line-height: 1.25;
+	ul {
+		list-style-type:square;
+		li {
+			margin: 0 0 0.5rem 0;
+    		font-size: 0.9em;
+			line-height: 2;
+		}
+	}
+}

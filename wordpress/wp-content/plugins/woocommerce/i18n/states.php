@@ -3,12 +3,9 @@
  * States
  *
  * Returns an array of country states. This deprecates and replaces the /states/ directory found in older versions.
- *
  * States should be defined in English and translated native through localisation files.
- *
- * Country codes and states (or province) names should follow the Unicode CLDR recommendation (https://cldr.unicode.org/translation/displaynames/countryregion-territory-names).
- *
- * Countries defined with empty arrays have no states. These should also be defined in class-wc-countries.php to mark the state field as not required and hidden.
+ * Country codes and states (or province) names should follow the Unicode CLDR recommendation (http://cldr.unicode.org/translation/country-names).
+ * Countries defined with empty arrays have no states.
  *
  * @package WooCommerce\i18n
  * @version 3.8.0
@@ -18,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 
 return array(
 	'AF' => array(),
-	'AL' => array( // Albanian states.
+	'AL' => array( // Albania states.
 		'AL-01' => __( 'Berat', 'woocommerce' ),
 		'AL-09' => __( 'Dibër', 'woocommerce' ),
 		'AL-02' => __( 'Durrës', 'woocommerce' ),
@@ -32,7 +29,7 @@ return array(
 		'AL-11' => __( 'Tirana', 'woocommerce' ),
 		'AL-12' => __( 'Vlorë', 'woocommerce' ),
 	),
-	'AO' => array( // Angolan states.
+	'AO' => array( // Angola states.
 		'BGO' => __( 'Bengo', 'woocommerce' ),
 		'BLU' => __( 'Benguela', 'woocommerce' ),
 		'BIE' => __( 'Bié', 'woocommerce' ),
@@ -90,7 +87,7 @@ return array(
 		'WA'  => __( 'Western Australia', 'woocommerce' ),
 	),
 	'AX' => array(),
-	'BD' => array( // Bangladeshi districts.
+	'BD' => array( // Bangladeshi states (districts).
 		'BD-05' => __( 'Bagerhat', 'woocommerce' ),
 		'BD-01' => __( 'Bandarban', 'woocommerce' ),
 		'BD-02' => __( 'Barguna', 'woocommerce' ),
@@ -177,8 +174,8 @@ return array(
 		'BG-19' => __( 'Silistra', 'woocommerce' ),
 		'BG-20' => __( 'Sliven', 'woocommerce' ),
 		'BG-21' => __( 'Smolyan', 'woocommerce' ),
-		'BG-23' => __( 'Sofia District', 'woocommerce' ),
-		'BG-22' => __( 'Sofia', 'woocommerce' ),
+		'BG-23' => __( 'Sofia', 'woocommerce' ),
+		'BG-22' => __( 'Sofia-Grad', 'woocommerce' ),
 		'BG-24' => __( 'Stara Zagora', 'woocommerce' ),
 		'BG-25' => __( 'Targovishte', 'woocommerce' ),
 		'BG-03' => __( 'Varna', 'woocommerce' ),
@@ -189,7 +186,7 @@ return array(
 	),
 	'BH' => array(),
 	'BI' => array(),
-	'BJ' => array( // Beninese states.
+	'BJ' => array( // Benin states.
 		'AL' => __( 'Alibori', 'woocommerce' ),
 		'AK' => __( 'Atakora', 'woocommerce' ),
 		'AQ' => __( 'Atlantique', 'woocommerce' ),
@@ -214,7 +211,7 @@ return array(
 		'BO-S' => __( 'Santa Cruz', 'woocommerce' ),
 		'BO-T' => __( 'Tarija', 'woocommerce' ),
 	),
-	'BR' => array( // Brazilian states.
+	'BR' => array( // Brazillian states.
 		'AC' => __( 'Acre', 'woocommerce' ),
 		'AL' => __( 'Alagoas', 'woocommerce' ),
 		'AP' => __( 'Amapá', 'woocommerce' ),
@@ -258,7 +255,7 @@ return array(
 		'SK' => __( 'Saskatchewan', 'woocommerce' ),
 		'YT' => __( 'Yukon Territory', 'woocommerce' ),
 	),
-	'CH' => array( // Swiss cantons.
+	'CH' => array( // Cantons of Switzerland.
 		'AG' => __( 'Aargau', 'woocommerce' ),
 		'AR' => __( 'Appenzell Ausserrhoden', 'woocommerce' ),
 		'AI' => __( 'Appenzell Innerrhoden', 'woocommerce' ),
@@ -286,7 +283,7 @@ return array(
 		'ZG' => __( 'Zug', 'woocommerce' ),
 		'ZH' => __( 'Zürich', 'woocommerce' ),
 	),
-	'CL' => array( // Chilean states.
+	'CL' => array( // Chile states.
 		'CL-AI' => __( 'Aisén del General Carlos Ibañez del Campo', 'woocommerce' ),
 		'CL-AN' => __( 'Antofagasta', 'woocommerce' ),
 		'CL-AP' => __( 'Arica y Parinacota', 'woocommerce' ),
@@ -338,7 +335,7 @@ return array(
 		'CN31' => __( 'Tibet / 西藏', 'woocommerce' ),
 		'CN32' => __( 'Xinjiang / 新疆', 'woocommerce' ),
 	),
-	'CO' => array( // Colombian states.
+	'CO' => array( // Colombia States.
 		'CO-AMA' => __( 'Amazonas', 'woocommerce' ),
 		'CO-ANT' => __( 'Antioquia', 'woocommerce' ),
 		'CO-ARA' => __( 'Arauca', 'woocommerce' ),
@@ -373,7 +370,7 @@ return array(
 		'CO-VAU' => __( 'Vaupés', 'woocommerce' ),
 		'CO-VID' => __( 'Vichada', 'woocommerce' ),
 	),
-	'CR' => array( // Costa Rican states.
+	'CR' => array( // Costa Rica states.
 		'CR-A' => __( 'Alajuela', 'woocommerce' ),
 		'CR-C' => __( 'Cartago', 'woocommerce' ),
 		'CR-G' => __( 'Guanacaste', 'woocommerce' ),
@@ -383,26 +380,9 @@ return array(
 		'CR-SJ' => __( 'San José', 'woocommerce' ),
 	),
 	'CZ' => array(),
-	'DE' => array( // German states.
-		'DE-BW' => __( 'Baden-Württemberg', 'woocommerce' ),
-		'DE-BY' => __( 'Bavaria', 'woocommerce' ),
-		'DE-BE' => __( 'Berlin', 'woocommerce' ),
-		'DE-BB' => __( 'Brandenburg', 'woocommerce' ),
-		'DE-HB' => __( 'Bremen', 'woocommerce' ),
-		'DE-HH' => __( 'Hamburg', 'woocommerce' ),
-		'DE-HE' => __( 'Hesse', 'woocommerce' ),
-		'DE-MV' => __( 'Mecklenburg-Vorpommern', 'woocommerce' ),
-		'DE-NI' => __( 'Lower Saxony', 'woocommerce' ),
-		'DE-NW' => __( 'North Rhine-Westphalia', 'woocommerce' ),
-		'DE-RP' => __( 'Rhineland-Palatinate', 'woocommerce' ),
-		'DE-SL' => __( 'Saarland', 'woocommerce' ),
-		'DE-SN' => __( 'Saxony', 'woocommerce' ),
-		'DE-ST' => __( 'Saxony-Anhalt', 'woocommerce' ),
-		'DE-SH' => __( 'Schleswig-Holstein', 'woocommerce' ),
-		'DE-TH' => __( 'Thuringia', 'woocommerce' ),
-	),
+	'DE' => array(),
 	'DK' => array(),
-	'DO' => array( // Dominican states.
+	'DO' => array( // Dominican Republic.
 		'DO-01' => __( 'Distrito Nacional', 'woocommerce' ),
 		'DO-02' => __( 'Azua', 'woocommerce' ),
 		'DO-03' => __( 'Baoruco', 'woocommerce' ),
@@ -416,7 +396,7 @@ return array(
 		'DO-08' => __( 'El Seibo', 'woocommerce' ),
 		'DO-37' => __( 'El Valle', 'woocommerce' ),
 		'DO-07' => __( 'Elías Piña', 'woocommerce' ),
-		'DO-38' => __( 'Enriquillo', 'woocommerce' ),
+		'DO-38' => __( 'Enriquillo', 'woocommerce' ),		
 		'DO-09' => __( 'Espaillat', 'woocommerce' ),
 		'DO-30' => __( 'Hato Mayor', 'woocommerce' ),
 		'DO-19' => __( 'Hermanas Mirabal', 'woocommerce' ),
@@ -446,7 +426,7 @@ return array(
 		'DO-27' => __( 'Valverde', 'woocommerce' ),
 		'DO-42' => __( 'Yuma', 'woocommerce' ),
 	),
-	'DZ' => array( // Algerian states.
+	'DZ' => array(
 		'DZ-01' => __( 'Adrar', 'woocommerce' ),
 		'DZ-02' => __( 'Chlef', 'woocommerce' ),
 		'DZ-03' => __( 'Laghouat', 'woocommerce' ),
@@ -457,7 +437,7 @@ return array(
 		'DZ-08' => __( 'Béchar', 'woocommerce' ),
 		'DZ-09' => __( 'Blida', 'woocommerce' ),
 		'DZ-10' => __( 'Bouira', 'woocommerce' ),
-		'DZ-11' => __( 'Tamanrasset', 'woocommerce' ),
+		'DZ-11' => __( 'Tamanghasset', 'woocommerce' ),
 		'DZ-12' => __( 'Tébessa', 'woocommerce' ),
 		'DZ-13' => __( 'Tlemcen', 'woocommerce' ),
 		'DZ-14' => __( 'Tiaret', 'woocommerce' ),
@@ -495,19 +475,9 @@ return array(
 		'DZ-46' => __( 'Aïn Témouchent', 'woocommerce' ),
 		'DZ-47' => __( 'Ghardaïa', 'woocommerce' ),
 		'DZ-48' => __( 'Relizane', 'woocommerce' ),
-		'DZ-49' => __( 'Timimoun', 'woocommerce' ),
-		'DZ-50' => __( 'Bordj Badji Mokhtar', 'woocommerce' ),
-		'DZ-51' => __( 'Ouled Djellal', 'woocommerce' ),
-		'DZ-52' => __( 'Béni Abbès', 'woocommerce' ),
-		'DZ-53' => __( 'In Salah', 'woocommerce' ),
-		'DZ-54' => __( 'In Guezzam', 'woocommerce' ),
-		'DZ-55' => __( 'Touggourt', 'woocommerce' ),
-		'DZ-56' => __( 'Djanet', 'woocommerce' ),
-		'DZ-57' => __( 'El Meghaier', 'woocommerce' ),
-		'DZ-58' => __( 'El Meniaa', 'woocommerce' ),
 	),
 	'EE' => array(),
-	'EC' => array( // Ecuadorian states.
+	'EC' => array( // Ecuador states.
 		'EC-A' => __( 'Azuay', 'woocommerce' ),
 		'EC-B' => __( 'Bolívar', 'woocommerce' ),
 		'EC-F' => __( 'Cañar', 'woocommerce' ),
@@ -533,7 +503,7 @@ return array(
 		'EC-T' => __( 'Tungurahua', 'woocommerce' ),
 		'EC-Z' => __( 'Zamora-Chinchipe', 'woocommerce' ),
 	),
-	'EG' => array( // Egyptian states.
+	'EG' => array( // Egypt states.
 		'EGALX' => __( 'Alexandria', 'woocommerce' ),
 		'EGASN' => __( 'Aswan', 'woocommerce' ),
 		'EGAST' => __( 'Asyut', 'woocommerce' ),
@@ -616,11 +586,10 @@ return array(
 		'ZA' => __( 'Zamora', 'woocommerce' ),
 		'Z'  => __( 'Zaragoza', 'woocommerce' ),
 	),
-	'ET' => array(),
 	'FI' => array(),
 	'FR' => array(),
 	'GF' => array(),
-	'GH' => array( // Ghanaian regions.
+	'GH' => array( // Ghanaian Regions.
 		'AF' => __( 'Ahafo', 'woocommerce' ),
 		'AH' => __( 'Ashanti', 'woocommerce' ),
 		'BA' => __( 'Brong-Ahafo', 'woocommerce' ),
@@ -640,7 +609,7 @@ return array(
 		'WN' => __( 'Western North', 'woocommerce' ),
 	),
 	'GP' => array(),
-	'GR' => array( // Greek regions.
+	'GR' => array( // Greek Regions.
 		'I' => __( 'Attica', 'woocommerce' ),
 		'A' => __( 'East Macedonia and Thrace', 'woocommerce' ),
 		'B' => __( 'Central Macedonia', 'woocommerce' ),
@@ -684,7 +653,7 @@ return array(
 		'KOWLOON'         => __( 'Kowloon', 'woocommerce' ),
 		'NEW TERRITORIES' => __( 'New Territories', 'woocommerce' ),
 	),
-	'HN' => array( // Honduran states.
+	'HN' => array( // Honduras states.
 		'HN-AT' => __( 'Atlántida', 'woocommerce' ),
 		'HN-IB' => __( 'Bay Islands', 'woocommerce' ),
 		'HN-CH' => __( 'Choluteca', 'woocommerce' ),
@@ -704,30 +673,7 @@ return array(
 		'HN-VA' => __( 'Valle', 'woocommerce' ),
 		'HN-YO' => __( 'Yoro', 'woocommerce' ),
 	),
-	'HR' => array( // Croatian counties.
-		'HR-01' => __( 'Zagreb County', 'woocommerce' ),
-		'HR-02' => __( 'Krapina-Zagorje County', 'woocommerce' ),
-		'HR-03' => __( 'Sisak-Moslavina County', 'woocommerce' ),
-		'HR-04' => __( 'Karlovac County', 'woocommerce' ),
-		'HR-05' => __( 'Varaždin County', 'woocommerce' ),
-		'HR-06' => __( 'Koprivnica-Križevci County', 'woocommerce' ),
-		'HR-07' => __( 'Bjelovar-Bilogora County', 'woocommerce' ),
-		'HR-08' => __( 'Primorje-Gorski Kotar County', 'woocommerce' ),
-		'HR-09' => __( 'Lika-Senj County', 'woocommerce' ),
-		'HR-10' => __( 'Virovitica-Podravina County', 'woocommerce' ),
-		'HR-11' => __( 'Požega-Slavonia County', 'woocommerce' ),
-		'HR-12' => __( 'Brod-Posavina County', 'woocommerce' ),
-		'HR-13' => __( 'Zadar County', 'woocommerce' ),
-		'HR-14' => __( 'Osijek-Baranja County', 'woocommerce' ),
-		'HR-15' => __( 'Šibenik-Knin County', 'woocommerce' ),
-		'HR-16' => __( 'Vukovar-Srijem County', 'woocommerce' ),
-		'HR-17' => __( 'Split-Dalmatia County', 'woocommerce' ),
-		'HR-18' => __( 'Istria County', 'woocommerce' ),
-		'HR-19' => __( 'Dubrovnik-Neretva County', 'woocommerce' ),
-		'HR-20' => __( 'Međimurje County', 'woocommerce' ),
-		'HR-21' => __( 'Zagreb City', 'woocommerce' ),
-	),
-	'HU' => array( // Hungarian states.
+	'HU' => array( // Hungary states.
 		'BK' => __( 'Bács-Kiskun', 'woocommerce' ),
 		'BE' => __( 'Békés', 'woocommerce' ),
 		'BA' => __( 'Baranya', 'woocommerce' ),
@@ -749,7 +695,7 @@ return array(
 		'VE' => __( 'Veszprém', 'woocommerce' ),
 		'ZA' => __( 'Zala', 'woocommerce' ),
 	),
-	'ID' => array( // Indonesian provinces.
+	'ID' => array( // Indonesia Provinces.
 		'AC' => __( 'Daerah Istimewa Aceh', 'woocommerce' ),
 		'SU' => __( 'Sumatera Utara', 'woocommerce' ),
 		'SB' => __( 'Sumatera Barat', 'woocommerce' ),
@@ -785,7 +731,7 @@ return array(
 		'PA' => __( 'Papua', 'woocommerce' ),
 		'PB' => __( 'Papua Barat', 'woocommerce' ),
 	),
-	'IE' => array( // Irish states.
+	'IE' => array( // Republic of Ireland.
 		'CW' => __( 'Carlow', 'woocommerce' ),
 		'CN' => __( 'Cavan', 'woocommerce' ),
 		'CE' => __( 'Clare', 'woocommerce' ),
@@ -814,46 +760,45 @@ return array(
 		'WW' => __( 'Wicklow', 'woocommerce' ),
 	),
 	'IN' => array( // Indian states.
-		'AN' => __( 'Andaman and Nicobar Islands', 'woocommerce' ),
 		'AP' => __( 'Andhra Pradesh', 'woocommerce' ),
 		'AR' => __( 'Arunachal Pradesh', 'woocommerce' ),
 		'AS' => __( 'Assam', 'woocommerce' ),
 		'BR' => __( 'Bihar', 'woocommerce' ),
-		'CH' => __( 'Chandigarh', 'woocommerce' ),
 		'CT' => __( 'Chhattisgarh', 'woocommerce' ),
-		'DD' => __( 'Daman and Diu', 'woocommerce' ),
-		'DH' => __( 'Dādra and Nagar Haveli and Damān and Diu', 'woocommerce' ),
-		'DL' => __( 'Delhi', 'woocommerce' ),
-		'DN' => __( 'Dadra and Nagar Haveli', 'woocommerce' ),
 		'GA' => __( 'Goa', 'woocommerce' ),
 		'GJ' => __( 'Gujarat', 'woocommerce' ),
-		'HP' => __( 'Himachal Pradesh', 'woocommerce' ),
 		'HR' => __( 'Haryana', 'woocommerce' ),
-		'JH' => __( 'Jharkhand', 'woocommerce' ),
+		'HP' => __( 'Himachal Pradesh', 'woocommerce' ),
 		'JK' => __( 'Jammu and Kashmir', 'woocommerce' ),
+		'JH' => __( 'Jharkhand', 'woocommerce' ),
 		'KA' => __( 'Karnataka', 'woocommerce' ),
 		'KL' => __( 'Kerala', 'woocommerce' ),
 		'LA' => __( 'Ladakh', 'woocommerce' ),
-		'LD' => __( 'Lakshadweep', 'woocommerce' ),
-		'MH' => __( 'Maharashtra', 'woocommerce' ),
-		'ML' => __( 'Meghalaya', 'woocommerce' ),
-		'MN' => __( 'Manipur', 'woocommerce' ),
 		'MP' => __( 'Madhya Pradesh', 'woocommerce' ),
+		'MH' => __( 'Maharashtra', 'woocommerce' ),
+		'MN' => __( 'Manipur', 'woocommerce' ),
+		'ML' => __( 'Meghalaya', 'woocommerce' ),
 		'MZ' => __( 'Mizoram', 'woocommerce' ),
 		'NL' => __( 'Nagaland', 'woocommerce' ),
-		'OD' => __( 'Odisha', 'woocommerce' ),
+		'OR' => __( 'Odisha', 'woocommerce' ),
 		'PB' => __( 'Punjab', 'woocommerce' ),
-		'PY' => __( 'Pondicherry (Puducherry)', 'woocommerce' ),
 		'RJ' => __( 'Rajasthan', 'woocommerce' ),
 		'SK' => __( 'Sikkim', 'woocommerce' ),
-		'TS' => __( 'Telangana', 'woocommerce' ),
 		'TN' => __( 'Tamil Nadu', 'woocommerce' ),
+		'TS' => __( 'Telangana', 'woocommerce' ),
 		'TR' => __( 'Tripura', 'woocommerce' ),
-		'UP' => __( 'Uttar Pradesh', 'woocommerce' ),
 		'UK' => __( 'Uttarakhand', 'woocommerce' ),
+		'UP' => __( 'Uttar Pradesh', 'woocommerce' ),
 		'WB' => __( 'West Bengal', 'woocommerce' ),
+		'AN' => __( 'Andaman and Nicobar Islands', 'woocommerce' ),
+		'CH' => __( 'Chandigarh', 'woocommerce' ),
+		'DN' => __( 'Dadra and Nagar Haveli', 'woocommerce' ),
+		'DD' => __( 'Daman and Diu', 'woocommerce' ),
+		'DL' => __( 'Delhi', 'woocommerce' ),
+		'LD' => __( 'Lakshadeep', 'woocommerce' ),
+		'PY' => __( 'Pondicherry (Puducherry)', 'woocommerce' ),
 	),
-	'IR' => array( // Iranian states.
+	'IR' => array( // Iran States.
 		'KHZ' => __( 'Khuzestan (خوزستان)', 'woocommerce' ),
 		'THR' => __( 'Tehran (تهران)', 'woocommerce' ),
 		'ILM' => __( 'Ilaam (ایلام)', 'woocommerce' ),
@@ -877,7 +822,7 @@ return array(
 		'SMN' => __( 'Semnan (سمنان)', 'woocommerce' ),
 		'FRS' => __( 'Fars (فارس)', 'woocommerce' ),
 		'QHM' => __( 'Qom (قم)', 'woocommerce' ),
-		'KRD' => __( 'Kurdistan (کردستان)', 'woocommerce' ),
+		'KRD' => __( 'Kurdistan / کردستان)', 'woocommerce' ),
 		'KBD' => __( 'Kohgiluyeh and BoyerAhmad (کهگیلوییه و بویراحمد)', 'woocommerce' ),
 		'GLS' => __( 'Golestan (گلستان)', 'woocommerce' ),
 		'GIL' => __( 'Gilan (گیلان)', 'woocommerce' ),
@@ -887,7 +832,7 @@ return array(
 		'SBN' => __( 'Sistan and Baluchestan (سیستان و بلوچستان)', 'woocommerce' ),
 	),
 	'IS' => array(),
-	'IT' => array( // Italian provinces.
+	'IT' => array( // Italy Provinces.
 		'AG' => __( 'Agrigento', 'woocommerce' ),
 		'AL' => __( 'Alessandria', 'woocommerce' ),
 		'AN' => __( 'Ancona', 'woocommerce' ),
@@ -998,7 +943,7 @@ return array(
 	),
 	'IL' => array(),
 	'IM' => array(),
-	'JM' => array( // Jamaican parishes.
+	'JM' => array( // Jamaica's Parishes. Ref: https://en.wikipedia.org/wiki/ISO_3166-2:JM.
 		'JM-01' => __( 'Kingston', 'woocommerce' ),
 		'JM-02' => __( 'Saint Andrew', 'woocommerce' ),
 		'JM-03' => __( 'Saint Thomas', 'woocommerce' ),
@@ -1016,7 +961,7 @@ return array(
 	),
 
 	/**
-	 * Japanese states.
+	 * Japan States.
 	 *
 	 * English notation of prefectures conform to the notation of Japan Post.
 	 * The suffix corresponds with the Japanese translation file.
@@ -1070,7 +1015,7 @@ return array(
 		'JP46' => __( 'Kagoshima', 'woocommerce' ),
 		'JP47' => __( 'Okinawa', 'woocommerce' ),
 	),
-	'KE' => array( // Kenyan counties.
+	'KE' => array( // Kenya counties.
 		'KE01' => __( 'Baringo', 'woocommerce' ),
 		'KE02' => __( 'Bomet', 'woocommerce' ),
 		'KE03' => __( 'Bungoma', 'woocommerce' ),
@@ -1119,27 +1064,9 @@ return array(
 		'KE46' => __( 'Wajir', 'woocommerce' ),
 		'KE47' => __( 'West Pokot', 'woocommerce' ),
 	),
-	'KN' => array( // Saint Kitts and Nevis parishes.
-		'KNK'  => __( 'Saint Kitts', 'woocommerce' ),
-		'KNN'  => __( 'Nevis', 'woocommerce' ),
-		'KN01' => __( 'Christ Church Nichola Town', 'woocommerce' ),
-		'KN02' => __( 'Saint Anne Sandy Point', 'woocommerce' ),
-		'KN03' => __( 'Saint George Basseterre', 'woocommerce' ),
-		'KN04' => __( 'Saint George Gingerland', 'woocommerce' ),
-		'KN05' => __( 'Saint James Windward', 'woocommerce' ),
-		'KN06' => __( 'Saint John Capisterre', 'woocommerce' ),
-		'KN07' => __( 'Saint John Figtree', 'woocommerce' ),
-		'KN08' => __( 'Saint Mary Cayon', 'woocommerce' ),
-		'KN09' => __( 'Saint Paul Capisterre', 'woocommerce' ),
-		'KN10' => __( 'Saint Paul Charlestown', 'woocommerce' ),
-		'KN11' => __( 'Saint Peter Basseterre', 'woocommerce' ),
-		'KN12' => __( 'Saint Thomas Lowland', 'woocommerce' ),
-		'KN13' => __( 'Saint Thomas Middle Island', 'woocommerce' ),
-		'KN15' => __( 'Trinity Palmetto Point', 'woocommerce' ),
-	),
 	'KR' => array(),
 	'KW' => array(),
-	'LA' => array( // Laotian provinces.
+	'LA' => array(
 		'AT' => __( 'Attapeu', 'woocommerce' ),
 		'BK' => __( 'Bokeo', 'woocommerce' ),
 		'BL' => __( 'Bolikhamsai', 'woocommerce' ),
@@ -1160,8 +1087,7 @@ return array(
 		'XS' => __( 'Xaisomboun', 'woocommerce' ),
 	),
 	'LB' => array(),
-	'LI' => array(),
-	'LR' => array( // Liberian provinces.
+	'LR' => array( // Liberia provinces.
 		'BM' => __( 'Bomi', 'woocommerce' ),
 		'BN' => __( 'Bong', 'woocommerce' ),
 		'GA' => __( 'Gbarpolu', 'woocommerce' ),
@@ -1179,85 +1105,7 @@ return array(
 		'SN' => __( 'Sinoe', 'woocommerce' ),
 	),
 	'LU' => array(),
-	'MA' => array( // Moroccan regions.
-		'maagd' => __( 'Agadir-Ida Ou Tanane', 'woocommerce' ),
-		'maazi' => __( 'Azilal', 'woocommerce' ),
-		'mabem' => __( 'Béni-Mellal', 'woocommerce' ),
-		'maber' => __( 'Berkane', 'woocommerce' ),
-		'mabes' => __( 'Ben Slimane', 'woocommerce' ),
-		'mabod' => __( 'Boujdour', 'woocommerce' ),
-		'mabom' => __( 'Boulemane', 'woocommerce' ),
-		'mabrr' => __( 'Berrechid', 'woocommerce' ),
-		'macas' => __( 'Casablanca', 'woocommerce' ),
-		'mache' => __( 'Chefchaouen', 'woocommerce' ),
-		'machi' => __( 'Chichaoua', 'woocommerce' ),
-		'macht' => __( 'Chtouka Aït Baha', 'woocommerce' ),
-		'madri' => __( 'Driouch', 'woocommerce' ),
-		'maedi' => __( 'Essaouira', 'woocommerce' ),
-		'maerr' => __( 'Errachidia', 'woocommerce' ),
-		'mafah' => __( 'Fahs-Beni Makada', 'woocommerce' ),
-		'mafes' => __( 'Fès-Dar-Dbibegh', 'woocommerce' ),
-		'mafig' => __( 'Figuig', 'woocommerce' ),
-		'mafqh' => __( 'Fquih Ben Salah', 'woocommerce' ),
-		'mafes' => __( 'Fès-Dar-Dbibegh', 'woocommerce' ),
-		'mague' => __( 'Guelmim', 'woocommerce' ),
-		'maguf' => __( 'Guercif', 'woocommerce' ),
-		'mahaj' => __( 'El Hajeb', 'woocommerce' ),
-		'mahao' => __( 'Al Haouz', 'woocommerce' ),
-		'mahoc' => __( 'Al Hoceïma', 'woocommerce' ),
-		'maifr' => __( 'Ifrane', 'woocommerce' ),
-		'maine' => __( 'Inezgane-Aït Melloul', 'woocommerce' ),
-		'majdi' => __( 'El Jadida', 'woocommerce' ),
-		'majra' => __( 'Jerada', 'woocommerce' ),
-		'maken' => __( 'Kénitra', 'woocommerce' ),
-		'makes' => __( 'Kelaat Sraghna', 'woocommerce' ),
-		'makhe' => __( 'Khemisset', 'woocommerce' ),
-		'makhn' => __( 'Khénifra', 'woocommerce' ),
-		'makho' => __( 'Khouribga', 'woocommerce' ),
-		'malaa' => __( 'Laâyoune', 'woocommerce' ),
-		'malar' => __( 'Larache', 'woocommerce' ),
-		'mamar' => __( 'Marrakech', 'woocommerce' ),
-		'mamdf' => __( 'M’diq-Fnideq', 'woocommerce' ),
-		'mamed' => __( 'Médiouna', 'woocommerce' ),
-		'mamek' => __( 'Meknès', 'woocommerce' ),
-		'mamid' => __( 'Midelt', 'woocommerce' ),
-		'mammd' => __( 'Marrakech-Medina', 'woocommerce' ),
-		'mammn' => __( 'Marrakech-Menara', 'woocommerce' ),
-		'mamoh' => __( 'Mohammedia', 'woocommerce' ),
-		'mamou' => __( 'Moulay Yacoub', 'woocommerce' ),
-		'manad' => __( 'Nador', 'woocommerce' ),
-		'manou' => __( 'Nouaceur', 'woocommerce' ),
-		'maoua' => __( 'Ouarzazate', 'woocommerce' ),
-		'maoud' => __( 'Oued Ed-Dahab', 'woocommerce' ),
-		'maouj' => __( 'Oujda-Angad', 'woocommerce' ),
-		'maouz' => __( 'Ouezzane', 'woocommerce' ),
-		'marab' => __( 'Rabat', 'woocommerce' ),
-		'mareh' => __( 'Rehamna', 'woocommerce' ),
-		'masaf' => __( 'Safi', 'woocommerce' ),
-		'masal' => __( 'Salé', 'woocommerce' ),
-		'masef' => __( 'Sefrou', 'woocommerce' ),
-		'maset' => __( 'Settat', 'woocommerce' ),
-		'masib' => __( 'Sidi Bennour', 'woocommerce' ),
-		'masif' => __( 'Sidi Ifni', 'woocommerce' ),
-		'masik' => __( 'Sidi Kacem', 'woocommerce' ),
-		'masil' => __( 'Sidi Slimane', 'woocommerce' ),
-		'maskh' => __( 'Skhirat-Témara', 'woocommerce' ),
-		'masyb' => __( 'Sidi Youssef Ben Ali', 'woocommerce' ),
-		'mataf' => __( 'Tarfaya (EH-partial)', 'woocommerce' ),
-		'matai' => __( 'Taourirt', 'woocommerce' ),
-		'matao' => __( 'Taounate', 'woocommerce' ),
-		'matar' => __( 'Taroudant', 'woocommerce' ),
-		'matat' => __( 'Tata', 'woocommerce' ),
-		'mataz' => __( 'Taza', 'woocommerce' ),
-		'matet' => __( 'Tétouan', 'woocommerce' ),
-		'matin' => __( 'Tinghir', 'woocommerce' ),
-		'matiz' => __( 'Tiznit', 'woocommerce' ),
-		'matng' => __( 'Tangier-Assilah', 'woocommerce' ),
-		'matnt' => __( 'Tan-Tan', 'woocommerce' ),
-		'mayus' => __( 'Youssoufia', 'woocommerce' ),
-		'mazag' => __( 'Zagora', 'woocommerce' )
-	),
-	'MD' => array( // Moldovan states.
+	'MD' => array( // Moldova states.
 		'C'  => __( 'Chișinău', 'woocommerce' ),
 		'BL' => __( 'Bălți', 'woocommerce' ),
 		'AN' => __( 'Anenii Noi', 'woocommerce' ),
@@ -1294,10 +1142,9 @@ return array(
 		'TL' => __( 'Telenești', 'woocommerce' ),
 		'UN' => __( 'Ungheni', 'woocommerce' ),
 	),
-	'MF' => array(),
 	'MQ' => array(),
 	'MT' => array(),
-	'MX' => array( // Mexican states.
+	'MX' => array( // Mexico States.
 		'DF' => __( 'Ciudad de México', 'woocommerce' ),
 		'JA' => __( 'Jalisco', 'woocommerce' ),
 		'NL' => __( 'Nuevo León', 'woocommerce' ),
@@ -1349,7 +1196,7 @@ return array(
 		'PJY' => __( 'Putrajaya', 'woocommerce' ),
 		'KUL' => __( 'Kuala Lumpur', 'woocommerce' ),
 	),
-	'MZ' => array( // Mozambican provinces.
+	'MZ' => array( // Mozambique provinces.
 		'MZP'   => __( 'Cabo Delgado', 'woocommerce' ),
 		'MZG'   => __( 'Gaza', 'woocommerce' ),
 		'MZI'   => __( 'Inhambane', 'woocommerce' ),
@@ -1362,7 +1209,7 @@ return array(
 		'MZT'   => __( 'Tete', 'woocommerce' ),
 		'MZQ'   => __( 'Zambézia', 'woocommerce' ),
 	),
-	'NA' => array( // Namibian regions.
+	'NA' => array( // Namibia regions.
 		'ER' => __( 'Erongo', 'woocommerce' ),
 		'HA' => __( 'Hardap', 'woocommerce' ),
 		'KA' => __( 'Karas', 'woocommerce' ),
@@ -1419,7 +1266,7 @@ return array(
 	),
 	'NL' => array(),
 	'NO' => array(),
-	'NP' => array( // Nepalese zones.
+	'NP' => array( // Nepal states (Zones).
 		'BAG' => __( 'Bagmati', 'woocommerce' ),
 		'BHE' => __( 'Bheri', 'woocommerce' ),
 		'DHA' => __( 'Dhaulagiri', 'woocommerce' ),
@@ -1435,7 +1282,7 @@ return array(
 		'SAG' => __( 'Sagarmatha', 'woocommerce' ),
 		'SET' => __( 'Seti', 'woocommerce' ),
 	),
-	'NI' => array( // Nicaraguan states.
+	'NI' => array( // Nicaragua states
 		'NI-AN' => __( 'Atlántico Norte', 'woocommerce' ),
 		'NI-AS' => __( 'Atlántico Sur', 'woocommerce' ),
 		'NI-BO' => __( 'Boaco', 'woocommerce' ),
@@ -1454,25 +1301,25 @@ return array(
 		'NI-RI' => __( 'Rivas', 'woocommerce' ),
 		'NI-SJ' => __( 'Río San Juan', 'woocommerce' ),
 	),
-	'NZ' => array( // New Zealand states.
-		'NTL' => __( 'Northland', 'woocommerce' ),
-		'AUK' => __( 'Auckland', 'woocommerce' ),
-		'WKO' => __( 'Waikato', 'woocommerce' ),
-		'BOP' => __( 'Bay of Plenty', 'woocommerce' ),
-		'TKI' => __( 'Taranaki', 'woocommerce' ),
-		'GIS' => __( 'Gisborne', 'woocommerce' ),
-		'HKB' => __( 'Hawke’s Bay', 'woocommerce' ),
-		'MWT' => __( 'Manawatu-Whanganui', 'woocommerce' ),
-		'WGN' => __( 'Wellington', 'woocommerce' ),
-		'NSN' => __( 'Nelson', 'woocommerce' ),
-		'MBH' => __( 'Marlborough', 'woocommerce' ),
-		'TAS' => __( 'Tasman', 'woocommerce' ),
-		'WTC' => __( 'West Coast', 'woocommerce' ),
-		'CAN' => __( 'Canterbury', 'woocommerce' ),
-		'OTA' => __( 'Otago', 'woocommerce' ),
-		'STL' => __( 'Southland', 'woocommerce' ),
+	'NZ' => array( // New Zealand States.
+		'NL' => __( 'Northland', 'woocommerce' ),
+		'AK' => __( 'Auckland', 'woocommerce' ),
+		'WA' => __( 'Waikato', 'woocommerce' ),
+		'BP' => __( 'Bay of Plenty', 'woocommerce' ),
+		'TK' => __( 'Taranaki', 'woocommerce' ),
+		'GI' => __( 'Gisborne', 'woocommerce' ),
+		'HB' => __( 'Hawke’s Bay', 'woocommerce' ),
+		'MW' => __( 'Manawatu-Wanganui', 'woocommerce' ),
+		'WE' => __( 'Wellington', 'woocommerce' ),
+		'NS' => __( 'Nelson', 'woocommerce' ),
+		'MB' => __( 'Marlborough', 'woocommerce' ),
+		'TM' => __( 'Tasman', 'woocommerce' ),
+		'WC' => __( 'West Coast', 'woocommerce' ),
+		'CT' => __( 'Canterbury', 'woocommerce' ),
+		'OT' => __( 'Otago', 'woocommerce' ),
+		'SL' => __( 'Southland', 'woocommerce' ),
 	),
-	'PA' => array( // Panamanian states.
+	'PA' => array( // Panama states.
 		'PA-1' => __( 'Bocas del Toro', 'woocommerce' ),
 		'PA-2' => __( 'Coclé', 'woocommerce' ),
 		'PA-3' => __( 'Colón', 'woocommerce' ),
@@ -1487,7 +1334,7 @@ return array(
 		'PA-KY' => __( 'Guna Yala', 'woocommerce' ),
 		'PA-NB' => __( 'Ngöbe-Buglé', 'woocommerce' ),
 	),
-	'PE' => array( // Peruvian states.
+	'PE' => array( // Peru states.
 		'CAL' => __( 'El Callao', 'woocommerce' ),
 		'LMA' => __( 'Municipalidad Metropolitana de Lima', 'woocommerce' ),
 		'AMA' => __( 'Amazonas', 'woocommerce' ),
@@ -1515,7 +1362,11 @@ return array(
 		'TUM' => __( 'Tumbes', 'woocommerce' ),
 		'UCA' => __( 'Ucayali', 'woocommerce' ),
 	),
-	'PH' => array( // Philippine provinces.
+
+	/**
+	 * Philippine Provinces.
+	 */
+	'PH' => array(
 		'ABR' => __( 'Abra', 'woocommerce' ),
 		'AGN' => __( 'Agusan del Norte', 'woocommerce' ),
 		'AGS' => __( 'Agusan del Sur', 'woocommerce' ),
@@ -1599,7 +1450,7 @@ return array(
 		'ZSI' => __( 'Zamboanga Sibugay', 'woocommerce' ),
 		'00'  => __( 'Metro Manila', 'woocommerce' ),
 	),
-	'PK' => array( // Pakistani states.
+	'PK' => array( // Pakistan's states.
 		'JK' => __( 'Azad Kashmir', 'woocommerce' ),
 		'BA' => __( 'Balochistan', 'woocommerce' ),
 		'TA' => __( 'FATA', 'woocommerce' ),
@@ -1612,7 +1463,7 @@ return array(
 	'PL' => array(),
 	'PR' => array(),
 	'PT' => array(),
-	'PY' => array( // Paraguayan states.
+	'PY' => array( // Paraguay states.
 		'PY-ASU' => __( 'Asunción', 'woocommerce' ),
 		'PY-1'   => __( 'Concepción', 'woocommerce' ),
 		'PY-2'   => __( 'San Pedro', 'woocommerce' ),
@@ -1633,7 +1484,7 @@ return array(
 		'PY-17'  => __( 'Boquerón', 'woocommerce' ),
 	),
 	'RE' => array(),
-	'RO' => array( // Romanian states.
+	'RO' => array( // Romania states.
 		'AB' => __( 'Alba', 'woocommerce' ),
 		'AR' => __( 'Arad', 'woocommerce' ),
 		'AG' => __( 'Argeș', 'woocommerce' ),
@@ -1677,26 +1528,10 @@ return array(
 		'VS' => __( 'Vaslui', 'woocommerce' ),
 		'VN' => __( 'Vrancea', 'woocommerce' ),
 	),
-	'SN' => array( // Regions of Senegal. Ref: https://github.com/unicode-org/cldr/blob/release-42/common/subdivisions/en.xml#L4801.
-		'SNDB' => __( 'Diourbel', 'woocommerce' ),
-		'SNDK' => __( 'Dakar', 'woocommerce' ),
-		'SNFK' => __( 'Fatick', 'woocommerce' ),
-		'SNKA' => __( 'Kaffrine', 'woocommerce' ),
-		'SNKD' => __( 'Kolda', 'woocommerce' ),
-		'SNKE' => __( 'Kédougou', 'woocommerce' ),
-		'SNKL' => __( 'Kaolack', 'woocommerce' ),
-		'SNLG' => __( 'Louga', 'woocommerce' ),
-		'SNMT' => __( 'Matam', 'woocommerce' ),
-		'SNSE' => __( 'Sédhiou', 'woocommerce' ),
-		'SNSL' => __( 'Saint-Louis', 'woocommerce' ),
-		'SNTC' => __( 'Tambacounda', 'woocommerce' ),
-		'SNTH' => __( 'Thiès', 'woocommerce' ),
-		'SNZG' => __( 'Ziguinchor', 'woocommerce' ),
-	),
 	'SG' => array(),
 	'SK' => array(),
 	'SI' => array(),
-	'SV' => array( // Salvadoran states.
+	'SV' => array( // El Salvador states.
 		'SV-AH' => __( 'Ahuachapán', 'woocommerce' ),
 		'SV-CA' => __( 'Cabañas', 'woocommerce' ),
 		'SV-CH' => __( 'Chalatenango', 'woocommerce' ),
@@ -1712,7 +1547,7 @@ return array(
 		'SV-UN' => __( 'La Unión', 'woocommerce' ),
 		'SV-US' => __( 'Usulután', 'woocommerce' ),
 	),
-	'TH' => array( // Thai states.
+	'TH' => array( // Thailand states.
 		'TH-37' => __( 'Amnat Charoen', 'woocommerce' ),
 		'TH-15' => __( 'Ang Thong', 'woocommerce' ),
 		'TH-14' => __( 'Ayutthaya', 'woocommerce' ),
@@ -1791,7 +1626,7 @@ return array(
 		'TH-95' => __( 'Yala', 'woocommerce' ),
 		'TH-35' => __( 'Yasothon', 'woocommerce' ),
 	),
-	'TR' => array( // Turkish states.
+	'TR' => array( // Turkey States.
 		'TR01' => __( 'Adana', 'woocommerce' ),
 		'TR02' => __( 'Adıyaman', 'woocommerce' ),
 		'TR03' => __( 'Afyon', 'woocommerce' ),
@@ -1874,7 +1709,7 @@ return array(
 		'TR80' => __( 'Osmaniye', 'woocommerce' ),
 		'TR81' => __( 'Düzce', 'woocommerce' ),
 	),
-	'TZ' => array( // Tanzanian states.
+	'TZ' => array( // Tanzania States.
 		'TZ01' => __( 'Arusha', 'woocommerce' ),
 		'TZ02' => __( 'Dar es Salaam', 'woocommerce' ),
 		'TZ03' => __( 'Dodoma', 'woocommerce' ),
@@ -1907,7 +1742,7 @@ return array(
 		'TZ30' => __( 'Simiyu', 'woocommerce' ),
 	),
 	'LK' => array(),
-	'RS' => array( // Serbian districts.
+	'RS' => array( // Serbia districts. Ref: https://github.com/unicode-org/cldr/blob/release-37/common/subdivisions/en.xml#L4251-L4283.
 		'RS00' => _x( 'Belgrade', 'district', 'woocommerce' ),
 		'RS14' => _x( 'Bor', 'district', 'woocommerce' ),
 		'RS11' => _x( 'Braničevo', 'district', 'woocommerce' ),
@@ -1941,38 +1776,34 @@ return array(
 		'RSKM' => _x( 'Kosovo-Metohija', 'district', 'woocommerce' ),
 		'RSVO' => _x( 'Vojvodina', 'district', 'woocommerce' ),
 	),
-	'RW' => array(),
 	'SE' => array(),
-	'UA' => array( // Ukrainian oblasts. https://github.com/unicode-org/cldr/blob/release-42/common/subdivisions/en.xml#L5243.
-		'UA05' => __( 'Vinnychchyna', 'woocommerce' ),
-		'UA07' => __( 'Volyn', 'woocommerce' ),
-		'UA09' => __( 'Luhanshchyna', 'woocommerce' ),
-		'UA12' => __( 'Dnipropetrovshchyna', 'woocommerce' ),
-		'UA14' => __( 'Donechchyna', 'woocommerce' ),
-		'UA18' => __( 'Zhytomyrshchyna', 'woocommerce' ),
-		'UA21' => __( 'Zakarpattia', 'woocommerce' ),
-		'UA23' => __( 'Zaporizhzhya', 'woocommerce' ),
-		'UA26' => __( 'Prykarpattia', 'woocommerce' ),
-		'UA30' => __( 'Kyiv', 'woocommerce' ),
-		'UA32' => __( 'Kyivshchyna', 'woocommerce' ),
-		'UA35' => __( 'Kirovohradschyna', 'woocommerce' ),
-		'UA40' => __( 'Sevastopol', 'woocommerce' ),
-		'UA43' => __( 'Crimea', 'woocommerce' ),
-		'UA46' => __( 'Lvivshchyna', 'woocommerce' ),
-		'UA48' => __( 'Mykolayivschyna', 'woocommerce' ),
-		'UA51' => __( 'Odeshchyna', 'woocommerce' ),
-		'UA53' => __( 'Poltavshchyna', 'woocommerce' ),
-		'UA56' => __( 'Rivnenshchyna', 'woocommerce' ),
-		'UA59' => __( 'Sumshchyna', 'woocommerce' ),
-		'UA61' => __( 'Ternopilshchyna', 'woocommerce' ),
-		'UA63' => __( 'Kharkivshchyna', 'woocommerce' ),
-		'UA65' => __( 'Khersonshchyna', 'woocommerce' ),
-		'UA68' => __( 'Khmelnychchyna', 'woocommerce' ),
-		'UA71' => __( 'Cherkashchyna', 'woocommerce' ),
-		'UA74' => __( 'Chernihivshchyna', 'woocommerce' ),
-		'UA77' => __( 'Chernivtsi Oblast', 'woocommerce' ),
+	'UA' => array( // Ukraine. Ref: https://en.wikipedia.org/wiki/Oblasts_of_Ukraine.
+		'VN' => __( 'Vinnytsia Oblast', 'woocommerce' ),
+		'VL' => __( 'Volyn Oblast', 'woocommerce' ),
+		'DP' => __( 'Dnipropetrovsk Oblast', 'woocommerce' ),
+		'DT' => __( 'Donetsk Oblast', 'woocommerce' ),
+		'ZT' => __( 'Zhytomyr Oblast', 'woocommerce' ),
+		'ZK' => __( 'Zakarpattia Oblast', 'woocommerce' ),
+		'ZP' => __( 'Zaporizhzhia Oblast', 'woocommerce' ),
+		'IF' => __( 'Ivano-Frankivsk Oblast', 'woocommerce' ),
+		'KV' => __( 'Kyiv Oblast', 'woocommerce' ),
+		'KH' => __( 'Kirovohrad Oblast', 'woocommerce' ),
+		'LH' => __( 'Luhansk Oblast', 'woocommerce' ),
+		'LV' => __( 'Lviv Oblast', 'woocommerce' ),
+		'MY' => __( 'Mykolaiv Oblast', 'woocommerce' ),
+		'OD' => __( 'Odessa Oblast', 'woocommerce' ),
+		'PL' => __( 'Poltava Oblast', 'woocommerce' ),
+		'RV' => __( 'Rivne Oblast', 'woocommerce' ),
+		'SM' => __( 'Sumy Oblast', 'woocommerce' ),
+		'TP' => __( 'Ternopil Oblast', 'woocommerce' ),
+		'KK' => __( 'Kharkiv Oblast', 'woocommerce' ),
+		'KS' => __( 'Kherson Oblast', 'woocommerce' ),
+		'KM' => __( 'Khmelnytskyi Oblast', 'woocommerce' ),
+		'CK' => __( 'Cherkasy Oblast', 'woocommerce' ),
+		'CH' => __( 'Chernihiv Oblast', 'woocommerce' ),
+		'CV' => __( 'Chernivtsi Oblast', 'woocommerce' ),
 	),
-	'UG' => array( // Ugandan districts.
+	'UG' => array( // Uganda districts. Ref: https://en.wikipedia.org/wiki/ISO_3166-2:UG.
 		'UG314' => __( 'Abim', 'woocommerce' ),
 		'UG301' => __( 'Adjumani', 'woocommerce' ),
 		'UG322' => __( 'Agago', 'woocommerce' ),
@@ -2113,7 +1944,7 @@ return array(
 		'95' => __( 'Palmyra Atoll', 'woocommerce' ),
 		'79' => __( 'Wake Island', 'woocommerce' ),
 	),
-	'US' => array( // U.S. states.
+	'US' => array( // United States.
 		'AL' => __( 'Alabama', 'woocommerce' ),
 		'AK' => __( 'Alaska', 'woocommerce' ),
 		'AZ' => __( 'Arizona', 'woocommerce' ),
@@ -2122,7 +1953,7 @@ return array(
 		'CO' => __( 'Colorado', 'woocommerce' ),
 		'CT' => __( 'Connecticut', 'woocommerce' ),
 		'DE' => __( 'Delaware', 'woocommerce' ),
-		'DC' => __( 'District of Columbia', 'woocommerce' ),
+		'DC' => __( 'District Of Columbia', 'woocommerce' ),
 		'FL' => __( 'Florida', 'woocommerce' ),
 		'GA' => _x( 'Georgia', 'US state of Georgia', 'woocommerce' ),
 		'HI' => __( 'Hawaii', 'woocommerce' ),
@@ -2169,7 +2000,7 @@ return array(
 		'AE' => __( 'Armed Forces (AE)', 'woocommerce' ),
 		'AP' => __( 'Armed Forces (AP)', 'woocommerce' ),
 	),
-	'UY' => array( // Uruguayan states.
+	'UY' => array( // Uruguay States.
 		'UY-AR' => __( 'Artigas', 'woocommerce' ),
 		'UY-CA' => __( 'Canelones', 'woocommerce' ),
 		'UY-CL' => __( 'Cerro Largo', 'woocommerce' ),
@@ -2190,7 +2021,7 @@ return array(
 		'UY-TA' => __( 'Tacuarembó', 'woocommerce' ),
 		'UY-TT' => __( 'Treinta y Tres', 'woocommerce' ),
 	),
-	'VE' => array( // Venezuelan states.
+	'VE' => array( // Venezuela States.
 		'VE-A' => __( 'Capital', 'woocommerce' ),
 		'VE-B' => __( 'Anzoátegui', 'woocommerce' ),
 		'VE-C' => __( 'Apure', 'woocommerce' ),
@@ -2230,7 +2061,7 @@ return array(
 		'NW'  => __( 'North West', 'woocommerce' ),
 		'WC'  => __( 'Western Cape', 'woocommerce' ),
 	),
-	'ZM' => array( // Zambian provinces.
+	'ZM' => array( // Zambia's Provinces. Ref: https://en.wikipedia.org/wiki/ISO_3166-2:ZM.
 		'ZM-01' => __( 'Western', 'woocommerce' ),
 		'ZM-02' => __( 'Central', 'woocommerce' ),
 		'ZM-03' => __( 'Eastern', 'woocommerce' ),

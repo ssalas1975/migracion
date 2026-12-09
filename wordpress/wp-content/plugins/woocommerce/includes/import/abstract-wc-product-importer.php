@@ -6,8 +6,6 @@
  * @version  3.1.0
  */
 
-use Automattic\WooCommerce\Enums\ProductStatus;
-use Automattic\WooCommerce\Enums\ProductType;
 use Automattic\WooCommerce\Utilities\NumberUtil;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -162,7 +160,7 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 			return 0;
 		}
 
-		return absint( min( floor( ( $this->file_position / $size ) * 100 ), 100 ) );
+		return absint( min( NumberUtil::round( ( $this->file_position / $size ) * 100 ), 100 ) );
 	}
 
 	/**
@@ -183,43 +181,13 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 
 			try {
 				// Prevent getting "variation_invalid_id" error message from Variation Data Store.
-				if ( ProductType::VARIATION === $data['type'] ) {
-					$post_type = $id ? get_post_type( $id ) : false;
-
-					// The wp_update_post() below rewrites the post type, so refuse an ID that is
-					// not already a product or variation to avoid converting an arbitrary post.
-					if ( $post_type && ! in_array( $post_type, array( 'product', 'product_variation' ), true ) ) {
-						return new WP_Error(
-							'woocommerce_product_csv_importer_invalid_id',
-							/* translators: %d: product ID */
-							sprintf( __( 'Invalid product ID %d.', 'woocommerce' ), $id ),
-							array(
-								'id'     => $id,
-								'status' => 401,
-							)
-						);
-					}
-
-					$was_variation = 'product_variation' === $post_type;
-
+				if ( 'variation' === $data['type'] ) {
 					$id = wp_update_post(
 						array(
 							'ID'        => $id,
 							'post_type' => 'product_variation',
 						)
 					);
-
-					// A placeholder created for this row by parse_id_field() is a
-					// simple product, so the product data store may have assigned it
-					// the default product category. Variations must not carry
-					// product_cat/product_tag terms, and WordPress does not clear
-					// them when the post type changes, so remove them here — but
-					// only when the post was just converted into a variation.
-					// Pre-existing variations (e.g. re-imports with "update
-					// existing" enabled) must keep any terms attached to them.
-					if ( $id && ! is_wp_error( $id ) && ! $was_variation ) {
-						wp_delete_object_term_relationships( $id, array( 'product_cat', 'product_tag' ) );
-					}
 				}
 
 				$product = wc_get_product_object( $data['type'], $id );
@@ -241,65 +209,10 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 				);
 			}
 		} else {
-			$product = wc_get_product_object( ProductType::SIMPLE, $id );
+			$product = wc_get_product_object( 'simple', $id );
 		}
 
 		return apply_filters( 'woocommerce_product_import_get_product_object', $product, $data );
-	}
-
-	/**
-	 * Reduce a Global Unique ID to the form it is stored in.
-	 *
-	 * Keep this in step with the stripping in WC_Product::set_global_unique_id(), so a row is
-	 * matched and judged usable on the same value the product would be saved with.
-	 *
-	 * @param string $global_unique_id Global Unique ID as entered in the row.
-	 * @return string Stored form of the Global Unique ID, or an empty string when nothing is left of it.
-	 *
-	 * @since 11.2.0
-	 */
-	protected function normalize_global_unique_id( $global_unique_id ) {
-		return (string) preg_replace( '/[^0-9Xx\-]/', '', (string) $global_unique_id );
-	}
-
-	/**
-	 * Find the product a row refers to by its Global Unique ID.
-	 *
-	 * A match whose product type disagrees with the row type is refused, because
-	 * get_product_object() would otherwise convert the matched product to that type.
-	 *
-	 * @param string $global_unique_id Global Unique ID as entered in the row.
-	 * @param string $type             Row product type, or an empty string when the row has none.
-	 * @return int|WP_Error Product ID, 0 when nothing matches, or WP_Error for a type mismatch.
-	 *
-	 * @since 11.2.0
-	 */
-	protected function match_product_id_by_global_unique_id( $global_unique_id, $type ) {
-		$global_unique_id = $this->normalize_global_unique_id( $global_unique_id );
-
-		if ( '' === $global_unique_id ) {
-			return 0;
-		}
-
-		$product_id = (int) wc_get_product_id_by_global_unique_id( $global_unique_id );
-
-		if ( ! $product_id || '' === $type ) {
-			return $product_id;
-		}
-
-		if ( WC_Product_Factory::get_product_type( $product_id ) !== $type ) {
-			return new WP_Error(
-				'woocommerce_product_importer_global_unique_id_type_mismatch',
-				esc_html__( 'The Global Unique ID matches a product of a different type.', 'woocommerce' ),
-				array(
-					'id'               => $product_id,
-					'global_unique_id' => esc_attr( $global_unique_id ),
-					'status'           => 401,
-				)
-			);
-		}
-
-		return $product_id;
 	}
 
 	/**
@@ -334,39 +247,28 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 				$updating = true;
 			}
 
-			if ( ProductType::EXTERNAL === $object->get_type() ) {
+			if ( 'external' === $object->get_type() ) {
 				unset( $data['manage_stock'], $data['stock_status'], $data['backorders'], $data['low_stock_amount'] );
 			}
-			$is_variation = false;
-			if ( ProductType::VARIATION === $object->get_type() ) {
+
+			if ( 'variation' === $object->get_type() ) {
 				if ( isset( $data['status'] ) && -1 === $data['status'] ) {
 					$data['status'] = 0; // Variations cannot be drafts - set to private.
 				}
-				if ( isset( $data['description'] ) ) {
-					$data['description'] = wp_kses_post( $data['description'] );
-				}
-				$is_variation = true;
 			}
 
 			if ( 'importing' === $object->get_status() ) {
-				$object->set_status( ProductStatus::PUBLISH );
+				$object->set_status( 'publish' );
 				$object->set_slug( '' );
 			}
 
-			// Cost needs to be set explicitly because null is a legal value
-			// but set_props doesn't support nulls.
-			if ( array_key_exists( 'cogs_value', $data ) ) {
-				$object->set_cogs_value( $data['cogs_value'] );
-				unset( $data['cogs_value'] );
-			}
-
-			$result = $object->set_props( array_intersect_key( $data, array_flip( $object->get_data_keys() ) ) );
+			$result = $object->set_props( array_diff_key( $data, array_flip( array( 'meta_data', 'raw_image_id', 'raw_gallery_image_ids', 'raw_attributes' ) ) ) );
 
 			if ( is_wp_error( $result ) ) {
 				throw new Exception( $result->get_error_message() );
 			}
 
-			if ( ProductType::VARIATION === $object->get_type() ) {
+			if ( 'variation' === $object->get_type() ) {
 				$this->set_variation_data( $object, $data );
 			} else {
 				$this->set_product_data( $object, $data );
@@ -381,9 +283,8 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 			do_action( 'woocommerce_product_import_inserted_product_object', $object, $data );
 
 			return array(
-				'id'           => $object->get_id(),
-				'updated'      => $updating,
-				'is_variation' => $is_variation,
+				'id'      => $object->get_id(),
+				'updated' => $updating,
 			);
 		} catch ( Exception $e ) {
 			return new WP_Error( 'woocommerce_product_importer_error', $e->getMessage(), array( 'status' => $e->getCode() ) );
@@ -399,9 +300,7 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 	protected function set_image_data( &$product, $data ) {
 		// Image URLs need converting to IDs before inserting.
 		if ( isset( $data['raw_image_id'] ) ) {
-			$attachment_id = $this->get_attachment_id_from_url( $data['raw_image_id'], $product->get_id() );
-			$product->set_image_id( $attachment_id );
-			wc_product_attach_featured_image( $attachment_id, $product );
+			$product->set_image_id( $this->get_attachment_id_from_url( $data['raw_image_id'], $product->get_id() ) );
 		}
 
 		// Gallery image URLs need converting to IDs before inserting.
@@ -502,17 +401,7 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 						$attribute_object->set_position( $position );
 						$attribute_object->set_visible( $is_visible );
 						$attribute_object->set_variation( $is_variation );
-
-						/**
-						 * Filter product attribute after initialization.
-						 *
-						 * @since 10.6.0
-						 *
-						 * @param WC_Product_Attribute $attribute_object  The attribute object.
-						 * @param array                $attribute         The attribute data.
-						 * @param WC_Product           $product           The product object.
-						 */
-						$attributes[] = apply_filters( 'woocommerce_product_importer_read_attribute', $attribute_object, $attribute, $product );
+						$attributes[] = $attribute_object;
 					}
 				} elseif ( isset( $attribute['value'] ) ) {
 					// Check for default attributes and set "is_variation".
@@ -527,16 +416,14 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 					$attribute_object->set_position( $position );
 					$attribute_object->set_visible( $is_visible );
 					$attribute_object->set_variation( $is_variation );
-
-					// phpcs:ignore WooCommerce.Commenting.CommentHooks.MissingHookComment -- see same filter in the 'if' block.
-					$attributes[] = apply_filters( 'woocommerce_product_importer_read_attribute', $attribute_object, $attribute, $product );
+					$attributes[] = $attribute_object;
 				}
 			}
 
 			$product->set_attributes( $attributes );
 
 			// Set variable default attributes.
-			if ( $product->is_type( ProductType::VARIABLE ) ) {
+			if ( $product->is_type( 'variable' ) ) {
 				$product->set_default_attributes( $default_attributes );
 			}
 		}
@@ -568,7 +455,7 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 		}
 
 		// Stop if parent is a product variation.
-		if ( $parent->is_type( ProductType::VARIATION ) ) {
+		if ( $parent->is_type( 'variation' ) ) {
 			return new WP_Error( 'woocommerce_product_importer_parent_set_as_variation', __( 'Variation cannot be imported: Parent product cannot be a product variation', 'woocommerce' ), array( 'status' => 401 ) );
 		}
 
@@ -579,15 +466,13 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 			foreach ( $data['raw_attributes'] as $attribute ) {
 				$attribute_id = 0;
 
-				// Get ID if is a global attribute. Resolved without creating the attribute, the same way
-				// validate_new_variation_attributes() does: creating it yields a taxonomy key the parent
-				// cannot have, so the row's attribute is dropped and the variation matches every value.
+				// Get ID if is a global attribute.
 				if ( ! empty( $attribute['taxonomy'] ) ) {
-					$attribute_id = $this->get_existing_attribute_taxonomy_id( $attribute['name'] );
+					$attribute_id = $this->get_attribute_taxonomy_id( $attribute['name'] );
 				}
 
 				if ( $attribute_id ) {
-					$attribute_name = sanitize_title( wc_attribute_taxonomy_name_by_id( $attribute_id ) );
+					$attribute_name = wc_attribute_taxonomy_name_by_id( $attribute_id );
 				} else {
 					$attribute_name = sanitize_title( $attribute['name'] );
 				}
@@ -601,8 +486,7 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 
 				if ( $parent_attributes[ $attribute_name ]->is_taxonomy() ) {
 					// If dealing with a taxonomy, we need to get the slug from the name posted to the API.
-					$taxonomy_name = $parent_attributes[ $attribute_name ]->get_name();
-					$term          = get_term_by( 'name', $attribute_value, $taxonomy_name );
+					$term = get_term_by( 'name', $attribute_value, $attribute_name );
 
 					if ( $term && ! is_wp_error( $term ) ) {
 						$attribute_value = $term->slug;
@@ -632,13 +516,13 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 		foreach ( $attributes as $attribute ) {
 			$attribute_id = 0;
 
-			// Get ID if is a global attribute. Resolved without creating it, as in set_variation_data().
+			// Get ID if is a global attribute.
 			if ( ! empty( $attribute['taxonomy'] ) ) {
-				$attribute_id = $this->get_existing_attribute_taxonomy_id( $attribute['name'] );
+				$attribute_id = $this->get_attribute_taxonomy_id( $attribute['name'] );
 			}
 
 			if ( $attribute_id ) {
-				$attribute_name = sanitize_title( wc_attribute_taxonomy_name_by_id( $attribute_id ) );
+				$attribute_name = wc_attribute_taxonomy_name_by_id( $attribute_id );
 			} else {
 				$attribute_name = sanitize_title( $attribute['name'] );
 			}
@@ -755,35 +639,6 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 	}
 
 	/**
-	 * Get the taxonomy name of a global attribute as written in the imported data.
-	 *
-	 * @since 11.1.0
-	 *
-	 * @param  string $raw_name Attribute name or label.
-	 * @return string
-	 */
-	protected function get_attribute_taxonomy_name_from_raw_name( $raw_name ) {
-		// These are exported as labels, so convert the label to a name if possible first.
-		$attribute_labels = wp_list_pluck( wc_get_attribute_taxonomies(), 'attribute_label', 'attribute_name' );
-		$attribute_name   = array_search( $raw_name, $attribute_labels, true );
-
-		// Cast because a numeric attribute name is returned as an integer array key by array_search().
-		return $attribute_name ? (string) $attribute_name : wc_sanitize_taxonomy_name( $raw_name );
-	}
-
-	/**
-	 * Get the ID of an existing global attribute taxonomy, without creating it when it is missing.
-	 *
-	 * @since 11.1.0
-	 *
-	 * @param  string $raw_name Attribute name or label.
-	 * @return int Attribute taxonomy ID, or 0 when no such global attribute exists.
-	 */
-	protected function get_existing_attribute_taxonomy_id( $raw_name ) {
-		return (int) wc_attribute_taxonomy_id_by_name( $this->get_attribute_taxonomy_name_from_raw_name( $raw_name ) );
-	}
-
-	/**
 	 * Get attribute taxonomy ID from the imported data.
 	 * If does not exists register a new attribute.
 	 *
@@ -794,8 +649,15 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 	public function get_attribute_taxonomy_id( $raw_name ) {
 		global $wpdb, $wc_product_attributes;
 
-		$attribute_name = $this->get_attribute_taxonomy_name_from_raw_name( $raw_name );
-		$attribute_id   = $this->get_existing_attribute_taxonomy_id( $raw_name );
+		// These are exported as labels, so convert the label to a name if possible first.
+		$attribute_labels = wp_list_pluck( wc_get_attribute_taxonomies(), 'attribute_label', 'attribute_name' );
+		$attribute_name   = array_search( $raw_name, $attribute_labels, true );
+
+		if ( ! $attribute_name ) {
+			$attribute_name = wc_sanitize_taxonomy_name( $raw_name );
+		}
+
+		$attribute_id = wc_attribute_taxonomy_id_by_name( $attribute_name );
 
 		// Get the ID from the name.
 		if ( $attribute_id ) {
@@ -881,7 +743,7 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 			// Unlimited, set to 32GB.
 			$memory_limit = '32000M';
 		}
-		return wp_convert_hr_to_bytes( $memory_limit );
+		return intval( $memory_limit ) * 1024 * 1024;
 	}
 
 	/**
@@ -946,4 +808,5 @@ abstract class WC_Product_Importer implements WC_Importer_Interface {
 
 		return $value;
 	}
+
 }

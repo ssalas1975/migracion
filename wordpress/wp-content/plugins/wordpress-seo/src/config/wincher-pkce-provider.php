@@ -2,7 +2,6 @@
 
 namespace Yoast\WP\SEO\Config;
 
-use Exception;
 use UnexpectedValueException;
 use YoastSEO_Vendor\GuzzleHttp\Exception\BadResponseException;
 use YoastSEO_Vendor\League\OAuth2\Client\Provider\Exception\IdentityProviderException;
@@ -17,18 +16,15 @@ use YoastSEO_Vendor\Psr\Log\InvalidArgumentException;
  * Class Wincher_PKCE_Provider
  *
  * @codeCoverageIgnore Ignoring as this class is purely a temporary wrapper until https://github.com/thephpleague/oauth2-client/pull/901 is merged.
- *
- * @phpcs:disable WordPress.NamingConventions.ValidVariableName.PropertyNotSnakeCase -- This class extends an external class.
- * @phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- This class extends an external class.
+ * @codingStandardsIgnoreStart
  */
 class Wincher_PKCE_Provider extends GenericProvider {
-
 	use BearerAuthorizationTrait;
 
 	/**
 	 * The method to use.
 	 *
-	 * @var string|null
+	 * @var string
 	 */
 	protected $pkceMethod = null;
 
@@ -44,11 +40,11 @@ class Wincher_PKCE_Provider extends GenericProvider {
 	 *
 	 * When using PKCE this should be set before requesting an access token.
 	 *
-	 * @param string $pkce_code The value for the pkceCode.
+	 * @param string $pkceCode
 	 * @return self
 	 */
-	public function setPkceCode( $pkce_code ) {
-		$this->pkceCode = $pkce_code;
+	public function setPkceCode( $pkceCode ) {
+		$this->pkceCode = $pkceCode;
 		return $this;
 	}
 
@@ -72,18 +68,17 @@ class Wincher_PKCE_Provider extends GenericProvider {
 	 *
 	 * @return string
 	 *
-	 * @throws Exception Throws exception if an invalid value is passed to random_bytes.
+	 * @throws \Exception Throws exception if an invalid value is passed to random_bytes.
 	 */
 	protected function getRandomPkceCode( $length = 64 ) {
-		return \substr(
-			\strtr(
-				// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
-				\base64_encode( \random_bytes( $length ) ),
+		return substr(
+			strtr(
+				base64_encode( random_bytes( $length ) ),
 				'+/',
-				'-_',
+				'-_'
 			),
 			0,
-			$length,
+			$length
 		);
 	}
 
@@ -99,12 +94,12 @@ class Wincher_PKCE_Provider extends GenericProvider {
 	/**
 	 * Returns authorization parameters based on provided options.
 	 *
-	 * @param array $options The options to use in the authorization parameters.
+	 * @param  array  $options  The options to use in the authorization parameters.
 	 *
 	 * @return array The authorization parameters
 	 *
 	 * @throws InvalidArgumentException Throws exception if an invalid PCKE method is passed in the options.
-	 * @throws Exception                When something goes wrong with generating the PKCE code.
+	 * @throws \Exception When something goes wrong with generating the PKCE code.
 	 */
 	protected function getAuthorizationParameters( array $options ) {
 		if ( empty( $options['state'] ) ) {
@@ -119,9 +114,9 @@ class Wincher_PKCE_Provider extends GenericProvider {
 			'response_type'   => 'code',
 		];
 
-		if ( \is_array( $options['scope'] ) ) {
+		if ( is_array( $options['scope'] ) ) {
 			$separator        = $this->getScopeSeparator();
-			$options['scope'] = \implode( $separator, $options['scope'] );
+			$options['scope'] = implode( $separator, $options['scope'] );
 		}
 
 		// Store the state as it may need to be accessed later on.
@@ -131,14 +126,13 @@ class Wincher_PKCE_Provider extends GenericProvider {
 		if ( ! empty( $pkce_method ) ) {
 			$this->pkceCode = $this->getRandomPkceCode();
 			if ( $pkce_method === 'S256' ) {
-				$options['code_challenge'] = \trim(
-					\strtr(
-						// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
-						\base64_encode( \hash( 'sha256', $this->pkceCode, true ) ),
+				$options['code_challenge'] = trim(
+					strtr(
+						base64_encode( hash( 'sha256', $this->pkceCode, true ) ),
 						'+/',
-						'-_',
+						'-_'
 					),
-					'=',
+					'='
 				);
 			}
 			elseif ( $pkce_method === 'plain' ) {
@@ -169,7 +163,7 @@ class Wincher_PKCE_Provider extends GenericProvider {
 	 *
 	 * @return AccessToken|AccessTokenInterface The access token.
 	 *
-	 * @throws UnexpectedValueException Exception thrown if the provider response contains errors.
+	 * @throws IdentityProviderException Exception thrown if the provider response contains errors.
 	 */
 	public function getAccessToken( $grant, array $options = [] ) {
 		$grant = $this->verifyGrant( $grant );
@@ -190,7 +184,7 @@ class Wincher_PKCE_Provider extends GenericProvider {
 
 		if ( \is_array( $response ) === false ) {
 			throw new UnexpectedValueException(
-				'Invalid response received from Authorization Server. Expected JSON.',
+				'Invalid response received from Authorization Server. Expected JSON.'
 			);
 		}
 
@@ -206,7 +200,7 @@ class Wincher_PKCE_Provider extends GenericProvider {
 	 * @return array The configurable options.
 	 */
 	protected function getConfigurableOptions() {
-		return \array_merge(
+		return array_merge(
 			$this->getRequiredOptions(),
 			[
 				'accessTokenMethod',
@@ -217,7 +211,7 @@ class Wincher_PKCE_Provider extends GenericProvider {
 				'responseResourceOwnerId',
 				'scopes',
 				'pkceMethod',
-			],
+			]
 		);
 	}
 
@@ -241,14 +235,12 @@ class Wincher_PKCE_Provider extends GenericProvider {
 
 		$this->checkResponse( $response, $parsed );
 
-		// We always expect an array from the API except for on DELETE requests.
-		// We convert to an array here to prevent problems with array_key_exists on PHP8.
-		if ( ! \is_array( $parsed ) ) {
+		if ( ! \is_array( $parsed ) && $parsed === '' ) {
 			$parsed = [ 'data' => [] ];
 		}
 
 		// Add the response code as this is omitted from Winchers API.
-		if ( ! \array_key_exists( 'status', $parsed ) ) {
+		if ( ! array_key_exists( 'status', $parsed ) ) {
 			$parsed['status'] = $response->getStatusCode();
 		}
 

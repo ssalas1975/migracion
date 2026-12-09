@@ -2,15 +2,14 @@
 
 class VocentoAnalyticsGTM extends VocentoAnalyticsBase
 {
-    public $tags = array();
+    public $tags=array();
 
-    public function __construct()
-    {
-
+    public function __construct(){
+    
         parent::__construct();
 
         //comScore
-        $this->data["ID"] = "";
+        $this->data["ID"]="";
 
     }
 

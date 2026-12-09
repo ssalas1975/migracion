@@ -1,0 +1,15 @@
+/*
+Theme Name: Jevelin Premio Gastronómico
+Description: Child theme for Jevelin theme
+Author: Shufflehound
+Author URI: http://shufflehound.com
+Template: jevelin_5_1_2
+*/
+
+/* Add your custom CSS below */
+
+
+.sh-section-container.container.candidate{
+    background-color: #b31832;
+    color: #fff;
+}

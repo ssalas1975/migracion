@@ -1,0 +1,33 @@
+{
+  "name": "salsa-chiles",
+  "version": "1.0.0",
+  "description": "salsa-chiles",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "devDependencies": {
+    "@babel/cli": "^7.26.0",
+    "@babel/core": "^7.26.0",
+    "@babel/plugin-transform-runtime": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "@babel/preset-typescript": "^7.26.0",
+    "@types/node": "^22.0.0",
+    "css-loader": "^7.1.0",
+    "dotenv": "^16.4.7",
+    "style-loader": "^4.0.0",
+    "typescript": "^5.7.0",
+    "webpack": "^5.97.0",
+    "webpack-cli": "^6.0.0"
+  },
+  "scripts": {
+    "tsc": "tsc",
+    "babel": "./node_modules/.bin/babel src --out-dir dist --extensions '.ts' --source-maps false",
+    "webpack": "webpack",
+    "webpack-core": "webpack --env ENVIRONMENT=localhost --config index.webpack.config.js",
+    "build": "npm run tsc && npm run babel && npm run webpack-core",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.26.0",
+    "guid-typescript": "^1.0.9"
+  }
+}

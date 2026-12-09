@@ -1,0 +1,14 @@
+$font-list : Museo500-Regular;
+
+@each $current in $font-list {
+  @font-face {
+    font-family: '#{$current}';
+    src: url('fonts/#{$current}/#{$current}.eot?#iefix') format('embedded-opentype'),
+    url('fonts/#{$current}/#{$current}.otf')        format('opentype'),
+    url('fonts/#{$current}/#{$current}.woff')       format('woff'),
+    url('fonts/#{$current}/#{$current}.ttf')        format('truetype'),
+    url('fonts/#{$current}/#{$current}.svg##{$current}') format('svg');
+    font-weight: normal;
+    font-style: normal;
+  }    
+}

@@ -72,8 +72,6 @@ abstract class WPSEO_Abstract_Metabox_Tab_With_Sections implements WPSEO_Metabox
 
 	/**
 	 * Outputs the section link if any section has been added.
-	 *
-	 * @return void
 	 */
 	public function display_link() {
 		if ( $this->has_sections() ) {
@@ -83,7 +81,7 @@ abstract class WPSEO_Abstract_Metabox_Tab_With_Sections implements WPSEO_Metabox
 				esc_attr( $this->link_class ),
 				( $this->link_title !== '' ) ? ' title="' . esc_attr( $this->link_title ) . '"' : '',
 				( $this->link_aria_label !== '' ) ? ' aria-label="' . esc_attr( $this->link_aria_label ) . '"' : '',
-				$this->link_content,
+				$this->link_content
 			);
 		}
 	}

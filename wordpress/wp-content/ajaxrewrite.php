@@ -23,20 +23,10 @@ header('Pragma: no-cache');
 
 $action = (isset($_POST['action'])) ? esc_attr($_POST['action']) : esc_attr($_GET['action']);
 
-
 //A bit of security
 $allowed_actions = array(
-    'alm_query_posts',
-    'alm_acf_query',
-    'alm_nextpage_query',
-    'alm_comments_query',
-    'alm_users_query',
-    'alm_query_previous_post',
-    'alm_query_posts',
-    'ut_get_portfolio_post_content',
-    'excel_pull_ext',
-    'dnd_codedropz_upload',
-    'excel_pull_imgs'
+    'registrar_votacion',
+    'comprobar_votacion_existente'
 );
 
 

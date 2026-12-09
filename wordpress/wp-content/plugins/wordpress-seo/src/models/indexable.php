@@ -39,11 +39,6 @@ use Yoast\WP\Lib\Model;
  *
  * @property int    $readability_score
  *
- * @property int    $inclusive_language_score
- *
- * @property int    $seo_title_score
- * @property int    $meta_description_score
- *
  * @property int    $link_count
  * @property int    $incoming_link_count
  * @property int    $number_of_pages
@@ -117,7 +112,6 @@ class Indexable extends Model {
 		'is_public',
 		'is_protected',
 		'has_public_posts',
-		'has_ancestors',
 	];
 
 	/**
@@ -132,9 +126,6 @@ class Indexable extends Model {
 		'post_parent',
 		'primary_focus_keyword_score',
 		'readability_score',
-		'inclusive_language_score',
-		'seo_title_score',
-		'meta_description_score',
 		'link_count',
 		'incoming_link_count',
 		'number_of_pages',
@@ -176,7 +167,7 @@ class Indexable extends Model {
 			$this->sanitize_permalink();
 			$this->permalink_hash = \strlen( $this->permalink ) . ':' . \md5( $this->permalink );
 		}
-		if ( \is_string( $this->primary_focus_keyword ) && \mb_strlen( $this->primary_focus_keyword ) > 191 ) {
+		if ( is_string( $this->primary_focus_keyword ) && \mb_strlen( $this->primary_focus_keyword ) > 191 ) {
 			$this->primary_focus_keyword = \mb_substr( $this->primary_focus_keyword, 0, 191, 'UTF-8' );
 		}
 

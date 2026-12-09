@@ -10,9 +10,9 @@
  * happen. When this occurs the version of the template file will be bumped and
  * the readme will list any important changes.
  *
- * @see     https://woocommerce.com/document/template-structure/
+ * @see     https://docs.woocommerce.com/document/template-structure/
  * @package WooCommerce\Templates
- * @version 9.3.0
+ * @version 3.3.1
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -28,19 +28,12 @@ if ( $total <= 1 ) {
 	return;
 }
 ?>
-<nav class="woocommerce-pagination" aria-label="<?php esc_attr_e( 'Product Pagination', 'woocommerce' ); ?>">
+<nav class="woocommerce-pagination">
 	<?php
-	echo paginate_links( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress generates the pagination markup after applying the public arguments filter.
-		/**
-		 * Filters the pagination arguments for the product loop.
-		 *
-		 * @param array $args Pagination arguments.
-		 *
-		 * @since 2.0.0
-		 */
+	echo paginate_links(
 		apply_filters(
 			'woocommerce_pagination_args',
-			array(
+			array( // WPCS: XSS ok.
 				'base'      => $base,
 				'format'    => $format,
 				'add_args'  => false,

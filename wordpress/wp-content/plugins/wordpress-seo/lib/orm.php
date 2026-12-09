@@ -2,11 +2,8 @@
 
 namespace Yoast\WP\Lib;
 
-use ArrayAccess;
-use Exception;
-use InvalidArgumentException;
-use ReturnTypeWillChange;
 use wpdb;
+use ReturnTypeWillChange;
 use Yoast\WP\SEO\Config\Migration_Status;
 
 /**
@@ -51,15 +48,15 @@ use Yoast\WP\SEO\Config\Migration_Status;
  *
  * @see http://www.php-fig.org/psr/psr-1/
  */
-class ORM implements ArrayAccess {
+class ORM implements \ArrayAccess {
 
 	/*
 	 * --- CLASS CONSTANTS ---
 	 */
 
-	public const CONDITION_FRAGMENT = 0;
+	const CONDITION_FRAGMENT = 0;
 
-	public const CONDITION_VALUES = 1;
+	const CONDITION_VALUES = 1;
 
 	/*
 	 * --- INSTANCE PROPERTIES ---
@@ -82,7 +79,7 @@ class ORM implements ArrayAccess {
 	/**
 	 * Holds the alias for the table to be used in SELECT queries.
 	 *
-	 * @var string|null
+	 * @var string
 	 */
 	protected $table_alias = null;
 
@@ -152,14 +149,14 @@ class ORM implements ArrayAccess {
 	/**
 	 * LIMIT.
 	 *
-	 * @var int|null
+	 * @var int
 	 */
 	protected $limit = null;
 
 	/**
 	 * OFFSET.
 	 *
-	 * @var int|null
+	 * @var int
 	 */
 	protected $offset = null;
 
@@ -216,7 +213,7 @@ class ORM implements ArrayAccess {
 	 * Name of the column to use as the primary key for
 	 * this instance only. Overrides the config settings.
 	 *
-	 * @var string|null
+	 * @var string
 	 */
 	protected $instance_id_column = null;
 
@@ -267,21 +264,21 @@ class ORM implements ArrayAccess {
 		/**
 		 * The global WordPress database variable.
 		 *
-		 * @var wpdb $wpdb
+		 * @var wpdb
 		 */
 		global $wpdb;
 
 		$show_errors = $wpdb->show_errors;
 
-		if ( \YoastSEO()->classes->get( Migration_Status::class )->get_error( 'free' ) ) {
+		if ( YoastSEO()->classes->get( Migration_Status::class )->get_error( 'free' ) ) {
 			$wpdb->show_errors = false;
 		}
 
 		$parameters = \array_filter(
 			$parameters,
-			static function ( $parameter ) {
+			static function( $parameter ) {
 				return $parameter !== null;
-			},
+			}
 		);
 		if ( ! empty( $parameters ) ) {
 			$query = $wpdb->prepare( $query, $parameters );
@@ -332,7 +329,7 @@ class ORM implements ArrayAccess {
 	 */
 	public function create( $data = null ) {
 		$this->is_new = true;
-		if ( $data !== null ) {
+		if ( ! \is_null( $data ) ) {
 			$this->hydrate( $data )->force_all_dirty();
 		}
 
@@ -381,7 +378,7 @@ class ORM implements ArrayAccess {
 	 * @return bool|Model
 	 */
 	public function find_one( $id = null ) {
-		if ( $id !== null ) {
+		if ( ! \is_null( $id ) ) {
 			$this->where_id_is( $id );
 		}
 		$this->limit( 1 );
@@ -540,7 +537,7 @@ class ORM implements ArrayAccess {
 			if ( ! \is_numeric( $result->{$alias} ) ) {
 				$return_value = $result->{$alias};
 			}
-			// phpcs:ignore Universal.Operators.StrictComparisons -- Reason: This loose comparison seems intentional.
+			// phpcs:ignore WordPress.PHP.StrictComparisons.LooseComparison -- Reason: This loose comparison seems intended.
 			elseif ( (int) $result->{$alias} == (float) $result->{$alias} ) {
 				$return_value = (int) $result->{$alias};
 			}
@@ -618,7 +615,7 @@ class ORM implements ArrayAccess {
 	 * @return ORM
 	 */
 	protected function add_result_column( $expr, $alias = null ) {
-		if ( $alias !== null ) {
+		if ( ! \is_null( $alias ) ) {
 			$expr .= ' AS ' . $this->quote_identifier( $alias );
 		}
 		if ( $this->using_default_result_columns ) {
@@ -637,15 +634,15 @@ class ORM implements ArrayAccess {
 	 *
 	 * @return int The amount of null columns.
 	 *
-	 * @throws Exception Primary key ID contains null value(s).
-	 * @throws Exception Primary key ID missing from row or is null.
+	 * @throws \Exception Primary key ID contains null value(s).
+	 * @throws \Exception Primary key ID missing from row or is null.
 	 */
 	public function count_null_id_columns() {
 		if ( \is_array( $this->get_id_column_name() ) ) {
 			return \count( \array_filter( $this->id(), 'is_null' ) );
 		}
 		else {
-			return ( $this->id() === null ) ? 1 : 0;
+			return \is_null( $this->id() ) ? 1 : 0;
 		}
 	}
 
@@ -809,7 +806,7 @@ class ORM implements ArrayAccess {
 		$join_operator = \trim( "{$join_operator} JOIN" );
 		$table         = $this->quote_identifier( $table );
 		// Add table alias if present.
-		if ( $table_alias !== null ) {
+		if ( ! \is_null( $table_alias ) ) {
 			$table_alias = $this->quote_identifier( $table_alias );
 			$table      .= " {$table_alias}";
 		}
@@ -838,7 +835,7 @@ class ORM implements ArrayAccess {
 	 */
 	public function raw_join( $table, $constraint, $table_alias, $parameters = [] ) {
 		// Add table alias if present.
-		if ( $table_alias !== null ) {
+		if ( ! \is_null( $table_alias ) ) {
 			$table_alias = $this->quote_identifier( $table_alias );
 			$table      .= " {$table_alias}";
 		}
@@ -1080,7 +1077,7 @@ class ORM implements ArrayAccess {
 			[
 				self::CONDITION_FRAGMENT => $fragment,
 				self::CONDITION_VALUES   => $values,
-			],
+			]
 		);
 
 		return $this;
@@ -1107,7 +1104,7 @@ class ORM implements ArrayAccess {
 			// Add the table name in case of ambiguous columns.
 			if ( \count( $result->join_sources ) > 0 && \strpos( $key, '.' ) === false ) {
 				$table = $result->table_name;
-				if ( $result->table_alias !== null ) {
+				if ( ! \is_null( $result->table_alias ) ) {
 					$table = $result->table_alias;
 				}
 				$key = "{$table}.{$key}";
@@ -1158,7 +1155,7 @@ class ORM implements ArrayAccess {
 	protected function get_compound_id_column_values( $value ) {
 		$filtered = [];
 		foreach ( $this->get_id_column_name() as $key ) {
-			$filtered[ $key ] = ( $value[ $key ] ?? null );
+			$filtered[ $key ] = isset( $value[ $key ] ) ? $value[ $key ] : null;
 		}
 
 		return $filtered;
@@ -1260,7 +1257,7 @@ class ORM implements ArrayAccess {
 			}
 			$firstsub = true;
 			foreach ( $value as $key => $item ) {
-				$op = \is_string( $operator ) ? $operator : ( $operator[ $key ] ?? '=' );
+				$op = \is_string( $operator ) ? $operator : ( isset( $operator[ $key ] ) ? $operator[ $key ] : '=' );
 				if ( $op === '=' && $item === null ) {
 					$op = 'IS';
 				}
@@ -1590,7 +1587,7 @@ class ORM implements ArrayAccess {
 	 * Adds a HAVING ... LIKE clause to your query.
 	 *
 	 * @param string|array $column_name The table column.
-	 * @param string|null  $value       The value.
+	 * @param null         $value       The value.
 	 *
 	 * @return ORM
 	 */
@@ -1602,7 +1599,7 @@ class ORM implements ArrayAccess {
 	 * Adds where HAVING ... NOT LIKE clause to your query.
 	 *
 	 * @param string|array $column_name The table column.
-	 * @param string|null  $value       The value.
+	 * @param null         $value       The value.
 	 *
 	 * @return ORM
 	 */
@@ -1614,7 +1611,7 @@ class ORM implements ArrayAccess {
 	 * Adds a HAVING ... > clause to your query.
 	 *
 	 * @param string|array $column_name The table column.
-	 * @param mixed        $value       The value.
+	 * @param null         $value       The value.
 	 *
 	 * @return ORM
 	 */
@@ -1626,7 +1623,7 @@ class ORM implements ArrayAccess {
 	 * Adds a HAVING ... < clause to your query.
 	 *
 	 * @param string|array $column_name The table column.
-	 * @param mixed        $value       The value.
+	 * @param null         $value       The value.
 	 *
 	 * @return ORM
 	 */
@@ -1638,7 +1635,7 @@ class ORM implements ArrayAccess {
 	 * Adds a HAVING ... >= clause to your query.
 	 *
 	 * @param string|array $column_name The table column.
-	 * @param mixed        $value       The value. Defaults to null.
+	 * @param null         $value       The value. Defaults to null.
 	 *
 	 * @return ORM
 	 */
@@ -1650,7 +1647,7 @@ class ORM implements ArrayAccess {
 	 * Adds a HAVING ... <= clause to your query.
 	 *
 	 * @param string|array $column_name The table column.
-	 * @param mixed        $value       The value.
+	 * @param null         $value       The value.
 	 *
 	 * @return ORM
 	 */
@@ -1662,7 +1659,7 @@ class ORM implements ArrayAccess {
 	 * Adds a HAVING ... IN clause to your query.
 	 *
 	 * @param string|array $column_name The table column.
-	 * @param array|null   $values      The values. Defaults to null.
+	 * @param null         $values      The values. Defaults to null.
 	 *
 	 * @return ORM
 	 */
@@ -1674,7 +1671,7 @@ class ORM implements ArrayAccess {
 	 * Adds a HAVING ... NOT IN clause to your query.
 	 *
 	 * @param string|array $column_name The table column.
-	 * @param array|null   $values      The values. Defaults to null.
+	 * @param null         $values      The values. Defaults to null.
 	 *
 	 * @return ORM
 	 */
@@ -1742,7 +1739,7 @@ class ORM implements ArrayAccess {
 				$this->build_order_by(),
 				$this->build_limit(),
 				$this->build_offset(),
-			],
+			]
 		);
 	}
 
@@ -1758,7 +1755,7 @@ class ORM implements ArrayAccess {
 			$result_columns = 'DISTINCT ' . $result_columns;
 		}
 		$fragment .= "{$result_columns} FROM " . $this->quote_identifier( $this->table_name );
-		if ( $this->table_alias !== null ) {
+		if ( ! \is_null( $this->table_alias ) ) {
 			$fragment .= ' ' . $this->quote_identifier( $this->table_alias );
 		}
 
@@ -1850,7 +1847,7 @@ class ORM implements ArrayAccess {
 	 * @return string
 	 */
 	protected function build_limit() {
-		if ( $this->limit !== null ) {
+		if ( ! \is_null( $this->limit ) ) {
 			return "LIMIT {$this->limit}";
 		}
 
@@ -1863,7 +1860,7 @@ class ORM implements ArrayAccess {
 	 * @return string
 	 */
 	protected function build_offset() {
-		if ( $this->offset !== null ) {
+		if ( ! \is_null( $this->offset ) ) {
 			return 'OFFSET ' . $this->offset;
 		}
 
@@ -1979,8 +1976,6 @@ class ORM implements ArrayAccess {
 
 	/**
 	 * Resets the Idiorm instance state.
-	 *
-	 * @return void
 	 */
 	private function reset_idiorm_state() {
 		$this->values                       = [];
@@ -2017,13 +2012,13 @@ class ORM implements ArrayAccess {
 		if ( \is_array( $key ) ) {
 			$result = [];
 			foreach ( $key as $column ) {
-				$result[ $column ] = ( $this->data[ $column ] ?? null );
+				$result[ $column ] = isset( $this->data[ $column ] ) ? $this->data[ $column ] : null;
 			}
 
 			return $result;
 		}
 		else {
-			return ( $this->data[ $key ] ?? null );
+			return isset( $this->data[ $key ] ) ? $this->data[ $key ] : null;
 		}
 	}
 
@@ -2033,7 +2028,7 @@ class ORM implements ArrayAccess {
 	 * @return string The primary key ID of the row.
 	 */
 	protected function get_id_column_name() {
-		if ( $this->instance_id_column !== null ) {
+		if ( ! \is_null( $this->instance_id_column ) ) {
 			return $this->instance_id_column;
 		}
 
@@ -2047,8 +2042,8 @@ class ORM implements ArrayAccess {
 	 *
 	 * @return array|mixed|null
 	 *
-	 * @throws Exception Primary key ID contains null value(s).
-	 * @throws Exception Primary key ID missing from row or is null.
+	 * @throws \Exception Primary key ID contains null value(s).
+	 * @throws \Exception Primary key ID missing from row or is null.
 	 */
 	public function id( $disallow_null = false ) {
 		$id = $this->get( $this->get_id_column_name() );
@@ -2056,12 +2051,14 @@ class ORM implements ArrayAccess {
 			if ( \is_array( $id ) ) {
 				foreach ( $id as $id_part ) {
 					if ( $id_part === null ) {
-						throw new Exception( 'Primary key ID contains null value(s)' );
+						throw new \Exception( 'Primary key ID contains null value(s)' );
 					}
 				}
 			}
-			elseif ( $id === null ) {
-				throw new Exception( 'Primary key ID missing from row or is null' );
+			else {
+				if ( $id === null ) {
+					throw new \Exception( 'Primary key ID missing from row or is null' );
+				}
 			}
 		}
 
@@ -2117,8 +2114,10 @@ class ORM implements ArrayAccess {
 			if ( $expr === false && isset( $this->expr_fields[ $field ] ) ) {
 				unset( $this->expr_fields[ $field ] );
 			}
-			elseif ( $expr === true ) {
-				$this->expr_fields[ $field ] = true;
+			else {
+				if ( $expr === true ) {
+					$this->expr_fields[ $field ] = true;
+				}
 			}
 		}
 
@@ -2150,8 +2149,8 @@ class ORM implements ArrayAccess {
 	 *
 	 * @return bool True on success.
 	 *
-	 * @throws Exception Primary key ID contains null value(s).
-	 * @throws Exception Primary key ID missing from row or is null.
+	 * @throws \Exception Primary key ID contains null value(s).
+	 * @throws \Exception Primary key ID missing from row or is null.
 	 */
 	public function save() {
 		global $wpdb;
@@ -2205,14 +2204,14 @@ class ORM implements ArrayAccess {
 	 *
 	 * @return array The distinct set of columns that are dirty in at least one of the models.
 	 *
-	 * @throws InvalidArgumentException Instance to be inserted is not a new one.
+	 * @throws \InvalidArgumentException Instance to be inserted is not a new one.
 	 */
 	public function get_dirty_column_names( $models ) {
 		$dirty_column_names = [];
 
 		foreach ( $models as $model ) {
 			if ( ! $model->orm->is_new() ) {
-				throw new InvalidArgumentException( 'Instance to be inserted is not a new one' );
+				throw new \InvalidArgumentException( 'Instance to be inserted is not a new one' );
 			}
 
 			// Remove any expression fields as they are already baked into the query.
@@ -2234,13 +2233,13 @@ class ORM implements ArrayAccess {
 	 *
 	 * @return bool True for successful insert, false for failed.
 	 *
-	 * @throws InvalidArgumentException Invalid instances to be inserted.
-	 * @throws InvalidArgumentException Instance to be inserted is not a new one.
+	 * @throws \InvalidArgumentException Invalid instances to be inserted.
+	 * @throws \InvalidArgumentException Instance to be inserted is not a new one.
 	 */
 	public function insert_many( $models ) {
 		// Validate the input first.
 		if ( ! \is_array( $models ) ) {
-			throw new InvalidArgumentException( 'Invalid instances to be inserted' );
+			throw new \InvalidArgumentException( 'Invalid instances to be inserted' );
 		}
 
 		if ( empty( $models ) ) {
@@ -2252,7 +2251,7 @@ class ORM implements ArrayAccess {
 		/**
 		 * Filter: 'wpseo_chunk_bulked_insert_queries' - Allow filtering the chunk size of each bulked INSERT query.
 		 *
-		 * @param int $chunk_size The chunk size of the bulked INSERT queries.
+		 * @api int The chunk size of the bulked INSERT queries.
 		 */
 		$chunk = \apply_filters( 'wpseo_chunk_bulk_insert_queries', 100 );
 		$chunk = ! \is_int( $chunk ) ? 100 : $chunk;
@@ -2277,7 +2276,7 @@ class ORM implements ArrayAccess {
 					}
 
 					// Only register the value if it is not null.
-					if ( $model->orm->dirty_fields[ $dirty_column ] !== null ) {
+					if ( ! is_null( $model->orm->dirty_fields[ $dirty_column ] ) ) {
 						$model_values[] = $model->orm->dirty_fields[ $dirty_column ];
 					}
 				}
@@ -2416,8 +2415,8 @@ class ORM implements ArrayAccess {
 	 *
 	 * @return string The delete query.
 	 *
-	 * @throws Exception Primary key ID contains null value(s).
-	 * @throws Exception Primary key ID missing from row or is null.
+	 * @throws \Exception Primary key ID contains null value(s).
+	 * @throws \Exception Primary key ID missing from row or is null.
 	 */
 	public function delete() {
 		$query = [ 'DELETE FROM', $this->quote_identifier( $this->table_name ), $this->add_id_column_conditions() ];
@@ -2439,7 +2438,7 @@ class ORM implements ArrayAccess {
 				'DELETE FROM',
 				$this->quote_identifier( $this->table_name ),
 				$this->build_where(),
-			],
+			]
 		);
 
 		return self::execute( $query, $this->values );
@@ -2452,54 +2451,50 @@ class ORM implements ArrayAccess {
 	/**
 	 * Checks whether the data has the key.
 	 *
-	 * @param mixed $offset Key.
+	 * @param mixed $key Key.
 	 *
 	 * @return bool Whether the data has the key.
 	 */
 	#[ReturnTypeWillChange]
-	public function offsetExists( $offset ) {
-		return \array_key_exists( $offset, $this->data );
+	public function offsetExists( $key ) {
+		return \array_key_exists( $key, $this->data );
 	}
 
 	/**
 	 * Retrieves the value of the key.
 	 *
-	 * @param mixed $offset Key.
+	 * @param mixed $key Key.
 	 *
 	 * @return array|mixed|null The value.
 	 */
 	#[ReturnTypeWillChange]
-	public function offsetGet( $offset ) {
-		return $this->get( $offset );
+	public function offsetGet( $key ) {
+		return $this->get( $key );
 	}
 
 	/**
 	 * Sets the value of the key.
 	 *
-	 * @param string|int $offset Key.
-	 * @param mixed      $value  Value.
-	 *
-	 * @return void
+	 * @param string|int $key   Key.
+	 * @param mixed      $value Value.
 	 */
 	#[ReturnTypeWillChange]
-	public function offsetSet( $offset, $value ) {
-		if ( $offset === null ) {
+	public function offsetSet( $key, $value ) {
+		if ( \is_null( $key ) ) {
 			return;
 		}
-		$this->set( $offset, $value );
+		$this->set( $key, $value );
 	}
 
 	/**
 	 * Removes the given key from the data.
 	 *
-	 * @param mixed $offset Key.
-	 *
-	 * @return void
+	 * @param mixed $key Key.
 	 */
 	#[ReturnTypeWillChange]
-	public function offsetUnset( $offset ) {
-		unset( $this->data[ $offset ] );
-		unset( $this->dirty_fields[ $offset ] );
+	public function offsetUnset( $key ) {
+		unset( $this->data[ $key ] );
+		unset( $this->dirty_fields[ $key ] );
 	}
 
 	/*
@@ -2522,8 +2517,6 @@ class ORM implements ArrayAccess {
 	 *
 	 * @param string|int $key   Key.
 	 * @param mixed      $value Value.
-	 *
-	 * @return void
 	 */
 	public function __set( $key, $value ) {
 		$this->offsetSet( $key, $value );
@@ -2533,8 +2526,6 @@ class ORM implements ArrayAccess {
 	 * Handles magic unset via offset.
 	 *
 	 * @param mixed $key Key.
-	 *
-	 * @return void
 	 */
 	public function __unset( $key ) {
 		$this->offsetUnset( $key );

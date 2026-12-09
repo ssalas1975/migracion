@@ -1,28 +1,32 @@
 <?php
-/**
- * @package ACF
- * @author  WP Engine
- *
- * © 2026 Advanced Custom Fields (ACF®). All rights reserved.
- * "ACF" is a trademark of WP Engine.
- * Licensed under the GNU General Public License v2 or later.
- * https://www.gnu.org/licenses/gpl-2.0.html
- */
+
+/*
+*  ACF Attachment Form Class
+*
+*  All the logic for adding fields to attachments
+*
+*  @class       acf_form_attachment
+*  @package     ACF
+*  @subpackage  Forms
+*/
 
 if ( ! class_exists( 'acf_form_attachment' ) ) :
 
 	class acf_form_attachment {
 
-		/**
-		 * This function will setup the class functionality
-		 *
-		 * @type    function
-		 * @date    5/03/2014
-		 * @since   5.0.0
-		 *
-		 * @param   n/a
-		 * @return  n/a
-		 */
+		/*
+		*  __construct
+		*
+		*  This function will setup the class functionality
+		*
+		*  @type    function
+		*  @date    5/03/2014
+		*  @since   5.0.0
+		*
+		*  @param   n/a
+		*  @return  n/a
+		*/
+
 		function __construct() {
 
 			// actions
@@ -33,20 +37,24 @@ if ( ! class_exists( 'acf_form_attachment' ) ) :
 
 			// save
 			add_filter( 'attachment_fields_to_save', array( $this, 'save_attachment' ), 10, 2 );
+
 		}
 
 
-		/**
-		 * This action is run after post query but before any admin script / head actions.
-		 * It is a good place to register all actions.
-		 *
-		 * @type    action (admin_enqueue_scripts)
-		 * @date    26/01/13
-		 * @since   3.6.0
-		 *
-		 * @param   N/A
-		 * @return  N/A
-		 */
+		/*
+		*  admin_enqueue_scripts
+		*
+		*  This action is run after post query but before any admin script / head actions.
+		*  It is a good place to register all actions.
+		*
+		*  @type    action (admin_enqueue_scripts)
+		*  @date    26/01/13
+		*  @since   3.6.0
+		*
+		*  @param   N/A
+		*  @return  N/A
+		*/
+
 		function admin_enqueue_scripts() {
 
 			// bail early if not valid screen
@@ -68,16 +76,19 @@ if ( ! class_exists( 'acf_form_attachment' ) ) :
 		}
 
 
-		/**
-		 * This function will add acf_form_data to the WP 4.0 attachment grid
-		 *
-		 * @type    action (admin_footer)
-		 * @date    11/09/2014
-		 * @since   5.0.0
-		 *
-		 * @param   n/a
-		 * @return  n/a
-		 */
+		/*
+		*  admin_footer
+		*
+		*  This function will add acf_form_data to the WP 4.0 attachment grid
+		*
+		*  @type    action (admin_footer)
+		*  @date    11/09/2014
+		*  @since   5.0.0
+		*
+		*  @param   n/a
+		*  @return  n/a
+		*/
+
 		function admin_footer() {
 
 			// render post data
@@ -96,19 +107,23 @@ acf.unload.active = 0;
 
 </script>
 			<?php
+
 		}
 
 
-		/**
-		 * description
-		 *
-		 * @type    function
-		 * @date    8/10/13
-		 * @since   5.0.0
-		 *
-		 * @param   $post_id (int)
-		 * @return  $post_id (int)
-		 */
+		/*
+		*  edit_attachment
+		*
+		*  description
+		*
+		*  @type    function
+		*  @date    8/10/13
+		*  @since   5.0.0
+		*
+		*  @param   $post_id (int)
+		*  @return  $post_id (int)
+		*/
+
 		function edit_attachment( $form_fields, $post ) {
 
 			// vars
@@ -148,11 +163,13 @@ acf.unload.active = 0;
 
 						// override instruction placement for modal
 					if ( ! $is_page ) {
+
 						$field_group['instruction_placement'] = 'field';
 					}
 
 						// render
 						acf_render_fields( $fields, $post_id, $el, $field_group['instruction_placement'] );
+
 				}
 
 				// close
@@ -167,32 +184,34 @@ acf.unload.active = 0;
 					'input' => 'html',
 					'html'  => $html,
 				);
+
 			}
 
 			// return
 			return $form_fields;
+
 		}
 
 
-		/**
-		 * description
-		 *
-		 * @type    function
-		 * @date    8/10/13
-		 * @since   5.0.0
-		 *
-		 * @param   $post_id (int)
-		 * @return  $post_id (int)
-		 */
+		/*
+		*  save_attachment
+		*
+		*  description
+		*
+		*  @type    function
+		*  @date    8/10/13
+		*  @since   5.0.0
+		*
+		*  @param   $post_id (int)
+		*  @return  $post_id (int)
+		*/
+
 		function save_attachment( $post, $attachment ) {
 
 			// bail early if not valid nonce
 			if ( ! acf_verify_nonce( 'attachment' ) ) {
 				return $post;
 			}
-
-			// Only accept fields rendered for this attachment, or from field groups located on it.
-			acf_restrict_save_input( _acf_get_attachment_save_args( $post['ID'] ) );
 
 			// bypass validation for ajax
 			if ( acf_is_ajax( 'save-attachment-compat' ) ) {
@@ -206,9 +225,12 @@ acf.unload.active = 0;
 			// return
 			return $post;
 		}
+
+
 	}
 
 	new acf_form_attachment();
+
 endif;
 
 ?>

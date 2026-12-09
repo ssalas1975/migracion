@@ -3,16 +3,10 @@
  * Handle frontend scripts
  *
  * @package WooCommerce\Classes
- * @version 3.9.0
- * @since 2.3.0
+ * @version 2.3.0
  */
 
- // phpcs:disable WooCommerce.Commenting.CommentHooks.MissingHookComment
-
 use Automattic\Jetpack\Constants;
-use Automattic\WooCommerce\Admin\Features\Features;
-use Automattic\WooCommerce\Enums\DefaultCustomerAddress;
-use Automattic\WooCommerce\Internal\AddressProvider\AddressProviderController;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -20,11 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Frontend scripts class.
- *
- * These scripts are enqueued in the frontend of the store.  The registered script handles in this class
- * can be used to enqueue the scripts in the frontend by third party plugins and the handles will follow
- * WooCommerce's L-1 support policy.  Scripts registered outside of this class do not guarantee support
- * and can be removed in future versions of WooCommerce.
  */
 class WC_Frontend_Scripts {
 
@@ -33,7 +22,7 @@ class WC_Frontend_Scripts {
 	 *
 	 * @var array
 	 */
-	private static $registered_scripts = array();
+	private static $scripts = array();
 
 	/**
 	 * Contains an array of script handles registered by WC.
@@ -56,7 +45,6 @@ class WC_Frontend_Scripts {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'load_scripts' ) );
 		add_action( 'wp_print_scripts', array( __CLASS__, 'localize_printed_scripts' ), 5 );
 		add_action( 'wp_print_footer_scripts', array( __CLASS__, 'localize_printed_scripts' ), 5 );
-		add_action( 'enqueue_block_assets', array( __CLASS__, 'enqueue_block_assets' ) );
 	}
 
 	/**
@@ -67,14 +55,7 @@ class WC_Frontend_Scripts {
 	public static function get_styles() {
 		$version = Constants::get_constant( 'WC_VERSION' );
 
-		/**
-		 * Filter list of WooCommerce styles to enqueue.
-		 *
-		 * @since 2.1.0
-		 * @param array List of default WooCommerce styles.
-		 * @return array List of styles to enqueue.
-		 */
-		$styles = apply_filters(
+		return apply_filters(
 			'woocommerce_enqueue_styles',
 			array(
 				'woocommerce-layout'      => array(
@@ -100,29 +81,6 @@ class WC_Frontend_Scripts {
 				),
 			)
 		);
-		return is_array( $styles ) ? array_filter( $styles ) : array();
-	}
-
-	/**
-	 * Enqueue styles for block assets (both editor and frontend).
-	 * This ensures compatibility with WordPress 6.9+ requirements.
-	 */
-	public static function enqueue_block_assets() {
-		if ( ! wp_is_block_theme() ) {
-			return;
-		}
-
-		$version = Constants::get_constant( 'WC_VERSION' );
-
-		wp_enqueue_style(
-			'woocommerce-blocktheme',
-			self::get_asset_url( 'assets/css/woocommerce-blocktheme.css' ),
-			array(),
-			$version,
-			'all'
-		);
-
-		wp_style_add_data( 'woocommerce-blocktheme', 'rtl', 'replace' );
 	}
 
 	/**
@@ -139,14 +97,14 @@ class WC_Frontend_Scripts {
 	 * Register a script for use.
 	 *
 	 * @uses   wp_register_script()
-	 * @param  string        $handle    Name of the script. Should be unique.
-	 * @param  string        $path      Full URL of the script, or path of the script relative to the WordPress root directory.
-	 * @param  string[]      $deps      An array of registered script handles this script depends on.
-	 * @param  string        $version   String specifying script version number, if it has one, which is added to the URL as a query string for cache busting purposes. If version is set to false, a version number is automatically added equal to current installed WordPress version. If set to null, no version is added.
-	 * @param  boolean|array $in_footer Whether to enqueue the script before </body>, or an array of loading strategy arguments as accepted by wp_register_script(). Default 'defer' strategy.
+	 * @param  string   $handle    Name of the script. Should be unique.
+	 * @param  string   $path      Full URL of the script, or path of the script relative to the WordPress root directory.
+	 * @param  string[] $deps      An array of registered script handles this script depends on.
+	 * @param  string   $version   String specifying script version number, if it has one, which is added to the URL as a query string for cache busting purposes. If version is set to false, a version number is automatically added equal to current installed WordPress version. If set to null, no version is added.
+	 * @param  boolean  $in_footer Whether to enqueue the script before </body> instead of in the <head>. Default 'false'.
 	 */
-	private static function register_script( $handle, $path, $deps = array( 'jquery' ), $version = WC_VERSION, $in_footer = array( 'strategy' => 'defer' ) ) {
-		self::$registered_scripts[] = $handle;
+	private static function register_script( $handle, $path, $deps = array( 'jquery' ), $version = WC_VERSION, $in_footer = true ) {
+		self::$scripts[] = $handle;
 		wp_register_script( $handle, $path, $deps, $version, $in_footer );
 	}
 
@@ -154,14 +112,14 @@ class WC_Frontend_Scripts {
 	 * Register and enqueue a script for use.
 	 *
 	 * @uses   wp_enqueue_script()
-	 * @param  string        $handle    Name of the script. Should be unique.
-	 * @param  string        $path      Full URL of the script, or path of the script relative to the WordPress root directory.
-	 * @param  string[]      $deps      An array of registered script handles this script depends on.
-	 * @param  string        $version   String specifying script version number, if it has one, which is added to the URL as a query string for cache busting purposes. If version is set to false, a version number is automatically added equal to current installed WordPress version. If set to null, no version is added.
-	 * @param  boolean|array $in_footer Whether to enqueue the script before </body>, or an array of loading strategy arguments as accepted by wp_enqueue_script(). Default 'defer' strategy.
+	 * @param  string   $handle    Name of the script. Should be unique.
+	 * @param  string   $path      Full URL of the script, or path of the script relative to the WordPress root directory.
+	 * @param  string[] $deps      An array of registered script handles this script depends on.
+	 * @param  string   $version   String specifying script version number, if it has one, which is added to the URL as a query string for cache busting purposes. If version is set to false, a version number is automatically added equal to current installed WordPress version. If set to null, no version is added.
+	 * @param  boolean  $in_footer Whether to enqueue the script before </body> instead of in the <head>. Default 'false'.
 	 */
-	private static function enqueue_script( $handle, $path = '', $deps = array( 'jquery' ), $version = WC_VERSION, $in_footer = array( 'strategy' => 'defer' ) ) {
-		if ( ! in_array( $handle, self::$registered_scripts, true ) && $path ) {
+	private static function enqueue_script( $handle, $path = '', $deps = array( 'jquery' ), $version = WC_VERSION, $in_footer = true ) {
+		if ( ! in_array( $handle, self::$scripts, true ) && $path ) {
 			self::register_script( $handle, $path, $deps, $version, $in_footer );
 		}
 		wp_enqueue_script( $handle );
@@ -206,219 +164,146 @@ class WC_Frontend_Scripts {
 	}
 
 	/**
-	 * Get scripts for the frontend.
-	 *
-	 * @return array
+	 * Register all WC scripts.
 	 */
-	private static function get_scripts(): array {
+	private static function register_scripts() {
 		$suffix  = Constants::is_true( 'SCRIPT_DEBUG' ) ? '' : '.min';
 		$version = Constants::get_constant( 'WC_VERSION' );
 
-		$scripts = array(
-			'selectWoo'                    => array(
+		$register_scripts = array(
+			'flexslider'                 => array(
+				'src'     => self::get_asset_url( 'assets/js/flexslider/jquery.flexslider' . $suffix . '.js' ),
+				'deps'    => array( 'jquery' ),
+				'version' => '2.7.2-wc.' . $version,
+			),
+			'js-cookie'                  => array(
+				'src'     => self::get_asset_url( 'assets/js/js-cookie/js.cookie' . $suffix . '.js' ),
+				'deps'    => array(),
+				'version' => '2.1.4-wc.' . $version,
+			),
+			'jquery-blockui'             => array(
+				'src'     => self::get_asset_url( 'assets/js/jquery-blockui/jquery.blockUI' . $suffix . '.js' ),
+				'deps'    => array( 'jquery' ),
+				'version' => '2.7.0-wc.' . $version,
+			),
+			'jquery-cookie'              => array( // deprecated.
+				'src'     => self::get_asset_url( 'assets/js/jquery-cookie/jquery.cookie' . $suffix . '.js' ),
+				'deps'    => array( 'jquery' ),
+				'version' => '1.4.1-wc.' . $version,
+			),
+			'jquery-payment'             => array(
+				'src'     => self::get_asset_url( 'assets/js/jquery-payment/jquery.payment' . $suffix . '.js' ),
+				'deps'    => array( 'jquery' ),
+				'version' => '3.0.0-wc.' . $version,
+			),
+			'photoswipe'                 => array(
+				'src'     => self::get_asset_url( 'assets/js/photoswipe/photoswipe' . $suffix . '.js' ),
+				'deps'    => array(),
+				'version' => '4.1.1-wc.' . $version,
+			),
+			'photoswipe-ui-default'      => array(
+				'src'     => self::get_asset_url( 'assets/js/photoswipe/photoswipe-ui-default' . $suffix . '.js' ),
+				'deps'    => array( 'photoswipe' ),
+				'version' => '4.1.1-wc.' . $version,
+			),
+			'prettyPhoto'                => array( // deprecated.
+				'src'     => self::get_asset_url( 'assets/js/prettyPhoto/jquery.prettyPhoto' . $suffix . '.js' ),
+				'deps'    => array( 'jquery' ),
+				'version' => '3.1.6-wc.' . $version,
+			),
+			'prettyPhoto-init'           => array( // deprecated.
+				'src'     => self::get_asset_url( 'assets/js/prettyPhoto/jquery.prettyPhoto.init' . $suffix . '.js' ),
+				'deps'    => array( 'jquery', 'prettyPhoto' ),
+				'version' => $version,
+			),
+			'select2'                    => array(
+				'src'     => self::get_asset_url( 'assets/js/select2/select2.full' . $suffix . '.js' ),
+				'deps'    => array( 'jquery' ),
+				'version' => '4.0.3-wc.' . $version,
+			),
+			'selectWoo'                  => array(
 				'src'     => self::get_asset_url( 'assets/js/selectWoo/selectWoo.full' . $suffix . '.js' ),
 				'deps'    => array( 'jquery' ),
 				'version' => '1.0.9-wc.' . $version,
 			),
-			'wc-account-i18n'              => array(
-				'src'     => self::get_asset_url( 'assets/js/frontend/account-i18n' . $suffix . '.js' ),
-				'deps'    => array( 'jquery' ),
-				'version' => $version,
-			),
-			'wc-add-payment-method'        => array(
-				'src'     => self::get_asset_url( 'assets/js/frontend/add-payment-method' . $suffix . '.js' ),
-				'deps'    => array( 'jquery', 'woocommerce', 'wc-custom-place-order-button' ),
-				'version' => $version,
-			),
-			'wc-add-to-cart'               => array(
-				'src'     => self::get_asset_url( 'assets/js/frontend/add-to-cart' . $suffix . '.js' ),
-				'deps'    => array( 'jquery', 'wc-jquery-blockui' ),
-				'version' => $version,
-			),
-			'wc-add-to-cart-variation'     => array(
-				'src'     => self::get_asset_url( 'assets/js/frontend/add-to-cart-variation' . $suffix . '.js' ),
-				'deps'    => array( 'jquery', 'wp-util', 'wc-jquery-blockui' ),
-				'version' => $version,
-			),
-			'wc-address-i18n'              => array(
+			'wc-address-i18n'            => array(
 				'src'     => self::get_asset_url( 'assets/js/frontend/address-i18n' . $suffix . '.js' ),
 				'deps'    => array( 'jquery', 'wc-country-select' ),
 				'version' => $version,
 			),
-			'wc-back-in-stock-form'        => array(
-				'src'     => self::get_asset_url( 'assets/js/frontend/back-in-stock-form' . $suffix . '.js' ),
-				'deps'    => array( 'jquery' ),
+			'wc-add-payment-method'      => array(
+				'src'     => self::get_asset_url( 'assets/js/frontend/add-payment-method' . $suffix . '.js' ),
+				'deps'    => array( 'jquery', 'woocommerce' ),
 				'version' => $version,
 			),
-			'wc-cart'                      => array(
+			'wc-cart'                    => array(
 				'src'     => self::get_asset_url( 'assets/js/frontend/cart' . $suffix . '.js' ),
 				'deps'    => array( 'jquery', 'woocommerce', 'wc-country-select', 'wc-address-i18n' ),
 				'version' => $version,
 			),
-			'wc-cart-fragments'            => array(
+			'wc-cart-fragments'          => array(
 				'src'     => self::get_asset_url( 'assets/js/frontend/cart-fragments' . $suffix . '.js' ),
-				'deps'    => array( 'jquery', 'wc-js-cookie' ),
+				'deps'    => array( 'jquery', 'js-cookie' ),
 				'version' => $version,
 			),
-			'wc-checkout'                  => array(
+			'wc-checkout'                => array(
 				'src'     => self::get_asset_url( 'assets/js/frontend/checkout' . $suffix . '.js' ),
-				'deps'    => array(
-					'jquery',
-					'woocommerce',
-					'wc-country-select',
-					'wc-address-i18n',
-					'wc-custom-place-order-button',
-				),
+				'deps'    => array( 'jquery', 'woocommerce', 'wc-country-select', 'wc-address-i18n' ),
 				'version' => $version,
 			),
-			'wc-country-select'            => array(
+			'wc-country-select'          => array(
 				'src'     => self::get_asset_url( 'assets/js/frontend/country-select' . $suffix . '.js' ),
 				'deps'    => array( 'jquery' ),
 				'version' => $version,
 			),
-			'wc-credit-card-form'          => array(
+			'wc-credit-card-form'        => array(
 				'src'     => self::get_asset_url( 'assets/js/frontend/credit-card-form' . $suffix . '.js' ),
-				'deps'    => array( 'jquery', 'wc-jquery-payment' ),
+				'deps'    => array( 'jquery', 'jquery-payment' ),
 				'version' => $version,
 			),
-			'wc-custom-place-order-button' => array(
-				'src'     => self::get_asset_url( 'assets/js/frontend/utils/custom-place-order-button' . $suffix . '.js' ),
-				'deps'    => array( 'jquery' ),
+			'wc-add-to-cart'             => array(
+				'src'     => self::get_asset_url( 'assets/js/frontend/add-to-cart' . $suffix . '.js' ),
+				'deps'    => array( 'jquery', 'jquery-blockui' ),
 				'version' => $version,
 			),
-			'wc-dompurify'                 => array(
-				'src'     => self::get_asset_url( 'assets/js/dompurify/purify' . $suffix . '.js' ),
-				'deps'    => array(),
+			'wc-add-to-cart-variation'   => array(
+				'src'     => self::get_asset_url( 'assets/js/frontend/add-to-cart-variation' . $suffix . '.js' ),
+				'deps'    => array( 'jquery', 'wp-util', 'jquery-blockui' ),
 				'version' => $version,
 			),
-			'wc-flexslider'                => array(
-				'src'           => self::get_asset_url( 'assets/js/flexslider/jquery.flexslider' . $suffix . '.js' ),
-				'deps'          => array( 'jquery' ),
-				'version'       => '2.7.2-wc.' . $version,
-				'legacy_handle' => 'flexslider',
-			),
-			'wc-geolocation'               => array(
+			'wc-geolocation'             => array(
 				'src'     => self::get_asset_url( 'assets/js/frontend/geolocation' . $suffix . '.js' ),
 				'deps'    => array( 'jquery' ),
 				'version' => $version,
 			),
-			'wc-jquery-blockui'            => array(
-				'src'           => self::get_asset_url( 'assets/js/jquery-blockui/jquery.blockUI' . $suffix . '.js' ),
-				'deps'          => array( 'jquery' ),
-				'version'       => '2.7.0-wc.' . $version,
-				'legacy_handle' => 'jquery-blockui',
-			),
-			'wc-jquery-cookie'             => array(
-				'src'           => self::get_asset_url( 'assets/js/jquery-cookie/jquery.cookie' . $suffix . '.js' ),
-				'deps'          => array( 'jquery' ),
-				'version'       => '1.4.1-wc.' . $version,
-				'legacy_handle' => 'jquery-cookie',
-			),
-			'wc-jquery-payment'            => array(
-				'src'           => self::get_asset_url( 'assets/js/jquery-payment/jquery.payment' . $suffix . '.js' ),
-				'deps'          => array( 'jquery' ),
-				'version'       => '3.0.0-wc.' . $version,
-				'legacy_handle' => 'jquery-payment',
-			),
-			'wc-jquery-tiptip'             => array(
-				'src'           => self::get_asset_url( 'assets/js/jquery-tiptip/jquery.tipTip' . $suffix . '.js' ),
-				'deps'          => array( 'jquery', 'wc-dompurify' ),
-				'version'       => $version,
-				'legacy_handle' => 'jquery-tiptip',
-			),
-			'wc-js-cookie'                 => array(
-				'src'           => self::get_asset_url( 'assets/js/js-cookie/js.cookie' . $suffix . '.js' ),
-				'deps'          => array(),
-				'version'       => '2.1.4-wc.' . $version,
-				'legacy_handle' => 'js-cookie',
-			),
-			'wc-lost-password'             => array(
+			'wc-lost-password'           => array(
 				'src'     => self::get_asset_url( 'assets/js/frontend/lost-password' . $suffix . '.js' ),
 				'deps'    => array( 'jquery', 'woocommerce' ),
 				'version' => $version,
 			),
-			'wc-password-strength-meter'   => array(
+			'wc-password-strength-meter' => array(
 				'src'     => self::get_asset_url( 'assets/js/frontend/password-strength-meter' . $suffix . '.js' ),
 				'deps'    => array( 'jquery', 'password-strength-meter' ),
 				'version' => $version,
 			),
-			'wc-photoswipe'                => array(
-				'src'           => self::get_asset_url( 'assets/js/photoswipe/photoswipe' . $suffix . '.js' ),
-				'deps'          => array(),
-				'version'       => '4.1.1-wc.' . $version,
-				'legacy_handle' => 'photoswipe',
-			),
-			'wc-photoswipe-ui-default'     => array(
-				'src'           => self::get_asset_url( 'assets/js/photoswipe/photoswipe-ui-default' . $suffix . '.js' ),
-				'deps'          => array( 'wc-photoswipe' ),
-				'version'       => '4.1.1-wc.' . $version,
-				'legacy_handle' => 'photoswipe-ui-default',
-			),
-			'wc-prettyPhoto'               => array( // deprecated.
-				'src'           => self::get_asset_url( 'assets/js/prettyPhoto/jquery.prettyPhoto' . $suffix . '.js' ),
-				'deps'          => array( 'jquery' ),
-				'version'       => '3.1.6-wc.' . $version,
-				'legacy_handle' => 'prettyPhoto',
-			),
-			'wc-prettyPhoto-init'          => array( // deprecated.
-				'src'           => self::get_asset_url( 'assets/js/prettyPhoto/jquery.prettyPhoto.init' . $suffix . '.js' ),
-				'deps'          => array( 'jquery', 'wc-prettyPhoto' ),
-				'version'       => $version,
-				'legacy_handle' => 'prettyPhoto-init',
-			),
-			'wc-select2'                   => array(
-				'src'           => self::get_asset_url( 'assets/js/select2/select2.full' . $suffix . '.js' ),
-				'deps'          => array( 'jquery' ),
-				'version'       => '4.0.3-wc.' . $version,
-				'legacy_handle' => 'select2',
-			),
-			'wc-single-product'            => array(
+			'wc-single-product'          => array(
 				'src'     => self::get_asset_url( 'assets/js/frontend/single-product' . $suffix . '.js' ),
 				'deps'    => array( 'jquery' ),
 				'version' => $version,
 			),
-			'wc-zoom'                      => array(
-				'src'           => self::get_asset_url( 'assets/js/zoom/jquery.zoom' . $suffix . '.js' ),
-				'deps'          => array( 'jquery' ),
-				'version'       => '1.7.21-wc.' . $version,
-				'legacy_handle' => 'zoom',
-			),
-			'woocommerce'                  => array(
+			'woocommerce'                => array(
 				'src'     => self::get_asset_url( 'assets/js/frontend/woocommerce' . $suffix . '.js' ),
-				'deps'    => array( 'jquery', 'wc-jquery-blockui', 'wc-js-cookie' ),
+				'deps'    => array( 'jquery', 'jquery-blockui', 'js-cookie' ),
 				'version' => $version,
+			),
+			'zoom'                       => array(
+				'src'     => self::get_asset_url( 'assets/js/zoom/jquery.zoom' . $suffix . '.js' ),
+				'deps'    => array( 'jquery' ),
+				'version' => '1.7.21-wc.' . $version,
 			),
 		);
-
-		if ( wc_string_to_bool( get_option( 'woocommerce_address_autocomplete_enabled', 'no' ) ) === true ) {
-			$scripts['wc-address-autocomplete-common'] = array(
-				'src'     => self::get_asset_url( 'assets/js/frontend/utils/address-autocomplete-common' . $suffix . '.js' ),
-				'deps'    => array(),
-				'version' => $version,
-			);
-
-			$scripts['wc-address-autocomplete'] = array(
-				'src'     => self::get_asset_url( 'assets/js/frontend/address-autocomplete' . $suffix . '.js' ),
-				'deps'    => array( 'wc-address-autocomplete-common', 'wc-dompurify' ),
-				'version' => $version,
-			);
-		}
-
-		return $scripts;
-	}
-
-	/**
-	 * Register all WC scripts.
-	 */
-	private static function register_scripts() {
-		$register_scripts = self::get_scripts();
-
 		foreach ( $register_scripts as $name => $props ) {
 			self::register_script( $name, $props['src'], $props['deps'], $props['version'] );
-
-			if ( isset( $props['legacy_handle'] ) ) {
-				self::register_script( $props['legacy_handle'], false, array( $name ), $props['version'], true );
-			}
 		}
 	}
 
@@ -454,16 +339,6 @@ class WC_Frontend_Scripts {
 				'has_rtl' => true,
 			),
 		);
-
-		if ( wc_string_to_bool( get_option( 'woocommerce_address_autocomplete_enabled', 'no' ) ) === true ) {
-			$register_styles['wc-address-autocomplete'] = array(
-				'src'     => self::get_asset_url( 'assets/css/address-autocomplete.css' ),
-				'deps'    => array(),
-				'version' => $version,
-				'has_rtl' => false,
-			);
-		}
-
 		foreach ( $register_styles as $name => $props ) {
 			self::register_style( $name, $props['src'], $props['deps'], $props['version'], 'all', $props['has_rtl'] );
 		}
@@ -497,26 +372,9 @@ class WC_Frontend_Scripts {
 				self::enqueue_script( 'wc-password-strength-meter' );
 			}
 		}
-		if ( is_account_page() ) {
-			self::enqueue_script( 'wc-account-i18n' );
-		}
 		if ( is_checkout() ) {
 			self::enqueue_script( 'wc-checkout' );
 		}
-
-		if ( wc_string_to_bool( get_option( 'woocommerce_address_autocomplete_enabled', 'no' ) ) === true ) {
-			$address_provider_service = wc_get_container()->get( AddressProviderController::class );
-			if ( $address_provider_service && method_exists( $address_provider_service, 'get_providers' ) ) {
-				$registered_providers = $address_provider_service->get_providers();
-				if ( is_array( $registered_providers ) && count( $registered_providers ) > 0 ) {
-					// Always enqueue the common module if providers are registered.
-					self::enqueue_script( 'wc-address-autocomplete-common' );
-					self::enqueue_script( 'wc-address-autocomplete' );
-					self::enqueue_style( 'wc-address-autocomplete' );
-				}
-			}
-		}
-
 		if ( is_add_payment_method_page() ) {
 			self::enqueue_script( 'wc-add-payment-method' );
 		}
@@ -525,26 +383,25 @@ class WC_Frontend_Scripts {
 		}
 
 		// Load gallery scripts on product pages only if supported.
-		if ( ( is_product() && ! wp_is_block_theme() ) || ( ! empty( $post->post_content ) && strstr( $post->post_content, '[product_page' ) ) ) {
+		if ( is_product() || ( ! empty( $post->post_content ) && strstr( $post->post_content, '[product_page' ) ) ) {
 			if ( current_theme_supports( 'wc-product-gallery-zoom' ) ) {
-				self::enqueue_script( 'wc-zoom' );
+				self::enqueue_script( 'zoom' );
 			}
 			if ( current_theme_supports( 'wc-product-gallery-slider' ) ) {
-				self::enqueue_script( 'wc-flexslider' );
+				self::enqueue_script( 'flexslider' );
 			}
 			if ( current_theme_supports( 'wc-product-gallery-lightbox' ) ) {
-				self::enqueue_script( 'wc-photoswipe-ui-default' );
+				self::enqueue_script( 'photoswipe-ui-default' );
 				self::enqueue_style( 'photoswipe-default-skin' );
 				add_action( 'wp_footer', 'woocommerce_photoswipe' );
 			}
-
 			self::enqueue_script( 'wc-single-product' );
 		}
 
 		// Only enqueue the geolocation script if the Default Current Address is set to "Geolocate
 		// (with Page Caching Support) and outside of the cart, checkout, account and customizer preview.
 		if (
-			DefaultCustomerAddress::GEOLOCATION_AJAX === get_option( 'woocommerce_default_customer_address' )
+			'geolocation_ajax' === get_option( 'woocommerce_default_customer_address' )
 			&& ! ( is_cart() || is_account_page() || is_checkout() || is_customize_preview() )
 		) {
 			$ua = strtolower( wc_get_user_agent() ); // Exclude common bots from geolocation by user agent.
@@ -556,6 +413,7 @@ class WC_Frontend_Scripts {
 
 		// Global frontend scripts.
 		self::enqueue_script( 'woocommerce' );
+		self::enqueue_script( 'wc-cart-fragments' );
 
 		// CSS Styles.
 		$enqueue_styles = self::get_styles();
@@ -612,31 +470,21 @@ class WC_Frontend_Scripts {
 		switch ( $handle ) {
 			case 'woocommerce':
 				$params = array(
-					'ajax_url'           => WC()->ajax_url(),
-					'wc_ajax_url'        => WC_AJAX::get_endpoint( '%%endpoint%%' ),
-					'i18n_password_show' => esc_attr__( 'Show password', 'woocommerce' ),
-					'i18n_password_hide' => esc_attr__( 'Hide password', 'woocommerce' ),
+					'ajax_url'    => WC()->ajax_url(),
+					'wc_ajax_url' => WC_AJAX::get_endpoint( '%%endpoint%%' ),
 				);
 				break;
 			case 'wc-geolocation':
 				$params = array(
-					'wc_ajax_url' => WC_AJAX::get_endpoint( '%%endpoint%%' ),
-					'home_url'    => remove_query_arg( 'lang', home_url() ), // FIX for WPML compatibility.
+					'wc_ajax_url'  => WC_AJAX::get_endpoint( '%%endpoint%%' ),
+					'home_url'     => remove_query_arg( 'lang', home_url() ), // FIX for WPML compatibility.
 				);
 				break;
 			case 'wc-single-product':
 				$params = array(
-					'i18n_required_rating_text'         => esc_attr__( 'Please select a rating', 'woocommerce' ),
-					'i18n_rating_options'               => array(
-						esc_attr__( '1 of 5 stars', 'woocommerce' ),
-						esc_attr__( '2 of 5 stars', 'woocommerce' ),
-						esc_attr__( '3 of 5 stars', 'woocommerce' ),
-						esc_attr__( '4 of 5 stars', 'woocommerce' ),
-						esc_attr__( '5 of 5 stars', 'woocommerce' ),
-					),
-					'i18n_product_gallery_trigger_text' => esc_attr__( 'View full-screen image gallery', 'woocommerce' ),
-					'review_rating_required'            => wc_review_ratings_required() ? 'yes' : 'no',
-					'flexslider'                        => apply_filters(
+					'i18n_required_rating_text' => esc_attr__( 'Please select a rating', 'woocommerce' ),
+					'review_rating_required'    => wc_review_ratings_required() ? 'yes' : 'no',
+					'flexslider'                => apply_filters(
 						'woocommerce_single_product_carousel_options',
 						array(
 							'rtl'            => is_rtl(),
@@ -650,10 +498,10 @@ class WC_Frontend_Scripts {
 							'allowOneSlide'  => false,
 						)
 					),
-					'zoom_enabled'                      => apply_filters( 'woocommerce_single_product_zoom_enabled', get_theme_support( 'wc-product-gallery-zoom' ) ),
-					'zoom_options'                      => apply_filters( 'woocommerce_single_product_zoom_options', array() ),
-					'photoswipe_enabled'                => apply_filters( 'woocommerce_single_product_photoswipe_enabled', get_theme_support( 'wc-product-gallery-lightbox' ) ),
-					'photoswipe_options'                => apply_filters(
+					'zoom_enabled'              => apply_filters( 'woocommerce_single_product_zoom_enabled', get_theme_support( 'wc-product-gallery-zoom' ) ),
+					'zoom_options'              => apply_filters( 'woocommerce_single_product_zoom_options', array() ),
+					'photoswipe_enabled'        => apply_filters( 'woocommerce_single_product_photoswipe_enabled', get_theme_support( 'wc-product-gallery-lightbox' ) ),
+					'photoswipe_options'        => apply_filters(
 						'woocommerce_single_product_photoswipe_options',
 						array(
 							'shareEl'               => false,
@@ -663,7 +511,7 @@ class WC_Frontend_Scripts {
 							'showAnimationDuration' => 0,
 						)
 					),
-					'flexslider_enabled'                => apply_filters( 'woocommerce_single_product_flexslider_enabled', get_theme_support( 'wc-product-gallery-slider' ) ),
+					'flexslider_enabled'        => apply_filters( 'woocommerce_single_product_flexslider_enabled', get_theme_support( 'wc-product-gallery-slider' ) ),
 				);
 				break;
 			case 'wc-checkout':
@@ -677,42 +525,13 @@ class WC_Frontend_Scripts {
 					'checkout_url'              => WC_AJAX::get_endpoint( 'checkout' ),
 					'is_checkout'               => is_checkout() && empty( $wp->query_vars['order-pay'] ) && ! isset( $wp->query_vars['order-received'] ) ? 1 : 0,
 					'debug_mode'                => Constants::is_true( 'WP_DEBUG' ),
-					/* translators: %s: Order history URL on My Account section */
-					'i18n_checkout_error'       => sprintf( esc_attr__( 'There was an error processing your order. Please check for any charges in your payment method and review your <a href="%s">order history</a> before placing the order again.', 'woocommerce' ), esc_url( wc_get_account_endpoint_url( 'orders' ) ) ),
-					'gateways_with_custom_place_order_button' => self::get_gateways_with_custom_place_order_button(),
-				);
-				break;
-			case 'wc-address-autocomplete-common':
-				$providers = array();
-				try {
-					$providers = wc_get_container()->get( AddressProviderController::class )->get_providers();
-				} catch ( Throwable $e ) {
-					wc_get_logger()->error( 'Could not get address providers for wc-address-autocomplete script: ' . $e->getMessage(), array( 'source' => 'address-autocomplete' ) );
-				}
-				$params = array(
-					'address_providers' => wp_json_encode(
-						array_map(
-							function ( $provider ) {
-								// Escape provider data before sending to frontend.
-								return array(
-									'id'            => $provider->id,
-									'name'          => $provider->name,
-									'branding_html' => wp_kses(
-										trim( (string) ( $provider->branding_html ?? '' ) ),
-										'post'
-									),
-								);
-							},
-							$providers
-						),
-						JSON_HEX_TAG | JSON_UNESCAPED_SLASHES
-					),
+					'i18n_checkout_error'       => esc_attr__( 'Error processing checkout. Please try again.', 'woocommerce' ),
 				);
 				break;
 			case 'wc-address-i18n':
 				$params = array(
-					'locale'             => wp_json_encode( WC()->countries->get_country_locale(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
-					'locale_fields'      => wp_json_encode( WC()->countries->get_country_locale_field_selectors(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+					'locale'             => wp_json_encode( WC()->countries->get_country_locale() ),
+					'locale_fields'      => wp_json_encode( WC()->countries->get_country_locale_field_selectors() ),
 					'i18n_required_text' => esc_attr__( 'required', 'woocommerce' ),
 					'i18n_optional_text' => esc_html__( 'optional', 'woocommerce' ),
 				);
@@ -745,11 +564,6 @@ class WC_Frontend_Scripts {
 					'cart_redirect_after_add' => get_option( 'woocommerce_cart_redirect_after_add' ),
 				);
 				break;
-			case 'wc-add-payment-method':
-				$params = array(
-					'gateways_with_custom_place_order_button' => self::get_gateways_with_custom_place_order_button(),
-				);
-				break;
 			case 'wc-add-to-cart-variation':
 				// We also need the wp.template for this script :).
 				wc_get_template( 'single-product/add-to-cart/variation.php' );
@@ -759,12 +573,11 @@ class WC_Frontend_Scripts {
 					'i18n_no_matching_variations_text' => esc_attr__( 'Sorry, no products matched your selection. Please choose a different combination.', 'woocommerce' ),
 					'i18n_make_a_selection_text'       => esc_attr__( 'Please select some product options before adding this product to your cart.', 'woocommerce' ),
 					'i18n_unavailable_text'            => esc_attr__( 'Sorry, this product is unavailable. Please choose a different combination.', 'woocommerce' ),
-					'i18n_reset_alert_text'            => esc_attr__( 'Your selection has been reset. Please select some product options before adding this product to your cart.', 'woocommerce' ),
 				);
 				break;
 			case 'wc-country-select':
 				$params = array(
-					'countries'                 => wp_json_encode( array_merge( WC()->countries->get_allowed_country_states(), WC()->countries->get_shipping_country_states() ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ),
+					'countries'                 => wp_json_encode( array_merge( WC()->countries->get_allowed_country_states(), WC()->countries->get_shipping_country_states() ) ),
 					'i18n_select_state_text'    => esc_attr__( 'Select an option&hellip;', 'woocommerce' ),
 					'i18n_no_matches'           => _x( 'No matches found', 'enhanced select', 'woocommerce' ),
 					'i18n_ajax_error'           => _x( 'Loading failed', 'enhanced select', 'woocommerce' ),
@@ -796,35 +609,10 @@ class WC_Frontend_Scripts {
 	}
 
 	/**
-	 * Get a list of payment gateway IDs that have custom place order buttons.
-	 *
-	 * @return array List of gateway IDs with custom place order buttons.
-	 */
-	private static function get_gateways_with_custom_place_order_button() {
-		$gateways_with_custom_button = array();
-
-		if ( ! WC()->payment_gateways() ) {
-			return $gateways_with_custom_button;
-		}
-
-		$available_gateways = WC()->payment_gateways()->get_available_payment_gateways();
-
-		foreach ( $available_gateways as $gateway ) {
-			// phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- Type hint for PHPStan.
-			/* @var WC_Payment_Gateway $gateway */
-			if ( true === $gateway->has_custom_place_order_button ) {
-				$gateways_with_custom_button[] = $gateway->id;
-			}
-		}
-
-		return $gateways_with_custom_button;
-	}
-
-	/**
 	 * Localize scripts only when enqueued.
 	 */
 	public static function localize_printed_scripts() {
-		foreach ( self::$registered_scripts as $handle ) {
+		foreach ( self::$scripts as $handle ) {
 			self::localize_script( $handle );
 		}
 	}

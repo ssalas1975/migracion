@@ -20,7 +20,7 @@ class Workouts_Route implements Route_Interface {
 	 *
 	 * @var string
 	 */
-	public const WORKOUTS_ROUTE = '/workouts';
+	const WORKOUTS_ROUTE = '/workouts';
 
 	/**
 	 * The Options helper.
@@ -34,7 +34,9 @@ class Workouts_Route implements Route_Interface {
 	 *
 	 * @param Options_Helper $options_helper The options helper.
 	 */
-	public function __construct( Options_Helper $options_helper ) {
+	public function __construct(
+		Options_Helper $options_helper
+	) {
 		$this->options_helper = $options_helper;
 	}
 
@@ -44,7 +46,7 @@ class Workouts_Route implements Route_Interface {
 	 * @return void
 	 */
 	public function register_routes() {
-		$edit_others_posts = static function () {
+		$edit_others_posts = static function() {
 			return \current_user_can( 'edit_others_posts' );
 		};
 
@@ -76,36 +78,45 @@ class Workouts_Route implements Route_Interface {
 		/**
 		 * Filter: 'Yoast\WP\SEO\workouts_options' - Allows adding workouts options by the add-ons.
 		 *
-		 * @param array $workouts_option The content of the `workouts_data` option in Free.
+		 * @api array $workouts_option The content of the `workouts_data` option in Free.
 		 */
 		$workouts_option = \apply_filters( 'Yoast\WP\SEO\workouts_options', $workouts_option );
 
 		return new WP_REST_Response(
-			[ 'json' => $workouts_option ],
+			[ 'json' => $workouts_option ]
 		);
 	}
 
 	/**
 	 * Sets the workout configuration.
 	 *
-	 * @param WP_REST_Request $request The request object.
+	 * @param WP_Rest_Request $request The request object.
 	 *
 	 * @return WP_REST_Response the configuration of the workouts.
 	 */
 	public function set_workouts( $request ) {
 		$workouts_data = $request->get_json_params();
 
+		$free_workouts_data                  = [];
+		$free_workouts_data['configuration'] = $workouts_data['configuration'];
+
+		$result = $this->options_helper->set( 'workouts_data', $free_workouts_data );
+
+		if ( count( $free_workouts_data['configuration']['finishedSteps'] ) === 5 ) {
+			$this->options_helper->set( 'first_time_install', false );
+		}
+
 		/**
 		 * Filter: 'Yoast\WP\SEO\workouts_route_save' - Allows the add-ons to save the options data in their own options.
 		 *
-		 * @param mixed|null $result The result of the previous saving operation.
+		 * @api mixed|null $result The result of the previous saving operation.
 		 *
 		 * @param array $workouts_data The full set of workouts option data to save.
 		 */
-		$result = \apply_filters( 'Yoast\WP\SEO\workouts_route_save', null, $workouts_data );
+		$result = \apply_filters( 'Yoast\WP\SEO\workouts_route_save', $result, $workouts_data );
 
 		return new WP_REST_Response(
-			[ 'json' => $result ],
+			[ 'json' => $result ]
 		);
 	}
 
@@ -115,12 +126,16 @@ class Workouts_Route implements Route_Interface {
 	 * @return array
 	 */
 	private function get_workouts_routes_args() {
-		$args_array = [];
+		$args_array = [
+			'configuration' => [
+				'required' => true,
+			],
+		];
 
 		/**
 		 * Filter: 'Yoast\WP\SEO\workouts_route_args' - Allows the add-ons add their own arguments to the route registration.
 		 *
-		 * @param array $args_array The array of arguments for the route registration.
+		 * @api array $args_array The array of arguments for the route registration.
 		 */
 		return \apply_filters( 'Yoast\WP\SEO\workouts_route_args', $args_array );
 	}

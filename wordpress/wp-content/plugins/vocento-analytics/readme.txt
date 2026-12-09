@@ -1,5 +1,5 @@
 === Vocento Analytics ===
-Contributors: @davidnaviaweb
+Contributors: 
 Tags: Vocento,Analytics
 Requires at least: 4.0
 Tested up to: 4.5
@@ -8,11 +8,11 @@ Stable tag: trunk
 Generador de Analytics para Vocento
 
 == Description ==
-El plugin permite configurar anal√≠tica a nivel de red o de site de varias redes.
+El plugin permite configurar analÌtica a nivel de red o de site de varias redes.
 
 == Installation ==
-Tras activar el plugin aparecer√° dentro del men√∫ ajustes (en el site) la opci√≥n de \"Vocento Analytics\".
-En la red aparecer√° en el ra√≠z del men√∫ la opci√≥n \"Vocento Analytics\".
+Tras activar el plugin aparecer· dentro del men˙ ajustes (en el site) la opciÛn de \"Vocento Analytics\".
+En la red aparecer· en el raÌz del men˙ la opciÛn \"Vocento Analytics\".
 
 Para el correcto funcionamiento del plugin es necesario incluir los siguientes actions en su theme:
 Justo despues de la etiqueta body pegue la siguiente linea:
@@ -33,18 +33,10 @@ De manera que quede:
 
 == Changelog ==
 = 1.0 =
-* Versi√≥n inicial
+* VersiÛn inicial
 
 == Changelog ==
 = 1.1 =
 * Ampliar campos de metabox
 * voc_ho tipo "Ninguno"
 * Inspectlet
-
-= 1.2 =
-* A√±adida red KRUX
-* A√±adida herramienta de importaci√≥n/exportaci√≥n de configuraciones
-
-= 1.3 =
-* Correcci√≥n de bugs menores
-* A√±adidos par√°metros C1 y C2 para VocentoWP_Analytics.utils.dynamic.refreshTracking()

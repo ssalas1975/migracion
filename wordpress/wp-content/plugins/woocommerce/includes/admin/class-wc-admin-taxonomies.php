@@ -53,7 +53,7 @@ class WC_Admin_Taxonomies {
 		add_action( 'create_term', array( $this, 'create_term' ), 5, 3 );
 		add_action(
 			'delete_product_cat',
-			function () {
+			function() {
 				wc_get_container()->get( AssignDefaultCategory::class )->schedule_action();
 			}
 		);
@@ -80,15 +80,14 @@ class WC_Admin_Taxonomies {
 
 		if ( ! empty( $attribute_taxonomies ) ) {
 			foreach ( $attribute_taxonomies as $attribute ) {
-				$taxonomy = 'pa_' . $attribute->attribute_name;
-				add_action( $taxonomy . '_pre_add_form', array( $this, 'product_attribute_description' ) );
+				add_action( 'pa_' . $attribute->attribute_name . '_pre_add_form', array( $this, 'product_attribute_description' ) );
 			}
 		}
 
 		// Maintain hierarchy of terms.
 		add_filter( 'wp_terms_checklist_args', array( $this, 'disable_checked_ontop' ) );
 
-		// Admin footer scripts for taxonomy screens.
+		// Admin footer scripts for this product categories admin screen.
 		add_action( 'admin_footer', array( $this, 'scripts_at_product_cat_screen_footer' ) );
 	}
 
@@ -104,7 +103,9 @@ class WC_Admin_Taxonomies {
 			return;
 		}
 
-		update_term_meta( $term_id, 'order', 0 );
+		$meta_name = taxonomy_is_product_attribute( $taxonomy ) ? 'order_' . esc_attr( $taxonomy ) : 'order';
+
+		update_term_meta( $term_id, $meta_name, 0 );
 	}
 
 	/**
@@ -122,7 +123,6 @@ class WC_Admin_Taxonomies {
 	 */
 	public function add_category_fields() {
 		?>
-		<?php if ( ! wp_is_block_theme() ) : ?>
 		<div class="form-field term-display-type-wrap">
 			<label for="display_type"><?php esc_html_e( 'Display type', 'woocommerce' ); ?></label>
 			<select id="display_type" name="display_type" class="postform">
@@ -132,7 +132,6 @@ class WC_Admin_Taxonomies {
 				<option value="both"><?php esc_html_e( 'Both', 'woocommerce' ); ?></option>
 			</select>
 		</div>
-		<?php endif; ?>
 		<div class="form-field term-thumbnail-wrap">
 			<label><?php esc_html_e( 'Thumbnail', 'woocommerce' ); ?></label>
 			<div id="product_cat_thumbnail" style="float: left; margin-right: 10px;"><img src="<?php echo esc_url( wc_placeholder_img_src() ); ?>" width="60px" height="60px" /></div>
@@ -231,7 +230,6 @@ class WC_Admin_Taxonomies {
 			$image = wc_placeholder_img_src();
 		}
 		?>
-		<?php if ( ! wp_is_block_theme() ) : ?>
 		<tr class="form-field term-display-type-wrap">
 			<th scope="row" valign="top"><label><?php esc_html_e( 'Display type', 'woocommerce' ); ?></label></th>
 			<td>
@@ -243,7 +241,6 @@ class WC_Admin_Taxonomies {
 				</select>
 			</td>
 		</tr>
-		<?php endif; ?>
 		<tr class="form-field term-thumbnail-wrap">
 			<th scope="row" valign="top"><label><?php esc_html_e( 'Thumbnail', 'woocommerce' ); ?></label></th>
 			<td>
@@ -318,13 +315,11 @@ class WC_Admin_Taxonomies {
 	 * @param string $taxonomy Taxonomy slug.
 	 */
 	public function save_category_fields( $term_id, $tt_id = '', $taxonomy = '' ) {
-		if ( isset( $_POST['display_type'] ) && 'product_cat' === $taxonomy ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Core term-edit flow verifies the nonce before firing this hook.
-			$display_type = is_string( $_POST['display_type'] ) ? sanitize_key( $_POST['display_type'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Core term-edit flow verifies the nonce before firing this hook.
-
-			update_term_meta( $term_id, 'display_type', $display_type );
+		if ( isset( $_POST['display_type'] ) && 'product_cat' === $taxonomy ) { // WPCS: CSRF ok, input var ok.
+			update_term_meta( $term_id, 'display_type', esc_attr( $_POST['display_type'] ) ); // WPCS: CSRF ok, sanitization ok, input var ok.
 		}
-		if ( isset( $_POST['product_cat_thumbnail_id'] ) && 'product_cat' === $taxonomy ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Core term-edit flow supplies authorization checks; IDs are cast.
-			update_term_meta( $term_id, 'thumbnail_id', absint( $_POST['product_cat_thumbnail_id'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Core term-edit flow supplies authorization checks; IDs are cast.
+		if ( isset( $_POST['product_cat_thumbnail_id'] ) && 'product_cat' === $taxonomy ) { // WPCS: CSRF ok, input var ok.
+			update_term_meta( $term_id, 'thumbnail_id', absint( $_POST['product_cat_thumbnail_id'] ) ); // WPCS: CSRF ok, input var ok.
 		}
 	}
 
@@ -420,11 +415,10 @@ class WC_Admin_Taxonomies {
 	 * Handle custom row actions.
 	 */
 	public function handle_product_cat_row_actions() {
-		if ( isset( $_GET['action'], $_GET['tag_ID'], $_GET['_wpnonce'] ) && 'make_default' === $_GET['action'] ) {
-			$make_default_id = absint( $_GET['tag_ID'] );
+		if ( isset( $_GET['action'], $_GET['tag_ID'], $_GET['_wpnonce'] ) && 'make_default' === $_GET['action'] ) { // WPCS: CSRF ok, input var ok.
+			$make_default_id = absint( $_GET['tag_ID'] ); // WPCS: Input var ok.
 
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wp_verify_nonce() validates the raw nonce value.
-			if ( wp_verify_nonce( $_GET['_wpnonce'], 'make_default_' . $make_default_id ) && current_user_can( 'edit_term', $make_default_id ) ) {
+			if ( wp_verify_nonce( $_GET['_wpnonce'], 'make_default_' . $make_default_id ) && current_user_can( 'edit_term', $make_default_id ) ) { // WPCS: Sanitization ok, input var ok, CSRF ok.
 				update_option( 'default_product_cat', $make_default_id );
 			}
 		}
@@ -485,32 +479,17 @@ class WC_Admin_Taxonomies {
 	 * @return void
 	 */
 	public function scripts_at_product_cat_screen_footer() {
-		$taxonomy = isset( $_GET['taxonomy'] ) ? sanitize_text_field( wp_unslash( $_GET['taxonomy'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( 'product_cat' !== $taxonomy ) {
+		if ( ! isset( $_GET['taxonomy'] ) || 'product_cat' !== $_GET['taxonomy'] ) { // WPCS: CSRF ok, input var ok.
 			return;
 		}
-
-		$handle = 'wc-admin-taxonomies';
-		wp_register_script( $handle, '', array(), WC_VERSION, array( 'in_footer' => true ) );
-		wp_enqueue_script( $handle );
-
 		// Ensure the tooltip is displayed when the image column is disabled on product categories.
-		wp_add_inline_script(
-			$handle,
-			sprintf(
-				"(function() {
-					'use strict';
-					const product_cat = document.getElementById('tag-%d');
-					if (product_cat) {
-						const checkColumn = product_cat.querySelector('.check-column');
-						const tooltip = product_cat.querySelector('.column-thumb > .woocommerce-help-tip');
-						if (checkColumn && tooltip) {
-							checkColumn.insertBefore(tooltip, checkColumn.firstChild);
-						}
-					}
-				})();",
-				absint( $this->default_cat_id )
-			)
+		wc_enqueue_js(
+			"(function( $ ) {
+				'use strict';
+				var product_cat = $( 'tr#tag-" . absint( $this->default_cat_id ) . "' );
+				product_cat.find( 'th' ).empty();
+				product_cat.find( 'td.thumb span' ).detach( 'span' ).appendTo( product_cat.find( 'th' ) );
+			})( jQuery );"
 		);
 	}
 }

@@ -12,9 +12,9 @@
  * happen. When this occurs the version of the template file will be bumped and
  * the readme will list any important changes.
  *
- * @see https://woocommerce.com/document/template-structure/
+ * @see https://docs.woocommerce.com/document/template-structure/
  * @package WooCommerce\Templates
- * @version 11.3.0
+ * @version 2.6.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -44,16 +44,11 @@ do_action( 'woocommerce_before_account_payment_methods', $has_methods ); ?>
 							if ( has_action( 'woocommerce_account_payment_methods_column_' . $column_id ) ) {
 								do_action( 'woocommerce_account_payment_methods_column_' . $column_id, $method );
 							} elseif ( 'method' === $column_id ) {
-								$method_label = wc_get_credit_card_type_label( $method['method']['brand'] ?? '' );
-								$display_name = isset( $method['display_name'] ) && is_string( $method['display_name'] ) ? trim( $method['display_name'] ) : '';
-								// Without a brand, use the token's own name. The default name is only the token type, which is not a label.
-								if ( '' === $method_label && '' !== $display_name && strtolower( $display_name ) !== $type ) {
-									echo esc_html( $display_name );
-								} elseif ( ! empty( $method['method']['last4'] ) ) {
+								if ( ! empty( $method['method']['last4'] ) ) {
 									/* translators: 1: credit card type 2: last 4 digits */
-									printf( esc_html__( '%1$s ending in %2$s', 'woocommerce' ), esc_html( $method_label ), esc_html( $method['method']['last4'] ) );
+									echo sprintf( esc_html__( '%1$s ending in %2$s', 'woocommerce' ), esc_html( wc_get_credit_card_type_label( $method['method']['brand'] ) ), esc_html( $method['method']['last4'] ) );
 								} else {
-									echo esc_html( $method_label );
+									echo esc_html( wc_get_credit_card_type_label( $method['method']['brand'] ) );
 								}
 							} elseif ( 'expires' === $column_id ) {
 								echo esc_html( $method['expires'] );
@@ -72,7 +67,7 @@ do_action( 'woocommerce_before_account_payment_methods', $has_methods ); ?>
 
 <?php else : ?>
 
-	<?php wc_print_notice( esc_html__( 'No saved methods found.', 'woocommerce' ), 'notice' ); ?>
+	<p class="woocommerce-Message woocommerce-Message--info woocommerce-info"><?php esc_html_e( 'No saved methods found.', 'woocommerce' ); ?></p>
 
 <?php endif; ?>
 

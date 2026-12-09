@@ -20,22 +20,13 @@ namespace WPMailSMTP\Vendor\Google\Service\Gmail;
 class HistoryLabelAdded extends \WPMailSMTP\Vendor\Google\Collection
 {
     protected $collection_key = 'labelIds';
-    /**
-     * @var string[]
-     */
     public $labelIds;
-    protected $messageType = Message::class;
+    protected $messageType = \WPMailSMTP\Vendor\Google\Service\Gmail\Message::class;
     protected $messageDataType = '';
-    /**
-     * @param string[]
-     */
     public function setLabelIds($labelIds)
     {
         $this->labelIds = $labelIds;
     }
-    /**
-     * @return string[]
-     */
     public function getLabelIds()
     {
         return $this->labelIds;
@@ -43,7 +34,7 @@ class HistoryLabelAdded extends \WPMailSMTP\Vendor\Google\Collection
     /**
      * @param Message
      */
-    public function setMessage(Message $message)
+    public function setMessage(\WPMailSMTP\Vendor\Google\Service\Gmail\Message $message)
     {
         $this->message = $message;
     }
@@ -56,4 +47,4 @@ class HistoryLabelAdded extends \WPMailSMTP\Vendor\Google\Collection
     }
 }
 // Adding a class alias for backwards compatibility with the previous class name.
-\class_alias(HistoryLabelAdded::class, 'WPMailSMTP\\Vendor\\Google_Service_Gmail_HistoryLabelAdded');
+\class_alias(\WPMailSMTP\Vendor\Google\Service\Gmail\HistoryLabelAdded::class, 'WPMailSMTP\\Vendor\\Google_Service_Gmail_HistoryLabelAdded');

@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name: NS Cloner - Site Copier
- * Plugin URI: https://wpsitecloner.com/
+ * Plugin URI: https://neversettle.it
  * Description: The amazing NS Cloner creates a new site as an exact clone / duplicate / copy of an existing site with theme and all plugins and settings intact in just a few steps. Check out NS Cloner Pro for additional powerful add-ons and features!
- * Version: 4.4.9.2
+ * Version: 4.2.1
  * Author: Never Settle
  * Author URI: https://neversettle.it
- * Requires at least: 5.0
- * Tested up to: 7.0
+ * Requires at least: 4.6.0
+ * Tested up to: 6.0
  * License: GPLv2 or later
  *
  * Text Domain: ns-cloner-site-copier
@@ -24,23 +24,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants.
-define( 'NS_CLONER_PRO_PLUGIN', 'ns-cloner-pro/ns-cloner-pro.php' );
-define( 'NS_CLONER_PRO_URL', 'https://wpsitecloner.com/pricing/?utm_campaign=in+plugin+referral&utm_source=ns-cloner&utm_medium=plugin&utm_content=pro+pricing' );
+define( 'NS_CLONER_PRO_PLUGIN', 'ns-cloner-pro-v4/ns-cloner-pro.php' );
+define( 'NS_CLONER_PRO_URL', 'https://neversettle.it/buy/wordpress-plugins/ns-cloner-pro/?utm_campaign=in+plugin+referral&utm_source=ns-cloner&utm_medium=plugin&utm_content=pro+features' );
 define( 'NS_CLONER_V4_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'NS_CLONER_V4_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-
-// Allow overriding of the log directory by overriding the constant definitions.
-if ( ! defined( 'NS_CLONER_LOG_DIR' ) ) {
-	define( 'NS_CLONER_LOG_DIR', NS_CLONER_V4_PLUGIN_DIR . 'logs/' );
-}
-
-// Log url path constant.
-if ( ! defined( 'NS_CLONER_LOG_URL' ) ) {
-	define( 'NS_CLONER_LOG_URL', NS_CLONER_V4_PLUGIN_URL . basename( NS_CLONER_LOG_DIR ) );
-}
+define( 'NS_CLONER_LOG_DIR', NS_CLONER_V4_PLUGIN_DIR . 'logs/' );
 
 // Load external libraries.
-require_once NS_CLONER_V4_PLUGIN_DIR . 'lib/autoload.php';
+require_once NS_CLONER_V4_PLUGIN_DIR . 'vendor/autoload.php';
 
 // Load function files.
 require_once NS_CLONER_V4_PLUGIN_DIR . 'ns-utils.php';
@@ -62,17 +53,6 @@ require_once NS_CLONER_V4_PLUGIN_DIR . 'abstracts/class-ns-cloner-process.php';
 
 // Load cloner features classes.
 require_once NS_CLONER_V4_PLUGIN_DIR . 'features/class-ns-cloner-analytics.php';
-require_once NS_CLONER_V4_PLUGIN_DIR . 'features/class-ns-cloner-reviews.php';
+
 
 ns_cloner();
-
-register_deactivation_hook( __FILE__, 'ns_cloner_deactivation_hook' );
-
-/**
- * Deactivation hook.
- *
- * @return void
- */
-function ns_cloner_deactivation_hook() {
-	wp_clear_scheduled_hook( 'ns_cloner_cron' );
-}

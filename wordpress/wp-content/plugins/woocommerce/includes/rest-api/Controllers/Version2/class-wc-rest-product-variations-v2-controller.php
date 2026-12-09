@@ -8,13 +8,6 @@
  * @since   3.0.0
  */
 
-use Automattic\WooCommerce\Enums\ProductStatus;
-use Automattic\WooCommerce\Enums\ProductStockStatus;
-use Automattic\WooCommerce\Enums\ProductTaxStatus;
-use Automattic\WooCommerce\Internal\Caches\ProductTransientsDeferrer;
-use Automattic\WooCommerce\Utilities\I18nUtil;
-use Automattic\WooCommerce\Utilities\MetaDataUtil;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -47,61 +40,11 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 	protected $post_type = 'product_variation';
 
 	/**
-	 * Get the default entity type for response caching.
-	 *
-	 * @return string|null The entity type.
-	 */
-	protected function get_default_response_entity_type(): ?string {
-		return 'product_variation';
-	}
-
-	/**
-	 * Get the hooks relevant to response caching.
-	 *
-	 * @param WP_REST_Request<array<string, mixed>> $request     The request object.
-	 * @param string|null                           $endpoint_id Optional endpoint identifier.
-	 * @return array Array of hook names to track for cache invalidation.
-	 */
-	protected function get_hooks_relevant_to_caching( WP_REST_Request $request, ?string $endpoint_id = null ): array { // phpcs:ignore Squiz.Commenting.FunctionComment.IncorrectTypeHint
-		return array(
-			'woocommerce_rest_prepare_product_variation_object',
-			'woocommerce_product_type_query',
-			'woocommerce_product_class',
-			'woocommerce_short_description',
-			'woocommerce_rest_product_variation_object_query',
-		);
-	}
-
-	/**
-	 * Get the version strings relevant to response caching.
-	 *
-	 * For the variations collection endpoint (get_variations), this returns the
-	 * list_product_variations_{product_id} version string which is invalidated when
-	 * variations for that product are created, deleted, or change status.
-	 *
-	 * @param WP_REST_Request<array<string, mixed>> $request     The request object.
-	 * @param string|null                           $endpoint_id Optional endpoint identifier.
-	 * @return array Array of version string IDs to track for cache invalidation.
-	 */
-	protected function get_version_strings_relevant_to_caching( WP_REST_Request $request, ?string $endpoint_id = null ): array { // phpcs:ignore Squiz.Commenting.FunctionComment.IncorrectTypeHint
-		if ( 'get_variations' === $endpoint_id ) {
-			$product_id = $request->get_param( 'product_id' );
-			if ( $product_id ) {
-				return array( "list_product_variations_{$product_id}" );
-			}
-		}
-
-		return array();
-	}
-
-	/**
 	 * Register the routes for products.
 	 */
 	public function register_routes() {
 		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base,
-			array(
+			$this->namespace, '/' . $this->rest_base, array(
 				'args'   => array(
 					'product_id' => array(
 						'description' => __( 'Unique identifier for the variable product.', 'woocommerce' ),
@@ -110,10 +53,7 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 				),
 				array(
 					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => $this->with_cache(
-						array( $this, 'get_items' ),
-						array( 'endpoint_id' => 'get_variations' )
-					),
+					'callback'            => array( $this, 'get_items' ),
 					'permission_callback' => array( $this, 'get_items_permissions_check' ),
 					'args'                => $this->get_collection_params(),
 				),
@@ -127,9 +67,7 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 			)
 		);
 		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/(?P<id>[\d]+)',
-			array(
+			$this->namespace, '/' . $this->rest_base . '/(?P<id>[\d]+)', array(
 				'args'   => array(
 					'product_id' => array(
 						'description' => __( 'Unique identifier for the variable product.', 'woocommerce' ),
@@ -142,23 +80,13 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 				),
 				array(
 					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => $this->with_cache(
-						array( $this, 'get_item' ),
-						array( 'endpoint_id' => 'get_variation' )
-					),
+					'callback'            => array( $this, 'get_item' ),
 					'permission_callback' => array( $this, 'get_item_permissions_check' ),
 					'args'                => array(
-						'context'    => $this->get_context_param(
+						'context' => $this->get_context_param(
 							array(
 								'default' => 'view',
 							)
-						),
-						'image_size' => array(
-							'description'       => __( 'Image size to return. Accepts any registered WordPress image size.', 'woocommerce' ),
-							'type'              => 'string',
-							'default'           => 'full',
-							'sanitize_callback' => 'sanitize_text_field',
-							'validate_callback' => 'rest_validate_request_arg',
 						),
 					),
 				),
@@ -184,9 +112,7 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 			)
 		);
 		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/batch',
-			array(
+			$this->namespace, '/' . $this->rest_base . '/batch', array(
 				'args'   => array(
 					'product_id' => array(
 						'description' => __( 'Unique identifier for the variable product.', 'woocommerce' ),
@@ -209,48 +135,10 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 	 *
 	 * @since  3.0.0
 	 * @param  int $id Object ID.
-	 * @return WC_Data|null
+	 * @return WC_Data
 	 */
 	protected function get_object( $id ) {
-		$object = wc_get_product( $id );
-		return ( $object && 0 !== $object->get_parent_id() ) ? $object : null;
-	}
-
-	/**
-	 * Checks that a variation belongs to the specified parent product.
-	 *
-	 * @param int $variation_id Variation ID.
-	 * @param int $parent_id    Parent product ID to check against.
-	 * @return bool TRUE if variation and parent product exist. FALSE otherwise.
-	 *
-	 * @since 9.2.0
-	 */
-	protected function check_variation_parent( int $variation_id, int $parent_id ): bool {
-		$variation = $this->get_object( $variation_id );
-		if ( ! $variation || $parent_id !== $variation->get_parent_id() ) {
-			return false;
-		}
-
-		$parent = wc_get_product( $variation->get_parent_id() );
-		if ( ! $parent ) {
-			return false;
-		}
-
-		return true;
-	}
-
-	/**
-	 * Check if a given request has access to read an item.
-	 *
-	 * @param  WP_REST_Request $request Full details about the request.
-	 * @return WP_Error|boolean
-	 */
-	public function get_item_permissions_check( $request ) {
-		if ( ! $this->check_variation_parent( (int) $request['id'], (int) $request['product_id'] ) ) {
-			return new WP_Error( "woocommerce_rest_{$this->post_type}_invalid_id", __( 'Invalid ID.', 'woocommerce' ), array( 'status' => 404 ) );
-		}
-
-		return parent::get_item_permissions_check( $request );
+		return wc_get_product( $id );
 	}
 
 	/**
@@ -260,31 +148,18 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 	 * @return WP_Error|boolean
 	 */
 	public function update_item_permissions_check( $request ) {
-		if ( ! $this->check_variation_parent( (int) $request['id'], (int) $request['product_id'] ) ) {
-			return new WP_Error( "woocommerce_rest_{$this->post_type}_invalid_id", __( 'Invalid ID.', 'woocommerce' ), array( 'status' => 404 ) );
-		}
-
 		$object = $this->get_object( (int) $request['id'] );
 
 		if ( $object && 0 !== $object->get_id() && ! wc_rest_check_post_permissions( $this->post_type, 'edit', $object->get_id() ) ) {
 			return new WP_Error( 'woocommerce_rest_cannot_edit', __( 'Sorry, you are not allowed to edit this resource.', 'woocommerce' ), array( 'status' => rest_authorization_required_code() ) );
 		}
 
-		return true;
-	}
-
-	/**
-	 * Check if a given request has access to delete an item.
-	 *
-	 * @param  WP_REST_Request $request Full details about the request.
-	 * @return bool|WP_Error
-	 */
-	public function delete_item_permissions_check( $request ) {
-		if ( ! $this->check_variation_parent( (int) $request['id'], (int) $request['product_id'] ) ) {
-			return new WP_Error( "woocommerce_rest_{$this->post_type}_invalid_id", __( 'Invalid ID.', 'woocommerce' ), array( 'status' => 404 ) );
+		// Check if variation belongs to the correct parent product.
+		if ( $object && 0 !== $object->get_parent_id() && absint( $request['product_id'] ) !== $object->get_parent_id() ) {
+			return new WP_Error( 'woocommerce_rest_cannot_edit', __( 'Parent product does not match current variation.', 'woocommerce' ), array( 'status' => rest_authorization_required_code() ) );
 		}
 
-		return parent::delete_item_permissions_check( $request );
+		return true;
 	}
 
 	/**
@@ -296,9 +171,6 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 	 * @return WP_REST_Response
 	 */
 	public function prepare_object_for_response( $object, $request ) {
-		// @phpstan-ignore-next-line property.notFound (Deliberately dynamic to avoid adding inherited state that can fatal subclasses.)
-		$this->request = $request;
-
 		$data = array(
 			'id'                    => $object->get_id(),
 			'date_created'          => wc_rest_prepare_date_response( $object->get_date_created(), false ),
@@ -400,7 +272,7 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 
 		// Status.
 		if ( isset( $request['visible'] ) ) {
-			$variation->set_status( false === $request['visible'] ? ProductStatus::PRIVATE : ProductStatus::PUBLISH );
+			$variation->set_status( false === $request['visible'] ? 'private' : 'publish' );
 		}
 
 		// SKU.
@@ -463,7 +335,7 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 		}
 
 		if ( isset( $request['in_stock'] ) ) {
-			$variation->set_stock_status( true === $request['in_stock'] ? ProductStockStatus::IN_STOCK : ProductStockStatus::OUT_OF_STOCK );
+			$variation->set_stock_status( true === $request['in_stock'] ? 'instock' : 'outofstock' );
 		}
 
 		if ( isset( $request['backorders'] ) ) {
@@ -548,7 +420,7 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 				}
 
 				$attribute_key   = sanitize_title( $parent_attributes[ $attribute_name ]->get_name() );
-				$attribute_value = isset( $attribute['option'] ) ? wc_clean( rawurldecode( stripslashes( $attribute['option'] ) ) ) : '';
+				$attribute_value = isset( $attribute['option'] ) ? wc_clean( stripslashes( $attribute['option'] ) ) : '';
 
 				if ( $parent_attributes[ $attribute_name ]->is_taxonomy() ) {
 					// If dealing with a taxonomy, we need to get the slug from the name posted to the API.
@@ -573,7 +445,11 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 		}
 
 		// Meta data.
-		MetaDataUtil::update( $request['meta_data'], $variation );
+		if ( is_array( $request['meta_data'] ) ) {
+			foreach ( $request['meta_data'] as $meta ) {
+				$variation->update_meta_data( $meta['key'], $meta['value'], isset( $meta['id'] ) ? $meta['id'] : '' );
+			}
+		}
 
 		/**
 		 * Filters an object before it is inserted via the REST API.
@@ -612,9 +488,7 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 
 		if ( ! $object || 0 === $object->get_id() ) {
 			return new WP_Error(
-				"woocommerce_rest_{$this->post_type}_invalid_id",
-				__( 'Invalid ID.', 'woocommerce' ),
-				array(
+				"woocommerce_rest_{$this->post_type}_invalid_id", __( 'Invalid ID.', 'woocommerce' ), array(
 					'status' => 404,
 				)
 			);
@@ -634,10 +508,8 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 
 		if ( ! wc_rest_check_post_permissions( $this->post_type, 'delete', $object->get_id() ) ) {
 			return new WP_Error(
-				"woocommerce_rest_user_cannot_delete_{$this->post_type}",
 				/* translators: %s: post type */
-				sprintf( __( 'Sorry, you are not allowed to delete %s.', 'woocommerce' ), $this->post_type ),
-				array(
+				"woocommerce_rest_user_cannot_delete_{$this->post_type}", sprintf( __( 'Sorry, you are not allowed to delete %s.', 'woocommerce' ), $this->post_type ), array(
 					'status' => rest_authorization_required_code(),
 				)
 			);
@@ -654,10 +526,8 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 			// If we don't support trashing for this type, error out.
 			if ( ! $supports_trash ) {
 				return new WP_Error(
-					'woocommerce_rest_trash_not_supported',
 					/* translators: %s: post type */
-					sprintf( __( 'The %s does not support trashing.', 'woocommerce' ), $this->post_type ),
-					array(
+					'woocommerce_rest_trash_not_supported', sprintf( __( 'The %s does not support trashing.', 'woocommerce' ), $this->post_type ), array(
 						'status' => 501,
 					)
 				);
@@ -667,10 +537,8 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 			if ( is_callable( array( $object, 'get_status' ) ) ) {
 				if ( 'trash' === $object->get_status() ) {
 					return new WP_Error(
-						'woocommerce_rest_already_trashed',
 						/* translators: %s: post type */
-						sprintf( __( 'The %s has already been deleted.', 'woocommerce' ), $this->post_type ),
-						array(
+						'woocommerce_rest_already_trashed', sprintf( __( 'The %s has already been deleted.', 'woocommerce' ), $this->post_type ), array(
 							'status' => 410,
 						)
 					);
@@ -683,10 +551,8 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 
 		if ( ! $result ) {
 			return new WP_Error(
-				'woocommerce_rest_cannot_delete',
 				/* translators: %s: post type */
-				sprintf( __( 'The %s cannot be deleted.', 'woocommerce' ), $this->post_type ),
-				array(
+				'woocommerce_rest_cannot_delete', sprintf( __( 'The %s cannot be deleted.', 'woocommerce' ), $this->post_type ), array(
 					'status' => 500,
 				)
 			);
@@ -727,19 +593,11 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 			if ( ! empty( $items[ $batch_type ] ) ) {
 				$injected_items = array();
 				foreach ( $items[ $batch_type ] as $item ) {
-					$injected_item = is_array( $item ) ? array_merge(
+					$injected_items[] = is_array( $item ) ? array_merge(
 						array(
 							'product_id' => $product_id,
-						),
-						$item
+						), $item
 					) : $item;
-					if ( 'delete' === $batch_type && is_int( $item ) ) {
-						$injected_item = array(
-							'id'         => $item,
-							'product_id' => $product_id,
-						);
-					}
-					$injected_items[] = $injected_item;
 				}
 				$body_params[ $batch_type ] = $injected_items;
 			}
@@ -749,14 +607,7 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 		$request->set_body_params( $body_params );
 		$request->set_query_params( $query );
 
-		$transients_deferrer = wc_get_container()->get( ProductTransientsDeferrer::class );
-
-		$transients_deferrer->start_deferring();
-		try {
-			return parent::batch_items( $request );
-		} finally {
-			$transients_deferrer->stop_deferring();
-		}
+		return parent::batch_items( $request );
 	}
 
 	/**
@@ -789,9 +640,9 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 	 * @return array
 	 */
 	public function get_item_schema() {
-		$weight_unit_label    = I18nUtil::get_weight_unit_label( get_option( 'woocommerce_weight_unit', 'kg' ) );
-		$dimension_unit_label = I18nUtil::get_dimensions_unit_label( get_option( 'woocommerce_dimension_unit', 'cm' ) );
-		$schema               = array(
+		$weight_unit    = get_option( 'woocommerce_weight_unit' );
+		$dimension_unit = get_option( 'woocommerce_dimension_unit' );
+		$schema         = array(
 			'$schema'    => 'http://json-schema.org/draft-04/schema#',
 			'title'      => $this->post_type,
 			'type'       => 'object',
@@ -937,8 +788,8 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 				'tax_status'            => array(
 					'description' => __( 'Tax status.', 'woocommerce' ),
 					'type'        => 'string',
-					'default'     => ProductTaxStatus::TAXABLE,
-					'enum'        => array( ProductTaxStatus::TAXABLE, ProductTaxStatus::SHIPPING, ProductTaxStatus::NONE ),
+					'default'     => 'taxable',
+					'enum'        => array( 'taxable', 'shipping', 'none' ),
 					'context'     => array( 'view', 'edit' ),
 				),
 				'tax_class'             => array(
@@ -984,7 +835,7 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 				),
 				'weight'                => array(
 					/* translators: %s: weight unit */
-					'description' => sprintf( __( 'Variation weight (%s).', 'woocommerce' ), $weight_unit_label ),
+					'description' => sprintf( __( 'Variation weight (%s).', 'woocommerce' ), $weight_unit ),
 					'type'        => 'string',
 					'context'     => array( 'view', 'edit' ),
 				),
@@ -995,19 +846,19 @@ class WC_REST_Product_Variations_V2_Controller extends WC_REST_Products_V2_Contr
 					'properties'  => array(
 						'length' => array(
 							/* translators: %s: dimension unit */
-							'description' => sprintf( __( 'Variation length (%s).', 'woocommerce' ), $dimension_unit_label ),
+							'description' => sprintf( __( 'Variation length (%s).', 'woocommerce' ), $dimension_unit ),
 							'type'        => 'string',
 							'context'     => array( 'view', 'edit' ),
 						),
 						'width'  => array(
 							/* translators: %s: dimension unit */
-							'description' => sprintf( __( 'Variation width (%s).', 'woocommerce' ), $dimension_unit_label ),
+							'description' => sprintf( __( 'Variation width (%s).', 'woocommerce' ), $dimension_unit ),
 							'type'        => 'string',
 							'context'     => array( 'view', 'edit' ),
 						),
 						'height' => array(
 							/* translators: %s: dimension unit */
-							'description' => sprintf( __( 'Variation height (%s).', 'woocommerce' ), $dimension_unit_label ),
+							'description' => sprintf( __( 'Variation height (%s).', 'woocommerce' ), $dimension_unit ),
 							'type'        => 'string',
 							'context'     => array( 'view', 'edit' ),
 						),

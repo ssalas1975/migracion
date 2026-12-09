@@ -8,12 +8,6 @@
  * @since   3.0.0
  */
 
-use Automattic\Jetpack\Constants;
-use Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController;
-use Automattic\WooCommerce\Internal\ProductFilters\CacheController;
-use Automattic\WooCommerce\Internal\Utilities\DatabaseUtil;
-use Automattic\WooCommerce\Internal\Utilities\ProductUtil;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -129,48 +123,42 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 	 */
 	public function get_tools() {
 		$tools = array(
-			'clear_transients'                     => array(
+			'clear_transients'                   => array(
 				'name'   => __( 'WooCommerce transients', 'woocommerce' ),
 				'button' => __( 'Clear transients', 'woocommerce' ),
 				'desc'   => __( 'This tool will clear the product/shop transients cache.', 'woocommerce' ),
 			),
-			'clear_expired_transients'             => array(
+			'clear_expired_transients'           => array(
 				'name'   => __( 'Expired transients', 'woocommerce' ),
 				'button' => __( 'Clear transients', 'woocommerce' ),
 				'desc'   => __( 'This tool will clear ALL expired transients from WordPress.', 'woocommerce' ),
 			),
-			'delete_orphaned_variations'           => array(
+			'delete_orphaned_variations'         => array(
 				'name'   => __( 'Orphaned variations', 'woocommerce' ),
 				'button' => __( 'Delete orphaned variations', 'woocommerce' ),
 				'desc'   => __( 'This tool will delete all variations which have no parent.', 'woocommerce' ),
 			),
-			'clear_expired_download_permissions'   => array(
+			'clear_expired_download_permissions' => array(
 				'name'   => __( 'Used-up download permissions', 'woocommerce' ),
 				'button' => __( 'Clean up download permissions', 'woocommerce' ),
 				'desc'   => __( 'This tool will delete expired download permissions and permissions with 0 remaining downloads.', 'woocommerce' ),
 			),
-			'regenerate_product_lookup_tables'     => array(
-				'name'             => __( 'Product lookup tables', 'woocommerce' ),
-				'button'           => __( 'Regenerate', 'woocommerce' ),
-				'desc'             => __( 'This tool will regenerate product lookup table data. This process may take a while.', 'woocommerce' ),
-				'requires_refresh' => true,
+			'regenerate_product_lookup_tables'   => array(
+				'name'   => __( 'Product lookup tables', 'woocommerce' ),
+				'button' => __( 'Regenerate', 'woocommerce' ),
+				'desc'   => __( 'This tool will regenerate product lookup table data. This process may take a while.', 'woocommerce' ),
 			),
-			'repair_coupons_lookup_table'          => array(
-				'name'   => __( 'Coupons lookup table', 'woocommerce' ),
-				'button' => __( 'Repair', 'woocommerce' ),
-				'desc'   => __( 'This tool will repair the coupons lookup table data with missing discount amounts. This process may take a while.', 'woocommerce' ),
-			),
-			'recount_terms'                        => array(
+			'recount_terms'                      => array(
 				'name'   => __( 'Term counts', 'woocommerce' ),
 				'button' => __( 'Recount terms', 'woocommerce' ),
 				'desc'   => __( 'This tool will recount product terms - useful when changing your settings in a way which hides products from the catalog.', 'woocommerce' ),
 			),
-			'reset_roles'                          => array(
+			'reset_roles'                        => array(
 				'name'   => __( 'Capabilities', 'woocommerce' ),
 				'button' => __( 'Reset capabilities', 'woocommerce' ),
 				'desc'   => __( 'This tool will reset the admin, customer and shop_manager roles to default. Use this if your users cannot access all of the WooCommerce admin pages.', 'woocommerce' ),
 			),
-			'clear_sessions'                       => array(
+			'clear_sessions'                     => array(
 				'name'   => __( 'Clear customer sessions', 'woocommerce' ),
 				'button' => __( 'Clear', 'woocommerce' ),
 				'desc'   => sprintf(
@@ -179,7 +167,7 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 					__( 'This tool will delete all customer session data from the database, including current carts and saved carts in the database.', 'woocommerce' )
 				),
 			),
-			'clear_template_cache'                 => array(
+			'clear_template_cache'               => array(
 				'name'   => __( 'Clear template cache', 'woocommerce' ),
 				'button' => __( 'Clear', 'woocommerce' ),
 				'desc'   => sprintf(
@@ -188,16 +176,7 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 					__( 'This tool will empty the template cache.', 'woocommerce' )
 				),
 			),
-			'clear_system_status_theme_info_cache' => array(
-				'name'   => __( 'Clear system status theme info cache', 'woocommerce' ),
-				'button' => __( 'Clear', 'woocommerce' ),
-				'desc'   => sprintf(
-					'<strong class="red">%1$s</strong> %2$s',
-					__( 'Note:', 'woocommerce' ),
-					__( 'This tool will empty the system status theme info cache.', 'woocommerce' )
-				),
-			),
-			'install_pages'                        => array(
+			'install_pages'                      => array(
 				'name'   => __( 'Create default WooCommerce pages', 'woocommerce' ),
 				'button' => __( 'Create pages', 'woocommerce' ),
 				'desc'   => sprintf(
@@ -206,7 +185,7 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 					__( 'This tool will install all the missing WooCommerce pages. Pages already defined and set up will not be replaced.', 'woocommerce' )
 				),
 			),
-			'delete_taxes'                         => array(
+			'delete_taxes'                       => array(
 				'name'   => __( 'Delete WooCommerce tax rates', 'woocommerce' ),
 				'button' => __( 'Delete tax rates', 'woocommerce' ),
 				'desc'   => sprintf(
@@ -215,13 +194,12 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 					__( 'This option will delete ALL of your tax rates, use with caution. This action cannot be reversed.', 'woocommerce' )
 				),
 			),
-			'regenerate_thumbnails'                => array(
-				'name'             => __( 'Regenerate shop thumbnails', 'woocommerce' ),
-				'button'           => __( 'Regenerate', 'woocommerce' ),
-				'desc'             => __( 'This will regenerate all shop thumbnails to match your theme and/or image settings.', 'woocommerce' ),
-				'requires_refresh' => true,
+			'regenerate_thumbnails'              => array(
+				'name'   => __( 'Regenerate shop thumbnails', 'woocommerce' ),
+				'button' => __( 'Regenerate', 'woocommerce' ),
+				'desc'   => __( 'This will regenerate all shop thumbnails to match your theme and/or image settings.', 'woocommerce' ),
 			),
-			'db_update_routine'                    => array(
+			'db_update_routine'                  => array(
 				'name'   => __( 'Update database', 'woocommerce' ),
 				'button' => __( 'Update database', 'woocommerce' ),
 				'desc'   => sprintf(
@@ -230,22 +208,14 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 					__( 'This tool will update your WooCommerce database to the latest version. Please ensure you make sufficient backups before proceeding.', 'woocommerce' )
 				),
 			),
-			'recreate_order_address_fts_index'     => array(
-				'name'   => __( 'Re-create Order Address FTS index', 'woocommerce' ),
-				'button' => __( 'Recreate index', 'woocommerce' ),
-				'desc'   => __( 'This tool will recreate the full text search index for order addresses. If the index does not exist, it will try to create it.', 'woocommerce' ),
-			),
 		);
 		if ( method_exists( 'WC_Install', 'verify_base_tables' ) ) {
 			$tools['verify_db_tables'] = array(
-				'name'             => __( 'Verify base database tables', 'woocommerce' ),
-				'button'           => __( 'Verify database', 'woocommerce' ),
-				'desc'             => sprintf(
+				'name'   => __( 'Verify base database tables', 'woocommerce' ),
+				'button' => __( 'Verify database', 'woocommerce' ),
+				'desc'   => sprintf(
 					__( 'Verify if all base database tables are present.', 'woocommerce' )
 				),
-				// Re-creating tables changes what schema-dependent tools can offer, so re-render
-				// the list this tool is part of.
-				'requires_refresh' => true,
 			);
 		}
 
@@ -258,76 +228,7 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 			unset( $tools['clear_template_cache'] );
 		}
 
-		if ( wc_update_product_lookup_tables_is_running() ) {
-			$tools['regenerate_product_lookup_tables']['desc'] = __(
-				'Product lookup table regeneration is running in the background. Product display, sorting, and reports may not be accurate until this finishes.',
-				'woocommerce'
-			);
-			if ( Constants::is_true( 'DISABLE_WP_CRON' ) ) {
-				$tools['regenerate_product_lookup_tables']['desc'] .= ' ' . __(
-					'WP-Cron has been disabled, which may prevent this update from completing.',
-					'woocommerce'
-				);
-			}
-			$tools['regenerate_product_lookup_tables']['button']      = __( 'Regenerating in progress', 'woocommerce' );
-			$tools['regenerate_product_lookup_tables']['disabled']    = true;
-			$tools['regenerate_product_lookup_tables']['status_text'] = $this->get_regenerating_lookup_table_status_text();
-		}
-
-		if ( isset( $tools['regenerate_thumbnails'] ) && WC_Regenerate_Images::is_regeneration_in_progress() ) {
-			$tools['regenerate_thumbnails']['desc']        = __(
-				'Thumbnail regeneration is running in the background. Depending on the number of images in your store, this may take a while.',
-				'woocommerce'
-			);
-			$tools['regenerate_thumbnails']['button']      = __( 'Regenerating in progress', 'woocommerce' );
-			$tools['regenerate_thumbnails']['disabled']    = true;
-			$tools['regenerate_thumbnails']['status_text'] = $this->get_regenerating_thumbnails_status_text();
-		}
-
 		return apply_filters( 'woocommerce_debug_tools', $tools );
-	}
-
-	/**
-	 * Get the tools-page status text for product lookup table regeneration.
-	 *
-	 * @return string
-	 */
-	private function get_regenerating_lookup_table_status_text() {
-		$pending_actions_url = admin_url( 'admin.php?page=wc-status&tab=action-scheduler&s=wc_update_product_lookup_tables&status=pending' );
-		$cron_disabled       = Constants::is_true( 'DISABLE_WP_CRON' );
-		$progress_label      = $cron_disabled
-			? __( 'View queued updates', 'woocommerce' )
-			: __( 'View progress', 'woocommerce' );
-
-		return sprintf(
-			'<a href="%1$s">%2$s</a>',
-			esc_url( $pending_actions_url ),
-			esc_html( $progress_label )
-		);
-	}
-
-	/**
-	 * Get the tools-page status text for thumbnail regeneration.
-	 *
-	 * @return string
-	 */
-	private function get_regenerating_thumbnails_status_text() {
-		$cancel_url = wp_nonce_url(
-			add_query_arg(
-				'wc-hide-notice',
-				'regenerating_thumbnails',
-				admin_url( 'admin.php?page=wc-status&tab=tools' )
-			),
-			'woocommerce_hide_notices_nonce',
-			'_wc_notice_nonce'
-		);
-
-		return sprintf(
-			'<a class="button button-large" href="%1$s" aria-label="%2$s">%3$s</a>',
-			esc_url( $cancel_url ),
-			esc_attr__( 'Cancel thumbnail regeneration', 'woocommerce' ),
-			esc_html__( 'Cancel', 'woocommerce' )
-		);
 	}
 
 	/**
@@ -551,19 +452,7 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 					}
 				}
 
-				delete_transient( 'wc_attribute_taxonomies' );
-
-				WC_Cache_Helper::invalidate_cache_group( 'woocommerce-attributes' );
-
 				WC_Cache_Helper::get_transient_version( 'shipping', true );
-
-				wc_get_container()->get( CacheController::class )->delete_filter_data_transients();
-
-				// These names end in a product ID or a hash, so they can only be found by prefix.
-				wc_get_container()->get( DatabaseUtil::class )->delete_transients_by_prefix(
-					array_merge( ProductUtil::PRODUCT_SPECIFIC_TRANSIENT_PREFIXES, array( 'wc_product_loop_', 'wc_report_' ) )
-				);
-
 				$message = __( 'Product transients cleared', 'woocommerce' );
 				break;
 
@@ -587,24 +476,13 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 				break;
 
 			case 'clear_expired_download_permissions':
-				// Delete related records in wc_download_log (aka ON DELETE CASCADE).
-				$wpdb->query(
-					$wpdb->prepare(
-						"DELETE FROM {$wpdb->prefix}wc_download_log
-						WHERE permission_id IN (
-								    SELECT permission_id FROM {$wpdb->prefix}woocommerce_downloadable_product_permissions
-									WHERE ( downloads_remaining != '' AND downloads_remaining = 0 ) OR ( access_expires IS NOT NULL AND access_expires < %s )
-								    )",
-						current_time( 'Y-m-d' )
-					)
-				);
 				// Delete expired download permissions and ones with 0 downloads remaining.
 				$result = absint(
 					$wpdb->query(
 						$wpdb->prepare(
 							"DELETE FROM {$wpdb->prefix}woocommerce_downloadable_product_permissions
 							WHERE ( downloads_remaining != '' AND downloads_remaining = 0 ) OR ( access_expires IS NOT NULL AND access_expires < %s )",
-							current_time( 'Y-m-d' )
+							gmdate( 'Y-m-d', current_time( 'timestamp' ) )
 						)
 					)
 				);
@@ -617,11 +495,6 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 					wc_update_product_lookup_tables();
 				}
 				$message = __( 'Lookup tables are regenerating', 'woocommerce' );
-				break;
-
-			case 'repair_coupons_lookup_table':
-				$result  = wc_repair_zero_discount_coupons_lookup_table();
-				$message = $result['message'];
 				break;
 			case 'reset_roles':
 				// Remove then re-add caps and roles.
@@ -637,10 +510,9 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 
 			case 'clear_sessions':
 				$wpdb->query( "TRUNCATE {$wpdb->prefix}woocommerce_sessions" );
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$result = absint( $wpdb->query( "DELETE FROM {$wpdb->usermeta} WHERE meta_key='_woocommerce_persistent_cart_" . get_current_blog_id() . "';" ) );
+				$result = absint( $wpdb->query( "DELETE FROM {$wpdb->usermeta} WHERE meta_key='_woocommerce_persistent_cart_" . get_current_blog_id() . "';" ) ); // WPCS: unprepared SQL ok.
 				wp_cache_flush();
-				/* translators: %d: number of saved carts */
+				/* translators: %d: amount of sessions */
 				$message = sprintf( __( 'Deleted all active sessions, and %d saved carts.', 'woocommerce' ), absint( $result ) );
 				break;
 
@@ -650,8 +522,8 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 				break;
 
 			case 'delete_taxes':
-				$wpdb->query( "DELETE FROM {$wpdb->prefix}woocommerce_tax_rates;" );
-				$wpdb->query( "DELETE FROM {$wpdb->prefix}woocommerce_tax_rate_locations;" );
+				$wpdb->query( "TRUNCATE TABLE {$wpdb->prefix}woocommerce_tax_rates;" );
+				$wpdb->query( "TRUNCATE TABLE {$wpdb->prefix}woocommerce_tax_rate_locations;" );
 
 				if ( method_exists( 'WC_Cache_Helper', 'invalidate_cache_group' ) ) {
 					WC_Cache_Helper::invalidate_cache_group( 'taxes' );
@@ -684,11 +556,6 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 				}
 				break;
 
-			case 'clear_system_status_theme_info_cache':
-				wc_clear_system_status_theme_info_cache();
-				$message = __( 'System status theme info cache cleared.', 'woocommerce' );
-				break;
-
 			case 'verify_db_tables':
 				if ( ! method_exists( 'WC_Install', 'verify_base_tables' ) ) {
 					$message = __( 'You need WooCommerce 4.2 or newer to run this tool.', 'woocommerce' );
@@ -704,13 +571,6 @@ class WC_REST_System_Status_Tools_V2_Controller extends WC_REST_Controller {
 					$message .= implode( ', ', $missing_tables );
 					$ran      = false;
 				}
-				break;
-
-			case 'recreate_order_address_fts_index':
-				$hpos_controller = wc_get_container()->get( CustomOrdersTableController::class );
-				$results         = $hpos_controller->recreate_order_address_fts_index();
-				$ran             = $results['status'];
-				$message         = $results['message'];
 				break;
 
 			default:

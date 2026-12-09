@@ -1,0 +1,117 @@
+.vocento-paywall--page {
+    background-color: white;
+    padding: 10px;
+    border: 1px solid #e4e4e4;
+    margin-top: 20px;
+    width: 97%;
+}
+
+.vocento-paywall-page--title {
+  font-weight: lighter;
+  font-size: 23px;
+  padding: 10px;
+  padding-left: 0px;
+  border-bottom: 1px solid #d0d0d0;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+}
+
+.vocento-paywall-page--title span {
+  font-weight: normal;
+  color: #0085ba;
+  margin-right: 10px;
+}
+
+.vocento-paywall--info {
+  border: solid 1px #ccc;
+  border-radius: 5px;
+  padding: 10px;
+  background-color: #d2d2d214;
+  margin-bottom: 10px;
+}
+
+.vocento-paywall-settings-row:after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+.vocento-paywall-settings-col {
+    float: left;
+    padding: 10px;
+}
+.vocento-paywall-settings-col-left {
+    width: 31%;
+}
+
+.vocento-paywall-settings-col-middle {
+    width: 31%;
+}
+
+.vocento-paywall-settings-col-right {
+    width: 31%;
+}
+
+.vocento-paywall-settings-col-right div {
+    padding: 10px 0px 0px 25px;
+}
+
+.vocento-paywall-page-content--form > p {
+    text-align: center;
+}
+.label {
+    width: 100%;
+    float: left;
+    clear:both;
+    text-align: left;
+    line-height: 39px;
+}
+
+.input {
+    width: 100%;
+    float: left;
+}
+
+.input input {
+    width: 90%;
+    border-radius: 3px;
+    border: solid 1px #ccc;
+
+}
+
+.post-types-div {
+    margin: 15px 0 0 35px;
+}
+
+.post-types-div > input {
+    margin-top: 2px;
+}
+
+.lists-div {
+    margin: 15px 0 0 35px;
+}
+
+.lists-div > input {
+    margin-top: 2px;
+}
+
+.metabox-div {
+    padding: 13px 0 0px 7px;
+}
+
+.metabox-div > input {
+    margin-top: 2px;
+}
+
+span.small {
+    font-size: 10px;
+    font-style: italic;
+    color: #b5b5b5;
+}
+
+
+.vocento-paywall-settings-checkboxes {
+    float: left;
+    width: 100%;
+    margin-top: 25px;
+}

@@ -1,86 +1,47 @@
-=== XML Sitemap Generator for Google ===
+=== XML Sitemaps ===
 Contributors: auctollo
-Tags: SEO, xml sitemap, video sitemap, news sitemap, html sitemap
-Requires at least: 4.7
-Tested up to: 7.1
-Stable tag: 4.1.26
-Requires PHP: 5.0
-License: GPLv2 or later
+Tags: seo, google, bing, yahoo, msn, ask, live, sitemaps, google sitemaps, xml sitemap, xml
+Requires at least: 3.3
+Tested up to: 5.7
+Stable tag: 4.1.1
+License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Generate multiple types of sitemaps to improve SEO and get your website indexed quickly.
+This plugin will improve SEO by helping search enginess better index your site using sitemaps.
 
 == Description ==
 
-Generate XML and HTML sitemaps for your website with ease using the XML Sitemap Generator for Google. This plugin enables you to improve your SEO rankings by creating page, image, news, video, HTML, and RSS sitemaps. It also supports custom post types and taxonomies, allowing you to ensure that all of your content is being indexed by search engines. With a user-friendly interface, you can easily configure the plugin to suit your needs and generate sitemaps in just a few clicks. Keep your website up-to-date and make sure that search engines are aware of all of your content by using the XML Sitemap Generator for Google.
+Use this plugin to greatly improve SEO to create special XML sitemaps which will help search engines like Google, Bing, Yahoo and Ask.com to better index your site.
 
-The plugin supports all kinds of WordPress generated pages as well as custom URLs. Additionally it notifies all major search engines every time you create a post about the new content.
+With such a sitemap, it's much easier for the crawlers to see the complete structure of your site and retrieve it more efficiently. The plugin supports all kinds of WordPress generated pages as well as custom URLs. Additionally it notifies all major search engines every time you create a post about the new content.
 
-Supported for more than a decade and [rated among the best](https://wordpress.org/plugins/browse/popular/page/2/#:~:text=XML%20Sitemap%20Generator%20for%20Google), it will do exactly what it's supposed to do - providing a complete XML sitemap for search engines!
+Supported since *over 9 years* and rated as the [best WordPress plugin](http://wordpress.org/plugins/browse/top-rated/), it will do exactly what it's supposed to do - providing a complete XML sitemap for search engines. It will not break your site, slow it down or annoy you. Guaranteed!
 
-> If you like the plugin, feel free to rate it! :)
+> If you like the plugin, feel free to rate it (on the right side of this page)! :)
 
 Related Links:
 
+* <a href="http://www.arnebrachhold.de/projects/wordpress-plugins/google-xml-sitemaps-generator/" title="XML Sitemaps Plugin for WordPress">Plugin Homepage</a>
+* <a href="http://www.arnebrachhold.de/projects/wordpress-plugins/google-xml-sitemaps-generator/changelog/" title="Changelog of the XML Sitemaps Plugin for WordPress">Changelog</a>
+* <a href="http://www.arnebrachhold.de/projects/wordpress-plugins/google-xml-sitemaps-generator/help/" title="Sitemaps FAQ">Plugin help and sitemaps FAQ</a>
 * <a href="http://wordpress.org/support/topic/read-before-opening-a-new-support-topic">Support Forum</a>
 
 == Installation ==
 
-1. Deactivate or disable other sitemap generators.
-2. Install the plugin like you always install plugins, either by uploading it via FTP or by using the "Add Plugin" function of WordPress.
-3. Activate the plugin on the plugin administration page
-4. If you want: Open the plugin configuration page, which is located under Settings -> XML-Sitemap and customize settings like priorities and change frequencies.
-5. The plugin will automatically update your sitemap if you publish new content, so there is nothing more to do :)
+1. Install the plugin like you always install plugins, either by uploading it via FTP or by using the "Add Plugin" function of WordPress.
+2. Activate the plugin at the plugin administration page
+3. If you want: Open the plugin configuration page, which is located under Settings -> XML-Sitemap and customize settings like priorities and change frequencies.
+4. The plugin will automatically update your sitemap of you publish a post, so there is nothing more to do :)
 
 == Frequently Asked Questions ==
 
-= How do I generate a sitemap for my website? =
-
-To generate a sitemap for your website, follow these steps:
-
-* Install and activate the XML Sitemap Generator for Google plugin on your WordPress site.
-* Once activated, the plugin will automatically generate a sitemap.xml file for your website.
-* You can access the sitemap by appending `/sitemap.xml` to your website's URL (e.g., [https://example.com/sitemap.xml](#)).
-* Submit your sitemap to search engines like Google, Bing, Yandex, and Baidu to ensure that your site is indexed and crawled properly.
-
-= How do I submit my sitemap to search engines? =
-
-* Go to the Google Search Console and sign in with your Google account.
-* Click on the "Sitemaps" tab and enter the URL of your sitemap.xml file (e.g., [https://example.com/sitemap.xml](#)).
-* Click on "Submit" to submit your sitemap to Google.
-* Repeat the process for other search engines like Bing, Yandex, and Baidu.
-
-= How often should I update my sitemap? =
-
-It's recommended that you update your sitemap whenever you make significant changes to your website's content or structure. This will ensure that search engines are aware of any new pages or changes to existing pages on your site.
-
-= What types of sitemaps does the plugin generate? =
-
-The XML Sitemap Generator for Google plugin can generate sitemaps in XML, HTML, RSS formats and in various types, including: Pages/Posts, Google News, Video, Image, Mobile, and more! Note: Some formats and types are only available to subscribers.
-
-= Can I include images and videos in my sitemap? =
-
-Yes, you can include images and videos in your sitemap using the Google XML Sitemap Generator plugin. This will help search engines like Google and Bing to crawl and index your media files more efficiently.
-
-= How does the plugin work with WooCommerce? =
-
-The XML Sitemap Generator for Google plugin is compatible with WooCommerce and can generate sitemaps for your online store's product pages, categories, and tags. This will help search engines to index your products and improve your store's visibility in search results.
-
-= Can I customize the robots.txt file using this plugin? =
-
-Yes, you can customize the robots.txt file using the Google XML Sitemap Generator for Google plugin. This will allow you to control which pages and directories search engines can crawl and index on your site.
-
-= Does this plugin support the Google Site Kit? =
-
-Yes, the XML Sitemap Generator for Google plugin is compatible with the Google Site Kit. This will allow you to track your site's performance in Google Search Console and Google Analytics directly from your WordPress dashboard.
-
-= Does this plugin support schema markup? =
-
-Yes, the XML Sitemap Generator for Google plugin supports schema markup, which can help improve your site's visibility in search results by providing more information about your content to search engines.
-
 = Where can I find the options page of the plugin? =
 
-It is under Settings > XML-Sitemap. I know nowadays many plugins add top-level menu items, but in most of the cases it is just not necessary. I've seen WP installations which looked like an Internet Explorer ten years ago with 20 toolbars installed. ;-)
+It is under Settings > XML Sitemap. I know nowadays many plugins add top-level menu items, but in most of the cases it is just not necessary. I've seen WP installations which looked like an Internet Explorer ten years ago with 20 toolbars installed. ;-)
+
+= Do I have to create a sitemap.xml and sitemap.xml.gz by myself? =
+
+Not anymore. Since version 4, these files are dynamically generated. *There must be no sitemap.xml or sitemap.xml.gz in your site directory anymore!* The plugin will try to rename them to sitemap.xml.bak if they still exists.
 
 = Does this plugin use static files or "I can't find the sitemap.xml file!" =
 
@@ -94,198 +55,30 @@ Please disable automatic priority calculation and define a static priority for p
 
 No, only if you want to. Default values are ok for most sites.
 
+= Does this plugin work with all WordPress versions? =
+
+This version works with WordPress 3.3 and better. If you're using an older version, please check the [Sitemaps Plugin Homepage](http://www.arnebrachhold.de/projects/wordpress-plugins/google-xml-sitemaps-generator/ "XML Sitemap Generator Plugin Homepage") for the legacy releases. There is a working release for every WordPress version since 1.5, but you really should consider updating your WordPress installation!
+
 = My question isn't answered here =
 
-Please post your question at the [WordPress support forum](https://wordpress.org/support/plugin/google-sitemap-generator/).
+Most of the plugin options are described at the [plugin homepage](http://www.arnebrachhold.de/projects/wordpress-plugins/google-xml-sitemaps-generator/) as well as the dedicated [Sitemaps FAQ](http://www.arnebrachhold.de/projects/wordpress-plugins/google-xml-sitemaps-generator/help/ "List of common questions / problems regarding XML Sitemaps").
 
+= My question isn't even answered there =
 
-== External services ==
+Please post your question at the [WordPress support forum](http://wordpress.org/support/topic/read-before-opening-a-new-support-topic) and tag your post with "google-sitemap-generator".
 
-This plugin connects to the services below. The sitemap itself works without the optional ones.
+= What's new in the latest version? =
 
-**Auctollo beta program (api.auctollo.com) - only if you click "Yes, I am in".**
-Signs you up for the beta program and adds you to Auctollo's mailing list, which is managed with Mailchimp. One request sends your site address, your email address and WordPress username, and your WordPress, PHP and plugin versions. After that you are taken to a page on auctollo.com by way of url.auctollo.com. Service: [auctollo.com](https://auctollo.com/) - [Privacy Policy](https://auctollo.com/policies/privacy/) - [Mailchimp Privacy Policy](https://mailchimp.com/legal/privacy/)
+The changelog is maintained [here](http://www.arnebrachhold.de/projects/wordpress-plugins/google-xml-sitemaps-generator/changelog/ "XML Sitemap Generator Plugin Changelog")
 
-**Google Tag Manager - only while the usage-data setting is on.**
-Loads Google's script on this plugin's settings page so Auctollo can see how the plugin is used. It never loads on your public pages. While the setting is on, you can turn it off in the plugin's settings. Service: [Tag Manager Use Policy](https://marketingplatform.google.com/about/analytics/tag-manager/use-policy/) - [Google Privacy Policy](https://policies.google.com/privacy)
+= Why is the changelog on a separate page and not here? =
 
-**IndexNow (api.indexnow.org) - on by default.**
-Sends your site's hostname, its IndexNow key, the changed URL and your sitemap URL so participating search engines learn about new and updated content. You can turn it off in the plugin's settings. Service: [indexnow.org](https://www.indexnow.org/) - [Terms](https://www.indexnow.org/terms) - [Microsoft Privacy Statement](https://www.microsoft.com/en-us/privacy/privacystatement)
-
-**WordPress.org support feed.**
-The settings page reads the plugin's public support forum feed from wordpress.org. You can hide it from the settings page. No personal data is sent. Service: [WordPress.org Privacy Policy](https://wordpress.org/about/privacy/)
+The WordPress.org repository is just another place to download this plugin. I don't want to maintain too many pages with the same content. Thank you for your understanding!
 
 == Changelog ==
 
-= 4.1.26 (2026-12-03) =
-* Security: fixed missing authorization and CSRF protection in the beta program consent action. The action no longer runs from a directly accessible file, and it now requires an administrator and a valid nonce before any setting is changed or any data is sent. Thanks to Heather Herbert of Tamper Bell for the report.
-* Security: dismissing the beta banner and the settings page's notice and support-topic links now require a valid nonce.
-* Security: hardened output escaping and a database query, and blocked direct access to the plugin's PHP files.
-* The beta program signup now uses Auctollo's current service, says what it sends before you join, no longer sends your user ID or last login time, and no longer turns on usage analytics.
-* Hardened the storage of custom sitemap pages (Settings &rarr; XML-Sitemap &rarr; "Additional Pages") against corrupt or tampered data. The stored value is now read with PHP's serialized-object allow-list (on PHP 7.0+) so it can only ever produce plugin page objects; anything else — a missing option, an empty or garbled string, or a foreign/incomplete class — is treated as no pages instead of risking a fatal error or object injection. It also now guards against being re-queried (and, for sites still on the pre-3.0 storage format, re-saved) if it is ever called more than once per page load.
-* Fixed "Uncategorized" appearing twice in the Excluded Items category list on the settings page. On sites without WooCommerce, the box rendered the full category list a second time by accident; if custom taxonomies were also enabled for exclusion, each one triggered a further, incorrect repeat of the category list instead of showing its own terms. Both are now shown exactly once, and custom taxonomies show their own terms.
-* Fixed the changelog-generation step of the WordPress.org release workflow, which had been failing silently since 4.1.24 (deploys were unaffected). Its git-cliff installer now verifies the release binary against its published `.sha512` checksum (git-cliff 2.7.0 no longer publishes a `.sha256sum`). The step also no longer attempts to commit or push a changelog file from the tag checkout it runs in, which could never succeed; instead it publishes this release's notes to the workflow run's summary and as a downloadable build artifact.
-* Fixed the sitemap's XSL stylesheet link ignoring the "Alternative base URL" setting (Settings &rarr; XML-Sitemap) whenever `WP_CONTENT_URL` was overridden, so `<?xml-stylesheet?>` pointed at the content-URL host while every sitemap URL correctly used the configured base URL. The stylesheet link now follows the base URL's scheme, host and port too, while still loading the file from inside the plugin directory. Added a `sm_xml_stylesheet_url` filter so the stylesheet URL can be customised further.
-
-= 4.1.25 (2026-09-18) =
-* Fixed "XML parsing error: XML or text declaration not at the beginning of the entity" on sitemap.xml. If a theme or another plugin printed anything before the sitemap started — a blank line after a closing PHP tag, a UTF-8 BOM, a debug notice — it landed in front of the XML declaration and the whole document failed to parse. That output is now discarded before the sitemap is sent. This works where the stray output is still held in a PHP output buffer, which is the usual case; if your server runs with output_buffering disabled the output has already left for the browser before the plugin can act, and the offending blank line or BOM has to be removed from the file that emits it.
-* Fixed the plugin overwriting robots.txt rules added by WordPress and other plugins. The robots.txt filter replaced the whole file body, so WooCommerce's Disallow lines (wc-logs, woocommerce_uploads, add-to-cart) and any custom rules were silently dropped, and sites with "Discourage search engines" enabled were left with a bare "Disallow: /". Rules are now additive: existing directives are preserved, and the redundant non-standard "Disallow: /*" and "Disallow: /*?" lines are gone. With "Discourage search engines" on, the "Disallow: /" is added to every user-agent group in the file rather than only to the "User-agent: *" one — a crawler that your robots.txt names specifically follows its own group and ignores the wildcard, so fencing only the wildcard would have left those crawlers free. If your robots.txt has no "User-agent: *" group at all, one is added, so crawlers your file never mentions are covered too. An "Allow:" covering the whole site is removed from the "User-agent: *" group, and from any other group at the point a block is added to it, because robots.txt resolves an exact-length tie in favour of the more permissive rule and that one line would otherwise cancel the block outright. A group where you have written both "Disallow: /" and "Allow: /" yourself is left alone — that pair is yours, and removing half of it would change what you asked for rather than enforce it. A group naming a specific crawler is left exactly as you wrote it — nothing added, nothing removed — when it grants that crawler the whole site and restricts nothing, so a deliberate exception, written either as "Allow: /" or as the bare "Disallow:" that Google's own AdSense example uses, still works. A group that carries rules of its own is not an exception and is blocked like any other, so a group some other plugin wrote for Googlebot — "Disallow: /wp-admin/", say — does not quietly exempt Googlebot from the setting. Path-specific "Allow:" rules, such as the one WordPress adds for admin-ajax.php, are never touched and still take precedence for their own path. Nor is "Allow: /$", which grants only your homepage rather than the whole site. If you deliberately keep "Allow: /" in your "User-agent: *" group so that crawlers can still fetch pages and see the noindex meta tag WordPress emits — which since WordPress 5.3 is how core itself prefers to keep a site out of results — then this setting is working against you, and the line will be removed while it is on. Turn "Discourage search engines" off, or turn off the option below, if that is your strategy. All of this applies only while "Add sitemap URL to the virtual robots.txt file" is enabled, which is what lets the plugin touch robots.txt at all; with it off the plugin leaves the file alone entirely, as it did before. And robots.txt is a crawl hint, not access control: a staging site that must stay out of search needs HTTP authentication or a noindex header.
-* Fixed "Links per sitemap file" refusing any value below 1000. The field advertised a minimum of 1000, and a separate repair that ran on every admin page load reset anything smaller, so a value you saved appeared not to stick. The minimum is now 100, that repair is gone, and the range is enforced in one place when the sitemap is built — so the number shown in settings is the number actually used.
-* Fixed a future date appearing as <lastmod> for categories, tags, product terms and custom post type archives. The dates were read from the site-local database columns while WordPress runs PHP in UTC, so on any timezone ahead of UTC every entry was dated hours into the future — and the most recently updated categories looked the furthest ahead. Those dates are now read from the UTC columns. The category query was also picking up scheduled and draft posts when deciding how recently a category changed; it now only considers published ones. Where a date would still be genuinely in the future, that entry's lastmod is left out rather than replaced with the current time, which would otherwise make the entry report a brand-new modification date on every fetch and teach search engines to ignore the field.
-* Fixed the "Join the Beta Program" and "Enable Auto-Updates" banner buttons rendering with unreadable link-coloured, underlined text on WordPress 7.0 and later. Core 7.0 started colouring every link inside an admin notice, and its rule outranked the plugin's button styles.
-* Compatibility: marked as tested with WordPress 7.1.
-
-= 4.1.24 (2026-05-22) =
-* Security: mitigated CVE-2026-42945 (NGINX Rift, CVSS 9.2) in the dashboard's suggested Nginx rewrite rules. The rules now use named PCRE captures (?&lt;slug&gt;...) instead of unnamed $1/$2, which avoids the heap-overflow trigger in ngx_http_rewrite_module. If you previously copied the Nginx rules from Settings &rarr; XML-Sitemap into your nginx config, please re-copy the updated block.
-* Compatibility: marked as tested with WordPress 7.0.
-
-= 4.1.23 (2026-02-09) =
-* Improved security further for unauthenticated users from modifying plugin settings by enforcing proper permission and security‑token checks. CVE-2025-64632
-
-= 4.1.22 (2025-12-23) =
-* Fixed preventing unauthenticated users from modifying plugin settings by enforcing proper permission and security‑token checks.
-
-= 4.1.21 (2024-04-21) =
-* Fixed a regression with saving post/page exclusions.
-* Fixed an issue with post/tag priority settings.
-
-= 4.1.20 (2024-04-14) =
-* Fixed empty ping error
-* Fixed response code issue with index sitemap
-* Fixed interoperability with existing robots.txt file
-* Fixed URL for guest authors
-* Fixed uninstalled plugin error
-* Fixed sitemap indexation
-* Fixed "Trying to access array offset on value of type bool..." warning
-* Fixed setting of custom taxonomy change frequency and priority
-* Fixed missing custom taxonomies issue
-* Fixed issue with hierarchical taxonomies
-* Fixed missing categories issue
-* Fixed sort order of URLs (changed from descending to ascending)
-* Improved WooCommerce support (added products sitemap)
-* Improved multisite support
-* Improved SEO plugin interoperability
-* Improved Nginx configuration
-* Improved sitemap generation performance for large sites
-* Added [filter support](https://auctollo.com/products/google-xml-sitemap-generator/help/#:~:text=not%20be%20useful.-,Filters,-Customize%20the%20behavior) for behavior/settings customization 
-* Added latest Microsoft Bing API Key to settings page
-
-= 4.1.19 (2024-01-31) =
-* Fixed "Links per page" bug causing sitemaps to not include all posts depending on the setting. Following Search Engine guidance is minimum links per sitemap is 1,000 pages.
-* Fixed Google Search Console errors including "Fetch error" and "noindex" header
-* Fixed the issue with "null" sitemaps
-* Fixed sitemap generation for tags, categories, etc for large sites
-* Improved performance by optimizing queries
-* Improved IndexNow implementation
-* Added WordPress' sitemap to the list of detected sitemaps for deactivation
-
-= 4.1.18 (2024-01-12) =
-* Resolved functionality regressions since v4.1.13
-* Improved IndexNow Protocol implementation
-* Improved WooCommerce support
-* Improved WPML support
-* Fixed sitemap 404 issues (for Single and Multisite modes)
-* Fixed auto update rewrite rule
-* Fixed rewrite issues during plugin upgrade
-* Fixed invalid XML syntax (cause of parsing issues in Google Search Console)
-
-= 4.1.17 (2024-01-05) =
-* Fixed sitemap URL issue in robots.txt etc
-* Improved LastMod syntax for better support for indexation by Google
-* Improved Network mode support
-* Improved localization plugin support
-* Improved custom taxonomy support
-* Added IndexNow Protocol support for Microsoft Bing. Deprecated Sitemap Ping Protocol
-* Added JetPack sitemap generator conflict detection
-
-= 4.1.16 (2023-12-18) =
-* Fixed a syntax error causing fatal errors for some users.
-
-= 4.1.15 (2023-12-14) =
-* Improved security by adding capability check via the current_user_can() calls
-* Changed the text domain from "sitemap" to "google-sitemap-generator"
-
-= 4.1.14 (2023-12-05) =
-* Improved security with authentication and plugin management anchors
-* Fixed an error in sitemap file name conventions
-* Fixed an issue with disabling conflicting sitemap generators
-* Added last modified date to category sitemaps
-* Added min and max option for number of posts per sitemap
-* Added support for local links in sitemap for different languages
-
-= 4.1.13 (2023-08-04) =
-* Fixed warning error displayed when Yoast SEO is not installed/active
-
-= 4.1.12 (2023-08-02) =
-* Improved various UI elements and notifications
-* Fixed browser console errors
-* Fixed null value in set_time_limit
-
-= 4.1.11 (2023-05-19) =
-* Fixed version compatibility thresholds
-* Improved user interface
-
-= 4.1.10 (2023-04-24) =
-* Added support for automatic updates
-
-= 4.1.9 (2023-04-12) =
-* Improved beta program notifications and workflow to comply with guidelines
-* Improved various UI elements
-
-= 4.1.8 (2023-03-31) =
-* Added Beta testing program
-* Added check for disabled PHP functions
-* Fixed handling of taxonomies containing hyphens
-
-= 4.1.7 (2022-11-24) =
-* Fixed custom taxonomy unit generation issue
-* Fixed plugin deactivation notice
-
-= 4.1.6 (2022-11-23) =
-* Fixed mishandling of empty categories
-* Fixed _url undefined notice error
-* Fixed error when build_taxonomies throws a fatal error when accessing sub-sitemap without pagination
-* Improved handling of line breaks e.g. showing <br/> tag without escaping HTML
-* Improved handling of the Google TID field optional to ping Google
-* Improved documentation, given some renaming of the methods
-* Added support for paginated sitemap posts, pages, and product links
-* Added conditional statements to prevent rewrite rules from being checked every time the sitemap loads
-
-= 4.1.5 (2022-06-14) =
-* Fixed code regressions moving from git to svn (preventing recent fixes from being available)
-
-= 4.1.4 (2022-06-06) =
-* Fixed the issue of PHP warnings
-* Fixed links per page issue
-* Improved WordPress 6.0 compatibility
-
-= 4.1.3 (2022-05-31) =
-* Added backward compatibility settings
-* Changed Google Tracking ID field to optional
-* Fixed PHP warnings
-
-= 4.1.2 (2022-04-15) =
-* Fixed security issue related to Cross-Site Scripting attacks on debug page
-* Fixed HTTP error while generating sitemap (because of conflict of www and now www site)
-* Fixed handling WordPress core sitemap entry from robots.txt
-* Added option to flush database rewrite on plugin deactivation
-* Added option to split the custom categories into multiple sitemaps by custom taxonomy
-* Added option to omit the posts specified as disallow in robots.txt
-* Added option to set links per page for tags and categories
-* Added option to set a custom filename for the sitemap
-* Added option to list custom post in the archive sitemap
-
-= 4.1.1 (2022-04-07) =
-* fix security issue related to Cross-Site Scripting attacks on debug page
-* fix  HTTP error while generating sitemap (because of conflict of www and now www site)
-* fix handles the removal of Wordpress native sitemap entry from robots.txt
-* added option for flush database rewrite on deactivate plugin 
-* added options for split the custom categories into multiple sitemap by custom taxonomy
-* added options to omit the posts which added in robots.txt to disallow
-* added option to set links per page for tags and categories
-* added option for provide the custom name for the sitemap.xml file
-* added option for custom post type's list into the archive sitemap
-* added support of manage priorities and frequencies for products category
+= 4.1.1 (2020-08-11) =
+* Fixed security issue related to trailing slashes
 
 = 4.1.0 (2018-12-18) =
 * Fixed security issue related to escaping external URLs
@@ -670,14 +463,5 @@ The plugin comes with various translations, please refer to the [WordPress Codex
 
 == Upgrade Notice ==
 
-= 4.1.26 =
-Security release: fixes missing authorization and CSRF protection in the beta program consent action. All users should update. Also lists "Uncategorized" only once under Excluded Items and fixes the XSL base URL bug.
-
-= 4.1.25 =
-Fixes XML parsing errors on sitemap.xml, stops the plugin from overwriting robots.txt rules added by WordPress and other plugins, allows fewer than 1000 links per sitemap file, and prevents future dates appearing as lastmod.
-
-= 4.1.24 =
-Security: Mitigates CVE-2026-42945 in the suggested Nginx rewrite rules. If you previously copied the Nginx config from Settings &rarr; XML-Sitemap, please re-copy the updated rules from the dashboard.
-
-= 4.1.23 =
-Critical Security Fix: Resolved a flaw where certain actions could be triggered without verifying the requester’s identity, privileges, or a valid security token. CVE-2025-64632
+= 4.0.9 =
+Thanks for using XML Sitemaps! This release includes an important security fix that has been reported.

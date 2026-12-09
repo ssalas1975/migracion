@@ -7,16 +7,9 @@
  */
 
 use Automattic\Jetpack\Constants;
-use Automattic\WooCommerce\Enums\OrderStatus;
-use Automattic\WooCommerce\Enums\OrderInternalStatus;
-use Automattic\WooCommerce\Enums\ProductStockStatus;
-use Automattic\WooCommerce\Internal\Utilities\ProductUtil;
-use Automattic\WooCommerce\Utilities\FeaturesUtil;
-use Automattic\WooCommerce\Utilities\OrderUtil;
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-	// Exit if accessed directly.
+	exit; // Exit if accessed directly.
 }
 
 if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
@@ -45,12 +38,11 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 		 * Init dashboard widgets.
 		 */
 		public function init() {
-			wp_add_dashboard_widget( 'woocommerce_dashboard_status', __( 'WooCommerce Status', 'woocommerce' ), array( $this, 'status_widget' ), null, null, 'normal', 'high' );
-
 			// Reviews Widget.
-			if ( 'yes' === get_option( 'woocommerce_enable_reviews', 'yes' ) && current_user_can( 'publish_shop_orders' ) && post_type_supports( 'product', 'comments' ) ) {
-				wp_add_dashboard_widget( 'woocommerce_dashboard_recent_reviews', __( 'WooCommerce Recent Reviews', 'woocommerce' ), array( $this, 'recent_reviews' ), null, null, 'normal', 'high' );
+			if ( current_user_can( 'publish_shop_orders' ) && post_type_supports( 'product', 'comments' ) ) {
+				wp_add_dashboard_widget( 'woocommerce_dashboard_recent_reviews', __( 'WooCommerce Recent Reviews', 'woocommerce' ), array( $this, 'recent_reviews' ) );
 			}
+			wp_add_dashboard_widget( 'woocommerce_dashboard_status', __( 'WooCommerce Status', 'woocommerce' ), array( $this, 'status_widget' ) );
 
 			// Network Order Widget.
 			if ( is_multisite() && is_main_site() ) {
@@ -75,7 +67,9 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 				return false;
 			}
 
-			return current_user_can( 'view_woocommerce_reports' ) || current_user_can( 'manage_woocommerce' ) || current_user_can( 'publish_shop_orders' );
+			$has_permission           = current_user_can( 'view_woocommerce_reports' ) || current_user_can( 'manage_woocommerce' ) || current_user_can( 'publish_shop_orders' );
+			$task_completed_or_hidden = 'yes' === get_option( 'woocommerce_task_list_complete' ) || 'yes' === get_option( 'woocommerce_task_list_hidden' );
+			return $task_completed_or_hidden && $has_permission;
 		}
 
 		/**
@@ -86,49 +80,40 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 		private function get_top_seller() {
 			global $wpdb;
 
-			$hpos_enabled         = OrderUtil::custom_orders_table_usage_is_enabled();
-			$orders_table         = OrderUtil::get_table_for_orders();
-			$orders_column_id     = $hpos_enabled ? 'id' : 'ID';
-			$orders_column_type   = $hpos_enabled ? 'type' : 'post_type';
-			$orders_column_status = $hpos_enabled ? 'status' : 'post_status';
-			$orders_column_date   = $hpos_enabled ? 'date_created_gmt' : 'post_date_gmt';
-
-			$query           = array();
-			$query['fields'] = "SELECT SUM( order_item_meta.meta_value ) as qty, order_item_meta_2.meta_value as product_id FROM {$orders_table} AS orders";
-			$query['join']   = "INNER JOIN {$wpdb->prefix}woocommerce_order_items AS order_items ON orders.{$orders_column_id} = order_id ";
-			$query['join']  .= "INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS order_item_meta ON order_items.order_item_id = order_item_meta.order_item_id ";
-			$query['join']  .= "INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS order_item_meta_2 ON order_items.order_item_id = order_item_meta_2.order_item_id ";
-			$query['where']  = "WHERE orders.{$orders_column_type} IN ( '" . implode( "','", wc_get_order_types( 'order-count' ) ) . "' ) ";
-
-			/**
-			 * Allows modifying the order statuses used in the top seller query inside the dashboard status widget.
-			 *
-			 * @since 2.2.0
-			 *
-			 * @param string[] $order_statuses Order statuses.
-			 */
-			$order_statuses  = apply_filters( 'woocommerce_reports_order_statuses', array( OrderStatus::COMPLETED, OrderStatus::PROCESSING, OrderStatus::ON_HOLD ) );
-			$query['where'] .= "AND orders.{$orders_column_status} IN ( 'wc-" . implode( "','wc-", $order_statuses ) . "' ) ";
-
+			$query            = array();
+			$query['fields']  = "SELECT SUM( order_item_meta.meta_value ) as qty, order_item_meta_2.meta_value as product_id
+			FROM {$wpdb->posts} as posts";
+			$query['join']    = "INNER JOIN {$wpdb->prefix}woocommerce_order_items AS order_items ON posts.ID = order_id ";
+			$query['join']   .= "INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS order_item_meta ON order_items.order_item_id = order_item_meta.order_item_id ";
+			$query['join']   .= "INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS order_item_meta_2 ON order_items.order_item_id = order_item_meta_2.order_item_id ";
+			$query['where']   = "WHERE posts.post_type IN ( '" . implode( "','", wc_get_order_types( 'order-count' ) ) . "' ) ";
+			$query['where']  .= "AND posts.post_status IN ( 'wc-" . implode( "','wc-", apply_filters( 'woocommerce_reports_order_statuses', array( 'completed', 'processing', 'on-hold' ) ) ) . "' ) ";
 			$query['where']  .= "AND order_item_meta.meta_key = '_qty' ";
 			$query['where']  .= "AND order_item_meta_2.meta_key = '_product_id' ";
-			$query['where']  .= "AND orders.{$orders_column_date} >= '" . gmdate( 'Y-m-01', current_time( 'timestamp' ) ) . "' "; // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
-			$query['where']  .= "AND orders.{$orders_column_date} <= '" . gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) ) . "' "; // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
+			$query['where']  .= "AND posts.post_date >= '" . gmdate( 'Y-m-01', current_time( 'timestamp' ) ) . "' ";
+			$query['where']  .= "AND posts.post_date <= '" . gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) ) . "' ";
 			$query['groupby'] = 'GROUP BY product_id';
 			$query['orderby'] = 'ORDER BY qty DESC';
 			$query['limits']  = 'LIMIT 1';
 
-			/**
-			 * Allows modification of the query to determine the top seller product in the dashboard status widget.
-			 *
-			 * @since 2.2.0
-			 *
-			 * @param array $query SQL query parts.
-			 */
-			$query = apply_filters( 'woocommerce_dashboard_status_widget_top_seller_query', $query );
+			return $wpdb->get_row( implode( ' ', apply_filters( 'woocommerce_dashboard_status_widget_top_seller_query', $query ) ) ); //phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		}
 
-			$sql = implode( ' ', $query );
-			return $wpdb->get_row( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		/**
+		 * Get sales report data.
+		 *
+		 * @return object
+		 */
+		private function get_sales_report_data() {
+			include_once dirname( __FILE__ ) . '/reports/class-wc-report-sales-by-date.php';
+
+			$sales_by_date                 = new WC_Report_Sales_By_Date();
+			$sales_by_date->start_date     = strtotime( gmdate( 'Y-m-01', current_time( 'timestamp' ) ) );
+			$sales_by_date->end_date       = strtotime( gmdate( 'Y-m-d', current_time( 'timestamp' ) ) );
+			$sales_by_date->chart_groupby  = 'day';
+			$sales_by_date->group_by_query = 'YEAR(posts.post_date), MONTH(posts.post_date), DAY(posts.post_date)';
+
+			return $sales_by_date->get_report_data();
 		}
 
 		/**
@@ -138,94 +123,37 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 			$suffix  = Constants::is_true( 'SCRIPT_DEBUG' ) ? '' : '.min';
 			$version = Constants::get_constant( 'WC_VERSION' );
 
-			if ( ! wp_script_is( 'wc-flot', 'registered' ) ) {
-				wp_register_script( 'wc-flot', WC()->plugin_url() . '/assets/js/jquery-flot/jquery.flot' . $suffix . '.js', array( 'jquery' ), $version, true );
-			}
+			wp_enqueue_script( 'wc-status-widget', WC()->plugin_url() . '/assets/js/admin/wc-status-widget' . $suffix . '.js', array( 'jquery' ), $version, true );
 
-			wp_enqueue_script( 'wc-status-widget', WC()->plugin_url() . '/assets/js/admin/wc-status-widget' . $suffix . '.js', array( 'jquery', 'wc-flot' ), $version, true );
-			wp_enqueue_script( 'wc-status-widget-async', WC()->plugin_url() . '/assets/js/admin/wc-status-widget-async' . $suffix . '.js', array( 'jquery' ), $version, true );
+			include_once dirname( __FILE__ ) . '/reports/class-wc-admin-report.php';
 
-			wp_localize_script(
-				'wc-status-widget-async',
-				'wc_status_widget_params',
-				array(
-					'ajax_url'      => admin_url( 'admin-ajax.php' ),
-					'security'      => wp_create_nonce( 'wc-status-widget' ),
-					'error_message' => esc_html__( 'Error loading widget', 'woocommerce' ),
-				)
-			);
+			$is_wc_admin_disabled = apply_filters( 'woocommerce_admin_disabled', false );
 
-			// Display loading placeholder.
-			echo '<div id="wc-status-widget-loading" class="wc-dashboard-widget-loading wc-status-widget-loading" aria-busy="true">';
-			echo '<p><span class="spinner is-active"></span><span class="wc-dashboard-widget-loading__text">' . esc_html__( 'Loading status data...', 'woocommerce' ) . '</span></p>';
-			echo '</div>';
-			echo '<div id="wc-status-widget-content" style="display:none;"></div>';
-		}
+			$reports = new WC_Admin_Report();
 
-		/**
-		 * Generate the actual status widget content.
-		 * This contains the original content of the status_widget() method.
-		 */
-		public function status_widget_content() {
-			//phpcs:ignore
-			$is_wc_admin_disabled = apply_filters( 'woocommerce_admin_disabled', false ) || ! FeaturesUtil::feature_is_enabled( 'analytics' );
-
-			$status_widget_reports = array(
-				'net_sales_link'      => 'admin.php?page=wc-admin&path=%2Fanalytics%2Frevenue&chart=net_revenue&orderby=net_revenue&period=month&compare=previous_period',
-				'top_seller_link'     => 'admin.php?page=wc-admin&filter=single_product&path=%2Fanalytics%2Fproducts&products=',
-				'lowstock_link'       => 'admin.php?page=wc-admin&type=lowstock&path=%2Fanalytics%2Fstock',
-				'outofstock_link'     => 'admin.php?page=wc-admin&type=outofstock&path=%2Fanalytics%2Fstock',
-				'report_data'         => null,
-				'get_sales_sparkline' => array( $this, 'get_sales_sparkline' ),
-			);
-
-			if ( $is_wc_admin_disabled ) {
-				/**
-				 * Filter to change the reports of the status widget on the Dashboard page.
-				 *
-				 * Please note that this filter is mainly for backward compatibility with the legacy reports.
-				 * It's not recommended to use this filter to change the data of this widget.
-				 *
-				 * @since 9.5.0
-				 */
-				$status_widget_reports = apply_filters( 'woocommerce_dashboard_status_widget_reports', $status_widget_reports );
-			} else {
-				$status_widget_reports['report_data'] = $this->get_wc_admin_performance_data();
+			$net_sales_link  = 'admin.php?page=wc-reports&tab=orders&range=month';
+			$top_seller_link = 'admin.php?page=wc-reports&tab=orders&report=sales_by_product&range=month&product_ids=';
+			$report_data     = $is_wc_admin_disabled ? $this->get_sales_report_data() : $this->get_wc_admin_performance_data();
+			if ( ! $is_wc_admin_disabled ) {
+				$net_sales_link  = 'admin.php?page=wc-admin&path=%2Fanalytics%2Frevenue&chart=net_revenue&orderby=net_revenue&period=month&compare=previous_period';
+				$top_seller_link = 'admin.php?page=wc-admin&filter=single_product&path=%2Fanalytics%2Fproducts&products=';
 			}
 
 			echo '<ul class="wc_status_list">';
 
 			if ( current_user_can( 'view_woocommerce_reports' ) ) {
-				$report_data         = $status_widget_reports['report_data'];
-				$get_sales_sparkline = $status_widget_reports['get_sales_sparkline'];
-				$net_sales_link      = $status_widget_reports['net_sales_link'];
-				$top_seller_link     = $status_widget_reports['top_seller_link'];
 
-				$days = max( 7, (int) gmdate( 'd', current_time( 'timestamp' ) ) ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
-
-				$sparkline_allowed_html = array(
-					'span' => array(
-						'class'          => array(),
-						'data-color'     => array(),
-						'data-tip'       => array(),
-						'data-barwidth'  => array(),
-						'data-sparkline' => array(),
-					),
-				);
-
-				if ( $report_data && is_callable( $get_sales_sparkline ) ) {
-					$sparkline = call_user_func_array( $get_sales_sparkline, array( '', $days ) );
-					$sparkline = $this->sales_sparkline_markup( 'sales', $days, $sparkline['total'], $sparkline['data'] );
+				if ( $report_data ) {
 					?>
 				<li class="sales-this-month">
 				<a href="<?php echo esc_url( admin_url( $net_sales_link ) ); ?>">
-					<?php echo wp_kses( $sparkline, $sparkline_allowed_html ); ?>
+					<?php echo $this->sales_sparkline( $reports, $is_wc_admin_disabled, '' ); // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped ?>
 					<?php
 						printf(
 							/* translators: %s: net sales */
-							esc_html__( 'Net sales this month %s', 'woocommerce' ),
-							'<strong>' . wc_price( $report_data->net_sales ) . '</strong>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wc_price() returns filterable price markup for the dashboard.
-						);
+							esc_html__( '%s net sales this month', 'woocommerce' ),
+							'<strong>' . wc_price( $report_data->net_sales ) . '</strong>'
+						); // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
 					?>
 					</a>
 				</li>
@@ -233,20 +161,18 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 				}
 
 				$top_seller = $this->get_top_seller();
-				if ( $top_seller && $top_seller->qty && is_callable( $get_sales_sparkline ) ) {
-					$sparkline = call_user_func_array( $get_sales_sparkline, array( $top_seller->product_id, $days, 'count' ) );
-					$sparkline = $this->sales_sparkline_markup( 'count', $days, $sparkline['total'], $sparkline['data'] );
+				if ( $top_seller && $top_seller->qty ) {
 					?>
 				<li class="best-seller-this-month">
 				<a href="<?php echo esc_url( admin_url( $top_seller_link . $top_seller->product_id ) ); ?>">
-					<?php echo wp_kses( $sparkline, $sparkline_allowed_html ); ?>
+					<?php echo $this->sales_sparkline( $reports, $is_wc_admin_disabled, $top_seller->product_id, 'count' ); // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped ?>
 					<?php
 						printf(
-							/* translators: 1: top seller product title 2: top seller quantity sold */
-							esc_html( _n( 'Top seller this month %1$s (%2$d sale)', 'Top seller this month %1$s (%2$d sales)', $top_seller->qty, 'woocommerce' ) ),
-							'<strong>' . esc_html( get_the_title( $top_seller->product_id ) ) . '</strong>',
-							(int) $top_seller->qty
-						);
+							/* translators: 1: top seller product title 2: top seller quantity */
+							esc_html__( '%1$s top seller this month (sold %2$d)', 'woocommerce' ),
+							'<strong>' . get_the_title( $top_seller->product_id ) . '</strong>',
+							$top_seller->qty
+						); // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
 					?>
 					</a>
 				</li>
@@ -255,62 +181,10 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 			}
 
 			$this->status_widget_order_rows();
-			if ( get_option( 'woocommerce_manage_stock' ) === 'yes' ) {
-				$this->status_widget_stock_rows( $status_widget_reports['lowstock_link'], $status_widget_reports['outofstock_link'] );
-			}
+			$this->status_widget_stock_rows( $is_wc_admin_disabled );
 
-			/**
-			 * Filter to change the first argument passed to the `woocommerce_after_dashboard_status_widget` action.
-			 *
-			 * Please note that this filter is mainly for backward compatibility with the legacy reports.
-			 * It's not recommended to use this filter as it will soon be deprecated along with the retiring of the legacy reports.
-			 *
-			 * @since 9.5.0
-			 */
-			$reports = apply_filters( 'woocommerce_after_dashboard_status_widget_parameter', null );
 			do_action( 'woocommerce_after_dashboard_status_widget', $reports );
-			$this->status_widget_extensions_without_subscription_row();
 			echo '</ul>';
-		}
-
-		/**
-		 * Show a row for installed WooCommerce.com extensions without a subscription.
-		 */
-		private function status_widget_extensions_without_subscription_row(): void {
-			if ( ! class_exists( 'WC_Helper_Updater' ) ) {
-				return;
-			}
-
-			$count = count( WC_Helper_Updater::get_plugins_without_subscription() ?? array() );
-			if ( 0 === $count ) {
-				return;
-			}
-
-			$my_subscriptions_url = add_query_arg(
-				array(
-					'page'         => 'wc-admin',
-					'tab'          => 'my-subscriptions',
-					'path'         => rawurlencode( '/extensions' ),
-					'utm_source'   => 'pu',
-					'utm_campaign' => 'pu_dashboard_widget_purchase',
-				),
-				admin_url( 'admin.php' )
-			);
-			?>
-			<li class="extensions-without-subscription">
-				<a href="<?php echo esc_url( $my_subscriptions_url ); ?>">
-				<?php
-					echo wp_kses_post(
-						sprintf(
-							/* translators: %s: number of extensions */
-							_n( '<strong>%s extension</strong> without a WooCommerce.com subscription', '<strong>%s extensions</strong> without a WooCommerce.com subscription', $count, 'woocommerce' ),
-							$count
-						)
-					);
-				?>
-				</a>
-			</li>
-			<?php
 		}
 
 		/**
@@ -324,34 +198,30 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 			$processing_count = 0;
 
 			foreach ( wc_get_order_types( 'order-count' ) as $type ) {
-				$counts            = OrderUtil::get_count_for_type( $type );
-				$on_hold_count    += $counts[ OrderInternalStatus::ON_HOLD ];
-				$processing_count += $counts[ OrderInternalStatus::PROCESSING ];
+				$counts            = (array) wp_count_posts( $type );
+				$on_hold_count    += isset( $counts['wc-on-hold'] ) ? $counts['wc-on-hold'] : 0;
+				$processing_count += isset( $counts['wc-processing'] ) ? $counts['wc-processing'] : 0;
 			}
 			?>
 			<li class="processing-orders">
 			<a href="<?php echo esc_url( admin_url( 'edit.php?post_status=wc-processing&post_type=shop_order' ) ); ?>">
 				<?php
-					echo wp_kses_post(
-						sprintf(
-							/* translators: %s: order count */
-							_n( 'Awaiting processing <strong>%s order</strong>', 'Awaiting processing <strong>%s orders</strong>', $processing_count, 'woocommerce' ),
-							$processing_count
-						)
-					);
+					printf(
+						/* translators: %s: order count */
+						_n( '<strong>%s order</strong> awaiting processing', '<strong>%s orders</strong> awaiting processing', $processing_count, 'woocommerce' ),
+						$processing_count
+					); // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
 				?>
 				</a>
 			</li>
 			<li class="on-hold-orders">
 				<a href="<?php echo esc_url( admin_url( 'edit.php?post_status=wc-on-hold&post_type=shop_order' ) ); ?>">
 				<?php
-					echo wp_kses_post(
-						sprintf(
-							/* translators: %s: order count */
-							_n( 'On-hold <strong>%s order</strong>', 'On-hold <strong>%s orders</strong>', $on_hold_count, 'woocommerce' ),
-							$on_hold_count
-						)
-					);
+					printf(
+						/* translators: %s: order count */
+						_n( '<strong>%s order</strong> on-hold', '<strong>%s orders</strong> on-hold', $on_hold_count, 'woocommerce' ),
+						$on_hold_count
+					); // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
 				?>
 				</a>
 			</li>
@@ -361,10 +231,9 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 		/**
 		 * Show stock data is status widget.
 		 *
-		 * @param string $lowstock_link Low stock link.
-		 * @param string $outofstock_link Out of stock link.
+		 * @param bool $is_wc_admin_disabled if woocommerce admin is disabled.
 		 */
-		private function status_widget_stock_rows( $lowstock_link, $outofstock_link ) {
+		private function status_widget_stock_rows( $is_wc_admin_disabled ) {
 			global $wpdb;
 
 			// Requires lookup table added in 3.6.
@@ -407,10 +276,15 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 				set_transient( $transient_name, (int) $lowinstock_count, DAY_IN_SECONDS * 30 );
 			}
 
-			$transient_name   = ProductUtil::OUTOFSTOCK_COUNT_TRANSIENT;
+			$transient_name   = 'wc_outofstock_count';
 			$outofstock_count = get_transient( $transient_name );
-			$lowstock_url     = $lowstock_link ? admin_url( $lowstock_link ) : '#';
-			$outofstock_url   = $outofstock_link ? admin_url( $outofstock_link ) : '#';
+			$lowstock_link    = 'admin.php?page=wc-reports&tab=stock&report=low_in_stock';
+			$outofstock_link  = 'admin.php?page=wc-reports&tab=stock&report=out_of_stock';
+
+			if ( false === $is_wc_admin_disabled ) {
+				$lowstock_link   = 'admin.php?page=wc-admin&type=lowstock&path=%2Fanalytics%2Fstock';
+				$outofstock_link = 'admin.php?page=wc-admin&type=outofstock&path=%2Fanalytics%2Fstock';
+			}
 
 			if ( false === $outofstock_count ) {
 				/**
@@ -423,20 +297,14 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 				$outofstock_count = apply_filters( 'woocommerce_status_widget_out_of_stock_count_pre_query', null, $nostock );
 
 				if ( is_null( $outofstock_count ) ) {
-					// Count by the canonical, save-time-computed stock_status column (as the Analytics
-					// stock report does), rather than a live stock_quantity threshold. This also captures
-					// products with stock management disabled (a NULL stock_quantity never matched the old
-					// threshold query — see #29698). Note the trade-off: changing the
-					// woocommerce_notify_no_stock_amount option does not reclassify existing products'
-					// stock_status until each is re-saved, so this count reflects that same staleness.
 					$outofstock_count = (int) $wpdb->get_var(
 						$wpdb->prepare(
 							"SELECT COUNT( product_id )
 							FROM {$wpdb->wc_product_meta_lookup} AS lookup
 							INNER JOIN {$wpdb->posts} as posts ON lookup.product_id = posts.ID
-							WHERE lookup.stock_status = %s
+							WHERE stock_quantity <= %d
 							AND posts.post_status = 'publish'",
-							ProductStockStatus::OUT_OF_STOCK
+							$nostock
 						)
 					);
 				}
@@ -445,28 +313,24 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 			}
 			?>
 			<li class="low-in-stock">
-				<a href="<?php echo esc_url( $lowstock_url ); ?>">
+			<a href="<?php echo esc_url( admin_url( $lowstock_link ) ); ?>">
 				<?php
-					echo wp_kses_post(
-						sprintf(
-							/* translators: %s: order count */
-							_n( 'Low in stock <strong>%s product</strong>', 'Low in stock <strong>%s products</strong>', $lowinstock_count, 'woocommerce' ),
-							$lowinstock_count
-						)
-					);
+					printf(
+						/* translators: %s: order count */
+						_n( '<strong>%s product</strong> low in stock', '<strong>%s products</strong> low in stock', $lowinstock_count, 'woocommerce' ),
+						$lowinstock_count
+					); // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
 				?>
 				</a>
 			</li>
 			<li class="out-of-stock">
-				<a href="<?php echo esc_url( $outofstock_url ); ?>">
+				<a href="<?php echo esc_url( admin_url( $outofstock_link ) ); ?>">
 				<?php
-					echo wp_kses_post(
-						sprintf(
-							/* translators: %s: order count */
-							_n( 'Out of stock <strong>%s product</strong>', 'Out of stock <strong>%s products</strong>', $outofstock_count, 'woocommerce' ),
-							$outofstock_count
-						)
-					);
+					printf(
+						/* translators: %s: order count */
+						_n( '<strong>%s product</strong> out of stock', '<strong>%s products</strong> out of stock', $outofstock_count, 'woocommerce' ),
+						$outofstock_count
+					); // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
 				?>
 				</a>
 			</li>
@@ -474,18 +338,11 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 		}
 
 		/**
-		 * Recent reviews widget: legacy implementation.
+		 * Recent reviews widget.
 		 */
-		private function legacy_recent_reviews(): void {
+		public function recent_reviews() {
 			global $wpdb;
 
-			/**
-			 * Filters the from-clause used for fetching latest product reviews.
-			 *
-			 * @since 3.1.0
-			 *
-			 * @param string $clause The from-clause.
-			 */
 			$query_from = apply_filters(
 				'woocommerce_report_recent_reviews_query_from',
 				"FROM {$wpdb->comments} comments
@@ -511,107 +368,15 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 
 					echo get_avatar( $comment->comment_author_email, '32' );
 
-					/**
-					 * Filters the product name for display in the latest reviews.
-					 *
-					 * @param string    $product_title The product name.
-					 * @param \stdClass $comment      The comment.
-					 * @since 2.1.0
-					 */
-					$product_title = apply_filters( 'woocommerce_admin_dashboard_recent_reviews', $comment->post_title, $comment );
-					$rating        = intval( get_comment_meta( $comment->comment_ID, 'rating', true ) );
+					$rating = intval( get_comment_meta( $comment->comment_ID, 'rating', true ) );
 
 					/* translators: %s: rating */
 					echo '<div class="star-rating"><span style="width:' . esc_attr( $rating * 20 ) . '%">' . sprintf( esc_html__( '%s out of 5', 'woocommerce' ), esc_html( $rating ) ) . '</span></div>';
 
 					/* translators: %s: review author */
-					echo '<h4 class="meta"><a href="' . esc_url( get_permalink( $comment->ID ) ) . '#comment-' . esc_attr( absint( $comment->comment_ID ) ) . '">' . esc_html( $product_title ) . '</a> ' . sprintf( esc_html__( 'reviewed by %s', 'woocommerce' ), esc_html( $comment->comment_author ) ) . '</h4>';
+					echo '<h4 class="meta"><a href="' . esc_url( get_permalink( $comment->ID ) ) . '#comment-' . esc_attr( absint( $comment->comment_ID ) ) . '">' . esc_html( apply_filters( 'woocommerce_admin_dashboard_recent_reviews', $comment->post_title, $comment ) ) . '</a> ' . sprintf( esc_html__( 'reviewed by %s', 'woocommerce' ), esc_html( $comment->comment_author ) ) . '</h4>';
 					echo '<blockquote>' . wp_kses_data( $comment->comment_content ) . '</blockquote></li>';
 
-				}
-				echo '</ul>';
-			} else {
-				echo '<p>' . esc_html__( 'There are no product reviews yet.', 'woocommerce' ) . '</p>';
-			}
-		}
-
-		/**
-		 * Recent reviews widget: placeholder.
-		 */
-		public function recent_reviews() {
-			$suffix  = Constants::is_true( 'SCRIPT_DEBUG' ) ? '' : '.min';
-			$version = Constants::get_constant( 'WC_VERSION' );
-
-			wp_enqueue_script( 'wc-recent-reviews-widget-async', WC()->plugin_url() . '/assets/js/admin/wc-recent-reviews-widget-async' . $suffix . '.js', array( 'jquery' ), $version, true );
-			wp_localize_script(
-				'wc-recent-reviews-widget-async',
-				'wc_recent_reviews_widget_params',
-				array(
-					'ajax_url'      => admin_url( 'admin-ajax.php' ),
-					'security'      => wp_create_nonce( 'wc-recent-reviews-widget' ),
-					'error_message' => esc_html__( 'Error loading widget', 'woocommerce' ),
-				)
-			);
-
-			// Display loading placeholder.
-			echo '<div id="wc-recent-reviews-widget-loading" class="wc-dashboard-widget-loading wc-recent-reviews-widget-loading" aria-busy="true">';
-			echo '<p><span class="spinner is-active"></span><span class="wc-dashboard-widget-loading__text">' . esc_html__( 'Loading reviews data...', 'woocommerce' ) . '</span></p>';
-			echo '</div>';
-			echo '<div id="wc-recent-reviews-widget-content" style="display:none;"></div>';
-		}
-
-		/**
-		 * Recent reviews widget: content.
-		 */
-		public function recent_reviews_content(): void {
-			// Backward compatibility mode: if any of the checked below hooks are in use, use the legacy implementation.
-			$has_legacy_query_filter         = has_filter( 'woocommerce_report_recent_reviews_query_from' );
-			$has_legacy_product_title_filter = has_filter( 'woocommerce_admin_dashboard_recent_reviews' );
-			$use_legacy_implementation       = $has_legacy_query_filter || $has_legacy_product_title_filter;
-			if ( $use_legacy_implementation ) {
-				if ( $has_legacy_query_filter ) {
-					wc_deprecated_hook( 'woocommerce_report_recent_reviews_query_from', '10.5.0' );
-				}
-				if ( $has_legacy_product_title_filter ) {
-					wc_deprecated_hook( 'woocommerce_admin_dashboard_recent_reviews', '10.5.0', 'dashboard-widget-reviews.php template' );
-				}
-				$this->legacy_recent_reviews();
-
-				return;
-			}
-
-			// Optimized version of the widget: faster SQL queries and templates-based rendering for customization.
-			/** @var \WP_Comment[] $comments */ // phpcs:ignore Generic.Commenting.DocComment.MissingShort
-			$comments = get_comments(
-				array(
-					'type'                      => 'review',
-					'status'                    => 'approve',
-					'parent'                    => 0,
-					'number'                    => 25,
-					'update_comment_post_cache' => true,
-				)
-			);
-			$comments = array_filter(
-				$comments,
-				static fn( \WP_Comment $comment ) => current_user_can( 'read_product', $comment->comment_post_ID ) && ! post_password_required( (int) $comment->comment_post_ID )
-			);
-			if ( $comments ) {
-				echo '<ul>';
-				$count_rendered = 0;
-				foreach ( $comments as $comment ) {
-					$product = wc_get_product( $comment->comment_post_ID );
-					if ( $product ) {
-						wc_get_template(
-							'dashboard-widget-reviews.php',
-							array(
-								'product' => $product,
-								'comment' => $comment,
-							)
-						);
-						if ( 5 === ++$count_rendered ) {
-							break;
-						}
-					}
 				}
 				echo '</ul>';
 			} else {
@@ -730,14 +495,20 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 		}
 
 		/**
-		 * Prepares the data for a sparkline to show sales in the last X days.
+		 * Overwrites the original sparkline to use the new reports data if WooAdmin is enabled.
+		 * Prepares a sparkline to show sales in the last X days.
 		 *
-		 * @param  int    $id ID of the product to show. Blank to get all orders.
-		 * @param  int    $days Days of stats to get. Default to 7 days.
-		 * @param  string $type Type of sparkline to get. Ignored if ID is not set.
-		 * @return array
+		 * @param  WC_Admin_Report $reports old class for getting reports.
+		 * @param  bool            $is_wc_admin_disabled If WC Admin is disabled or not.
+		 * @param  int             $id ID of the product to show. Blank to get all orders.
+		 * @param  string          $type Type of sparkline to get. Ignored if ID is not set.
+		 * @return string
 		 */
-		private function get_sales_sparkline( $id = '', $days = 7, $type = 'sales' ) {
+		private function sales_sparkline( $reports, $is_wc_admin_disabled = false, $id = '', $type = 'sales' ) {
+			$days = max( 7, gmdate( 'd', current_time( 'timestamp' ) ) );
+			if ( $is_wc_admin_disabled ) {
+				return $reports->sales_sparkline( $id, $days, $type );
+			}
 			$sales_endpoint = '/wc-analytics/reports/revenue/stats';
 			$start_date     = gmdate( 'Y-m-d 00:00:00', current_time( 'timestamp' ) - ( ( $days - 1 ) * DAY_IN_SECONDS ) );
 			$end_date       = gmdate( 'Y-m-d 23:59:59', current_time( 'timestamp' ) );
@@ -774,22 +545,6 @@ if ( ! class_exists( 'WC_Admin_Dashboard', false ) ) :
 				array_push( $sparkline_data, array( strval( strtotime( $d['interval'] ) * 1000 ), $d['subtotals']->$meta_key ) );
 			}
 
-			return array(
-				'total' => $total,
-				'data'  => $sparkline_data,
-			);
-		}
-
-		/**
-		 * Prepares the markup for a sparkline to show sales in the last X days with the given data.
-		 *
-		 * @param  string $type Type of sparkline to form the markup.
-		 * @param  int    $days Days of stats to form the markup.
-		 * @param  int    $total Total income or items sold to form the markup.
-		 * @param  array  $sparkline_data Sparkline data to form the markup.
-		 * @return string
-		 */
-		private function sales_sparkline_markup( $type, $days, $total, $sparkline_data ) {
 			if ( 'sales' === $type ) {
 				/* translators: 1: total income 2: days */
 				$tooltip = sprintf( __( 'Sold %1$s worth in the last %2$d days', 'woocommerce' ), strip_tags( wc_price( $total ) ), $days );

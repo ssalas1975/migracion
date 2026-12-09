@@ -1,0 +1,129 @@
+//
+// -- Start editing -- //
+//
+
+@import "../../node_modules/sass-flex-mixin/_flex";
+
+// Set the number of columns you want to use on your layout.
+$flexboxgrid-grid-columns: 12 !default;
+// Set the gutter between columns.
+$flexboxgrid-gutter-width: 1rem !default;
+// Set a margin for the container sides.
+$flexboxgrid-outer-margin: 2rem !default;
+// Create or remove breakpoints for your project
+// Syntax:
+// name SIZErem,
+$flexboxgrid-breakpoints:
+  sm 48em 46rem,
+  md 62em 61rem,
+  lg 75em 71rem !default;
+$flexboxgrid-max-width: 1117px !default;
+
+//
+// -- Stop editing -- //
+//
+
+$gutter-compensation: $flexboxgrid-gutter-width * .5 * -1;
+$half-gutter-width: $flexboxgrid-gutter-width * .5;
+
+@mixin grid-wrapper {
+  box-sizing: border-box;
+  max-width: $flexboxgrid-max-width;
+  margin: 0 auto;
+}
+
+@mixin grid-container-fluid {
+  margin-right: auto;
+  margin-left: auto;
+  padding-right: $flexboxgrid-outer-margin;
+  padding-left: $flexboxgrid-outer-margin;
+}
+
+@mixin grid-row {
+  box-sizing: border-box;
+  @include flexbox();
+  @include flex(0, 1, auto);
+  @include flex-direction(row);
+  @include flex-wrap(wrap);
+  margin-right: $gutter-compensation;
+  margin-left: $gutter-compensation;
+}
+
+@mixin grid-row-reverse {
+  @include flex-direction(row-reverse);
+}
+
+@mixin grid-col-reverse {
+  @include flex-direction(column-reverse);
+}
+
+@mixin flexboxgrid-sass-col-common {
+  box-sizing: border-box;
+
+  // split @include flex(0, 0, auto) into individual props
+  @include flex-grow(0);
+  @include flex-shrink(0);
+
+  // we leave @include flex-basis(auto) out of common because
+  // in some spots we need it and some we dont
+  // more why here: https://github.com/kristoferjoseph/flexboxgrid/issues/126
+
+  padding-right: $half-gutter-width;
+  padding-left: $half-gutter-width;
+}
+
+$name: xs;
+@mixin grid-col-item {
+  @include flexboxgrid-sass-col-common;
+  @include flex-basis(auto);
+}
+
+@mixin grid-col ($cols) {
+  @include grid-col-item;
+  @include flex-grow(1);
+  @include flex-basis(100% / $flexboxgrid-grid-columns * $cols);
+  max-width: 100% / $flexboxgrid-grid-columns * $cols;
+}
+
+@mixin grid-start {
+  @include justify-content(flex-start);
+  text-align: left;
+}
+
+@mixin grid-center {
+  @include justify-content(center);
+  text-align: center;
+}
+
+@mixin grid-end {
+  @include justify-content(flex-end);
+  text-align: right;
+}
+
+@mixin grid-top {
+  @include align-items(flex-start);
+}
+
+@mixin grid-middle {
+  @include align-items(center);
+}
+
+@mixin grid-bottom {
+  @include align-items(flex-end);
+}
+
+@mixin grid-around {
+  @include justify-content(space-around);
+}
+
+@mixin grid-between {
+  @include justify-content(space-between);
+}
+
+@mixin grid-first {
+  order: -1;
+}
+
+@mixin grid-last {
+  order: 1;
+}

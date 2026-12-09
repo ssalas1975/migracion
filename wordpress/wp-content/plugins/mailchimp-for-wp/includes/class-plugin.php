@@ -9,75 +9,71 @@
  * @access public
  * @ignore
  */
-class MC4WP_Plugin
-{
-    /**
-     * @var string The plugin version.
-     */
-    protected $version;
+class MC4WP_Plugin {
 
-    /**
-     * @var string The main plugin file.
-     */
-    protected $file;
 
-    /**
-     * @param string $file The plugin version.
-     * @param string $version The main plugin file.
-     */
-    public function __construct($file, $version)
-    {
-        $this->file    = $file;
-        $this->version = $version;
-    }
+	/**
+	 * @var string The plugin version.
+	 */
+	protected $version;
 
-    /**
-     * Get the main plugin file.
-     *
-     * @return string
-     */
-    public function file()
-    {
-        return $this->file;
-    }
+	/**
+	 * @var string The main plugin file.
+	 */
+	protected $file;
 
-    /**
-     * Get the plugin version.
-     *
-     * @return string
-     */
-    public function version()
-    {
-        return $this->version;
-    }
+	/**
+	 * @param string $file The plugin version.
+	 * @param string $version The main plugin file.
+	 */
+	public function __construct( $file, $version ) {
+		$this->file    = $file;
+		$this->version = $version;
+	}
 
-    /**
-     * Gets the directory the plugin lives in.
-     *
-     * @param string $path
-     *
-     * @return string
-     */
-    public function dir($path = '')
-    {
+	/**
+	 * Get the main plugin file.
+	 *
+	 * @return string
+	 */
+	public function file() {
+		return $this->file;
+	}
 
-        // ensure path has leading slash
-        if ('' !== $path) {
-            $path = '/' . ltrim($path, '/');
-        }
+	/**
+	 * Get the plugin version.
+	 *
+	 * @return string
+	 */
+	public function version() {
+		return $this->version;
+	}
 
-        return dirname($this->file) . $path;
-    }
+	/**
+	 * Gets the directory the plugin lives in.
+	 *
+	 * @param string $path
+	 *
+	 * @return string
+	 */
+	public function dir( $path = '' ) {
 
-    /**
-     * Gets the URL to the plugin files.
-     *
-     * @param string $path
-     *
-     * @return string
-     */
-    public function url($path = '')
-    {
-        return plugins_url($path, $this->file);
-    }
+		// ensure path has leading slash
+		if ( '' !== $path ) {
+			$path = '/' . ltrim( $path, '/' );
+		}
+
+		return dirname( $this->file ) . $path;
+	}
+
+	/**
+	 * Gets the URL to the plugin files.
+	 *
+	 * @param string $path
+	 *
+	 * @return string
+	 */
+	public function url( $path = '' ) {
+		return plugins_url( $path, $this->file );
+	}
 }

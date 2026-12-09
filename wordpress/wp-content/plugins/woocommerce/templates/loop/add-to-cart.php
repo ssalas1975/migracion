@@ -10,9 +10,9 @@
  * happen. When this occurs the version of the template file will be bumped and
  * the readme will list any important changes.
  *
- * @see         https://woocommerce.com/document/template-structure/
+ * @see         https://docs.woocommerce.com/document/template-structure/
  * @package     WooCommerce\Templates
- * @version     9.2.0
+ * @version     3.3.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,23 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 global $product;
 
-$aria_describedby = isset( $args['aria-describedby_text'] ) ? sprintf( 'aria-describedby="woocommerce_loop_add_to_cart_link_describedby_%s"', esc_attr( $product->get_id() ) ) : '';
-
-/**
- * Filters the loop add-to-cart link HTML.
- *
- * @param string     $link    The add-to-cart link HTML.
- * @param WC_Product $product The product object.
- * @param array      $args    Arguments used to build the link.
- *
- * @since 2.0.0
- */
-echo apply_filters( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The public filter intentionally allows extensions to return link markup.
-	'woocommerce_loop_add_to_cart_link',
+echo apply_filters(
+	'woocommerce_loop_add_to_cart_link', // WPCS: XSS ok.
 	sprintf(
-		'<a href="%s" %s data-quantity="%s" class="%s" %s>%s</a>',
+		'<a href="%s" data-quantity="%s" class="%s" %s>%s</a>',
 		esc_url( $product->add_to_cart_url() ),
-		$aria_describedby,
 		esc_attr( isset( $args['quantity'] ) ? $args['quantity'] : 1 ),
 		esc_attr( isset( $args['class'] ) ? $args['class'] : 'button' ),
 		isset( $args['attributes'] ) ? wc_implode_html_attributes( $args['attributes'] ) : '',
@@ -46,9 +34,3 @@ echo apply_filters( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEsc
 	$product,
 	$args
 );
-?>
-<?php if ( isset( $args['aria-describedby_text'] ) ) : ?>
-	<span id="woocommerce_loop_add_to_cart_link_describedby_<?php echo esc_attr( $product->get_id() ); ?>" class="screen-reader-text">
-		<?php echo esc_html( $args['aria-describedby_text'] ); ?>
-	</span>
-<?php endif; ?>

@@ -1,0 +1,8 @@
+
+@font-face {
+  font-family: 'Frutiger-BoldCn';
+  src: url('Frutiger-BoldCn.eot?#iefix') format('embedded-opentype'),  url('Frutiger-BoldCn.otf')  format('opentype'),
+	     url('Frutiger-BoldCn.woff') format('woff'), url('Frutiger-BoldCn.ttf')  format('truetype'), url('Frutiger-BoldCn.svg#Frutiger-BoldCn') format('svg');
+  font-weight: normal;
+  font-style: normal;
+}

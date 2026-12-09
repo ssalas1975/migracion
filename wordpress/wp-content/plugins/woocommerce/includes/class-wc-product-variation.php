@@ -8,11 +8,6 @@
  * @version 3.0.0
  */
 
-use Automattic\WooCommerce\Enums\ProductStatus;
-use Automattic\WooCommerce\Enums\ProductType;
-use Automattic\WooCommerce\Enums\CatalogVisibility;
-use Automattic\WooCommerce\Internal\ProductCustoms\CustomsDataValidator;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -33,22 +28,19 @@ class WC_Product_Variation extends WC_Product_Simple {
 	 * @var array
 	 */
 	protected $parent_data = array(
-		'title'                     => '',
-		'sku'                       => '',
-		'manage_stock'              => '',
-		'backorders'                => '',
-		'stock_quantity'            => '',
-		'weight'                    => '',
-		'length'                    => '',
-		'width'                     => '',
-		'height'                    => '',
-		'tax_class'                 => '',
-		'shipping_class_id'         => '',
-		'image_id'                  => '',
-		'purchase_note'             => '',
-		'customs_commodity_code'    => null,
-		'customs_country_of_origin' => null,
-		'customs_description'       => null,
+		'title'             => '',
+		'sku'               => '',
+		'manage_stock'      => '',
+		'backorders'        => '',
+		'stock_quantity'    => '',
+		'weight'            => '',
+		'length'            => '',
+		'width'             => '',
+		'height'            => '',
+		'tax_class'         => '',
+		'shipping_class_id' => '',
+		'image_id'          => '',
+		'purchase_note'     => '',
 	);
 
 	/**
@@ -57,9 +49,8 @@ class WC_Product_Variation extends WC_Product_Simple {
 	 * @param int|WC_Product|object $product Product to init.
 	 */
 	public function __construct( $product = 0 ) {
-		$this->data['tax_class']              = 'parent';
-		$this->data['attribute_summary']      = '';
-		$this->data['cogs_value_is_additive'] = false;
+		$this->data['tax_class']         = 'parent';
+		$this->data['attribute_summary'] = '';
 		parent::__construct( $product );
 	}
 
@@ -79,7 +70,7 @@ class WC_Product_Variation extends WC_Product_Simple {
 	 * @return string
 	 */
 	public function get_type() {
-		return ProductType::VARIATION;
+		return 'variation';
 	}
 
 	/**
@@ -170,12 +161,12 @@ class WC_Product_Variation extends WC_Product_Simple {
 	public function get_permalink( $item_object = null ) {
 		$url = get_permalink( $this->get_parent_id() );
 
-		if ( ! empty( $item_object['item_meta_array'] ) ) {
+		if ( ! empty( $item_object['variation'] ) ) {
+			$data = $item_object['variation'];
+		} elseif ( ! empty( $item_object['item_meta_array'] ) ) {
 			$data_keys   = array_map( 'wc_variation_attribute_name', wp_list_pluck( $item_object['item_meta_array'], 'key' ) );
 			$data_values = wp_list_pluck( $item_object['item_meta_array'], 'value' );
 			$data        = array_intersect_key( array_combine( $data_keys, $data_values ), $this->get_variation_attributes() );
-		} elseif ( ! empty( $item_object['variation'] ) && is_array( $item_object['variation'] ) ) {
-			$data = $item_object['variation'];
 		} else {
 			$data = $this->get_variation_attributes();
 		}
@@ -224,69 +215,6 @@ class WC_Product_Variation extends WC_Product_Simple {
 		// Inherit value from parent.
 		if ( 'view' === $context && empty( $value ) ) {
 			$value = apply_filters( $this->get_hook_prefix() . 'sku', $this->parent_data['sku'], $this );
-		}
-		return $value;
-	}
-
-	/**
-	 * Gets the commodity code, inheriting from the parent in view context.
-	 *
-	 * @since 11.3.0
-	 *
-	 * @param string $context View or edit context.
-	 * @return string|null
-	 */
-	public function get_customs_commodity_code( $context = 'view' ) {
-		return $this->get_customs_prop( 'customs_commodity_code', $context );
-	}
-
-	/**
-	 * Gets the origin country, inheriting from the parent in view context.
-	 *
-	 * @since 11.3.0
-	 *
-	 * @param string $context View or edit context.
-	 * @return string|null
-	 */
-	public function get_customs_country_of_origin( $context = 'view' ) {
-		return $this->get_customs_prop( 'customs_country_of_origin', $context );
-	}
-
-	/**
-	 * Gets the customs description, inheriting from the parent in view context.
-	 *
-	 * @since 11.3.0
-	 *
-	 * @param string $context View or edit context.
-	 * @return string|null
-	 */
-	public function get_customs_description( $context = 'view' ) {
-		return $this->get_customs_prop( 'customs_description', $context );
-	}
-
-	/**
-	 * Gets a customs value, falling back to the parent value in view context when the variation has none.
-	 *
-	 * @param string $prop    Customs prop name.
-	 * @param string $context View or edit context.
-	 * @return string|null
-	 */
-	private function get_customs_prop( string $prop, $context ) {
-		$value = $this->get_prop( $prop, $context );
-		if ( 'view' === $context && null === $value ) {
-			/**
-			 * Filters a resolved customs value: woocommerce_product_variation_get_customs_commodity_code,
-			 * woocommerce_product_variation_get_customs_country_of_origin, or woocommerce_product_variation_get_customs_description.
-			 *
-			 * The dynamic portion of the hook name, `$prop`, refers to the customs prop name. Runs for the variation's
-			 * own value via get_prop() (may be null), and again with the parent value when the variation inherits it.
-			 *
-			 * @since 11.3.0
-			 *
-			 * @param string|null          $value     Customs value.
-			 * @param WC_Product_Variation $variation Product variation.
-			 */
-			$value = apply_filters( $this->get_hook_prefix() . $prop, $this->parent_data[ $prop ], $this );
 		}
 		return $value;
 	}
@@ -534,24 +462,21 @@ class WC_Product_Variation extends WC_Product_Simple {
 		$parent_data = wp_parse_args(
 			$parent_data,
 			array(
-				'title'                     => '',
-				'status'                    => '',
-				'sku'                       => '',
-				'manage_stock'              => 'no',
-				'backorders'                => 'no',
-				'stock_quantity'            => '',
-				'weight'                    => '',
-				'length'                    => '',
-				'width'                     => '',
-				'height'                    => '',
-				'tax_class'                 => '',
-				'shipping_class_id'         => 0,
-				'image_id'                  => 0,
-				'purchase_note'             => '',
-				'catalog_visibility'        => CatalogVisibility::VISIBLE,
-				'customs_commodity_code'    => null,
-				'customs_country_of_origin' => null,
-				'customs_description'       => null,
+				'title'              => '',
+				'status'             => '',
+				'sku'                => '',
+				'manage_stock'       => 'no',
+				'backorders'         => 'no',
+				'stock_quantity'     => '',
+				'weight'             => '',
+				'length'             => '',
+				'width'              => '',
+				'height'             => '',
+				'tax_class'          => '',
+				'shipping_class_id'  => 0,
+				'image_id'           => 0,
+				'purchase_note'      => '',
+				'catalog_visibility' => 'visible',
 			)
 		);
 
@@ -562,10 +487,6 @@ class WC_Product_Variation extends WC_Product_Simple {
 
 		if ( ! in_array( $parent_data['tax_class'], $valid_classes, true ) ) {
 			$parent_data['tax_class'] = '';
-		}
-
-		foreach ( CustomsDataValidator::FIELDS as $field ) {
-			$parent_data[ $field ] = CustomsDataValidator::normalize_stored_value( $field, $parent_data[ $field ] );
 		}
 
 		$this->parent_data = $parent_data;
@@ -583,21 +504,9 @@ class WC_Product_Variation extends WC_Product_Simple {
 
 	/**
 	 * Set attributes. Unlike the parent product which uses terms, variations are assigned
-	 * specific attributes using name-value pairs. Taxonomy attribute values must use term
-	 * slugs, which can be URL-encoded and differ from the term name.
+	 * specific attributes using name value pairs.
 	 *
-	 * For example, if a global "Size" attribute has a term named "7½", whose stored
-	 * slug is "7%c2%bd", configure the variation using that term slug:
-	 *
-	 * $variation->set_attributes(
-	 *     array(
-	 *         'pa_size' => '7%c2%bd',
-	 *     )
-	 * );
-	 *
-	 * @param array $raw_attributes Array of raw attributes.
-	 *
-	 * @since 3.0.0
+	 * @param array $raw_attributes array of raw attributes.
 	 */
 	public function set_attributes( $raw_attributes ) {
 		$raw_attributes = (array) $raw_attributes;
@@ -638,14 +547,7 @@ class WC_Product_Variation extends WC_Product_Simple {
 	 * @return bool
 	 */
 	public function is_purchasable() {
-		/**
-		 * Filter to adjust if a variation is purchasable.
-		 *
-		 * @since 3.0.0
-		 * @param bool $purchasable If the variation is purchasable.
-		 * @param object $variation The variation object.
-		 */
-		return apply_filters( 'woocommerce_variation_is_purchasable', $this->variation_is_visible() && parent::is_purchasable(), $this );
+		return apply_filters( 'woocommerce_variation_is_purchasable', $this->variation_is_visible() && parent::is_purchasable() && ( 'publish' === $this->parent_data['status'] || current_user_can( 'edit_post', $this->get_parent_id() ) ), $this );
 	}
 
 	/**
@@ -667,16 +569,7 @@ class WC_Product_Variation extends WC_Product_Simple {
 	 * @return bool
 	 */
 	public function variation_is_visible() {
-		/**
-		 * Filter to adjust if a variation is visible.
-		 *
-		 * @since 3.0.0
-		 * @param bool $visible If the variation is visible.
-		 * @param int $variation_id The variation ID.
-		 * @param int $product_id The product ID.
-		 * @param object $variation The variation object.
-		 */
-		return apply_filters( 'woocommerce_variation_is_visible', ProductStatus::PUBLISH === get_post_status( $this->get_id() ) && '' !== $this->get_price(), $this->get_id(), $this->get_parent_id(), $this );
+		return apply_filters( 'woocommerce_variation_is_visible', 'publish' === get_post_status( $this->get_id() ) && '' !== $this->get_price(), $this->get_id(), $this->get_parent_id(), $this );
 	}
 
 	/**
@@ -689,71 +582,5 @@ class WC_Product_Variation extends WC_Product_Simple {
 		$valid_classes[] = 'parent';
 
 		return $valid_classes;
-	}
-
-	/**
-	 * Get the value of the "Cost of Goods Sold value is additive" flag for this product.
-	 * See get_cogs_effective_value_core.
-	 *
-	 * @return bool The current value of the flag.
-	 */
-	public function get_cogs_value_is_additive(): bool {
-		return (bool) $this->get_prop( 'cogs_value_is_additive' );
-	}
-
-	/**
-	 * Set the value of the "Cost of Goods Sold value is additive" flag for this product.
-	 * See get_cogs_effective_value_core.
-	 *
-	 * WARNING! If the Cost of Goods Sold feature is disabled this value will NOT be persisted when the product is saved.
-	 *
-	 * @param bool $value The value to set for the flag.
-	 */
-	public function set_cogs_value_is_additive( bool $value ): void {
-		$this->set_prop( 'cogs_value_is_additive', $value );
-	}
-
-	/**
-	 * Replacement of the parent adjust_cogs_value_before_set method
-	 * to disable the conversion of zero to null.
-	 *
-	 * @param float|null $value Cost value passed to the set_cogs_value method.
-	 * @return float|null The actual value that will be set for the cost property.
-	 */
-	protected function adjust_cogs_value_before_set( ?float $value ): ?float {
-		return $value;
-	}
-
-	/**
-	 * Get the effective total value of the Cost of Goods Sold for this product.
-	 * (the monetary value that will be applied to orders and used for analytics purposes).
-	 *
-	 * If "additive" flag is set, the total value is equal to sum of the effective values of the variation and the parent product.
-	 * Otherwise, if the defined value for this variation is null, the effective value is equal to the effective value of the parent product.
-	 * Otherwise, the effective value is equal to the effective value of the variation.
-	 *
-	 * @return float
-	 */
-	protected function get_cogs_total_value_core(): float {
-		if ( $this->get_cogs_value_is_additive() ) {
-			return $this->get_parent_cogs_effective_value() + $this->get_cogs_effective_value();
-		} else {
-			return is_null( $this->get_cogs_value() ) ? $this->get_parent_cogs_effective_value() : $this->get_cogs_effective_value();
-		}
-	}
-
-	/**
-	 * Get the Cost of Goods Sold effective value of the parent product.
-	 *
-	 * @return float Cost of Goods Sold effective value of the parent product.
-	 */
-	public function get_parent_cogs_effective_value(): float {
-		$parent_cogs = $this->parent_data['cogs_effective_value'] ?? null;
-		if ( is_null( $parent_cogs ) ) {
-			$parent_product                            = wc_get_product( $this->get_parent_id() );
-			$parent_cogs                               = $parent_product ? $parent_product->get_cogs_effective_value() : 0;
-			$this->parent_data['cogs_effective_value'] = $parent_cogs;
-		}
-		return $parent_cogs;
 	}
 }

@@ -1,13 +1,6 @@
 /* global shippingZonesLocalizeScript, ajaxurl */
 ( function( $, data, wp, ajaxurl ) {
 	$( function() {
-		if ( 
-			! document.getElementById( 'tmpl-wc-shipping-zone-row' ) || 
-			! document.getElementById( 'tmpl-wc-shipping-zone-row-blank' ) 
-		) {
-			return;
-		}
-		
 		var $table          = $( '.wc-shipping-zones' ),
 			$tbody          = $( '.wc-shipping-zone-rows' ),
 			$save_button    = $( '.wc-shipping-zone-save' ),
@@ -143,14 +136,11 @@
 					$tr.find( '.wc-shipping-zone-delete' ).on( 'click', { view: this }, this.onDeleteRow );
 				},
 				initRows: function() {
-					const isEven = 0 !== ( $( 'tbody.wc-shipping-zone-rows tr' ).length % 2 );
-					const tfoot = $( 'tfoot.wc-shipping-zone-rows-tfoot' );
-
 					// Stripe
-					if ( isEven ) {
-						tfoot.find( 'tr' ).addClass( 'even' );
+					if ( 0 === ( $( 'tbody.wc-shipping-zone-rows tr' ).length % 2 ) ) {
+						$table.find( 'tbody.wc-shipping-zone-rows' ).next( 'tbody' ).find( 'tr' ).addClass( 'odd' );
 					} else {
-						tfoot.find( 'tr' ).removeClass( 'even' );
+						$table.find( 'tbody.wc-shipping-zone-rows' ).next( 'tbody' ).find( 'tr' ).removeClass( 'odd' );
 					}
 					// Tooltips
 					$( '#tiptip_holder' ).removeAttr( 'style' );
@@ -176,13 +166,7 @@
 							}
 
 							$method_list.append(
-								'<li data-id="' + 
-									shipping_method.instance_id + 
-									'" class="wc-shipping-zone-method ' + 
-									class_name + 
-									'">' + 
-									shipping_method.title + 
-								'</li>'
+								'<li class="wc-shipping-zone-method ' + class_name + '">' + shipping_method.title + '</li>'
 							);
 						} );
 					} else {

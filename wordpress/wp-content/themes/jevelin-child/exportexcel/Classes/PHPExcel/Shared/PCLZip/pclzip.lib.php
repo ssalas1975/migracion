@@ -4851,8 +4851,13 @@ class PclZip
         $this->magic_quotes_status = @get_magic_quotes_runtime();
 
         // ----- Disable magic_quotes
-        if ($this->magic_quotes_status == 1) {
-            @set_magic_quotes_runtime(0);
+	if ($this->magic_quotes_status == 1) {
+        // @set_magic_quotes_runtime(0);
+        if (!function_exists('set_magic_quotes_runtime')) {
+          function set_magic_quotes_runtime($new_setting) {
+              return false;
+          }
+        }
         }
 
         // ----- Return
@@ -4880,10 +4885,15 @@ class PclZip
             return $v_result;
         }
 
-        // ----- Swap back magic_quotes
-        if ($this->magic_quotes_status == 1) {
-            @set_magic_quotes_runtime($this->magic_quotes_status);
+        	// ----- Swap back magic_quotes
+	if ($this->magic_quotes_status == 1) {
+        // @set_magic_quotes_runtime($this->magic_quotes_status);
+        if (!function_exists('set_magic_quotes_runtime')) {
+          function set_magic_quotes_runtime($new_setting) {
+              return true;
+          }
         }
+      }
 
         // ----- Return
         return $v_result;

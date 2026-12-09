@@ -4,103 +4,97 @@
  * Class MC4WP_Integration_Fixture
  *
  * @since 3.0
- * @method is_installed()
- * @property string $name
- * @property string $description
+ * @ignore
  */
-class MC4WP_Integration_Fixture
-{
-    /**
-     * @var string
-     */
-    public $slug;
+class MC4WP_Integration_Fixture {
 
-    /**
-     * @var string
-     */
-    public $class;
 
-    /**
-     * @var bool
-     */
-    public $enabled;
+	/**
+	 * @var string
+	 */
+	public $slug;
 
-    /**
-     * @var bool
-     */
-    public $enabled_by_default;
+	/**
+	 * @var string
+	 */
+	public $class;
 
-    /**
-     * @var MC4WP_Integration
-     */
-    public $instance;
+	/**
+	 * @var bool
+	 */
+	public $enabled = false;
 
-    /**
-     * @var array
-     */
-    public $options;
+	/**
+	 * @var bool
+	 */
+	public $enabled_by_default = true;
 
-    /**
-     * @param string $slug
-     * @param string $class
-     * @param bool $enabled_by_default
-     * @param array $options
-     */
-    public function __construct($slug, $class, $enabled_by_default, array $options)
-    {
-        $this->slug               = $slug;
-        $this->class              = $class;
-        $this->enabled_by_default = $enabled_by_default;
-        $this->enabled            = $enabled_by_default;
-        $this->options            = $options;
+	/**
+	 * @var MC4WP_Integration
+	 */
+	public $instance;
 
-        if (! empty($options['enabled'])) {
-            $this->enabled = true;
-        }
-    }
+	/**
+	 * @var array
+	 */
+	public $options;
 
-    /**
-     * Returns the actual instance
-     *
-     * @return MC4WP_Integration
-     */
-    public function load()
-    {
-        if (! $this->instance instanceof MC4WP_Integration) {
-            $this->instance = new $this->class($this->slug, $this->options);
-        }
+	/**
+	 * @param string $slug
+	 * @param string $class
+	 * @param bool $enabled_by_default
+	 * @param array $options
+	 */
+	public function __construct( $slug, $class, $enabled_by_default = false, array $options = array() ) {
+		$this->slug               = $slug;
+		$this->class              = $class;
+		$this->enabled_by_default = $enabled_by_default;
+		$this->enabled            = $enabled_by_default;
+		$this->options            = $options;
 
-        return $this->instance;
-    }
+		if ( ! empty( $options['enabled'] ) ) {
+			$this->enabled = true;
+		}
+	}
 
-    /**
-     * Tunnel everything to MC4WP_Integration class
-     *
-     * @param string $name
-     * @param array $arguments
-     *
-     * @return MC4WP_Integration
-     */
-    public function __call($name, $arguments)
-    {
-        return call_user_func_array([ $this->load(), $name ], $arguments);
-    }
+	/**
+	 * Returns the actual instance
+	 *
+	 * @return MC4WP_Integration
+	 */
+	public function load() {
+		if ( ! $this->instance instanceof MC4WP_Integration ) {
+			$this->instance = new $this->class( $this->slug, $this->options );
+		}
 
-    /**
-     * @param string $name
-     *
-     * @return string
-     */
-    public function __get($name)
-    {
-        return $this->load()->$name;
-    }
+		return $this->instance;
+	}
 
-    /**
-     * @return string
-     */
-    public function __toString()
-    {
-        return $this->slug;
-    }
+	/**
+	 * Tunnel everything to MC4WP_Integration class
+	 *
+	 * @param $name
+	 * @param $arguments
+	 *
+	 * @return MC4WP_Integration
+	 */
+	public function __call( $name, $arguments ) {
+		return call_user_func_array( array( $this->load(), $name ), $arguments );
+	}
+
+	/**
+	 * @param $name
+	 *
+	 * @return string
+	 */
+	public function __get( $name ) {
+		return $this->load()->$name;
+	}
+
+	/**
+	 * @return string
+	 */
+	public function __toString() {
+		return $this->slug;
+	}
 }

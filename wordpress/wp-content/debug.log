@@ -1,0 +1,148 @@
+[01-Feb-2022 15:15:30 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 666
+[01-Feb-2022 15:15:30 UTC] PHP Notice:  Undefined variable: server in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 670
+[01-Feb-2022 15:15:30 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 666
+[01-Feb-2022 15:15:30 UTC] PHP Notice:  Undefined variable: server in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 670
+[01-Feb-2022 15:15:30 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 648
+[01-Feb-2022 15:15:30 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2260
+[01-Feb-2022 15:15:30 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2264
+[01-Feb-2022 15:15:30 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\output.class.php on line 2845
+[01-Feb-2022 15:15:30 UTC] PHP Deprecated:  Function create_function() is deprecated in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\framework\functions-wordpress.class.php on line 250
+[01-Feb-2022 15:15:31 UTC] PHP Notice:  Undefined variable: create_sql in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\functions.php on line 104
+[01-Feb-2022 15:15:31 UTC] PHP Deprecated:  wpdb::escape ha quedado <strong>obsoleto</strong> desde la versión 3.6.0. Utiliza wpdb::prepare() or esc_sql() en su lugar. in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\functions.php on line 5316
+[01-Feb-2022 15:15:31 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_field() in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\header.php:23
+Stack trace:
+#0 C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\template.php(770): require_once()
+#1 C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\template.php(716): load_template()
+#2 C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\general-template.php(48): locate_template()
+#3 C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\front-page.php(1): get_header()
+#4 C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\template-loader.php(106): include('C:\\inetpub\\wwwr...')
+#5 C:\inetpub\wwwroot\multisiteabc\abc\wp-blog-header.php(19): require_once('C:\\inetpub\\wwwr...')
+#6 C:\inetpub\wwwroot\multisiteabc\abc\index.php(17): require('C:\\inetpub\\wwwr...')
+#7 {main}
+  thrown in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\header.php on line 23
+[01-Feb-2022 15:15:32 UTC] PHP Notice:  Undefined variable: write in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 588
+[01-Feb-2022 15:15:32 UTC] PHP Notice:  Undefined variable: write in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 625
+[01-Feb-2022 15:15:32 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 648
+[01-Feb-2022 15:15:32 UTC] PHP Notice:  compact(): Undefined variable: read in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 714
+[01-Feb-2022 15:15:32 UTC] PHP Notice:  compact(): Undefined variable: write in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 714
+[01-Feb-2022 15:15:32 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2260
+[01-Feb-2022 15:15:32 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2264
+[01-Feb-2022 15:15:32 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\output.class.php on line 2845
+[01-Feb-2022 15:15:32 UTC] PHP Deprecated:  Function create_function() is deprecated in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\framework\functions-wordpress.class.php on line 250
+[01-Feb-2022 15:15:33 UTC] PHP Warning:  Use of undefined constant ENVIRON - assumed 'ENVIRON' (this will throw an Error in a future version of PHP) in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\Newspaper-fibabc-2020\functions.php on line 1243
+[01-Feb-2022 15:15:33 UTC] PHP Warning:  require_once(C:\inetpub\wwwroot\multisiteabc\abc/wp-content/themes/Newspaper-fibabc-2020/fibabac_includes/config/config.environ.php): failed to open stream: No such file or directory in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\Newspaper-fibabc-2020\functions.php on line 1243
+[01-Feb-2022 15:15:33 UTC] PHP Fatal error:  require_once(): Failed opening required 'C:\inetpub\wwwroot\multisiteabc\abc/wp-content/themes/Newspaper-fibabc-2020/fibabac_includes/config/config.environ.php' (include_path='.;C:\php\pear') in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\Newspaper-fibabc-2020\functions.php on line 1243
+[01-Feb-2022 15:15:33 UTC] Error Table 'multisiteabc.wp_23_aioseo_notifications' doesn't exist de la base de datos de WordPress para la consulta SELECT 
+	*
+FROM wp_23_aioseo_notifications
+WHERE 1 = 1 AND
+	`notification_name` = 'deprecated-filters'
+/* 1 = 1 */ realizada por AIOSEO\Plugin\Common\Utils\Database::run
+[01-Feb-2022 15:15:33 UTC] Error Table 'multisiteabc.wp_23_aioseo_notifications' doesn't exist de la base de datos de WordPress para la consulta SHOW COLUMNS FROM `wp_23_aioseo_notifications` realizada por AIOSEO\Plugin\Common\Utils\Database::execute
+[01-Feb-2022 15:15:33 UTC] Error Table 'multisiteabc.wp_23_aioseo_notifications' doesn't exist de la base de datos de WordPress para la consulta SELECT 
+	*
+FROM wp_23_aioseo_notifications
+WHERE 1 = 1 AND
+	`notification_name` = 'deprecated-filters-v2'
+/* 1 = 1 */ realizada por AIOSEO\Plugin\Common\Utils\Database::run
+[01-Feb-2022 15:15:33 UTC] Error Table 'multisiteabc.wp_23_aioseo_notifications' doesn't exist de la base de datos de WordPress para la consulta SHOW COLUMNS FROM `wp_23_aioseo_notifications` realizada por AIOSEO\Plugin\Common\Utils\Database::execute
+[01-Feb-2022 15:15:38 UTC] PHP Notice:  Undefined variable: write in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 588
+[01-Feb-2022 15:15:38 UTC] PHP Notice:  Undefined variable: write in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 625
+[01-Feb-2022 15:15:38 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 648
+[01-Feb-2022 15:15:38 UTC] PHP Notice:  compact(): Undefined variable: read in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 714
+[01-Feb-2022 15:15:38 UTC] PHP Notice:  compact(): Undefined variable: write in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 714
+[01-Feb-2022 15:15:38 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2260
+[01-Feb-2022 15:15:38 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2264
+[01-Feb-2022 15:15:38 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\output.class.php on line 2845
+[01-Feb-2022 15:15:38 UTC] PHP Deprecated:  Function create_function() is deprecated in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\framework\functions-wordpress.class.php on line 250
+[01-Feb-2022 15:15:38 UTC] PHP Notice:  Undefined variable: create_sql in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\functions.php on line 104
+[01-Feb-2022 15:15:39 UTC] PHP Deprecated:  wpdb::escape ha quedado <strong>obsoleto</strong> desde la versión 3.6.0. Utiliza wpdb::prepare() or esc_sql() en su lugar. in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\functions.php on line 5316
+[01-Feb-2022 15:15:39 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_field() in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\header.php:23
+Stack trace:
+#0 C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\template.php(770): require_once()
+#1 C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\template.php(716): load_template()
+#2 C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\general-template.php(48): locate_template()
+#3 C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\front-page.php(1): get_header()
+#4 C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\template-loader.php(106): include('C:\\inetpub\\wwwr...')
+#5 C:\inetpub\wwwroot\multisiteabc\abc\wp-blog-header.php(19): require_once('C:\\inetpub\\wwwr...')
+#6 C:\inetpub\wwwroot\multisiteabc\abc\index.php(17): require('C:\\inetpub\\wwwr...')
+#7 {main}
+  thrown in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\header.php on line 23
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  Undefined variable: write in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 588
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  Undefined variable: write in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 625
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 648
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  compact(): Undefined variable: read in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 714
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  compact(): Undefined variable: write in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 714
+[01-Feb-2022 15:15:43 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2260
+[01-Feb-2022 15:15:43 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2264
+[01-Feb-2022 15:15:43 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\output.class.php on line 2845
+[01-Feb-2022 15:15:43 UTC] PHP Deprecated:  Function create_function() is deprecated in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\framework\functions-wordpress.class.php on line 250
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  Undefined variable: create_sql in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\functions.php on line 104
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 779
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 785
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 779
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 785
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 779
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 785
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 779
+[01-Feb-2022 15:15:43 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 785
+[01-Feb-2022 15:15:44 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 666
+[01-Feb-2022 15:15:44 UTC] PHP Notice:  Undefined variable: server in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 670
+[01-Feb-2022 15:15:44 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 666
+[01-Feb-2022 15:15:44 UTC] PHP Notice:  Undefined variable: server in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 670
+[01-Feb-2022 15:15:44 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 648
+[01-Feb-2022 15:15:44 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2260
+[01-Feb-2022 15:15:44 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2264
+[01-Feb-2022 15:15:44 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\output.class.php on line 2845
+[01-Feb-2022 15:15:44 UTC] PHP Deprecated:  Function create_function() is deprecated in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\framework\functions-wordpress.class.php on line 250
+[01-Feb-2022 15:15:44 UTC] PHP Notice:  Undefined variable: create_sql in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\functions.php on line 104
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 666
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  Undefined variable: server in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 670
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 666
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  Undefined variable: server in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 670
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 648
+[01-Feb-2022 15:15:57 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2260
+[01-Feb-2022 15:15:57 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2264
+[01-Feb-2022 15:15:57 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\output.class.php on line 2845
+[01-Feb-2022 15:15:57 UTC] PHP Deprecated:  Function create_function() is deprecated in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\framework\functions-wordpress.class.php on line 250
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  Undefined variable: create_sql in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\functions.php on line 104
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 779
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 785
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 779
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 785
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 779
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 785
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 779
+[01-Feb-2022 15:15:57 UTC] PHP Notice:  Trying to access array offset on value of type bool in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\media.php on line 785
+[01-Feb-2022 15:15:58 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 666
+[01-Feb-2022 15:15:58 UTC] PHP Notice:  Undefined variable: server in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 670
+[01-Feb-2022 15:15:58 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 666
+[01-Feb-2022 15:15:58 UTC] PHP Notice:  Undefined variable: server in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 670
+[01-Feb-2022 15:15:58 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 648
+[01-Feb-2022 15:15:58 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2260
+[01-Feb-2022 15:15:58 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2264
+[01-Feb-2022 15:15:58 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\output.class.php on line 2845
+[01-Feb-2022 15:15:58 UTC] PHP Deprecated:  Function create_function() is deprecated in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\framework\functions-wordpress.class.php on line 250
+[01-Feb-2022 15:15:58 UTC] PHP Notice:  Undefined variable: create_sql in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\functions.php on line 104
+[01-Feb-2022 15:16:01 UTC] PHP Notice:  Undefined variable: write in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 588
+[01-Feb-2022 15:16:01 UTC] PHP Notice:  Undefined variable: write in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 625
+[01-Feb-2022 15:16:01 UTC] PHP Notice:  compact(): Undefined variable: tcp in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 648
+[01-Feb-2022 15:16:01 UTC] PHP Notice:  compact(): Undefined variable: read in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 714
+[01-Feb-2022 15:16:01 UTC] PHP Notice:  compact(): Undefined variable: write in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\db.php on line 714
+[01-Feb-2022 15:16:01 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2260
+[01-Feb-2022 15:16:01 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\operations.class.php on line 2264
+[01-Feb-2022 15:16:01 UTC] PHP Warning:  "continue" targeting switch is equivalent to "break". Did you mean to use "continue 2"? in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\output.class.php on line 2845
+[01-Feb-2022 15:16:01 UTC] PHP Deprecated:  Function create_function() is deprecated in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\plugins\revslider\includes\framework\functions-wordpress.class.php on line 250
+[01-Feb-2022 15:16:01 UTC] PHP Notice:  Undefined variable: create_sql in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\functions.php on line 104
+[01-Feb-2022 15:16:01 UTC] PHP Deprecated:  wpdb::escape ha quedado <strong>obsoleto</strong> desde la versión 3.6.0. Utiliza wpdb::prepare() or esc_sql() en su lugar. in C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\functions.php on line 5316
+[01-Feb-2022 15:16:01 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_field() in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\header.php:23
+Stack trace:
+#0 C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\template.php(770): require_once()
+#1 C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\template.php(716): load_template()
+#2 C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\general-template.php(48): locate_template()
+#3 C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\front-page.php(1): get_header()
+#4 C:\inetpub\wwwroot\multisiteabc\abc\wp-includes\template-loader.php(106): include('C:\\inetpub\\wwwr...')
+#5 C:\inetpub\wwwroot\multisiteabc\abc\wp-blog-header.php(19): require_once('C:\\inetpub\\wwwr...')
+#6 C:\inetpub\wwwroot\multisiteabc\abc\index.php(17): require('C:\\inetpub\\wwwr...')
+#7 {main}
+  thrown in C:\inetpub\wwwroot\multisiteabc\abc\wp-content\themes\supersanos\header.php on line 23

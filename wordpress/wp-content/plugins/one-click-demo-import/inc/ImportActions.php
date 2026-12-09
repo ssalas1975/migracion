@@ -20,7 +20,6 @@ class ImportActions {
 		add_action( 'ocdi/after_content_import_execution', array( $this, 'before_widget_import_action' ), 10, 3 );
 		add_action( 'ocdi/after_content_import_execution', array( $this, 'widgets_import' ), 20, 3 );
 		add_action( 'ocdi/after_content_import_execution', array( $this, 'redux_import' ), 30, 3 );
-		add_action( 'ocdi/after_content_import_execution', array( $this, 'wpforms_import' ), 40, 3 );
 
 		// Customizer import.
 		add_action( 'ocdi/customizer_import_execution', array( $this, 'customizer_import' ), 10, 1 );
@@ -40,17 +39,9 @@ class ImportActions {
 	 * This solves the issue with custom menu widgets not having the correct (new) menu ID, because they
 	 * have the old menu ID from the export site.
 	 *
-	 * @since 3.4.0 Made sure `$widget` is an array.
-	 *
 	 * @param array $widget The widget settings array.
 	 */
 	public function fix_custom_menu_widget_ids( $widget ) {
-
-		// Make sure the passed variable is an array to prevent fatal error.
-		if ( ! is_array( $widget ) ) {
-			$widget = [];
-		}
-
 		// Skip (no changes needed), if this is not a custom menu widget.
 		if ( ! array_key_exists( 'nav_menu', $widget ) || empty( $widget['nav_menu'] ) || ! is_int( $widget['nav_menu'] ) ) {
 			return $widget;
@@ -95,18 +86,6 @@ class ImportActions {
 		}
 	}
 
-	/**
-	 * Execute the WPForms import.
-	 *
-	 * @param array $selected_import_files Actual selected import files (content, widgets, customizer, redux).
-	 * @param array $import_files          The filtered import files defined in `ocdi/import_files` filter.
-	 * @param int   $selected_index        Selected index of import.
-	 */
-	public function wpforms_import( $selected_import_files, $import_files, $selected_index ) {
-		if ( ! empty( $selected_import_files['wpforms'] ) ) {
-			( new WPFormsImporter( $selected_import_files['wpforms'] ) )->import();
-		}
-	}
 
 	/**
 	 * Execute the customizer import.

@@ -1,0 +1,39 @@
+<esi:try>
+    <esi:attempt>
+        <esi:eval src="{#evolock#}?articleId={#articleId#}&publish={#publish#}&site={#site#}&webtype={#webtype#}&authors={#authors#}&Meter={#metered#}&Extra={#extra#}&category={#category#}&Origen={#origen#}&url={#url#}&vhost={#vhost#}&service={#service#}&user-agent={#useragent#}" dca="none" maxwait="1000" setheader="Accept:text/plain" />
+    </esi:attempt>
+    <esi:except>
+        <esi:assign name="result" value="REQUIRE_LOGIN" />
+    </esi:except>
+</esi:try>
+<esi:choose>
+    <esi:when test="$(result) == 'ALLOW_ACCESS' & !$(activeMeter{'name'}) & !$(activeMeter{'count'})">
+        <esi:assign name="vocUserType" value="registrado" />
+    </esi:when>
+    <esi:otherwise>
+        <esi:assign name="vocUserType" value="anonimo" />
+    </esi:otherwise>
+</esi:choose>
+<esi:choose>
+    <esi:when test="$(result) matches '(^REQUIRE_LOGIN$|^REQUIRE_ENTITLEMENT$)'">
+        <esi:assign name="hideContent" value="yes" />
+    </esi:when>
+    <esi:otherwise>
+        <esi:assign name="hideContent" value="no" />
+    </esi:otherwise>
+</esi:choose>
+<esi:choose>
+    <esi:when test="$(HTTP_COOKIE{'ev_sid'}) matches '([\\w]+)\','">
+      <esi:assign name="voc_pw_cookie_temp" value="$(MATCHES{1})" />
+    </esi:when>
+    <esi:when test="$(HTTP_COOKIE{'ev_sid'})">
+      <esi:assign name="voc_pw_cookie_temp" value="$(HTTP_COOKIE{'ev_sid'})" />
+    </esi:when>
+    <esi:otherwise>
+      <esi:assign name="voc_pw_cookie_temp" value="$(sessionInfo{'ev_sid'})" />
+    </esi:otherwise>
+  </esi:choose>
+<esi:include src="{#url#}?x-vocento-user-type=$(vocUserType)&x-vocento-hide-content=$(hideContent)&x-vocento-access-type=$(result)" />
+
+
+

@@ -1,0 +1,45 @@
+<?php
+$src= guiarestaurantes_get_image($the_post,'medium-home-desktop');
+?>
+<article class="restaurante-portada foto-derecha">
+    <?php
+    if($src) {
+    ?>
+    <a class="imagen" href="<?php echo get_the_permalink($the_post) ?>" title="<?php echo $the_post->post_title ?>">
+        <img src="<?php echo $src ?>" alt="<?php echo $the_post->post_title ?>" />
+    </a>
+    <?php }  ?>
+    <span class="textos">
+        <span class="antetitulo">
+            <span>
+                <?php echo get_term(get_post_meta($the_post->ID,'localidad',true),'localidad')->name ?>
+            </span>
+            <span class="valoracion">
+                <?php
+                $nota=get_post_meta($the_post->ID,'nota',true);
+                if($nota)
+                {
+                ?>
+                <span class="numero">
+                    <?php echo $nota ?>
+                </span>/10
+                <?php
+                }
+                ?>
+            </span>
+        </span>
+        <h3 class="titular l">
+            <a href="<?php echo get_the_permalink($the_post) ?>" title="<?php echo $the_post->post_title ?>">
+                <?php echo $the_post->post_title ?>
+            </a>
+        </h3>
+        <ul class="categorias">
+            <?php
+            foreach(wp_get_post_terms( $the_post->ID, 'tipo-cocina' ) as $tipo_cocina)
+            {
+                echo '<li><a href="'.get_term_link($tipo_cocina->term_id,'tipo-cocina').'" title="'.$tipo_cocina->name.'">'.$tipo_cocina->name.'</a></li>';
+            }
+            ?>
+        </ul>
+    </span>
+</article>

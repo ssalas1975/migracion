@@ -5,12 +5,7 @@
 
 namespace Automattic\WooCommerce\Internal\ProductAttributesLookup;
 
-use Automattic\WooCommerce\Enums\ProductStatus;
-use Automattic\WooCommerce\Enums\ProductStockStatus;
-use Automattic\WooCommerce\Enums\ProductType;
-use Automattic\WooCommerce\Enums\CatalogVisibility;
 use Automattic\WooCommerce\Utilities\ArrayUtil;
-use Automattic\WooCommerce\Utilities\StringUtil;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,10 +18,10 @@ class LookupDataStore {
 	 * Types of updates to perform depending on the current changest
 	 */
 
-	public const ACTION_NONE         = 0;
-	public const ACTION_INSERT       = 1;
-	public const ACTION_UPDATE_STOCK = 2;
-	public const ACTION_DELETE       = 3;
+	const ACTION_NONE         = 0;
+	const ACTION_INSERT       = 1;
+	const ACTION_UPDATE_STOCK = 2;
+	const ACTION_DELETE       = 3;
 
 	/**
 	 * The lookup table name.
@@ -36,29 +31,12 @@ class LookupDataStore {
 	private $lookup_table_name;
 
 	/**
-	 * True if the optimized database access setting is enabled AND products are stored as custom post types.
-	 *
-	 * @var bool
-	 */
-	private bool $optimized_db_access_is_enabled;
-
-	/**
-	 * Flag indicating if the last lookup table creation operation failed.
-	 *
-	 * @var bool
-	 */
-	private bool $last_create_operation_failed = false;
-
-	/**
-	 * LookupDataStore constructor.
+	 * LookupDataStore constructor. Makes the feature hidden by default.
 	 */
 	public function __construct() {
 		global $wpdb;
 
-		$this->lookup_table_name              = $wpdb->prefix . 'wc_product_attributes_lookup';
-		$this->optimized_db_access_is_enabled =
-			$this->can_use_optimized_db_access() &&
-			'yes' === get_option( 'woocommerce_attribute_lookup_optimized_updates' );
+		$this->lookup_table_name  = $wpdb->prefix . 'wc_product_attributes_lookup';
 
 		$this->init_hooks();
 	}
@@ -67,27 +45,77 @@ class LookupDataStore {
 	 * Initialize the hooks used by the class.
 	 */
 	private function init_hooks() {
-		add_action( 'woocommerce_run_product_attribute_lookup_update_callback', array( $this, 'run_update_callback' ), 10, 2 );
-		add_filter( 'woocommerce_get_sections_products', array( $this, 'add_advanced_section_to_product_settings' ), 100, 1 );
-		add_action( 'woocommerce_rest_insert_product', array( $this, 'on_product_created_or_updated_via_rest_api' ), 100, 2 );
-		add_filter( 'woocommerce_get_settings_products', array( $this, 'add_product_attributes_lookup_table_settings' ), 100, 2 );
-	}
+		add_action(
+			'woocommerce_run_product_attribute_lookup_update_callback',
+			function ( $product_id, $action ) {
+				$this->run_update_callback( $product_id, $action );
+			},
+			10,
+			2
+		);
 
-	/**
-	 * Check if optimized database access can be used when creating lookup table entries.
-	 *
-	 * @return bool True if optimized database access can be used.
-	 */
-	public function can_use_optimized_db_access() {
-		try {
-			return is_a( \WC_Data_Store::load( 'product' )->get_current_class_name(), 'WC_Product_Data_Store_CPT', true );
-		} catch ( \Exception $ex ) {
-			return false;
-		}
+		add_filter(
+			'woocommerce_get_sections_products',
+			function ( $products ) {
+				if ( $this->check_lookup_table_exists() ) {
+					$products['advanced'] = __( 'Advanced', 'woocommerce' );
+				}
+				return $products;
+			},
+			100,
+			1
+		);
+
+		add_filter(
+			'woocommerce_get_settings_products',
+			function ( $settings, $section_id ) {
+				if ( 'advanced' === $section_id && $this->check_lookup_table_exists() ) {
+					$title_item = array(
+						'title' => __( 'Product attributes lookup table', 'woocommerce' ),
+						'type'  => 'title',
+					);
+
+					$regeneration_is_in_progress = $this->regeneration_is_in_progress();
+
+					if ( $regeneration_is_in_progress ) {
+						$title_item['desc'] = __( 'These settings are not available while the lookup table regeneration is in progress.', 'woocommerce' );
+					}
+
+					$settings[] = $title_item;
+
+					if ( ! $regeneration_is_in_progress ) {
+						$settings[] = array(
+							'title'         => __( 'Enable table usage', 'woocommerce' ),
+							'desc'          => __( 'Use the product attributes lookup table for catalog filtering.', 'woocommerce' ),
+							'id'            => 'woocommerce_attribute_lookup_enabled',
+							'default'       => 'no',
+							'type'          => 'checkbox',
+							'checkboxgroup' => 'start',
+						);
+
+						$settings[] = array(
+							'title'         => __( 'Direct updates', 'woocommerce' ),
+							'desc'          => __( 'Update the table directly upon product changes, instead of scheduling a deferred update.', 'woocommerce' ),
+							'id'            => 'woocommerce_attribute_lookup_direct_updates',
+							'default'       => 'no',
+							'type'          => 'checkbox',
+							'checkboxgroup' => 'start',
+						);
+					}
+
+					$settings[] = array( 'type' => 'sectionend' );
+				}
+				return $settings;
+			},
+			100,
+			2
+		);
 	}
 
 	/**
 	 * Check if the lookup table exists in the database.
+	 *
+	 * TODO: Remove this method and references to it once the lookup table is created via data migration.
 	 *
 	 * @return bool
 	 */
@@ -110,15 +138,6 @@ class LookupDataStore {
 	}
 
 	/**
-	 * Check if the last lookup data creation operation failed.
-	 *
-	 * @return bool True if the last lookup data creation operation failed.
-	 */
-	public function get_last_create_operation_failed() {
-		return $this->last_create_operation_failed;
-	}
-
-	/**
 	 * Insert/update the appropriate lookup table entries for a new or modified product or variation.
 	 * This must be invoked after a product or a variation is created (including untrashing and duplication)
 	 * or modified.
@@ -135,13 +154,7 @@ class LookupDataStore {
 			$product = WC()->call_function( 'wc_get_product', $product );
 		}
 
-		// A deferred caller can pass the id of a product that has been deleted in the meantime.
-		// The deletion has already scheduled the removal of the lookup data, so there's nothing to do.
-		if ( ! $product ) {
-			return;
-		}
-
-		$action = $this->get_update_action( $changeset, $this->is_variation( $product ) );
+		$action = $this->get_update_action( $changeset );
 		if ( self::ACTION_NONE !== $action ) {
 			$this->maybe_schedule_update( $product->get_id(), $action );
 		}
@@ -158,7 +171,7 @@ class LookupDataStore {
 	 * @param int $action The action to perform, one of the ACTION_ constants.
 	 */
 	private function maybe_schedule_update( int $product_id, int $action ) {
-		if ( get_option( 'woocommerce_attribute_lookup_direct_updates' ) === 'yes' ) {
+		if ( 'yes' === get_option( 'woocommerce_attribute_lookup_direct_updates' ) ) {
 			$this->run_update_callback( $product_id, $action );
 			return;
 		}
@@ -190,10 +203,8 @@ class LookupDataStore {
 	 *
 	 * @param int $product_id The product id to perform the update for.
 	 * @param int $action The action to perform, one of the ACTION_ constants.
-	 *
-	 * @internal For exclusive usage of WooCommerce core, backwards compatibility not guaranteed.
 	 */
-	public function run_update_callback( int $product_id, int $action ) {
+	private function run_update_callback( int $product_id, int $action ) {
 		if ( ! $this->check_lookup_table_exists() ) {
 			return;
 		}
@@ -206,11 +217,7 @@ class LookupDataStore {
 		switch ( $action ) {
 			case self::ACTION_INSERT:
 				$this->delete_data_for( $product_id );
-				if ( $this->optimized_db_access_is_enabled ) {
-					$this->create_data_for_product_cpt( $product_id );
-				} else {
-					$this->create_data_for( $product );
-				}
+				$this->create_data_for( $product );
 				break;
 			case self::ACTION_UPDATE_STOCK:
 				$this->update_stock_status_for( $product );
@@ -225,10 +232,9 @@ class LookupDataStore {
 	 * Determine the type of action to perform depending on the received changeset.
 	 *
 	 * @param array|null $changeset The changeset received by on_product_changed.
-	 * @param bool       $is_variation True if the changed product is a variation.
 	 * @return int One of the ACTION_ constants.
 	 */
-	private function get_update_action( $changeset, bool $is_variation ) {
+	private function get_update_action( $changeset ) {
 		if ( is_null( $changeset ) ) {
 			// No changeset at all means that the product is new.
 			return self::ACTION_INSERT;
@@ -239,24 +245,17 @@ class LookupDataStore {
 		// Order matters:
 		// - The change with the most precedence is a change in catalog visibility
 		// (which will result in all data being regenerated or deleted).
-		// - Then a status change of a variation (data regenerated: unpublished variations get no rows).
 		// - Then a change in attributes (all data will be regenerated).
 		// - And finally a change in stock status (existing data will be updated).
 		// Thus these conditions must be checked in that same order.
 
 		if ( in_array( 'catalog_visibility', $keys, true ) ) {
 			$new_visibility = $changeset['catalog_visibility'];
-			if ( CatalogVisibility::VISIBLE === $new_visibility || CatalogVisibility::CATALOG === $new_visibility ) {
+			if ( 'visible' === $new_visibility || 'catalog' === $new_visibility ) {
 				return self::ACTION_INSERT;
 			} else {
 				return self::ACTION_DELETE;
 			}
-		}
-
-		// The "Enabled" checkbox of a variation toggles its status between 'publish' and 'private'.
-		// A product's own status isn't stored in the table, so it doesn't trigger anything.
-		if ( $is_variation && in_array( 'status', $keys, true ) ) {
-			return self::ACTION_INSERT;
 		}
 
 		if ( in_array( 'attributes', $keys, true ) ) {
@@ -280,14 +279,15 @@ class LookupDataStore {
 
 		$in_stock = $product->is_in_stock();
 
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
 		$wpdb->query(
 			$wpdb->prepare(
-				'UPDATE %i SET in_stock = %d WHERE product_id = %d',
-				$this->lookup_table_name,
+				'UPDATE ' . $this->lookup_table_name . ' SET in_stock = %d WHERE product_id = %d',
 				$in_stock ? 1 : 0,
 				$product->get_id()
 			)
 		);
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 	}
 
 	/**
@@ -316,33 +316,20 @@ class LookupDataStore {
 	 * the information is created for all of its variations.
 	 * This method is intended to be called from the data regenerator.
 	 *
-	 * If a product id is passed and it no longer resolves to a product, any stale lookup
-	 * data for that id is removed and the operation is not considered failed
-	 * (see 'get_last_create_operation_failed'). Product objects are used as-is.
-	 *
-	 * @param int|\WC_Product $product Product object or id.
-	 * @param bool            $use_optimized_db_access Use direct database access for data retrieval if possible.
+	 * @param int|WC_Product $product Product object or id.
+	 * @throws \Exception A variation object is passed.
 	 */
-	public function create_data_for_product( $product, $use_optimized_db_access = false ) {
-		$product_id = intval( ( $product instanceof \WC_Product ) ? $product->get_id() : $product );
-
-		if ( $use_optimized_db_access ) {
-			$this->create_data_for_product_cpt( $product_id );
-		} else {
-			if ( ! $product instanceof \WC_Product ) {
-				$product = WC()->call_function( 'wc_get_product', $product );
-			}
-
-			// A product can be deleted after its lookup table update has been scheduled.
-			if ( ! $product ) {
-				$this->delete_data_for( $product_id );
-				$this->last_create_operation_failed = false;
-				return;
-			}
-
-			$this->delete_data_for( $product->get_id() );
-			$this->create_data_for( $product );
+	public function create_data_for_product( $product ) {
+		if ( ! is_a( $product, \WC_Product::class ) ) {
+			$product = WC()->call_function( 'wc_get_product', $product );
 		}
+
+		if ( $this->is_variation( $product ) ) {
+			throw new \Exception( "LookupDataStore::create_data_for_product can't be called for variations." );
+		}
+
+		$this->delete_data_for( $product->get_id() );
+		$this->create_data_for( $product );
 	}
 
 	/**
@@ -351,28 +338,12 @@ class LookupDataStore {
 	 * @param \WC_Product $product The product to create the data for.
 	 */
 	private function create_data_for( \WC_Product $product ) {
-		$this->last_create_operation_failed = false;
-
-		try {
-			if ( $this->is_variation( $product ) ) {
-				$this->create_data_for_variation( $product );
-			} elseif ( $this->is_variable_product( $product ) ) {
-				$this->create_data_for_variable_product( $product );
-			} else {
-				$this->create_data_for_simple_product( $product );
-			}
-		} catch ( \Exception $e ) {
-			$product_id = $product->get_id();
-			WC()->call_function( 'wc_get_logger' )->error(
-				"Lookup data creation (not optimized) failed for product $product_id: " . $e->getMessage(),
-				array(
-					'source'     => 'palt-updates',
-					'exception'  => $e,
-					'product_id' => $product_id,
-				)
-			);
-
-			$this->last_create_operation_failed = true;
+		if ( $this->is_variation( $product ) ) {
+			$this->create_data_for_variation( $product );
+		} elseif ( $this->is_variable_product( $product ) ) {
+			$this->create_data_for_variable_product( $product );
+		} else {
+			$this->create_data_for_simple_product( $product );
 		}
 	}
 
@@ -385,21 +356,15 @@ class LookupDataStore {
 	private function delete_data_for( int $product_id ) {
 		global $wpdb;
 
-		// Single query handled with `index_merge` strategy, while separate with `range` (better performing) on available indexes.
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
 		$wpdb->query(
 			$wpdb->prepare(
-				'DELETE FROM %i WHERE product_or_parent_id = %d',
-				$this->lookup_table_name,
+				'DELETE FROM ' . $this->lookup_table_name . ' WHERE product_id = %d OR product_or_parent_id = %d',
+				$product_id,
 				$product_id
 			)
 		);
-		$wpdb->query(
-			$wpdb->prepare(
-				'DELETE FROM %i WHERE product_id = %d',
-				$this->lookup_table_name,
-				$product_id
-			)
-		);
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 	}
 
 	/**
@@ -430,13 +395,13 @@ class LookupDataStore {
 		$product_attributes_data       = $this->get_attribute_taxonomies( $product );
 		$variation_attributes_data     = array_filter(
 			$product_attributes_data,
-			function ( $item ) {
+			function( $item ) {
 				return $item['used_for_variations'];
 			}
 		);
 		$non_variation_attributes_data = array_filter(
 			$product_attributes_data,
-			function ( $item ) {
+			function( $item ) {
 				return ! $item['used_for_variations'];
 			}
 		);
@@ -462,26 +427,17 @@ class LookupDataStore {
 	}
 
 	/**
-	 * Create all the necessary lookup data for a given variation. Unpublished variations get none.
+	 * Create all the necessary lookup data for a given variation.
 	 *
 	 * @param \WC_Product_Variation $variation The variation to create entries for.
-	 * @throws \Exception Can't retrieve the details of the parent product.
 	 */
 	private function create_data_for_variation( \WC_Product_Variation $variation ) {
-		if ( ! $this->is_published_variation( $variation ) ) {
-			return;
-		}
-
 		$main_product = WC()->call_function( 'wc_get_product', $variation->get_parent_id() );
-		if ( false === $main_product ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
-			throw new \Exception( "The product is a variation, and the retrieval of data for the parent product (id {$variation->get_parent_id()}) failed." );
-		}
 
 		$product_attributes_data   = $this->get_attribute_taxonomies( $main_product );
 		$variation_attributes_data = array_filter(
 			$product_attributes_data,
-			function ( $item ) {
+			function( $item ) {
 				return $item['used_for_variations'];
 			}
 		);
@@ -536,7 +492,7 @@ class LookupDataStore {
 			$terms               = WC()->call_function(
 				'get_terms',
 				array(
-					'taxonomy'   => wc_sanitize_taxonomy_name( $taxonomy ),
+					'taxonomy'   => $taxonomy,
 					'hide_empty' => false,
 					'fields'     => 'id=>slug',
 				)
@@ -566,33 +522,19 @@ class LookupDataStore {
 	}
 
 	/**
-	 * Get the published variations of a given variable product.
-	 *
-	 * Unpublished (disabled) variations get no lookup data: they can't be bought, so they mustn't make
-	 * their parent match an attribute filter or count towards a term.
+	 * Get the variations of a given variable product.
 	 *
 	 * @param \WC_Product_Variable $product The product to get the variations for.
-	 * @return \WC_Product_Variation[]
+	 * @return array An array of WC_Product_Variation objects.
 	 */
 	private function get_variations_of( \WC_Product_Variable $product ) {
-		$variations = array_map(
-			function ( $id ) {
+		$variation_ids = $product->get_children();
+		return array_map(
+			function( $id ) {
 				return WC()->call_function( 'wc_get_product', $id );
 			},
-			$product->get_children()
+			$variation_ids
 		);
-
-		return array_filter( $variations, array( $this, 'is_published_variation' ) );
-	}
-
-	/**
-	 * Check if a value is a published variation.
-	 *
-	 * @param mixed $product Product object, or false when the product couldn't be loaded.
-	 * @return bool
-	 */
-	private function is_published_variation( $product ): bool {
-		return $product instanceof \WC_Product_Variation && ProductStatus::PUBLISH === $product->get_status( 'edit' );
 	}
 
 	/**
@@ -651,19 +593,20 @@ class LookupDataStore {
 	/**
 	 * Insert one entry in the lookup table.
 	 *
-	 * @param int    $product_id             The product id.
-	 * @param int    $product_or_parent_id   The product id for non-variable products, the main/parent product id for variations.
-	 * @param string $taxonomy               Taxonomy name.
-	 * @param int    $term_id                Term id.
+	 * @param int    $product_id The product id.
+	 * @param int    $product_or_parent_id The product id for non-variable products, the main/parent product id for variations.
+	 * @param string $taxonomy Taxonomy name.
+	 * @param int    $term_id Term id.
 	 * @param bool   $is_variation_attribute True if the taxonomy corresponds to an attribute used to define variations.
-	 * @param bool   $has_stock              True if the product is in stock.
+	 * @param bool   $has_stock True if the product is in stock.
 	 */
 	private function insert_lookup_table_data( int $product_id, int $product_or_parent_id, string $taxonomy, int $term_id, bool $is_variation_attribute, bool $has_stock ) {
 		global $wpdb;
 
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
 		$wpdb->query(
 			$wpdb->prepare(
-				'INSERT INTO %i (
+				'INSERT INTO ' . $this->lookup_table_name . ' (
 					  product_id,
 					  product_or_parent_id,
 					  taxonomy,
@@ -672,7 +615,6 @@ class LookupDataStore {
 					  in_stock)
 					VALUES
 					  ( %d, %d, %s, %d, %d, %d )',
-				$this->lookup_table_name,
 				$product_id,
 				$product_or_parent_id,
 				$taxonomy,
@@ -681,22 +623,7 @@ class LookupDataStore {
 				$has_stock ? 1 : 0
 			)
 		);
-	}
-
-	/**
-	 * Handler for the woocommerce_rest_insert_product hook.
-	 * Needed to update the lookup table when the REST API batch insert/update endpoints are used.
-	 *
-	 * @param \WP_Post         $product The post representing the created or updated product.
-	 * @param \WP_REST_Request $request The REST request that caused the hook to be fired.
-	 * @return void
-	 *
-	 * @internal For exclusive usage of WooCommerce core, backwards compatibility not guaranteed.
-	 */
-	public function on_product_created_or_updated_via_rest_api( \WP_Post $product, \WP_REST_Request $request ): void {
-		if ( StringUtil::ends_with( $request->get_route(), '/batch' ) ) {
-			$this->on_product_changed( $product->ID );
-		}
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 	}
 
 	/**
@@ -705,7 +632,7 @@ class LookupDataStore {
 	 * @return bool True if a lookup table regeneration is already in progress.
 	 */
 	public function regeneration_is_in_progress() {
-		return get_option( 'woocommerce_attribute_lookup_regeneration_in_progress', null ) === 'yes';
+		return 'yes' === get_option( 'woocommerce_attribute_lookup_regeneration_in_progress', null );
 	}
 
 	/**
@@ -720,432 +647,5 @@ class LookupDataStore {
 	 */
 	public function unset_regeneration_in_progress_flag() {
 		delete_option( 'woocommerce_attribute_lookup_regeneration_in_progress' );
-	}
-
-	/**
-	 * Set a flag indicating that the last lookup table regeneration process started was aborted.
-	 */
-	public function set_regeneration_aborted_flag() {
-		update_option( 'woocommerce_attribute_lookup_regeneration_aborted', 'yes' );
-	}
-
-	/**
-	 * Remove the flag indicating that the last lookup table regeneration process started was aborted.
-	 */
-	public function unset_regeneration_aborted_flag() {
-		delete_option( 'woocommerce_attribute_lookup_regeneration_aborted' );
-	}
-
-	/**
-	 * Tells if the last lookup table regeneration process started was aborted
-	 * (via deleting the 'woocommerce_attribute_lookup_regeneration_in_progress' option).
-	 *
-	 * @return bool True if the last lookup table regeneration process was aborted.
-	 */
-	public function regeneration_was_aborted(): bool {
-		return get_option( 'woocommerce_attribute_lookup_regeneration_aborted' ) === 'yes';
-	}
-
-	/**
-	 * Check if the lookup table contains any entry at all.
-	 *
-	 * @return bool True if the table contains entries, false if the table is empty.
-	 */
-	public function lookup_table_has_data(): bool {
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return ( (int) $wpdb->get_var( "SELECT EXISTS (SELECT 1 FROM {$this->lookup_table_name})" ) ) !== 0;
-	}
-
-	/**
-	 * Handler for 'woocommerce_get_sections_products', adds the "Advanced" section to the product settings.
-	 *
-	 * @param array $products Original array of settings sections.
-	 * @return array New array of settings sections.
-	 *
-	 * @internal For exclusive usage of WooCommerce core, backwards compatibility not guaranteed.
-	 */
-	public function add_advanced_section_to_product_settings( array $products ): array {
-		if ( $this->check_lookup_table_exists() ) {
-			$products['advanced'] = __( 'Advanced', 'woocommerce' );
-		}
-
-		return $products;
-	}
-
-	/**
-	 * Handler for 'woocommerce_get_settings_products', adds the settings related to the product attributes lookup table.
-	 *
-	 * @param array  $settings Original settings configuration array.
-	 * @param string $section_id Settings section identifier.
-	 * @return array New settings configuration array.
-	 *
-	 * @internal For exclusive usage of WooCommerce core, backwards compatibility not guaranteed.
-	 */
-	public function add_product_attributes_lookup_table_settings( array $settings, string $section_id ): array {
-		if ( 'advanced' === $section_id && $this->check_lookup_table_exists() ) {
-			$title_item = array(
-				'title' => __( 'Product attributes lookup table', 'woocommerce' ),
-				'type'  => 'title',
-			);
-
-			$regeneration_is_in_progress = $this->regeneration_is_in_progress();
-
-			if ( $regeneration_is_in_progress ) {
-				$title_item['desc'] = __( 'These settings are not available while the lookup table regeneration is in progress.', 'woocommerce' );
-			}
-
-			$settings[] = $title_item;
-
-			if ( ! $regeneration_is_in_progress ) {
-				$regeneration_aborted_warning =
-					$this->regeneration_was_aborted() ?
-						sprintf(
-							"<p><strong style='color: #E00000'>%s</strong></p><p>%s</p>",
-							__( 'WARNING: The product attributes lookup table regeneration process was aborted.', 'woocommerce' ),
-							__( 'This means that the table is probably in an inconsistent state. It\'s recommended to run a new regeneration process or to resume the aborted process (Status - Tools - Regenerate the product attributes lookup table/Resume the product attributes lookup table regeneration) before enabling the table usage.', 'woocommerce' )
-						) : null;
-
-				$settings[] = array(
-					'title'         => __( 'Enable table usage', 'woocommerce' ),
-					'desc'          => __( 'Use the product attributes lookup table for catalog filtering.', 'woocommerce' ),
-					'desc_tip'      => $regeneration_aborted_warning,
-					'id'            => 'woocommerce_attribute_lookup_enabled',
-					'default'       => 'no',
-					'type'          => 'checkbox',
-					'checkboxgroup' => 'start',
-				);
-
-				$settings[] = array(
-					'title'         => __( 'Direct updates', 'woocommerce' ),
-					'desc'          => __( 'Update the table directly upon product changes, instead of scheduling a deferred update.', 'woocommerce' ),
-					'id'            => 'woocommerce_attribute_lookup_direct_updates',
-					'default'       => 'no',
-					'type'          => 'checkbox',
-					'checkboxgroup' => 'start',
-				);
-
-				$settings[] = array(
-					'title'         => __( 'Optimized updates', 'woocommerce' ),
-					'desc'          => __( 'Uses much more performant queries to update the lookup table, but may not be compatible with some extensions.', 'woocommerce' ),
-					'desc_tip'      => __( 'This setting only works when product data is stored in the posts table.', 'woocommerce' ),
-					'id'            => 'woocommerce_attribute_lookup_optimized_updates',
-					'default'       => 'no',
-					'type'          => 'checkbox',
-					'checkboxgroup' => 'start',
-				);
-			}
-
-			$settings[] = array( 'type' => 'sectionend' );
-		}
-
-		return $settings;
-	}
-
-	/**
-	 * Check if the optimized database access setting is enabled.
-	 *
-	 * @return bool True if the optimized database access setting is enabled.
-	 */
-	public function optimized_data_access_is_enabled() {
-		return 'yes' === get_option( 'woocommerce_attribute_lookup_optimized_updates' );
-	}
-
-	/**
-	 * Create the lookup table data for a product or variation using optimized database access.
-	 * For variable products entries are created for the main product and for all the variations.
-	 *
-	 * @param int $product_id Product or variation id.
-	 */
-	private function create_data_for_product_cpt( int $product_id ) {
-		$this->last_create_operation_failed = false;
-
-		try {
-			$this->create_data_for_product_cpt_core( $product_id );
-		} catch ( \Exception $e ) {
-			$data = array(
-				'source'     => 'palt-updates',
-				'product_id' => $product_id,
-			);
-
-			if ( $e instanceof \WC_Data_Exception ) {
-				$data = array_merge( $data, $e->getErrorData() );
-			} else {
-				$data['exception'] = $e;
-			}
-
-			WC()->call_function( 'wc_get_logger' )
-				->error( "Lookup data creation (optimized) failed for product $product_id: " . $e->getMessage(), $data );
-
-			$this->last_create_operation_failed = true;
-		}
-	}
-
-	/**
-	 * Core version of create_data_for_product_cpt (doesn't catch exceptions).
-	 *
-	 * @param int $product_id Product or variation id.
-	 * @return void
-	 * @throws \WC_Data_Exception Wrongly serialized attribute data found, or INSERT statement failed.
-	 */
-	private function create_data_for_product_cpt_core( int $product_id ) {
-		global $wpdb;
-
-		$wpdb->query(
-			$wpdb->prepare(
-				'DELETE FROM %i WHERE product_or_parent_id = %d',
-				$this->lookup_table_name,
-				$product_id
-			)
-		);
-
-		// * Obtain list of published product variations, together with stock statuses; also get the product type.
-		// For a variation this will return just one entry, with type 'variation'.
-		// Scheduled and auto-draft products get data too, as in the non-optimized path; it's used only once they're published.
-		// Output: $product_ids_with_stock_status = associative array where 'id' is the key and values are the stock status (1 for "in stock", 0 otherwise).
-		// $variation_ids = raw list of variation ids.
-		// $is_variable_product = true or false.
-		// $is_variation = true or false.
-
-		$sql = $wpdb->prepare(
-			"(select p.ID as id, null parent, m.meta_value as stock_status, t.name as product_type from {$wpdb->posts} p
-			left join {$wpdb->postmeta} m on p.id=m.post_id and m.meta_key='_stock_status'
-			left join {$wpdb->term_relationships} tr on tr.object_id=p.id
-			left join {$wpdb->term_taxonomy} tt on tt.term_taxonomy_id=tr.term_taxonomy_id
-			left join {$wpdb->terms} t on t.term_id=tt.term_id
-			where p.post_type = 'product'
-			and p.post_status in ('publish', 'draft', 'pending', 'private', 'future', 'auto-draft')
-			and tt.taxonomy='product_type'
-			and t.name != 'exclude-from-search'
-			and p.id=%d
-			limit 1)
-				union
-			(select p.ID as id, p.post_parent as parent, m.meta_value as stock_status, 'variation' as product_type from {$wpdb->posts} p
-			left join {$wpdb->postmeta} m on p.id=m.post_id and m.meta_key='_stock_status'
-			where p.post_type = 'product_variation'
-			and p.post_status = 'publish'
-			and (p.ID=%d or p.post_parent=%d));
-		",
-			$product_id,
-			$product_id,
-			$product_id
-		);
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$product_ids_with_stock_status = $wpdb->get_results( $sql, ARRAY_A );
-		if ( empty( $product_ids_with_stock_status ) ) {
-			// The product has been deleted, or it's a variation that is no longer published. The DELETE above
-			// only covers rows keyed by parent id, delete_data_for also removes the rows keyed by product_id.
-			$this->delete_data_for( $product_id );
-			return;
-		}
-
-		$main_product_row = array_filter( $product_ids_with_stock_status, fn( $item ) => ProductType::VARIATION !== $item['product_type'] );
-		$is_variation     = empty( $main_product_row );
-
-		// A product in a status not covered above (for example 'trash') still matches its variations through post_parent,
-		// but it isn't a variation itself, so it gets no data.
-		if ( $is_variation && ! in_array( $product_id, array_map( 'intval', array_column( $product_ids_with_stock_status, 'id' ) ), true ) ) {
-			$this->delete_data_for( $product_id );
-			return;
-		}
-
-		$main_product_id =
-			$is_variation ?
-			current( $product_ids_with_stock_status )['parent'] :
-			$product_id;
-
-		$is_variable_product = ! $is_variation && ( ProductType::VARIABLE === current( $main_product_row )['product_type'] );
-
-		$product_ids_with_stock_status = ArrayUtil::group_by_column( $product_ids_with_stock_status, 'id', true );
-		$variation_ids                 = $is_variation ? array( $product_id ) : array_keys( array_diff_key( $product_ids_with_stock_status, array( $product_id => null ) ) );
-		$product_ids_with_stock_status = ArrayUtil::select( $product_ids_with_stock_status, 'stock_status' );
-
-		$product_ids_with_stock_status = array_map( fn( $item ) => ProductStockStatus::IN_STOCK === $item ? 1 : 0, $product_ids_with_stock_status );
-
-		// * Obtain the list of attributes used for variations and not.
-		// Output: two lists of attribute slugs, all starting with 'pa_'.
-
-		$sql = $wpdb->prepare(
-			"select meta_value from {$wpdb->postmeta} where post_id=%d and meta_key=%s",
-			$main_product_id,
-			'_product_attributes'
-		);
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$temp = $wpdb->get_var( $sql );
-
-		if ( is_null( $temp ) ) {
-			// The product has no attributes, thus there's no attributes lookup data to generate.
-			return;
-		}
-
-		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
-		$temp = unserialize( $temp, array( 'allowed_classes' => false ) );
-		if ( false === $temp ) {
-			throw new \WC_Data_Exception( 0, 'The product attributes metadata row is not properly serialized' );
-		}
-
-		$temp = array_filter( $temp, fn( $item, $slug ) => StringUtil::starts_with( $slug, 'pa_' ) && '' === $item['value'], ARRAY_FILTER_USE_BOTH );
-
-		$attributes_not_for_variations =
-			$is_variation || $is_variable_product ?
-			array_keys( array_filter( $temp, fn( $item ) => 0 === $item['is_variation'] ) ) :
-			array_keys( $temp );
-
-		// * Obtain the terms used for each attribute.
-		// Output: $terms_used_per_attribute =
-		// [
-		// 'pa_...' => [
-		// [
-		// 'term_id' => <term id>,
-		// 'attribute' => 'pa_...'
-		// 'slug' => <term slug>
-		// ],...
-		// ],...
-		// ]
-
-		$sql = $wpdb->prepare(
-			"select tt.term_id, tt.taxonomy as attribute, t.slug from {$wpdb->prefix}term_relationships tr
-			join {$wpdb->term_taxonomy} tt on tt.term_taxonomy_id = tr.term_taxonomy_id
-			join {$wpdb->terms} t on t.term_id=tt.term_id
-			where tr.object_id=%d and taxonomy like %s;",
-			$main_product_id,
-			'pa_%'
-		);
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-		$terms_used_per_attribute = $wpdb->get_results( $sql, ARRAY_A );
-		foreach ( $terms_used_per_attribute as &$term ) {
-			$term['attribute'] = strtolower( rawurlencode( $term['attribute'] ) );
-		}
-		$terms_used_per_attribute = ArrayUtil::group_by_column( $terms_used_per_attribute, 'attribute' );
-
-		// * Obtain the actual variations defined (only if variations exist).
-		// Output: $variations_defined =
-		// [
-		// <variation id> => [
-		// [
-		// 'variation_id' => <variation id>,
-		// 'attribute' => 'pa_...'
-		// 'slug' => <term slug>
-		// ],...
-		// ],...
-		// ]
-		//
-		// Note that this does NOT include "any..." attributes!
-
-		if ( ! $is_variation && ( ! $is_variable_product || empty( $variation_ids ) ) ) {
-			$variations_defined = array();
-		} else {
-			// The first query already selected the published variations, so the ids are reused here
-			// instead of deriving the same set again with a subquery on the posts table.
-			$variation_ids_list = implode( ',', array_map( 'intval', $variation_ids ) );
-
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $variation_ids_list holds the integer ids this method computed.
-			$sql = $wpdb->prepare(
-				"select post_id as variation_id, substr(meta_key,11) as attribute, meta_value as slug from {$wpdb->postmeta}
-				where post_id in ({$variation_ids_list})
-				and meta_key like %s
-				and meta_value != ''",
-				'attribute_pa_%'
-			);
-			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$variations_defined = $wpdb->get_results( $sql, ARRAY_A );
-			$variations_defined = ArrayUtil::group_by_column( $variations_defined, 'variation_id' );
-		}
-
-		// Now we'll fill an array with all the data rows to be inserted in the lookup table.
-
-		$insert_data = array();
-
-		// * Insert data for the main product
-
-		if ( ! $is_variation ) {
-			foreach ( $attributes_not_for_variations as $attribute_name ) {
-				foreach ( ( $terms_used_per_attribute[ $attribute_name ] ?? array() ) as $attribute_data ) {
-					$insert_data[] = array( $product_id, $main_product_id, $attribute_name, $attribute_data['term_id'], 0, $product_ids_with_stock_status[ $product_id ] );
-				}
-			}
-		}
-
-		// * Insert data for the variations defined
-
-		// Remove the non-variation attributes data first.
-		$terms_used_per_attribute = array_diff_key( $terms_used_per_attribute, array_flip( $attributes_not_for_variations ) );
-
-		$used_attributes_per_variation = array();
-		foreach ( $variations_defined as $variation_id => $variation_data ) {
-			$used_attributes_per_variation[ $variation_id ] = array();
-			foreach ( $variation_data as $variation_attribute_data ) {
-				$attribute_name                                   = $variation_attribute_data['attribute'];
-				$used_attributes_per_variation[ $variation_id ][] = $attribute_name;
-				$term_id = current( array_filter( ( $terms_used_per_attribute[ $attribute_name ] ?? array() ), fn( $item ) => $item['slug'] === $variation_attribute_data['slug'] ) )['term_id'] ?? null;
-				if ( is_null( $term_id ) ) {
-					continue;
-				}
-				$insert_data[] = array( $variation_id, $main_product_id, $attribute_name, $term_id, 1, $product_ids_with_stock_status[ $variation_id ] ?? false );
-			}
-		}
-
-		// * Insert data for variations that have "any..." attributes and at least one defined attribute
-
-		foreach ( $used_attributes_per_variation as $variation_id => $attributes_list ) {
-			$any_attributes = array_diff_key( $terms_used_per_attribute, array_flip( $attributes_list ) );
-			foreach ( $any_attributes as $attributes_data ) {
-				foreach ( $attributes_data as $attribute_data ) {
-					$insert_data[] = array( $variation_id, $main_product_id, $attribute_data['attribute'], $attribute_data['term_id'], 1, $product_ids_with_stock_status[ $variation_id ] ?? false );
-				}
-			}
-		}
-
-		// * Insert data for variations that have all their attributes defined as "any..."
-
-		$variations_with_all_any = array_keys( array_diff_key( array_flip( $variation_ids ), $used_attributes_per_variation ) );
-		foreach ( $variations_with_all_any as $variation_id ) {
-			foreach ( $terms_used_per_attribute as $attribute_name => $attribute_terms ) {
-				foreach ( $attribute_terms as $attribute_term ) {
-					$insert_data[] = array( $variation_id, $main_product_id, $attribute_name, $attribute_term['term_id'], 1, $product_ids_with_stock_status[ $variation_id ] ?? false );
-				}
-			}
-		}
-
-		// * We have all the data to insert, let's go and insert it.
-
-		$insert_data_chunks = array_chunk( $insert_data, 100 );
-		foreach ( $insert_data_chunks as $insert_data_chunk ) {
-			$sql = 'INSERT INTO ' . $this->lookup_table_name . ' (
-					  product_id,
-					  product_or_parent_id,
-					  taxonomy,
-					  term_id,
-					  is_variation_attribute,
-					  in_stock)
-					VALUES (';
-
-			$values_strings = array();
-			foreach ( $insert_data_chunk as $dataset ) {
-				$attribute_name   = esc_sql( $dataset[2] );
-				$values_strings[] = "{$dataset[0]},{$dataset[1]},'{$attribute_name}',{$dataset[3]},{$dataset[4]},{$dataset[5]}";
-			}
-
-			$sql .= implode( '),(', $values_strings ) . ')';
-
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$result = $wpdb->query( $sql );
-			if ( false === $result ) {
-				throw new \WC_Data_Exception(
-					0,
-					'INSERT statement failed',
-					0,
-					array(
-						'db_error' => esc_html( $wpdb->last_error ),
-						'db_query' => esc_html( $wpdb->last_query ),
-					)
-				);
-			}
-		}
 	}
 }

@@ -15,14 +15,14 @@ class WPSEO_Gutenberg_Compatibility {
 	 *
 	 * @var string
 	 */
-	public const CURRENT_RELEASE = '24.5.0';
+	const CURRENT_RELEASE = '12.3.2';
 
 	/**
 	 * The minimally supported version of Gutenberg by the plugin.
 	 *
 	 * @var string
 	 */
-	public const MINIMUM_SUPPORTED = '24.5.0';
+	const MINIMUM_SUPPORTED = '12.3.2';
 
 	/**
 	 * Holds the current version.

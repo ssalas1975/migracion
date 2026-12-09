@@ -1,0 +1,44 @@
+.amp-ad-row {
+    display: inline;
+    float: left;
+    clear: both;
+    width: 100%;
+}
+
+.amp-ad-row.head {
+    display: inline;
+    float: left;
+    clear: both;
+    width: 100%;
+    margin:0px;
+    padding:0px;
+}
+.amp-ad-row.paragraph li{
+    width:100%;
+    float:left;
+}
+
+    .amp-ad-row.paragraph li input {
+        width: 100%;
+
+    }
+
+    .amp-ad-row li {
+        float: left;
+        width: 16%;
+    }
+
+.notice {
+    padding: 10px !important;
+    width: 100%;
+    margin: 0px;
+    margin-bottom: 20px;
+}
+
+.notice-success, div.updated {
+    border-left-color: #46b450;
+}
+
+.notice-error, div.error {
+    border-left-color: #dc3232;
+}
