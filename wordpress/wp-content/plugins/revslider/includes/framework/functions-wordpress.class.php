@@ -247,7 +247,7 @@ class RevSliderFunctionsWP{
 	 * register widget (must be class)
 	 */
 	public static function registerWidget($widgetName){
-		add_action('widgets_init', create_function('', 'return register_widget("'.$widgetName.'");'));
+		add_action('widgets_init', function() { return register_widget("{$widgetName}"); });
 	}
 
 	/**
