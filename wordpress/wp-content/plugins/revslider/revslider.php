@@ -73,6 +73,9 @@ require_once(RS_PLUGIN_PATH . 'public/revslider-front.class.php');
 
 try{
 	//register the revolution slider widget
+	if (!class_exists('RevSliderWidget')) {
+		require_once(RS_PLUGIN_PATH . 'includes/widget.class.php');
+	}
 	RevSliderFunctionsWP::registerWidget("RevSliderWidget");
 
 	//add shortcode
