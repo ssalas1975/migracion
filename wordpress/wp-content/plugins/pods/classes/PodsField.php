@@ -1,7 +1,13 @@
 <?php
 
+// Don't load directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
 use Pods\Whatsit\Field;
 use Pods\Whatsit\Pod;
+use Pods\API\Whatsit\Value_Field;
 use Pod as Pod_Deprecated;
 
 /**
@@ -454,25 +460,39 @@ class PodsField {
 		$attributes = $this->build_dfv_field_attributes( $attributes, $args );
 		$attributes = array_map( 'esc_attr', $attributes );
 
-		$default_value = '';
+		$field_value = isset( $args->value ) ? $args->value : null;
 
-		if ( 'multi' === pods_v( $args->type . '_format_type' ) ) {
-			$default_value = [];
+		if ( empty( $field_value ) ) {
+			$default_value = '';
+
+			$is_multi = 'multi' === pods_v( $args->type . '_format_type', 'single' );
+
+			if ( $is_multi ) {
+				$default_value = [];
+			}
+
+			if ( null === $field_value || 1 === (int) pods_v( 'default_empty_fields', $options, 0 ) ) {
+				$field_value = PodsForm::default_value( $default_value, $args->type, pods_v( 'name', $options, $args->name ), $options, $args->pod, $args->id );
+
+				if ( $is_multi ) {
+					$field_value = explode( ',', $field_value );
+				}
+			}
 		}
 
 		// Build DFV field data.
 		$data = [
 			'htmlAttr'      => [
-				'id'         => $attributes['id'],
-				'class'      => $attributes['class'],
-				'name'       => $attributes['name'],
-				'name_clean' => $attributes['data-name-clean'],
+				'id'         => pods_enforce_safe_id( $attributes['id'] ),
+				'class'      => pods_enforce_safe_class( $attributes['class'] ),
+				'name'       => pods_enforce_safe_id( $attributes['name'] ),
+				'name_clean' => pods_enforce_safe_id( $attributes['data-name-clean'] ),
 			],
 			'fieldType'     => $args->type,
 			'fieldItemData' => $this->build_dfv_field_item_data( $args ),
 			'fieldConfig'   => $this->build_dfv_field_config( $args ),
 			'fieldEmbed'    => true,
-			'fieldValue'    => isset( $args->value ) ? $args->value : PodsForm::default_value( $default_value, $args->type, pods_v( 'name', $options, $args->name ), $options, $args->pod, $args->id ),
+			'fieldValue'    => $field_value,
 		];
 
 		/**
@@ -570,10 +590,26 @@ class PodsField {
 	 * @return array
 	 */
 	public function build_dfv_field_config( $args ) {
-		if ( $args->options instanceof Field ) {
-			$config = $args->options->export();
-		} else {
-			$config = (array) $args->options;
+		if ( ! $args->options instanceof Field ) {
+			$args->options = new Field( (array) $args->options );
+		}
+
+		$config = $args->options->export();
+
+		$config['repeatable']                  = $args->options->is_repeatable();
+		$config['repeatable_add_new_label']    = $args->options->get_arg( 'repeatable_add_new_label', __( 'Add New', 'pods' ), true );
+		$config['repeatable_reorder']          = filter_var( $args->options->get_arg( 'repeatable_reorder', true ), FILTER_VALIDATE_BOOLEAN );
+		$config['repeatable_limit']            = $args->options->get_limit();
+		$config['repeatable_format']           = $args->options->get_arg( 'repeatable_format', 'default', true );
+		$config['repeatable_format_separator'] = $args->options->get_arg( 'repeatable_format_separator', ', ', true );
+
+		// Backcompat readonly argument handling.
+		if ( isset( $config['readonly'] ) ) {
+			if ( empty( $config['read_only'] ) ) {
+				$config['read_only'] = (int) $config['readonly'];
+			}
+
+			unset( $config['readonly'] );
 		}
 
 		unset( $config['data'] );
@@ -605,6 +641,9 @@ class PodsField {
 		if ( ! isset( $config['placeholder'] ) || ! is_string( $config['placeholder'] ) ) {
 			$config['placeholder'] = '';
 		}
+
+		$config['label']       = pods_kses_exclude_p( $config['label'] );
+		$config['description'] = pods_kses_exclude_p( $config['description'] );
 
 		return $config;
 
@@ -863,7 +902,7 @@ class PodsField {
 	 * @param string|array $value   Field value.
 	 * @param array|null   $options Field options.
 	 *
-	 * @return string
+	 * @return string|array The field value with HTML stripped (if the field supports it).
 	 */
 	public function strip_html( $value, $options = null ) {
 		if ( is_array( $value ) ) {
@@ -890,7 +929,7 @@ class PodsField {
 			if ( 1 === (int) pods_v( static::$type . '_allow_html', $options, 0 ) ) {
 				$allowed_tags = pods_v( static::$type . '_allowed_html_tags', $options );
 
-				if ( 0 < strlen( $allowed_tags ) ) {
+				if ( is_string( $allowed_tags ) && 0 < strlen( $allowed_tags ) ) {
 					$allowed_tags = trim( str_replace( [ '<', '>', ',' ], ' ', $allowed_tags ) );
 					$allowed_tags = explode( ' ', $allowed_tags );
 					$allowed_tags = array_unique( array_filter( $allowed_tags ) );
@@ -921,7 +960,7 @@ class PodsField {
 	 */
 	public function maybe_sanitize_output( $value, $options = null ) {
 		// Maybe check for a sanitize output option.
-		$should_sanitize = null === $options || 1 === (int) pods_v( 'sanitize_output', $options, 1 );
+		$should_sanitize = null === $options || 1 === (int) pods_v( static::$type . '_sanitize_html', $options, 0 );
 
 		/**
 		 * Allow filtering whether to sanitize the field value before output.
@@ -999,16 +1038,91 @@ class PodsField {
 			return $value;
 		}
 
+		$trim       = true;
+		$trim_p_brs = false;
+		$trim_lines = false;
+
 		if ( $options ) {
 			$options = ( is_array( $options ) || is_object( $options ) ) ? $options : (array) $options;
 
 			// Check if we should trim the content.
-			if ( 0 === (int) pods_v( static::$type . '_trim', $options, 1 ) ) {
-				return $value;
-			}
+			$trim = 1 === (int) pods_v( static::$type . '_trim', $options, 0 );
+
+			// Check if we should remove the "p" tags that are empty or that only contain whitespace and "br" tags.
+			$trim_p_brs = 1 === (int) pods_v( static::$type . '_trim_p_brs', $options, 0 );
+
+			// Check if we should remove whitespace at the end of lines.
+			$trim_lines = 1 === (int) pods_v( static::$type . '_trim_lines', $options, 0 );
 		}
 
-		return trim( $value );
+		if ( $trim_p_brs ) {
+			// Remove the "p" tags that are empty or that only contain whitespace and "br" tags.
+			$value = preg_replace( '/(<p[^>]*>\s*(\s|&nbsp;|<br\s*?\/?>)*\s*<\/?p>)/Umi', '', $value );
+
+			// Remove 3+ consecutive blank lines.
+			$value = preg_replace( '/([\n\r]\s*[\n\r]\s*[\n\r])+/', "\n", $value );
+		}
+
+		if ( $trim_lines ) {
+			// Trim whitespace at the end of lines.
+			$value = preg_replace( '/\h+$/m', '', $value );
+
+			// Remove 3+ consecutive blank lines.
+			$value = preg_replace( '/([\n\r]\s*[\n\r]\s*[\n\r])+/', "\n", $value );
+		}
+
+		if ( $trim ) {
+			$value = trim( $value );
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Normalize the field value for the input.
+	 *
+	 * @param mixed       $value     The field value.
+	 * @param Field|array $field     The field object or the field options array.
+	 * @param string      $separator The separator to use if the field does not support multiple values.
+	 *
+	 * @return mixed The field normalized value.
+	 */
+	public function normalize_value_for_input( $value, $field, $separator = ' ' ) {
+		if (
+			(
+				(
+					$field instanceof Field
+					|| $field instanceof Value_Field
+				)
+				&& $field->is_repeatable()
+			)
+			|| (
+				is_array( $field )
+				&& 1 === (int) pods_v( 'repeatable', $field )
+				&& (
+					'wysiwyg' !== pods_v( 'type', $field )
+					|| 'tinymce' !== pods_v( 'wysiwyg_editor', $field, 'tinymce', true )
+				)
+			)
+		) {
+			if ( ! is_array( $value ) ) {
+				if ( '' === $value || null === $value ) {
+					$value = [
+						'',
+					];
+				} else {
+					$value = (array) $value;
+				}
+			}
+
+			return $value;
+		}
+
+		if ( ! is_array( $value ) ) {
+			return $value;
+		}
+
+		return implode( $separator, $value );
 	}
 
 	/**
@@ -1016,10 +1130,10 @@ class PodsField {
 	 *
 	 * @param array $properties Properties to export.
 	 *
-	 * @return void
+	 * @return self
 	 */
 	public static function __set_state( $properties ) {
-
+		return new PodsField();
 	}
 
 }

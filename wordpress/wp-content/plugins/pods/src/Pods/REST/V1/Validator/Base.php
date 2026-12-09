@@ -2,15 +2,21 @@
 
 namespace Pods\REST\V1\Validator;
 
-use Tribe__Validator__Base as Validator_Base;
-use Tribe__Validator__Interface as Validator_Interface;
+// Don't load directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
+use Pods\REST\Interfaces\Validator_Interface;
 
 /**
  * Class Base
  *
+ * @credit The Events Calendar team - https://github.com/the-events-calendar/tribe-common
+ *
  * @since 2.8.0
  */
-class Base extends Validator_Base implements Validator_Interface {
+class Base implements Validator_Interface {
 	/**
 	 * Whether the value corresponds to an existing post ID or not.
 	 *
@@ -35,7 +41,7 @@ class Base extends Validator_Base implements Validator_Interface {
 	 * @return bool Whether the Pod / Item ID is valid.
 	 */
 	public function is_pod_item_id_or_slug_valid( $pod, $id_or_slug ) {
-		$pod = pods( $pod, $id_or_slug );
+		$pod = pods_get_instance( $pod, $id_or_slug );
 
 		return $pod && ! is_wp_error( $pod ) && $pod->valid() && $pod->exists();
 	}
@@ -161,6 +167,8 @@ class Base extends Validator_Base implements Validator_Interface {
 	/**
 	 * Determine whether the value is valid JSON.
 	 *
+	 * @since 2.8.0
+	 *
 	 * @param mixed $value The value.
 	 *
 	 * @return bool Whether the value is valid JSON.
@@ -179,6 +187,7 @@ class Base extends Validator_Base implements Validator_Interface {
 	 *
 	 * @return mixed The method return response.
 	 */
+	#[\ReturnTypeWillChange]
 	public function __call( $name, array $arguments ) {
 		$mapped = [
 			'is_pod_item_id_valid_for_pod_'         => 'is_pod_item_id_valid',
@@ -187,13 +196,26 @@ class Base extends Validator_Base implements Validator_Interface {
 		];
 
 		foreach ( $mapped as $prefix_method => $mapped_method ) {
-			if ( 0 === strpos( $name, $prefix_method ) ) {
-				$pod_name = str_replace( $prefix_method, '', $name );
+			if ( 0 === strpos( (string) $name, $prefix_method ) ) {
+				$pod_name = str_replace( $prefix_method, '', (string) $name );
 
 				array_unshift( $pod_name, $arguments );
 
 				return $this->{$mapped_method}( ...$arguments );
 			}
 		}
+	}
+
+	/**
+	 * Determine whether the value is not null.
+	 *
+	 * @since 3.0
+	 *
+	 * @param mixed $value
+	 *
+	 * @return bool
+	 */
+	public function is_not_null( $value ) {
+		return null !== $value;
 	}
 }

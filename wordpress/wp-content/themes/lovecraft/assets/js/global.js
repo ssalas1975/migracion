@@ -2,10 +2,10 @@ jQuery( document ).ready( function( $ ) {
 
 	// Toggle mobile-menu
 	$( ".nav-toggle" ).on( "click", function() {
-		$( this ).toggleClass( "active" );
+		$( this ).toggleClass( "active" ).attr( "aria-expanded", $( this ).hasClass( "active" ) ? "true" : "false" );
 		$( ".mobile-menu" ).slideToggle();
 		if ( $( ".search-toggle" ).hasClass( "active" ) ) {
-			$( ".search-toggle" ).removeClass( "active" );
+			$( ".search-toggle" ).removeClass( "active" ).attr( "aria-expanded", "false" );
 			$( ".mobile-search" ).slideToggle();
 		}
 		return false;
@@ -13,19 +13,19 @@ jQuery( document ).ready( function( $ ) {
 
 	// Toggle mobile-search
 	$( ".search-toggle" ).on( "click", function() {
-		$( this ).toggleClass( "active" );
+		$( this ).toggleClass( "active" ).attr( "aria-expanded", $( this ).hasClass( "active" ) ? "true" : "false" );
 		$( ".mobile-search" ).slideToggle();
 		if ( $( ".nav-toggle" ).hasClass( "active" ) ) {
-			$( ".nav-toggle" ).removeClass( "active" );
+			$( ".nav-toggle" ).removeClass( "active" ).attr( "aria-expanded", "false" );
 			$( ".mobile-menu" ).slideToggle();
 		}
 		return false;
 	} );
 
 	// Hide/show mobile menu/search block > 900
-	$( window ).resize( function() {
+	$( window ).on( 'resize', function() {
 		if ( $( window ).width() > 1000 ) {
-			$( ".toggle" ).removeClass( "active" );
+			$( ".toggle" ).removeClass( "active" ).attr( "aria-expanded", "false" );
 			$( ".mobile-menu" ).hide();
 			$( ".mobile-search" ).hide();
 		}
@@ -61,44 +61,15 @@ jQuery( document ).ready( function( $ ) {
 
 	resizeVideo( vidSelector );
 
-	$( window ).resize( function() {
+	$( window ).on( 'resize', function() {
 		resizeVideo( vidSelector );
 	} );
 
 	// When Jetpack Infinite scroll posts have loaded
 	$( document.body ).on( 'post-load', function() {
 
-		var $container = $( '.posts' );
-		$container.masonry( 'reloadItems' );
-
-		$blocks.imagesLoaded( function() {
-			$blocks.masonry({
-				itemSelector: '.post-container'
-			} );
-
-			// Fade blocks in after images are ready (prevents jumping and re-rendering)
-			$( ".post-container" ).fadeIn();
-		} );
-
 		// Rerun video resizing
 		resizeVideo( vidSelector );
-
-		$container.masonry( 'reloadItems' );
-
-		// Load Flexslider
-		$( ".flexslider" ).flexslider( {
-			animation: 		"slide",
-			controlNav: 	false,
-			nextText: 		"Next",
-			prevText: 		"Previous",
-			smoothHeight: 	true
-		} );
-
-		$( document ).ready( function() {
-			setTimeout( function() {
-				$blocks.masonry();
-			}, 500 );
-		} );
 
 	} );
 

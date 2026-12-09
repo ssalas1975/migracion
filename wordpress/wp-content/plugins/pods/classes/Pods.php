@@ -1,5 +1,10 @@
 <?php
 
+// Don't load directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
 use Pods\Data\Map_Field_Values;
 use Pods\Whatsit\Object_Field;
 use Pods\Whatsit\Field;
@@ -22,7 +27,8 @@ use Pod as Deprecated_Pod;
  * @property null|string $search      Whether search is enabled.
  * @property null|string $search_var  The query variable used for search.
  * @property null|string $search_mode The search mode to use.
- * @property null|string $params      The last find() params.
+ * @property null|string $filter_var  The query variable used for filters.
+ * @property null|array  $params      The last find() params.
  * @property null|string $sql         The last find() SQL query.
  */
 class Pods implements Iterator {
@@ -121,14 +127,17 @@ class Pods implements Iterator {
 	/**
 	 * Constructor - Pods Framework core.
 	 *
-	 * @param string $pod The pod name.
-	 * @param mixed  $id  (optional) The ID or slug, to load a single record; Provide array of $params to run 'find'.
-	 *
-	 * @license http://www.gnu.org/licenses/gpl-2.0.html
 	 * @since   1.0.0
+	 *
+	 * @param string $pod    The pod name, leave null to auto-detect from The Loop.
+	 * @param mixed  $id     (optional) The ID or slug, to load a single record; Provide array of $params to run 'find';
+	 *                       Or leave null to auto-detect from The Loop.
+	 * @param bool   $strict (optional) If set to true, we will not attempt to auto-setup the pod based on the object.
+	 *
 	 * @link    https://docs.pods.io/code/pods/
+	 * @license http://www.gnu.org/licenses/gpl-2.0.html
 	 */
-	public function __construct( $pod = null, $id = null ) {
+	public function __construct( $pod = null, $id = null, $strict = false ) {
 		if ( null === $pod ) {
 			$pod = get_queried_object();
 		}
@@ -136,28 +145,34 @@ class Pods implements Iterator {
 		if ( $pod && ! is_string( $pod ) && ! $pod instanceof Pod ) {
 			if ( $pod instanceof WP_Post ) {
 				// Post Type Singular.
-				$pod       = $pod->post_type;
-				$id_lookup = true;
+				if ( null === $id ) {
+					$id = $pod->ID;
+				}
+
+				$pod = $pod->post_type;
 			} elseif ( $pod instanceof WP_Term ) {
 				// Term Archive.
-				$pod       = $pod->taxonomy;
-				$id_lookup = true;
+				if ( null === $id ) {
+					$id = $pod->term_id;
+				}
+
+				$pod = $pod->taxonomy;
 			} elseif ( $pod instanceof WP_User ) {
 				// Author Archive.
-				$pod       = 'user';
-				$id_lookup = true;
+				if ( null === $id ) {
+					$id = $pod->ID;
+				}
+
+				$pod = 'user';
 			} elseif ( $pod instanceof WP_Post_Type ) {
 				// Post Type Archive.
-				$pod       = $pod->name;
-				$id_lookup = false;
+				$pod = $pod->name;
+			} elseif ( $pod instanceof WP_Taxonomy ) {
+				// Taxonomy object.
+				$pod = $pod->name;
 			} else {
 				// Unsupported pod object.
-				$pod       = null;
-				$id_lookup = false;
-			}
-
-			if ( null === $id && $id_lookup ) {
-				$id = get_queried_object_id();
+				$pod = null;
 			}
 		}//end if
 
@@ -167,7 +182,7 @@ class Pods implements Iterator {
 			$maybe_id = $id;
 		}
 
-		$this->data = pods_data( $pod, $maybe_id, false );
+		$this->data = pods_data( $pod, $maybe_id, $strict );
 
 		PodsData::$display_errors =& $this->display_errors;
 
@@ -221,7 +236,7 @@ class Pods implements Iterator {
 	 *
 	 * @see Pods::is_valid()
 	 */
-	public function valid() {
+	public function valid(): bool {
 		return $this->is_valid();
 	}
 
@@ -248,9 +263,7 @@ class Pods implements Iterator {
 	 * @link  http://www.php.net/manual/en/class.iterator.php
 	 */
 	public function stop_iterator() {
-
 		$this->iterator = false;
-
 	}
 
 	/**
@@ -260,8 +273,7 @@ class Pods implements Iterator {
 	 *
 	 * @link  http://www.php.net/manual/en/class.iterator.php
 	 */
-	public function rewind() {
-
+	public function rewind() : void {
 		if ( ! $this->iterator ) {
 			$this->iterator = true;
 
@@ -278,8 +290,8 @@ class Pods implements Iterator {
 	 *
 	 * @link  http://www.php.net/manual/en/class.iterator.php
 	 */
+	#[\ReturnTypeWillChange]
 	public function current() {
-
 		if ( $this->iterator && $this->fetch() ) {
 			return $this;
 		}
@@ -296,8 +308,8 @@ class Pods implements Iterator {
 	 *
 	 * @link  http://www.php.net/manual/en/class.iterator.php
 	 */
+	#[\ReturnTypeWillChange]
 	public function key() {
-
 		return $this->data->row_number;
 	}
 
@@ -310,25 +322,30 @@ class Pods implements Iterator {
 	 *
 	 * @link  http://www.php.net/manual/en/class.iterator.php
 	 */
-	public function next() {
-
+	public function next(): void {
 		$this->data->row_number ++;
 	}
 
 	/**
-	 * Whether a Pod item exists or not when using fetch() or construct with an ID or slug
+	 * Whether a Pod item exists or not when using fetch() or construct with an ID or slug.
 	 *
 	 * @return bool
 	 *
 	 * @since 2.0.0
 	 */
 	public function exists() {
+		return ! empty( $this->data->row );
+	}
 
-		if ( empty( $this->data->row ) ) {
-			return false;
-		}
-
-		return true;
+	/**
+	 * Whether the find() resulted in any rows returned.
+	 *
+	 * @return bool
+	 *
+	 * @since 2.9.12
+	 */
+	public function has_rows() {
+		return ! empty( $this->data->rows );
 	}
 
 	/**
@@ -420,13 +437,11 @@ class Pods implements Iterator {
 			// Return all fields.
 			$field_data = pods_config_get_all_fields( $this->pod_data );
 		} else {
-			$tableless_field_types = PodsForm::tableless_field_types();
-
 			$field = pods_config_get_field_from_all_fields( $field_name, $this->pod_data );
 
 			if ( empty( $field ) || empty( $option ) ) {
 				$field_data = $field;
-			} elseif ( 'data' === $option && in_array( $field['type'], $tableless_field_types, true ) ) {
+			} elseif ( 'data' === $option && $field->is_relationship() ) {
 				// Get a list of available items from a relationship field.
 				$field_data = PodsForm::field_method( 'pick', 'get_field_data', $field );
 			} elseif ( isset( $field[ $option ] ) ) {
@@ -441,10 +456,9 @@ class Pods implements Iterator {
 		 * @since unknown
 		 *
 		 * @param array|\Pods\Whatsit\Field|mixed $field_data The data to be returned for the field / option.
-		 * @param array|\Pods\Whatsit\Field       $field      The field information.
 		 * @param string|null                     $field_name The specific field that data is being return for, if set when method is called or null.
 		 * @param string|null                     $option     Value of option param when method was called. Can be used to get a list of available items from a relationship field.
-		 * @param Pods|object                     $this       The current Pods class instance.
+		 * @param Pods|object                     $obj        The current Pods class instance.
 		 */
 		return apply_filters( 'pods_pods_fields', $field_data, $field_name, $option, $this );
 
@@ -458,7 +472,6 @@ class Pods implements Iterator {
 	 * @since 2.0.0
 	 */
 	public function row() {
-
 		do_action( 'pods_pods_row', $this );
 
 		if ( ! is_array( $this->data->row ) ) {
@@ -482,7 +495,6 @@ class Pods implements Iterator {
 	 * @link  https://docs.pods.io/code/pods/display/
 	 */
 	public function display( $name, $single = null ) {
-
 		$defaults = array(
 			'name'          => $name,
 			'single'        => $single,
@@ -538,7 +550,6 @@ class Pods implements Iterator {
 	 * @link  https://docs.pods.io/code/pods/display/
 	 */
 	public function raw( $name, $single = null ) {
-
 		$defaults = array(
 			'name'   => $name,
 			'single' => $single,
@@ -594,6 +605,7 @@ class Pods implements Iterator {
 			'pods_callback'                => 'pods',
 			'deprecated'                   => false,
 			'keyed'                        => false,
+			'bypass_map_field_values'      => false,
 			// extra data to send to field handlers.
 			'args'                         => [],
 		];
@@ -626,6 +638,8 @@ class Pods implements Iterator {
 			$params = (object) $defaults;
 		}//end if
 
+		$params->original_output = $params->output;
+
 		if ( $params->in_form ) {
 			$params->output = 'ids';
 		} elseif ( null === $params->output ) {
@@ -634,8 +648,8 @@ class Pods implements Iterator {
 			 *
 			 * @param string       $output How to output related fields. Default is 'arrays'. Options: ids|names|objects|arrays|pods|find
 			 * @param array|object $row    Current row being outputted.
-			 * @param array        $params Params array passed to field().
-			 * @param Pods         $this   Current Pods object.
+			 * @param object       $params Params array passed to field().
+			 * @param Pods         $obj    Current Pods object.
 			 */
 			$params->output = apply_filters( 'pods_pods_field_related_output_type', 'arrays', $this->data->row, $params, $this );
 		}
@@ -650,7 +664,7 @@ class Pods implements Iterator {
 
 		// Support old $orderby variable.
 		if ( null !== $params->single && is_string( $params->single ) && empty( $params->orderby ) ) {
-			if ( ! class_exists( 'Deprecated_Pod' ) || Deprecated_Pod::$deprecated_notice ) {
+			if ( pods_is_debug_display() ) {
 				pods_deprecated( 'Pods::field', '2.0', 'Use $params[ \'orderby\' ] instead' );
 			}
 
@@ -662,7 +676,8 @@ class Pods implements Iterator {
 			$params->single = (boolean) $params->single;
 		}
 
-		$params->name = trim( $params->name );
+		$params->name = trim( (string) $params->name );
+
 		if ( is_array( $params->name ) || '' === $params->name ) {
 			return null;
 		}
@@ -694,8 +709,7 @@ class Pods implements Iterator {
 			return 0;
 		}
 
-		$tableless_field_types    = PodsForm::tableless_field_types();
-		$simple_tableless_objects = PodsForm::simple_tableless_objects();
+		$tableless_field_types = PodsForm::tableless_field_types();
 
 		$params->traverse = array();
 
@@ -730,7 +744,11 @@ class Pods implements Iterator {
 		$use_meta_fallback = apply_filters( 'pods_field_wp_object_use_meta_fallback', $use_meta_fallback, $pod_type );
 
 		if ( in_array( $params->name, $permalink_fields, true ) ) {
-			if ( 0 < strlen( $this->detail_page ) && false === strpos( $params->name, 'permalink' ) ) {
+			if (
+				is_string( $this->detail_page )
+				&& 0 < strlen( $this->detail_page )
+				&& false === strpos( $params->name, 'permalink' )
+			) {
 				// ACT Pods. Prevent tag loop by not parsing `permalink`.
 				$value = get_home_url() . '/' . $this->do_magic_tags( $this->detail_page );
 			} else {
@@ -754,7 +772,7 @@ class Pods implements Iterator {
 
 		/**
 		 * @var bool   $is_field_set       Is the field found.
-		 * @var bool   $is_tableless_field Is it a tableless field.
+		 * @var bool   $is_relationship_field Is it a tableless field.
 		 * @var string $field_source       Regular field or object field.
 		 * @var array  $field_data         The field data.
 		 * @var string $field_type         The field type.
@@ -765,16 +783,12 @@ class Pods implements Iterator {
 		 * @var array  $last_field_data    The field data used in traversal loop.
 		 */
 
-		$is_field_set       = false;
-		$is_tableless_field = false;
-		$field_source       = '';
-		$field_data         = array();
-		$field_type         = '';
-		$field_options      = array();
-		$traverse_fields    = explode( '.', $params->name );
-		$is_traversal       = 1 < count( $traverse_fields );
-		$first_field        = $traverse_fields[0];
-		$last_field_data    = null;
+		$is_field_set          = false;
+		$field_source          = '';
+		$traverse_fields       = explode( '.', $params->name );
+		$is_traversal          = 1 < count( $traverse_fields );
+		$first_field           = $traverse_fields[0];
+		$last_field_data       = null;
 
 		// Get the first field name data.
 		$field_data = $this->fields( $first_field );
@@ -793,6 +807,10 @@ class Pods implements Iterator {
 			$field_data = $this->fields( $params->name );
 		}
 
+		if ( is_array( $field_data ) ) {
+			$field_data = pods_config_for_field( $field_data, $this->pod_data );
+		}
+
 		$override_object_field = false;
 
 		if ( $field_data instanceof \Pods\Whatsit\Object_Field ) {
@@ -806,30 +824,52 @@ class Pods implements Iterator {
 		}
 
 		// Store field info.
-		$field_type         = pods_v( 'type', $field_data, '' );
-		$field_options      = $field_data;
-		$is_tableless_field = in_array( $field_type, $tableless_field_types, true );
+		$field_type                   = pods_v( 'type', $field_data, 'text' );
+		$field_options                = $field_data;
+		$is_valid_field               = $field_data instanceof Field;
+		$is_relationship_field        = $is_valid_field && $field_data->is_relationship();
+		$is_simple_relationship_field = $is_valid_field && $field_data->is_simple_relationship();
+		$is_repeatable_field          = $is_valid_field && $field_data->is_repeatable();
 
-		// Simple fields have no other output options.
-		if ( 'pick' === $field_type && in_array( $field_data['pick_object'], $simple_tableless_objects, true ) ) {
-			$params->output = 'arrays';
+		// Handle output specific handling.
+		if ( $is_relationship_field ) {
+			// Simple fields have no other output options.
+			if ( $is_simple_relationship_field ) {
+				$params->output = 'arrays';
+			}
+
+			// Handle relationships with ID output (only if not traversing).
+			$pick_output = pods_v( 'pick_output', $field_data, null, true );
+
+			if ( null !== $pick_output && ! $is_traversal && null === $params->original_output ) {
+				$params->output = $pick_output;
+			}
 		}
 
-		$is_tableless_field_and_not_simple = (
+		$is_relationship_field_and_not_simple = (
 			! $is_traversal
 			&& $field_data
-			&& ! $field_data instanceof Object_Field
-			&& $is_tableless_field
-			&& ! $field_data->is_simple_relationship()
+			&& (
+				! $field_data instanceof Object_Field
+				|| 'comments' === $field_data->get_name()
+			)
+			&& $is_relationship_field
+			&& ! $is_simple_relationship_field
+		);
+
+		$is_object_expanded_relationship_field = (
+			$is_relationship_field
+			&&  $field_data instanceof Object_Field
+			&& 'comments' === $field_data->get_name()
 		);
 
 		// If a relationship is returned from the table as an ID but the parameter is not traversal, we need to run traversal logic.
-		if ( $is_tableless_field_and_not_simple && isset( $this->data->row[ $params->name ] ) && ! is_array( $this->data->row[ $params->name ] ) ) {
+		if ( $is_relationship_field_and_not_simple && isset( $this->data->row[ $params->name ] ) && ! is_array( $this->data->row[ $params->name ] ) ) {
 			unset( $this->data->row[ $params->name ] );
 		}
 
 		// Enforce output type for tableless fields in forms.
-		if ( empty( $value ) && $is_tableless_field ) {
+		if ( empty( $value ) && $is_relationship_field ) {
 			$params->raw = true;
 
 			$value = false;
@@ -843,10 +883,9 @@ class Pods implements Iterator {
 			}
 
 			if (
-				false !== $value &&
-				! is_array( $value ) &&
-				'pick' === $field_type &&
-				in_array( $field_data['pick_object'], $simple_tableless_objects, true )
+				false !== $value
+				&& ! is_array( $value )
+				&& $is_simple_relationship_field
 			) {
 				$value = PodsForm::field_method( 'pick', 'simple_value', $params->name, $value, $field_data, $this->pod_data, $this->id(), true );
 			}
@@ -856,7 +895,7 @@ class Pods implements Iterator {
 			! $override_object_field
 			&& empty( $value )
 			&& isset( $this->data->row[ $params->name ] )
-			&& ( ! $is_tableless_field || 'arrays' === $params->output )
+			&& ( ! $is_relationship_field || 'arrays' === $params->output )
 		) {
 			if ( empty( $field_data ) || in_array( $field_type, [
 					'boolean',
@@ -867,7 +906,7 @@ class Pods implements Iterator {
 			}
 
 			if ( null === $params->single ) {
-				if ( ! $is_tableless_field ) {
+				if ( ! $is_relationship_field ) {
 					$params->single = true;
 				} else {
 					$params->single = false;
@@ -878,21 +917,31 @@ class Pods implements Iterator {
 		} elseif ( empty( $value ) ) {
 			$object_field_found = false;
 
-			if ( 'object_field' === $field_source && ! $is_traversal ) {
+			if (
+				'object_field' === $field_source
+				&& ! $is_traversal
+				&& (
+					! $is_object_expanded_relationship_field
+					|| 'arrays' === $params->output
+				)
+			) {
 				$object_field_found = true;
 
 				if ( isset( $this->data->row[ $first_field ] ) ) {
 					$value = $this->data->row[ $first_field ];
-				} elseif ( $is_tableless_field ) {
+				} elseif ( $is_relationship_field ) {
 					$object_field_found = false;
 				} else {
 					return null;
 				}
-			} else {
+			} elseif (
+				! $params->bypass_map_field_values
+				&& ! $params->in_form
+			) {
 				// Handle custom/supported value mappings.
 				$map_field_values = pods_container( Map_Field_Values::class );
 
-				$value = $map_field_values->map_value( $first_field, $traverse_fields, $is_field_set ? $field_data : null, $this );
+				$value = $map_field_values->map_value( $first_field, $traverse_fields, $is_field_set ? $field_data : null, $this, $params );
 
 				$object_field_found = null !== $value;
 			}
@@ -920,8 +969,8 @@ class Pods implements Iterator {
 					 * @param array|string|null $value      Value retrieved.
 					 * @param array             $field_data Current field object.
 					 * @param array|object      $row        Current row being outputted.
-					 * @param array             $params     Params array passed to field().
-					 * @param object|Pods       $this       Current Pods object.
+					 * @param object            $params     Params array passed to field().
+					 * @param Pods              $obj        Current Pods object.
 					 */
 					$v = apply_filters( "pods_pods_field_{$field_type}", null, $field_data, $this->row(), $params, $this );
 
@@ -929,14 +978,14 @@ class Pods implements Iterator {
 						return $v;
 					}
 
-					if ( 'meta' === $this->pod_data['storage'] && ! $is_tableless_field ) {
+					if ( 'meta' === $this->pod_data['storage'] && ! $is_relationship_field ) {
 						$simple = true;
 					}
 
-					if ( $is_tableless_field ) {
+					if ( $is_relationship_field ) {
 						$params->raw = true;
 
-						if ( 'pick' === $field_type && in_array( $field_data['pick_object'], $simple_tableless_objects, true ) ) {
+						if ( $is_simple_relationship_field ) {
 							$simple         = true;
 							$params->single = true;
 						}
@@ -949,9 +998,9 @@ class Pods implements Iterator {
 					}
 				}
 
-				if ( ! $is_traversal && ( $simple || ! $is_field_set || ! $is_tableless_field ) ) {
+				if ( ! $is_traversal && ( $simple || $is_repeatable_field || ! $is_field_set || ! $is_relationship_field ) ) {
 					if ( null === $params->single ) {
-						if ( $is_field_set && ! $is_tableless_field ) {
+						if ( $is_field_set && ! $is_relationship_field && ! $is_repeatable_field ) {
 							$params->single = true;
 						} else {
 							$params->single = false;
@@ -982,8 +1031,8 @@ class Pods implements Iterator {
 						 *
 						 * @param int    $id            The object ID.
 						 * @param string $metadata_type The object metadata type.
-						 * @param array  $params        Field params
-						 * @param \Pods  $pod           Pods object.
+						 * @param object $params        Field params.
+						 * @param Pods   $obj           Pods object.
 						 */
 						$id = apply_filters( 'pods_pods_field_get_metadata_object_id', $this->id(), $metadata_type, $params, $this );
 
@@ -992,10 +1041,14 @@ class Pods implements Iterator {
 						$single_multi = 'single';
 
 						if ( $is_field_set ) {
-							$single_multi = pods_v( $field_type . '_format_type', $field_data, $single_multi );
+							if ( $is_repeatable_field ) {
+								$single_multi = 'multi';
+							} else {
+								$single_multi = pods_v( $field_type . '_format_type', $field_data, $single_multi );
+							}
 						}
 
-						if ( $simple && ! is_array( $value ) && 'single' !== $single_multi ) {
+						if ( ( $simple || $is_repeatable_field ) && ! is_array( $value ) && 'single' !== $single_multi ) {
 							$value = get_metadata( $metadata_type, $id, $params->name );
 						}
 					} elseif ( 'settings' === $pod_type ) {
@@ -1017,9 +1070,16 @@ class Pods implements Iterator {
 					}
 				} else {
 					// Dot-traversal.
-					$pod        = $this->pod_data['name'];
-					$ids        = array( $this->id() );
-					$all_fields = array();
+					$pod = $this->pod_data['name'];
+					$ids = [];
+
+					if ( 'settings' === $pod_type && $this->pod_data['id'] ) {
+						$ids[] = $this->pod_data['id'];
+					} else {
+						$ids[] = $this->id();
+					}
+
+					$all_fields = [];
 
 					$lookup = $params->traverse;
 
@@ -1050,19 +1110,16 @@ class Pods implements Iterator {
 						}
 					}//end if
 
-					$last_type           = '';
-					$last_object         = '';
-					$last_pick_val       = '';
-					$last_options        = [];
-					$last_object_options = [];
+					$last_type                         = '';
+					$last_object                       = '';
+					$last_pick_val                     = '';
+					$last_options                      = [];
+					$last_object_options               = [];
+					$last_is_relationship_field        = false;
+					$last_is_simple_relationship_field = false;
+					$last_is_repeatable_field          = false;
 
-					$single_multi = pods_v( $field_type . '_format_type', $field_data, 'single' );
-
-					if ( 'multi' === $single_multi ) {
-						$limit = (int) pods_v( $field_type . '_limit', $field_data, 0 );
-					} else {
-						$limit = 1;
-					}
+					$limit = $field_data ? $field_data->get_limit() : 0;
 
 					// Loop through each traversal level.
 					foreach ( $params->traverse as $key => $field ) {
@@ -1074,18 +1131,28 @@ class Pods implements Iterator {
 
 						$field_exists = isset( $all_fields[ $pod ][ $field ] );
 
-						$current_field = null;
-						$simple        = false;
+						$current_field       = null;
+						$simple              = false;
 
 						if ( $field_exists ) {
 							/** @var \Pods\Whatsit\Field $current_field */
 							$current_field = $all_fields[ $pod ][ $field ];
 
-							if ( in_array( $current_field['type'], $tableless_field_types, true ) ) {
+							if ( $current_field->is_relationship() ) {
 								$last_options = $current_field;
 
-								if ( 'pick' === $current_field['type'] && in_array( $current_field->get_related_object_type(), $simple_tableless_objects, true ) ) {
+								if ( $current_field->is_simple_relationship() ) {
 									$simple = true;
+								}
+							}
+						} elseif ( $last_options ) {
+							$current_related_pod = $last_options->get_related_object();
+
+							if ( $current_related_pod ) {
+								$current_related_pod_field = $current_related_pod->get_field( $field );
+
+								if ( $current_related_pod_field ) {
+									$current_field = $current_related_pod_field;
 								}
 							}
 						}
@@ -1102,14 +1169,8 @@ class Pods implements Iterator {
 
 							$last_limit = 0;
 
-							if ( in_array( $type, $tableless_field_types, true ) ) {
-								$single_multi = $current_field->get_arg( "{$type}_format_type", 'single' );
-
-								if ( 'multi' === $single_multi ) {
-									$last_limit = (int) $current_field->get_arg( "{$type}_limit", 0 );
-								} else {
-									$last_limit = 1;
-								}
+							if ( $current_field->is_relationship() ) {
+								$last_limit = $current_field->get_limit();
 							}
 
 							$last_type           = $type;
@@ -1118,6 +1179,9 @@ class Pods implements Iterator {
 							$last_options        = $current_field;
 							$last_object_options = $current_field;
 
+							// Don't fetch extra unnecessary data.
+							$ids = array_unique( $ids );
+
 							// Temporary hack until there's some better handling here.
 							$last_limit *= count( $ids );
 
@@ -1125,18 +1189,14 @@ class Pods implements Iterator {
 							$limit = $last_limit;
 
 							// Get related IDs.
-							if ( isset( $current_field['id'] ) ) {
-								$ids = $this->data->api->lookup_related_items( $current_field['id'], $current_field->get_parent_id(), $ids, $current_field );
-							}
+							$lookup_related_items_field = ! empty( $current_field['id'] ) ? $current_field['id'] : $current_field['name'];
+
+							$ids = $this->data->api->lookup_related_items( $lookup_related_items_field, $current_field->get_parent_id(), $ids, $current_field );
 
 							// No items found.
 							if ( empty( $ids ) ) {
-								// pods_debug( 'No related IDs found! ' . var_export( array( 'id' => $current_field['id'], 'pod_id' => $current_field->get_parent_id(), 'ids' => $ids, 'current_field' => empty( $current_field['id'] ) ? $current_field : 'has field id tho' ), true ) );
-
 								return false;
 							}
-
-							// pods_debug( 'Related IDs found! ' . var_export( array( 'id' => $current_field['id'], 'pod_id' => $current_field->get_parent_id(), 'ids' => $ids ), true ) );
 
 							if ( 0 < $last_limit ) {
 								// @todo This should return array() if not $params->single.
@@ -1188,6 +1248,24 @@ class Pods implements Iterator {
 								} else {
 									$table = $last_options->get_table_info();
 								}
+
+								if ( 'object' === $last_options->get_arg( 'pick_data_storage' ) ) {
+									// Handle relationships with ID output when traversing.
+									$last_pick_output = pods_v( 'pick_output', $last_options, null, true );
+
+									if (
+										null !== $last_pick_output
+										&& null === $params->original_output
+										&& $current_field === $last_options
+									) {
+										$params->output = $last_pick_output;
+									}
+								}
+
+								$last_is_valid_field               = $current_field instanceof Field;
+								$last_is_relationship_field        = $last_is_valid_field && $current_field->is_relationship();
+								$last_is_simple_relationship_field = $last_is_valid_field && $current_field->is_simple_relationship();
+								$last_is_repeatable_field          = $last_is_valid_field && $current_field->is_repeatable();
 							}
 
 							$join  = array();
@@ -1196,8 +1274,6 @@ class Pods implements Iterator {
 							if ( ! empty( $table['join'] ) ) {
 								$join = (array) $table['join'];
 							}
-
-							// pods_debug( 'IDs found: ' . var_export( $ids, true ) );
 
 							if ( $table && ( ! empty( $ids ) || ! empty( $table['where'] ) ) ) {
 								foreach ( $ids as $id ) {
@@ -1224,7 +1300,13 @@ class Pods implements Iterator {
 							// Check if we can return the full object/array or if we need to traverse into it.
 							$is_field_output_full = false;
 
-							if ( false !== $field_exists && ( in_array( $last_type, $tableless_field_types, true ) && ! $simple ) ) {
+							if (
+								false !== $field_exists
+								&& (
+									$last_is_relationship_field
+									&& ! $simple
+								)
+							) {
 								$is_field_output_full = true;
 							}
 
@@ -1276,10 +1358,18 @@ class Pods implements Iterator {
 
 								$item_data = array();
 
+								// Debug purposes
+								if ( 1 == pods_v( 'pods_debug_params_all', 'get', 0 ) && pods_is_admin( array( 'pods' ) ) ) {
+									pods_debug( __METHOD__ . ':' . __LINE__ );
+									pods_debug( $sql );
+								}
+
 								if ( ! $related_obj || ! $related_obj->valid() ) {
 									if ( ! is_object( $this->alt_data ) ) {
 										$this->alt_data = pods_data();
 									}
+
+									pods_debug_log_data( [ 'field_name' => $params->name, 'sql' => $sql ], 'related-field-params', __METHOD__, __LINE__ );
 
 									$item_data = $this->alt_data->select( $sql );
 								} else {
@@ -1290,6 +1380,8 @@ class Pods implements Iterator {
 
 										$sql['orderby'] = 'FIELD( `t`.`' . $table['field_id'] . '`, ' . $order_ids . ' )';
 									}
+
+									pods_debug_log_data( [ 'field_name' => $params->name, 'sql' => $sql ], 'related-field-params', __METHOD__, __LINE__ );
 
 									$related_obj->find( $sql );
 
@@ -1401,7 +1493,7 @@ class Pods implements Iterator {
 								}//end if
 							}//end if
 
-							if ( in_array( $last_type, $tableless_field_types, true ) || in_array( $last_type, array(
+							if ( $last_is_relationship_field || in_array( $last_type, array(
 								'boolean',
 								'number',
 								'currency',
@@ -1560,7 +1652,7 @@ class Pods implements Iterator {
 											/** This filter is documented earlier in this method */
 											$metadata_object_id = apply_filters( 'pods_pods_field_get_metadata_object_id', $metadata_object_id, $metadata_type, $params, $this );
 
-											$meta_value = get_metadata( $metadata_type, $metadata_object_id, $field, true );
+											$meta_value = get_metadata( $metadata_type, $metadata_object_id, $field, ! $last_is_repeatable_field );
 
 											$value[] = pods_traverse( $traverse_fields, $meta_value );
 										} elseif ( 'settings' === $object_type ) {
@@ -1576,10 +1668,19 @@ class Pods implements Iterator {
 									pods_no_conflict_off( $object_type );
 								}
 
+								if ( isset( $related_obj->fields[ $field ] ) ) {
+									// Set the last field options for formatting.
+									$last_options = $related_obj->fields[ $field ];
+								}
+
 								// Handle Simple Relationships.
 								if ( $simple ) {
 									if ( null === $params->single ) {
 										$params->single = false;
+									}
+
+									if ( is_array( $value ) ) {
+										$value = array_unique( $value );
 									}
 
 									$value = PodsForm::field_method( 'pick', 'simple_value', $field, $value, $last_options, $all_fields[ $pod ], 0, true );
@@ -1593,12 +1694,9 @@ class Pods implements Iterator {
 								}
 							}//end if
 
-							// pods_debug( 'value' );
-							// pods_debug( compact( 'value', 'data' ) );
-
 							if ( $last_options ) {
 								$last_field_data = $last_options;
-							} elseif ( isset( $related_obj, $related_obj->fields, $related_obj->fields[ $field ] ) ) {
+							} elseif ( isset( $related_obj->fields[ $field ] ) ) {
 								// Save related field data for later to be used for display formatting
 								$last_field_data = $related_obj->fields[ $field ];
 							}
@@ -1614,9 +1712,9 @@ class Pods implements Iterator {
 			$field_names = implode( '.', $params->traverse );
 
 			$this->data->row[ $field_names ] = $value;
-		} elseif ( 'arrays' !== $params->output && $field_data && in_array( $field_data['type'], $tableless_field_types, true ) ) {
+		} elseif ( 'arrays' !== $params->output && $field_data && $is_relationship_field ) {
 			$this->data->row[ '_' . $params->output . '_' . $params->full_name ] = $value;
-		} elseif ( 'arrays' === $params->output || ! $field_data || ! in_array( $field_data['type'], $tableless_field_types, true ) ) {
+		} elseif ( 'arrays' === $params->output || ! $field_data || ! $is_relationship_field ) {
 			$this->data->row[ $params->full_name ] = $value;
 		}
 
@@ -1626,10 +1724,23 @@ class Pods implements Iterator {
 
 		if ( ! empty( $last_field_data ) ) {
 			$field_data = $last_field_data;
+
+			if ( isset( $last_is_repeatable_field ) ) {
+				$is_repeatable_field = $last_is_repeatable_field;
+			}
+		}
+
+		if (
+			$is_repeatable_field
+			&& is_array( $value )
+			&& ! empty( $value )
+			&& is_array( current( $value ) )
+		) {
+			$value = array_merge( ...$value );
 		}
 
 		if ( ! empty( $field_data ) && ( $params->display || ! $params->raw ) && ! $params->in_form && ! $params->raw_display ) {
-			if ( $params->display || ( ( $params->get_meta || $params->deprecated ) && ! in_array( $field_data['type'], $tableless_field_types, true ) ) ) {
+			if ( $params->display || ( ( $params->get_meta || $params->deprecated ) && ! $is_relationship_field ) ) {
 				$post_temp   = false;
 				$old_post    = null;
 				$old_post_id = null;
@@ -1649,9 +1760,9 @@ class Pods implements Iterator {
 					$post_ID = $this->id();
 				}
 
-				$filter = pods_v( 'display_filter', $field_data );
+				$filter = pods_v( 'display_filter', $field_data, '', true );
 
-				if ( 0 < strlen( $filter ) ) {
+				if ( is_string( $filter ) && 0 < strlen( $filter ) ) {
 					$value_reset = false;
 
 					if ( $params->single || ! is_array( $value ) ) {
@@ -1681,15 +1792,27 @@ class Pods implements Iterator {
 					if ( $value_reset ) {
 						$value = reset( $value );
 					}
-				} elseif ( 1 === (int) pods_v( 'display_process', $field_data, 1 ) ) {
-					if ( ! is_array( $value ) || ! $params->display_process_individually ) {
-						// Do the normal display handling.
-						$value = PodsForm::display( $field_data['type'], $value, $params->name, $field_data, $this->pod_data, $this->id() );
-					} else {
+				} elseif ( $is_repeatable_field || 1 === (int) pods_v( 'display_process', $field_data, 1 ) ) {
+					if ( $is_repeatable_field && $value && ! is_array( $value ) ) {
+						$value = [
+							$value,
+						];
+					}
+
+					if (
+						is_array( $value )
+						&& (
+							$is_repeatable_field
+							|| $params->display_process_individually
+						)
+					) {
 						// Attempt to process each value independently.
 						foreach ( $value as $k => $val ) {
 							$value[ $k ] = PodsForm::display( $field_data['type'], $val, $params->name, $field_data, $this->pod_data, $this->id() );
 						}
+					} else {
+						// Do the normal display handling.
+						$value = PodsForm::display( $field_data['type'], $value, $params->name, $field_data, $this->pod_data, $this->id() );
 					}
 				}
 
@@ -1713,8 +1836,8 @@ class Pods implements Iterator {
 		 *
 		 * @param array|string|null $value  Value to be returned.
 		 * @param array|object      $row    Current row being outputted.
-		 * @param array             $params Params array passed to field().
-		 * @param object|Pods       $this   Current Pods object.
+		 * @param object            $params Params array passed to field().
+		 * @param Pods              $obj    Current Pods object.
 		 */
 		$value = apply_filters( 'pods_pods_field', $value, $this->row(), $params, $this );
 
@@ -1733,8 +1856,13 @@ class Pods implements Iterator {
 	 * @since 2.3.3
 	 */
 	public function has( $field, $value, $id = null ) {
-
 		$pod =& $this;
+
+		$field_object = $this->fields( $field );
+
+		if ( ! $field_object ) {
+			return false;
+		}
 
 		if ( null === $id ) {
 			$id = $this->id();
@@ -1745,17 +1873,15 @@ class Pods implements Iterator {
 
 		$this->do_hook( 'has', $field, $value, $id );
 
-		if ( ! isset( $this->fields[ $field ] ) ) {
-			return false;
-		}
+		$field_type = $field_object->get_type();
 
 		// Tableless fields.
-		if ( in_array( $this->fields[ $field ]['type'], PodsForm::tableless_field_types(), true ) ) {
+		if ( $field_object->is_relationship() ) {
 			if ( ! is_array( $value ) ) {
 				$value = explode( ',', $value );
 			}
 
-			if ( 'pick' === $this->fields[ $field ]['type'] && in_array( $this->fields[ $field ]['pick_object'], PodsForm::simple_tableless_objects(), true ) ) {
+			if ( $field_object->is_simple_relationship() ) {
 				$current_value = $pod->raw( $field );
 
 				if ( ! empty( $current_value ) ) {
@@ -1769,7 +1895,7 @@ class Pods implements Iterator {
 					}
 				}
 			} else {
-				$related_ids = $this->data->api->lookup_related_items( $this->fields[ $field ]['id'], $this->pod_data['id'], $id, $this->fields[ $field ], $this->pod_data );
+				$related_ids = $this->data->api->lookup_related_items( $field_object->get_name(), $this->pod_data['name'], $id, $field_object, $this->pod_data );
 
 				foreach ( $value as $k => $v ) {
 					if ( ! preg_match( '/[^\D]/', $v ) ) {
@@ -1786,11 +1912,11 @@ class Pods implements Iterator {
 					}
 				}
 			}//end if
-		} elseif ( in_array( $this->fields[ $field ]['type'], PodsForm::text_field_types(), true ) ) {
+		} elseif ( in_array( $field_type, PodsForm::text_field_types(), true ) ) {
 			// Text fields.
 			$current_value = $pod->raw( $field );
 
-			if ( 0 < strlen( $current_value ) ) {
+			if ( is_string( $current_value ) && 0 < strlen( $current_value ) ) {
 				return stripos( $current_value, $value );
 			}
 		} else {
@@ -1813,8 +1939,13 @@ class Pods implements Iterator {
 	 * @since 2.3.3
 	 */
 	public function is( $field, $value, $id = null ) {
-
 		$pod =& $this;
+
+		$field_object = $this->fields( $field );
+
+		if ( ! $field_object ) {
+			return false;
+		}
 
 		if ( null === $id ) {
 			$id = $this->id();
@@ -1825,19 +1956,17 @@ class Pods implements Iterator {
 
 		$this->do_hook( 'is', $field, $value, $id );
 
-		if ( ! isset( $this->fields[ $field ] ) ) {
-			return false;
-		}
+		$field_type = $field_object->get_type();
 
 		// Tableless fields.
-		if ( in_array( $this->fields[ $field ]['type'], PodsForm::tableless_field_types(), true ) ) {
+		if ( $field_object->is_relationship() ) {
 			if ( ! is_array( $value ) ) {
 				$value = explode( ',', $value );
 			}
 
 			$current_value = array();
 
-			if ( 'pick' === $this->fields[ $field ]['type'] && in_array( $this->fields[ $field ]['pick_object'], PodsForm::simple_tableless_objects(), true ) ) {
+			if ( $field_object->is_simple_relationship() ) {
 				$current_value = $pod->raw( $field );
 
 				if ( ! empty( $current_value ) ) {
@@ -1851,7 +1980,7 @@ class Pods implements Iterator {
 					}
 				}
 			} else {
-				$related_ids = $this->data->api->lookup_related_items( $this->fields[ $field ]['id'], $this->pod_data['id'], $id, $this->fields[ $field ], $this->pod_data );
+				$related_ids = $this->data->api->lookup_related_items( $field_object->get_name(), $this->pod_data['name'], $id, $field_object, $this->pod_data );
 
 				foreach ( $value as $k => $v ) {
 					if ( ! preg_match( '/[^\D]/', $v ) ) {
@@ -1887,25 +2016,25 @@ class Pods implements Iterator {
 			if ( $value === $current_value ) {
 				return true;
 			}
-		} elseif ( in_array( $this->fields[ $field ]['type'], PodsForm::number_field_types(), true ) ) {
+		} elseif ( in_array( $field_type, PodsForm::number_field_types(), true ) ) {
 			// Number fields.
 			$current_value = $pod->raw( $field );
 
 			if ( (float) $current_value === (float) $value ) {
 				return true;
 			}
-		} elseif ( in_array( $this->fields[ $field ]['type'], PodsForm::date_field_types(), true ) ) {
+		} elseif ( in_array( $field_type, PodsForm::date_field_types(), true ) ) {
 			// Date fields.
 			$current_value = $pod->raw( $field );
 
-			if ( 0 < strlen( $current_value ) ) {
+			if ( is_string( $current_value ) && 0 < strlen( $current_value ) ) {
 				if ( strtotime( $current_value ) === strtotime( $value ) ) {
 					return true;
 				}
 			} elseif ( empty( $value ) ) {
 				return true;
 			}
-		} elseif ( in_array( $this->fields[ $field ]['type'], PodsForm::text_field_types(), true ) ) {
+		} elseif ( in_array( $field_type, PodsForm::text_field_types(), true ) ) {
 			// Text fields.
 			$current_value = $pod->raw( $field );
 
@@ -2239,10 +2368,6 @@ class Pods implements Iterator {
 	 * @link  https://docs.pods.io/code/pods/find/
 	 */
 	public function find( $params = null, $limit = 15, $where = null, $sql = null ) {
-
-		$tableless_field_types    = PodsForm::tableless_field_types();
-		$simple_tableless_objects = PodsForm::simple_tableless_objects();
-
 		$this->params = $params;
 
 		$select = '`t`.*';
@@ -2289,6 +2414,7 @@ class Pods implements Iterator {
 			'search_across_picks' => false,
 			'search_across_files' => false,
 			// Advanced parameters.
+			'filter_var'          => $this->filter_var,
 			'filters'             => $this->filters,
 			'sql'                 => $sql,
 			// Caching parameters.
@@ -2328,6 +2454,7 @@ class Pods implements Iterator {
 		$this->pagination = (boolean) $params->pagination;
 		$this->search     = (boolean) $params->search;
 		$this->search_var = $params->search_var;
+		$this->filter_var = $params->filter_var;
 		$params->join     = (array) $params->join;
 
 		if ( empty( $params->search_query ) ) {
@@ -2344,8 +2471,11 @@ class Pods implements Iterator {
 			}
 
 			foreach ( $params->orderby as $key => $prefix_orderby ) {
+				$prefix_orderby = (string) $prefix_orderby;
+
 				if (
-					false !== strpos( $prefix_orderby, ',' )
+					empty( $prefix_orderby )
+					|| false !== strpos( $prefix_orderby, ',' )
 					|| false !== strpos( $prefix_orderby, '(' )
 					|| false !== stripos( $prefix_orderby, ' AS ' )
 					|| false !== strpos( $prefix_orderby, '`' )
@@ -2387,10 +2517,10 @@ class Pods implements Iterator {
 					$is_object_field      = $order_field instanceof Object_Field;
 					$is_pod_or_table_type = in_array( $pod_type, [ 'pod', 'table' ], true );
 
-					if ( in_array( $order_field['type'], $tableless_field_types, true ) ) {
+					if ( $order_field->is_relationship() ) {
 						$order_object_type = $order_field->get_related_object_type();
 
-						if ( in_array( $order_object_type, $simple_tableless_objects, true ) ) {
+						if ( $order_field->is_simple_relationship() ) {
 							if ( $is_object_field || 'table' === $storage_type ) {
 								if ( ! $is_object_field && ! $is_pod_or_table_type ) {
 									$field_name = "`d`.`{$field_name}`";
@@ -2456,8 +2586,8 @@ class Pods implements Iterator {
 		 *
 		 * @since unknown
 		 *
-		 * @param int|string|null $id   Item ID being fetched or null.
-		 * @param object|Pods     $this Current Pods object.
+		 * @param int|string|null $id  Item ID being fetched or null.
+		 * @param Pods            $obj Current Pods object.
 		 */
 		do_action( 'pods_pods_fetch', $id, $this );
 
@@ -2489,8 +2619,8 @@ class Pods implements Iterator {
 		 *
 		 * @since unknown
 		 *
-		 * @param int|string|null The ID of the row being reset to or null if being reset to the beginning.
-		 * @param object|Pods $this Current Pods object.
+		 * @param int|string|null $row The ID of the row being reset to or null if being reset to the beginning.
+		 * @param Pods            $obj Current Pods object.
 		 */
 		do_action( 'pods_pods_reset', $row, $this );
 
@@ -2545,7 +2675,7 @@ class Pods implements Iterator {
 		 *
 		 * @since unknown
 		 *
-		 * @param object|Pods $this Current Pods object.
+		 * @param Pods $obj Current Pods object.
 		 */
 		do_action( 'pods_pods_total_found', $this );
 
@@ -2722,6 +2852,12 @@ class Pods implements Iterator {
 
 		$pod =& $this;
 
+		$field_object = $this->fields( $field );
+
+		if ( ! $field_object ) {
+			return false;
+		}
+
 		$fetch = false;
 
 		if ( null === $id ) {
@@ -2735,20 +2871,18 @@ class Pods implements Iterator {
 
 		$this->do_hook( 'add_to', $field, $value, $id );
 
-		if ( ! isset( $this->fields[ $field ] ) ) {
-			return $id;
-		}
+		$field_type = $field_object->get_type();
 
 		// Tableless fields.
-		if ( in_array( $this->fields[ $field ]['type'], PodsForm::tableless_field_types(), true ) ) {
+		if ( $field_object->is_relationship() ) {
 			if ( ! is_array( $value ) ) {
 				$value = explode( ',', $value );
 			}
 
-			if ( 'pick' === $this->fields[ $field ]['type'] && in_array( $this->fields[ $field ]['pick_object'], PodsForm::simple_tableless_objects(), true ) ) {
+			if ( $field_object->is_simple_relationship() ) {
 				$current_value = $pod->raw( $field );
 
-				if ( ! empty( $current_value ) || ( ! is_array( $current_value ) && 0 < strlen( $current_value ) ) ) {
+				if ( ! empty( $current_value ) || ( is_string( $current_value ) && 0 < strlen( $current_value ) ) ) {
 					$current_value = (array) $current_value;
 				} else {
 					$current_value = array();
@@ -2756,7 +2890,7 @@ class Pods implements Iterator {
 
 				$value = array_merge( $current_value, $value );
 			} else {
-				$related_ids = $this->data->api->lookup_related_items( $this->fields[ $field ]['id'], $this->pod_data['id'], $id, $this->fields[ $field ], $this->pod_data );
+				$related_ids = $this->data->api->lookup_related_items( $field_object->get_name(), $this->pod_data['name'], $id, $field_object, $this->pod_data );
 
 				foreach ( $value as $k => $v ) {
 					if ( ! preg_match( '/[^\D]/', $v ) ) {
@@ -2776,25 +2910,25 @@ class Pods implements Iterator {
 			if ( empty( $value ) ) {
 				return $id;
 			}
-		} elseif ( in_array( $this->fields[ $field ]['type'], PodsForm::number_field_types(), true ) ) {
+		} elseif ( in_array( $field_type, PodsForm::number_field_types(), true ) ) {
 			// Number fields.
 			$current_value = (float) $pod->raw( $field );
 
 			$value = ( $current_value + (float) $value );
-		} elseif ( in_array( $this->fields[ $field ]['type'], PodsForm::date_field_types(), true ) ) {
+		} elseif ( in_array( $field_type, PodsForm::date_field_types(), true ) ) {
 			// Date fields.
 			$current_value = $pod->raw( $field );
 
-			if ( 0 < strlen( $current_value ) ) {
+			if ( is_string( $current_value ) && 0 < strlen( $current_value ) ) {
 				$value = strtotime( $value, strtotime( $current_value ) );
 			} else {
 				$value = strtotime( $value );
 			}
-		} elseif ( in_array( $this->fields[ $field ]['type'], PodsForm::text_field_types(), true ) ) {
+		} elseif ( in_array( $field_type, PodsForm::text_field_types(), true ) ) {
 			// Text fields.
 			$current_value = $pod->raw( $field );
 
-			if ( 0 < strlen( $current_value ) ) {
+			if ( is_string( $current_value ) && 0 < strlen( $current_value ) ) {
 				$value = $current_value . $value;
 			}
 		}//end if
@@ -2838,6 +2972,12 @@ class Pods implements Iterator {
 
 		$pod =& $this;
 
+		$field_object = $this->fields( $field );
+
+		if ( ! $field_object ) {
+			return false;
+		}
+
 		$fetch = false;
 
 		if ( null === $id ) {
@@ -2851,12 +2991,10 @@ class Pods implements Iterator {
 
 		$this->do_hook( 'remove_from', $field, $value, $id );
 
-		if ( ! isset( $this->fields[ $field ] ) ) {
-			return $id;
-		}
+		$field_type = $field_object->get_type();
 
 		// Tableless fields.
-		if ( in_array( $this->fields[ $field ]['type'], PodsForm::tableless_field_types(), true ) ) {
+		if ( $field_object->is_relationship() ) {
 			if ( empty( $value ) ) {
 				$value = array();
 			}
@@ -2866,7 +3004,7 @@ class Pods implements Iterator {
 					$value = explode( ',', $value );
 				}
 
-				if ( 'pick' === $this->fields[ $field ]['type'] && in_array( $this->fields[ $field ]['pick_object'], PodsForm::simple_tableless_objects(), true ) ) {
+				if ( $field_object->is_simple_relationship() ) {
 					$current_value = $pod->raw( $field );
 
 					if ( ! empty( $current_value ) ) {
@@ -2882,7 +3020,7 @@ class Pods implements Iterator {
 
 					$value = $current_value;
 				} else {
-					$related_ids = $this->data->api->lookup_related_items( $this->fields[ $field ]['id'], $this->pod_data['id'], $id, $this->fields[ $field ], $this->pod_data );
+					$related_ids = $this->data->api->lookup_related_items( $field_object->get_name(), $this->pod_data['name'], $id, $field_object, $this->pod_data );
 
 					foreach ( $value as $k => $v ) {
 						if ( ! preg_match( '/[^\D]/', $v ) ) {
@@ -2908,7 +3046,7 @@ class Pods implements Iterator {
 					$value = array();
 				}
 			}//end if
-		} elseif ( in_array( $this->fields[ $field ]['type'], PodsForm::number_field_types(), true ) ) {
+		} elseif ( in_array( $field_type, PodsForm::number_field_types(), true ) ) {
 			// Number fields.
 			// Date fields don't support empty for removing.
 			if ( empty( $value ) ) {
@@ -2918,7 +3056,7 @@ class Pods implements Iterator {
 			$current_value = (float) $pod->raw( $field );
 
 			$value = ( $current_value - (float) $value );
-		} elseif ( in_array( $this->fields[ $field ]['type'], PodsForm::date_field_types(), true ) ) {
+		} elseif ( in_array( $field_type, PodsForm::date_field_types(), true ) ) {
 			// Date fields.
 			// Date fields don't support empty for removing.
 			if ( empty( $value ) ) {
@@ -2927,7 +3065,7 @@ class Pods implements Iterator {
 
 			$current_value = $pod->raw( $field );
 
-			if ( 0 < strlen( $current_value ) ) {
+			if ( is_string( $current_value ) && 0 < strlen( $current_value ) ) {
 				$value = strtotime( $value, strtotime( $current_value ) );
 			} else {
 				$value = strtotime( $value );
@@ -3040,7 +3178,7 @@ class Pods implements Iterator {
 				$slug = pods( $this->pod, $id )->field( $this->pod_data['field_slug'] );
 			}
 
-			if ( 0 < strlen( $slug ) ) {
+			if ( is_string( $slug ) && 0 < strlen( $slug ) ) {
 				pods_cache_clear( $slug, 'pods_items_' . $this->pod );
 			}
 		}
@@ -3240,6 +3378,19 @@ class Pods implements Iterator {
 	 * are simple, paginate and advanced. The base and format parameters
 	 * are used only for the paginate view.
 	 *
+	 * @since 3.3.5
+	 *
+	 * @param array|object $params Associative array of parameters.
+	 */
+	public function output_pagination( $params = null ) {
+		echo $this->pagination( $params ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+
+	/**
+	 * Display the pagination controls, types supported by default
+	 * are simple, paginate and advanced. The base and format parameters
+	 * are used only for the paginate view.
+	 *
 	 * @param array|object $params Associative array of parameters.
 	 *
 	 * @return string Pagination HTML
@@ -3256,7 +3407,7 @@ class Pods implements Iterator {
 
 		$this->page_var = pods_v( 'page_var', $params, $this->page_var );
 
-		$url = pods_query_arg( null, null, $this->page_var );
+		$url = (string) pods_query_arg( null, null, $this->page_var );
 
 		$append = '?';
 
@@ -3264,28 +3415,29 @@ class Pods implements Iterator {
 			$append = '&';
 		}
 
-		$defaults = array(
-			'type'        => 'advanced',
-			'label'       => __( 'Go to page:', 'pods' ),
-			'show_label'  => true,
-			'first_text'  => __( '&laquo; First', 'pods' ),
-			'prev_text'   => __( '&lsaquo; Previous', 'pods' ),
-			'next_text'   => __( 'Next &rsaquo;', 'pods' ),
-			'last_text'   => __( 'Last &raquo;', 'pods' ),
-			'prev_next'   => true,
-			'first_last'  => true,
-			'limit'       => (int) $this->limit,
-			'offset'      => (int) $this->offset,
-			'page'        => max( 1, (int) $this->page ),
-			'mid_size'    => 2,
-			'end_size'    => 1,
-			'total_found' => $this->total_found(),
-			'page_var'    => $this->page_var,
-			'base'        => "{$url}{$append}%_%",
-			'format'      => "{$this->page_var}=%#%",
-			'class'       => '',
-			'link_class'  => '',
-		);
+		$defaults = [
+			'type'            => 'advanced',
+			'label'           => __( 'Go to page:', 'pods' ),
+			'show_label'      => true,
+			'first_text'      => __( '&laquo; First', 'pods' ),
+			'prev_text'       => __( '&lsaquo; Previous', 'pods' ),
+			'next_text'       => __( 'Next &rsaquo;', 'pods' ),
+			'last_text'       => __( 'Last &raquo;', 'pods' ),
+			'prev_next'       => true,
+			'first_last'      => true,
+			'limit'           => (int) $this->limit,
+			'offset'          => (int) $this->offset,
+			'page'            => max( 1, (int) $this->page ),
+			'mid_size'        => 2,
+			'end_size'        => 1,
+			'total_found'     => $this->total_found(),
+			'page_var'        => $this->page_var,
+			'base'            => "{$url}{$append}%_%",
+			'format'          => "{$this->page_var}=%#%",
+			'class'           => '',
+			'link_class'      => '',
+			'wrap_pagination' => false,
+		];
 
 		if ( is_object( $params ) ) {
 			$params = get_object_vars( $params );
@@ -3305,6 +3457,8 @@ class Pods implements Iterator {
 			$pagination = 'advanced';
 		}
 
+		$wrap_pagination = (bool) $params->wrap_pagination;
+
 		ob_start();
 
 		pods_view( PODS_DIR . 'ui/front/pagination/' . $pagination . '.php', compact( array_keys( get_defined_vars() ) ) );
@@ -3313,6 +3467,17 @@ class Pods implements Iterator {
 
 		return $this->do_hook( 'pagination', $this->do_hook( 'pagination_' . $params->type, $output, $params ), $params );
 
+	}
+
+	/**
+	 * Return a filter form for searching a Pod
+	 *
+	 * @since 3.3.5
+	 *
+	 * @param array|string $params Comma-separated list of fields or array of parameters.
+	 */
+	public function output_filters( $params = null ) {
+		echo $this->filters( $params ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	/**
@@ -3356,7 +3521,7 @@ class Pods implements Iterator {
 
 		$fields = $params['fields'];
 
-		if ( null !== $fields && ! is_array( $fields ) && 0 < strlen( $fields ) ) {
+		if ( null !== $fields && is_string( $fields ) && 0 < strlen( $fields ) ) {
 			$fields = explode( ',', $fields );
 		}
 
@@ -3423,7 +3588,7 @@ class Pods implements Iterator {
 		$search = trim( $params['search'] );
 
 		if ( '' === $search ) {
-			$search = pods_v_sanitized( $pod->search_var, 'get', '' );
+			$search = sanitize_text_field( pods_v( $pod->search_var, 'get', '' ) );
 		}
 
 		ob_start();
@@ -3437,9 +3602,9 @@ class Pods implements Iterator {
 		 *
 		 * @since unknown
 		 *
-		 * @param string      $output Filter output.
-		 * @param array       $params Params array passed to filters().
-		 * @param object|Pods $this   Current Pods object.
+		 * @param string $output Filter output.
+		 * @param array  $params Params array passed to filters().
+		 * @param Pods   $obj    Current Pods object.
 		 */
 		return apply_filters( 'pods_pods_filters', $output, $params, $this );
 	}
@@ -3483,7 +3648,7 @@ class Pods implements Iterator {
 
 		// Clean up helper callback (if string).
 		if ( is_string( $params['helper'] ) ) {
-			$params['helper'] = strip_tags( str_replace( array( '`', chr( 96 ) ), "'", $params['helper'] ) );
+			$params['helper'] = wp_strip_all_tags( str_replace( array( '`', chr( 96 ) ), "'", $params['helper'] ) );
 		}
 
 		if ( ! pods_access_callback_allowed( $params['helper'], $params ) ) {
@@ -3496,10 +3661,10 @@ class Pods implements Iterator {
 			}
 
 			if ( $include_obj ) {
-				return apply_filters( $params['helper'], $value, $this );
+				return apply_filters( $params['helper'], $value, $this ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
 			}
 
-			return apply_filters( $params['helper'], $value );
+			return apply_filters( $params['helper'], $value ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound
 		}
 
 		try {
@@ -3508,6 +3673,12 @@ class Pods implements Iterator {
 			}
 
 			return call_user_func( $params['helper'], $value );
+		} catch ( Throwable $exception ) {
+			pods_debug_log( $exception );
+
+			if ( pods_is_debug_display() ) {
+				throw $exception;
+			}
 		} catch ( Exception $exception ) {
 			pods_debug_log( $exception );
 
@@ -3599,6 +3770,8 @@ class Pods implements Iterator {
 			if ( ! empty( $code ) ) {
 				// Only detail templates need $this->id.
 				if ( empty( $this->id ) ) {
+					$this->reset();
+
 					while ( $this->fetch() ) {
 						$info['item_id'] = $this->id();
 
@@ -3750,6 +3923,21 @@ class Pods implements Iterator {
 	 * and override options where needed. For WP object based Pods, you can pass through the WP object
 	 * field names too, such as "post_title" or "post_content" for example.
 	 *
+	 * @since 3.3.5
+	 *
+	 * @param array  $params    (optional) Fields to show on the form, defaults to all fields.
+	 * @param string $label     (optional) Save button label, defaults to "Save Changes".
+	 * @param string $thank_you (optional) Thank you URL to send to upon success.
+	 */
+	public function output_form( $params = null, $label = null, $thank_you = null ) {
+		echo $this->form( $params, $label, $thank_you ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+
+	/**
+	 * Embed a form to add / edit a pod item from within your theme. Provide an array of $fields to include
+	 * and override options where needed. For WP object based Pods, you can pass through the WP object
+	 * field names too, such as "post_title" or "post_content" for example.
+	 *
 	 * @param array  $params    (optional) Fields to show on the form, defaults to all fields.
 	 * @param string $label     (optional) Save button label, defaults to "Save Changes".
 	 * @param string $thank_you (optional) Thank you URL to send to upon success.
@@ -3807,7 +3995,8 @@ class Pods implements Iterator {
 			'thank_you'    => $thank_you,
 			'fields_only'  => false,
 			'output_type'  => 'div',
-			'check_access' => false,
+			'check_access' => true,
+			'form_key'     => null,
 		];
 
 		if ( is_array( $params ) ) {
@@ -3835,7 +4024,8 @@ class Pods implements Iterator {
 					[
 						'pods' => $this,
 					],
-					$access_type
+					$access_type,
+					$params['form_key']
 				)
 				&& ! $dynamic_feature_unrestricted
 			) {
@@ -3866,7 +4056,7 @@ class Pods implements Iterator {
 
 		$form_fields = $params['fields'];
 
-		if ( null !== $form_fields && ! is_array( $form_fields ) && 0 < strlen( $form_fields ) ) {
+		if ( null !== $form_fields && is_string( $form_fields ) && 0 < strlen( $form_fields ) ) {
 			$form_fields = explode( ',', $form_fields );
 		}
 
@@ -4017,6 +4207,17 @@ class Pods implements Iterator {
 	/**
 	 * Render a singular view for the Pod item content.
 	 *
+	 * @since 3.3.5
+	 *
+	 * @param array|string|null $view_fields (optional) Fields to show in the view, defaults to all fields.
+	 */
+	public function output_view( $view_fields = null ) {
+		echo $this->view( $view_fields ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+
+	/**
+	 * Render a singular view for the Pod item content.
+	 *
 	 * @param array|string|null $view_fields (optional) Fields to show in the view, defaults to all fields.
 	 *
 	 * @return mixed
@@ -4027,7 +4228,7 @@ class Pods implements Iterator {
 		$pod =& $this;
 
 		// Convert comma separated list of fields to an array.
-		if ( null !== $view_fields && ! is_array( $view_fields ) && 0 < strlen( $view_fields ) ) {
+		if ( null !== $view_fields && is_string( $view_fields ) && 0 < strlen( $view_fields ) ) {
 			$view_fields = explode( ',', $view_fields );
 		}
 
@@ -4055,7 +4256,7 @@ class Pods implements Iterator {
 				];
 			}
 
-			$field = pods_config_merge_data( $defaults, $fields );
+			$field = pods_config_merge_data( $defaults, $field );
 
 			$field['name'] = trim( $field['name'] );
 
@@ -4072,10 +4273,14 @@ class Pods implements Iterator {
 				$field['name'] = $to_merge['name'];
 			}
 
-			if ( pods_v( 'hidden', $field, false, true ) || 'hidden' === $field['type'] ) {
+			if ( pods_v_bool( 'hidden', $field ) || 'hidden' === $field['type'] ) {
 				continue;
 			} elseif ( ! pods_permission( $field ) ) {
-				continue;
+				if ( pods_v_bool( 'read_only_restricted', $field ) ) {
+					$field['read_only'] = true;
+				} else {
+					continue;
+				}
 			}
 
 			$fields[ $field['name'] ] = $field;
@@ -4114,6 +4319,17 @@ class Pods implements Iterator {
 		$pre = apply_filters( 'pods_pre_do_magic_tags', null, $code, $this );
 		if ( null !== $pre ) {
 			return $pre;
+		}
+
+		if ( ! is_string( $code ) ) {
+			_doing_it_wrong( __FUNCTION__, 'Pods::do_magic_tags() must be given a string, a non-string was provided.', '3.3.2' );
+			pods_debug_log( 'Pods::do_magic_tags() called with non-string: ' . wp_json_encode( $code, JSON_PRETTY_PRINT ) );
+
+			return '';
+		}
+
+		if ( '' === trim( $code ) ) {
+			return '';
 		}
 
 		return preg_replace_callback( '/({@(.*?)})/m', array( $this, 'process_magic_tags' ), $code );
@@ -4185,10 +4401,11 @@ class Pods implements Iterator {
 		/**
 		 * Filter the magic tag output for a value.
 		 *
-		 * @param string $value      Magic tag output for value.
-		 * @param string $field_name Magic tag field name.
-		 * @param string $before     Before content.
-		 * @param string $after      After content.
+		 * @param string $value       Magic tag output for value.
+		 * @param string $field_name  Magic tag field name.
+		 * @param string $helper_name The helper name.
+		 * @param string $before      Before content.
+		 * @param string $after       After content.
 		 */
 		$value = apply_filters( 'pods_do_magic_tags', $value, $field_name, $helper_name, $before, $after );
 
@@ -4199,7 +4416,7 @@ class Pods implements Iterator {
 			) );
 		}
 
-		if ( null !== $value && false !== $value ) {
+		if ( $value || is_numeric( $value ) ) {
 			return $before . $value . $after;
 		}
 
@@ -4219,7 +4436,8 @@ class Pods implements Iterator {
 	 */
 	public function ui( $options = null, $amend = false ) {
 
-		$num = '';
+		$num        = '';
+		$num_prefix = '';
 
 		if ( empty( $options ) ) {
 			$options = array();
@@ -4229,12 +4447,18 @@ class Pods implements Iterator {
 			if ( empty( $num ) ) {
 				$num = '';
 			}
+
+			$num_prefix = pods_v_sanitized( 'num_prefix', $options, '' );
+
+			if ( empty( $num_prefix ) ) {
+				$num_prefix = '';
+			}
 		}
 
-		$check_id = pods_v( 'id' . $num, 'get', null, true );
+		$check_id = pods_v( $num_prefix . 'id' . $num, 'get', null, true );
 
 		// @codingStandardsIgnoreLine
-		if ( $this->id() != $check_id ) {
+		if ( null !== $check_id && $this->id() != $check_id ) {
 			$this->fetch( $check_id );
 		}
 
@@ -4293,8 +4517,8 @@ class Pods implements Iterator {
 					if ( ! current_user_can( 'pods_add_' . $this->pod ) ) {
 						$actions_disabled['add'] = 'add';
 
-						if ( 'add' === pods_v( 'action' . $num ) ) {
-							$_GET[ 'action' . $num ] = 'manage';
+						if ( 'add' === pods_v( $num_prefix . 'action' . $num ) ) {
+							$_GET[ $num_prefix . 'action' . $num ] = 'manage';
 						}
 					}
 
@@ -4316,7 +4540,7 @@ class Pods implements Iterator {
 				}//end if
 			}//end if
 
-			$_GET[ 'action' . $num ] = pods_v_sanitized( 'action' . $num, 'get', pods_v( 'action', $options, 'manage' ), true );
+			$_GET[ $num_prefix . 'action' . $num ] = pods_v_sanitized( $num_prefix . 'action' . $num, 'get', pods_v( 'action', $options, 'manage' ), true );
 
 			$index = $this->pod_data['field_id'];
 			$label = __( 'ID', 'pods' );
@@ -4434,7 +4658,7 @@ class Pods implements Iterator {
 
 			$detail_url = pods_v( 'detail_url', $this->pod_data );
 
-			if ( 0 < strlen( $detail_url ) ) {
+			if ( is_string( $detail_url ) && 0 < strlen( $detail_url ) ) {
 				$ui['actions_custom'] = array(
 					'view_url' => array(
 						'label' => 'View',
@@ -4498,6 +4722,7 @@ class Pods implements Iterator {
 	 *
 	 * @since 2.0.0
 	 */
+	#[\ReturnTypeWillChange]
 	public function __get( $name ) {
 		$name = (string) $name;
 
@@ -4510,6 +4735,7 @@ class Pods implements Iterator {
 			'page_var',
 			'search',
 			'search_var',
+			'filter_var',
 			'search_mode',
 			'api',
 			'row_number',
@@ -4545,7 +4771,7 @@ class Pods implements Iterator {
 		}
 
 		// Handle sending previously mapped PodsData properties directly to their correct place.
-		if ( 0 === strpos( $name, 'field_' ) ) {
+		if ( 0 === strpos( (string) $name, 'field_' ) ) {
 			if ( ! is_object( $this->pod_data ) ) {
 				return null;
 			}
@@ -4564,7 +4790,7 @@ class Pods implements Iterator {
 	 *
 	 * @since 2.8.0
 	 */
-	public function __set( $name, $value ) {
+	public function __set( $name, $value ): void {
 		$name = (string) $name;
 
 		$supported_pods_data = array(
@@ -4575,6 +4801,7 @@ class Pods implements Iterator {
 			'page_var'    => 'string',
 			'search'      => 'boolean',
 			'search_var'  => 'string',
+			'filter_var'  => 'string',
 			'search_mode' => 'string',
 			'id'          => 'int',
 		);
@@ -4596,7 +4823,7 @@ class Pods implements Iterator {
 	 *
 	 * @since 2.8.0
 	 */
-	public function __isset( $name ) {
+	public function __isset( $name ): bool {
 		$value = $this->__get( $name );
 
 		return ( null !== $value );
@@ -4609,7 +4836,7 @@ class Pods implements Iterator {
 	 *
 	 * @since 2.8.0
 	 */
-	public function __unset( $name ) {
+	public function __unset( $name ): void {
 		$this->__set( $name, null );
 	}
 
@@ -4617,19 +4844,20 @@ class Pods implements Iterator {
 	 * Handle methods that have been deprecated and any aliasing.
 	 *
 	 * @param string $name Function name.
-	 * @param array  $args Arguments passed to function.
+	 * @param array  $arguments Arguments passed to function.
 	 *
 	 * @return mixed|null
 	 *
 	 * @since 2.0.0
 	 */
-	public function __call( $name, $args ) {
+	#[\ReturnTypeWillChange]
+	public function __call( $name, $arguments ) {
 
 		$name = (string) $name;
 
 		// select > find alias.
 		if ( 'select' === $name ) {
-			return call_user_func_array( array( $this, 'find' ), $args );
+			return call_user_func_array( array( $this, 'find' ), $arguments );
 		}
 
 		if ( ! $this->deprecated ) {
@@ -4641,7 +4869,7 @@ class Pods implements Iterator {
 		$pod_class_exists = class_exists( 'Deprecated_Pod' );
 
 		if ( method_exists( $this->deprecated, $name ) ) {
-			return call_user_func_array( array( $this->deprecated, $name ), $args );
+			return call_user_func_array( array( $this->deprecated, $name ), $arguments );
 			// @codingStandardsIgnoreLine
 		} elseif ( ! $pod_class_exists || Deprecated_Pod::$deprecated_notice ) {
 			pods_deprecated( "Pods::{$name}", '2.0' );
@@ -4655,7 +4883,7 @@ class Pods implements Iterator {
 	 *
 	 * @return string Pod type and name in CURIE notation
 	 */
-	public function __toString() {
+	public function __toString(): string {
 
 		$string = '';
 

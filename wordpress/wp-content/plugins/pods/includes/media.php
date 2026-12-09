@@ -3,6 +3,11 @@
  * @package Pods\Global\Functions\Media
  */
 
+// Don't load directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
 /**
  * Get the Attachment ID for a specific image field.
  *
@@ -28,8 +33,8 @@ function pods_image_id_from_field( $image ) {
 			} else {
 				$id = pods_image_id_from_field( current( $image ) );
 			}
-		} else {
-			if ( false === strpos( $image, '.' ) && is_numeric( $image ) ) {
+		} elseif ( is_string( $image ) || is_numeric( $image ) ) {
+			if ( false === strpos( (string) $image, '.' ) && is_numeric( $image ) ) {
 				$id = $image;
 
 				$the_post_type = get_post_type( $id );
@@ -231,8 +236,7 @@ function pods_image_url( $image, $size = 'thumbnail', $default = 0, $force = fal
  *
  * @since 2.3.0
  */
-function pods_attachment_import( $url, $post_parent = null, $featured = false, $strict = false ) {
-	// Only allow http(s).
+function pods_attachment_import( $url, $post_parent = null, $featured = false, $strict = false ) {// Only allow http(s).
 	$scheme = wp_parse_url( $url, PHP_URL_SCHEME );
 
 	if ( ! in_array( $scheme, [ 'http', 'https' ], true ) ) {

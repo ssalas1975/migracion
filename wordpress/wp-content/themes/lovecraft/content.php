@@ -52,12 +52,11 @@
 
 			<div class="post-content entry-content">
 				<?php 
-				// if ( is_search() ) {
-				// 	the_excerpt();
-				// } else {
-				// 	the_content();
-				// }
-				the_excerpt();
+				if ( is_search() ) {
+					the_excerpt();
+				} else {
+					the_content();
+				}
 				?>
 			</div>
 

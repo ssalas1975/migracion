@@ -5,63 +5,61 @@
    THEME SETUP
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_setup')) :
-	function lovecraft_setup()
-	{
+if ( ! function_exists( 'lovecraft_setup' ) ) :
+	function lovecraft_setup() {
 
 		// Automatic feed
-		add_theme_support('automatic-feed-links');
+		add_theme_support( 'automatic-feed-links' );
 
 		// Add post formats
-		add_theme_support('post-formats', array('aside'));
+		add_theme_support( 'post-formats', array( 'aside' ) );
 
 		// Title tag
-		add_theme_support('title-tag');
+		add_theme_support( 'title-tag' );
 
 		// Set content-width
 		global $content_width;
-		if (!isset($content_width)) {
+		if ( ! isset( $content_width ) ) {
 			$content_width = 629;
 		}
 
 		// Post thumbnails
-		add_theme_support('post-thumbnails');
-		set_post_thumbnail_size(88, 88, true);
+		add_theme_support( 'post-thumbnails' );
+		set_post_thumbnail_size( 88, 88, true );
 
-		add_image_size('post-image', 900, 9999);
-		add_image_size('post-image-cover', 1280, 9999);
+		add_image_size( 'post-image', 900, 9999 );
+		add_image_size( 'post-image-cover', 1280, 9999 );
 
 		// Custom header
-		add_theme_support('custom-header', array(
+		add_theme_support( 'custom-header', array(
 			'width'         => 1280,
 			'height'        => 444,
 			'default-image' => get_template_directory_uri() . '/assets/images/header.jpg',
 			'uploads'       => true,
 			'header-text'  	=> false,
-		));
+		) );
 
 		// Custom logo
-		add_theme_support('custom-logo', array(
+		add_theme_support( 'custom-logo', array(
 			'height'      => 240,
 			'width'       => 320,
 			'flex-height' => true,
 			'flex-width'  => true,
-		));
+		) );
 
 		// Jetpack infinite scroll
-		add_theme_support('infinite-scroll', array(
+		add_theme_support( 'infinite-scroll', array(
 			'type' 		=> 'click',
 			'container'	=> 'posts',
 			'footer' 	=> false,
-		));
-
-		// Add nav menu
-		register_nav_menu('primary', __('Primary Menu', 'lovecraft'));
+			'render' 	=> 'lovecraft_infinite_scroll_render',
+		) );
 
 		// Make the theme translation ready
-		load_theme_textdomain('lovecraft', get_template_directory() . '/languages');
+		load_theme_textdomain( 'lovecraft', get_template_directory() . '/languages' );
+
 	}
-	add_action('after_setup_theme', 'lovecraft_setup');
+	add_action( 'after_setup_theme', 'lovecraft_setup' );
 endif;
 
 
@@ -79,25 +77,81 @@ require get_template_directory() . '/inc/widgets/recent-comments.php';
 require get_template_directory() . '/inc/widgets/recent-posts.php';
 
 
+/*	-----------------------------------------------------------------------------------------------
+	MENUS
+	Register navigational menus (wp_nav_menu)
+--------------------------------------------------------------------------------------------------- */
+
+if ( ! function_exists( 'lovecraft_menus' ) ) :
+	function lovecraft_menus() {
+
+		// Register menus
+		$locations = array(
+			'primary' => __( 'Primary Menu', 'lovecraft' ),
+		);
+
+		register_nav_menus( $locations );
+
+	}
+	add_action( 'init', 'lovecraft_menus' );
+endif;
+
+
+/* ---------------------------------------------------------------------------------------------
+   JETPACK INFINITE SCROLL
+   --------------------------------------------------------------------------------------------- */
+
+if ( ! function_exists( 'lovecraft_infinite_scroll_render' ) ) :
+	function lovecraft_infinite_scroll_render() {
+
+		while ( have_posts() ) {
+			the_post();
+			get_template_part( 'content', get_post_format() );
+		}
+
+		// Jetpack calls wp_head() right after the render callback, inside the same output buffer, which adds
+		// the contents of <head> to the loaded posts. Buffer and discard that output. The wp_head actions still
+		// run, so Jetpack can still pick up any scripts and styles enqueued by the new posts.
+		add_action( 'wp_head', 'lovecraft_infinite_scroll_head_buffer_start', -99999 );
+		add_action( 'wp_head', 'lovecraft_infinite_scroll_head_buffer_end', PHP_INT_MAX );
+
+	}
+endif;
+
+if ( ! function_exists( 'lovecraft_infinite_scroll_head_buffer_start' ) ) :
+	function lovecraft_infinite_scroll_head_buffer_start() {
+		ob_start();
+	}
+endif;
+
+if ( ! function_exists( 'lovecraft_infinite_scroll_head_buffer_end' ) ) :
+	function lovecraft_infinite_scroll_head_buffer_end() {
+		ob_end_clean();
+		remove_action( 'wp_head', 'lovecraft_infinite_scroll_head_buffer_start', -99999 );
+		remove_action( 'wp_head', 'lovecraft_infinite_scroll_head_buffer_end', PHP_INT_MAX );
+	}
+endif;
+
+
 /* ---------------------------------------------------------------------------------------------
    ENQUEUE SCRIPTS
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_load_javascript_files')) :
-	function lovecraft_load_javascript_files()
-	{
+if ( ! function_exists( 'lovecraft_load_javascript_files' ) ) :
+	function lovecraft_load_javascript_files() {
 
-		$theme_version = wp_get_theme('lovecraft')->get('Version');
+		$theme_version = wp_get_theme( 'lovecraft' )->get( 'Version' );
 
-		wp_register_script('lovecraft_doubletap', get_template_directory_uri() . '/assets/js/doubletaptogo.min.js', $theme_version, true);
+		wp_register_script( 'lovecraft_doubletap', get_template_directory_uri() . '/assets/js/doubletaptogo.min.js', array( 'jquery' ), $theme_version, true );
 
-		wp_enqueue_script('lovecraft_global', get_template_directory_uri() . '/assets/js/global.js', array('jquery', 'lovecraft_doubletap'), $theme_version, true);
+		wp_enqueue_script( 'lovecraft_global', get_template_directory_uri() . '/assets/js/global.js', array( 'jquery', 'lovecraft_doubletap' ), $theme_version, true );
 
-		if (is_singular() && comments_open() && get_option('thread_comments')) {
-			wp_enqueue_script('comment-reply');
+		if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) { 
+			wp_enqueue_script( 'comment-reply' );
 		}
+
 	}
-	add_action('wp_enqueue_scripts', 'lovecraft_load_javascript_files');
+	add_action( 'wp_enqueue_scripts', 'lovecraft_load_javascript_files' );
 endif;
 
 
@@ -105,29 +159,22 @@ endif;
    ENQUEUE STYLES
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_load_style')) :
-	function lovecraft_load_style()
-	{
+if ( ! function_exists( 'lovecraft_load_style' ) ) :
+	function lovecraft_load_style() {
 
 		$dependencies = array();
-		$theme_version = wp_get_theme('lovecraft')->get('Version');
+		$theme_version = wp_get_theme( 'lovecraft' )->get( 'Version' );
 
-		/**
-		 * Translators: If there are characters in your language that are not
-		 * supported by the theme fonts, translate this to 'off'. Do not translate
-		 * into your own language.
-		 */
-		if ('off' !== _x('on', 'Google Fonts: on or off', 'lovecraft')) {
-			wp_register_style('lovecraft_googlefonts', '//fonts.googleapis.com/css?family=Lato:400,700,900|Playfair+Display:400,700,400italic');
-			$dependencies[] = 'lovecraft_googlefonts';
-		}
+		wp_register_style( 'lovecraft_googlefonts', get_theme_file_uri( '/assets/css/fonts.css' ) );
+		$dependencies[] = 'lovecraft_googlefonts';
 
-		wp_register_style('lovecraft_genericons', get_template_directory_uri() . '/assets/css/genericons.min.css');
+		wp_register_style( 'lovecraft_genericons', get_template_directory_uri() . '/assets/css/genericons.min.css' );
 		$dependencies[] = 'lovecraft_genericons';
 
-		wp_enqueue_style('lovecraft_style', get_stylesheet_uri(), $dependencies, $theme_version);
+		wp_enqueue_style( 'lovecraft_style', get_template_directory_uri() . '/style.css', $dependencies, $theme_version );
+
 	}
-	add_action('wp_enqueue_scripts', 'lovecraft_load_style');
+	add_action( 'wp_enqueue_scripts', 'lovecraft_load_style' );
 endif;
 
 
@@ -135,23 +182,13 @@ endif;
    ADD EDITOR STYLES
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_add_editor_styles')) :
-	function lovecraft_add_editor_styles()
-	{
+if ( ! function_exists( 'lovecraft_add_editor_styles' ) ) :
+	function lovecraft_add_editor_styles() {
 
-		add_editor_style('lovecraft-editor-styles.css');
+		add_editor_style( array( 'assets/css/lovecraft-classic-editor-styles.css', 'assets/css/fonts.css' ) );
 
-		/**
-		 * Translators: If there are characters in your language that are not
-		 * supported by the theme fonts, translate this to 'off'. Do not translate
-		 * into your own language.
-		 */
-		if ('off' !== _x('on', 'Google Fonts: on or off', 'lovecraft')) {
-			$font_url = '//fonts.googleapis.com/css?family=Lato:400,700,900|Playfair+Display:400,700,400italic';
-			add_editor_style(str_replace(', ', '%2C', $font_url));
-		}
 	}
-	add_action('init', 'lovecraft_add_editor_styles');
+	add_action( 'init', 'lovecraft_add_editor_styles' );
 endif;
 
 
@@ -159,51 +196,51 @@ endif;
    REGISTER WIDGET AREAS
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_sidebar_registration')) :
-	function lovecraft_sidebar_registration()
-	{
+if ( ! function_exists( 'lovecraft_sidebar_registration' ) ) :
+	function lovecraft_sidebar_registration() {
 
-		register_sidebar(array(
-			'name' 			=> __('Sidebar', 'lovecraft'),
+		register_sidebar( array(
+			'name' 			=> __( 'Sidebar', 'lovecraft' ),
 			'id' 			=> 'sidebar',
-			'description' 	=> __('Widgets in this area will be shown in the sidebar.', 'lovecraft'),
+			'description' 	=> __( 'Widgets in this area will be shown in the sidebar.', 'lovecraft' ),
 			'before_title' 	=> '<h3 class="widget-title">',
 			'after_title' 	=> '</h3>',
 			'before_widget' => '<div id="%1$s" class="widget %2$s"><div class="widget-content">',
 			'after_widget' 	=> '</div></div>',
-		));
+		) );
 
-		register_sidebar(array(
-			'name' 			=> __('Footer One', 'lovecraft'),
+		register_sidebar( array(
+			'name' 			=> __( 'Footer One', 'lovecraft' ),
 			'id' 			=> 'footer-one',
-			'description' 	=> __('Widgets in this area will be shown in the left footer column.', 'lovecraft'),
+			'description' 	=> __( 'Widgets in this area will be shown in the left footer column.', 'lovecraft' ),
 			'before_title' 	=> '<h3 class="widget-title">',
 			'after_title' 	=> '</h3>',
 			'before_widget' => '<div id="%1$s" class="widget %2$s"><div class="widget-content">',
 			'after_widget' 	=> '</div></div>',
-		));
+		) );
 
-		register_sidebar(array(
-			'name' 			=> __('Footer Two', 'lovecraft'),
+		register_sidebar( array(
+			'name' 			=> __( 'Footer Two', 'lovecraft' ),
 			'id' 			=> 'footer-two',
-			'description' 	=> __('Widgets in this area will be shown in the middle footer column.', 'lovecraft'),
+			'description' 	=> __( 'Widgets in this area will be shown in the middle footer column.', 'lovecraft' ),
 			'before_title' 	=> '<h3 class="widget-title">',
 			'after_title' 	=> '</h3>',
 			'before_widget' => '<div id="%1$s" class="widget %2$s"><div class="widget-content">',
 			'after_widget' 	=> '</div></div>',
-		));
+		) );
 
-		register_sidebar(array(
-			'name' 			=> __('Footer Three', 'lovecraft'),
+		register_sidebar( array(
+			'name' 			=> __( 'Footer Three', 'lovecraft' ),
 			'id' 			=> 'footer-three',
-			'description' 	=> __('Widgets in this area will be shown in the right footer column.', 'lovecraft'),
+			'description' 	=> __( 'Widgets in this area will be shown in the right footer column.', 'lovecraft' ),
 			'before_title' 	=> '<h3 class="widget-title">',
 			'after_title' 	=> '</h3>',
 			'before_widget' => '<div id="%1$s" class="widget %2$s"><div class="widget-content">',
 			'after_widget' 	=> '</div></div>',
-		));
+		) );
+
 	}
-	add_action('widgets_init', 'lovecraft_sidebar_registration');
+	add_action( 'widgets_init', 'lovecraft_sidebar_registration' );
 endif;
 
 
@@ -211,19 +248,19 @@ endif;
    DELIST DEFAULT WIDGETS REPLACE BY THEME ONES
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_modify_widgets')) :
-	function lovecraft_modify_widgets()
-	{
+if ( ! function_exists( 'lovecraft_modify_widgets' ) ) :
+	function lovecraft_modify_widgets() {
 
 		// Register custom widgets
-		register_widget('Lovecraft_Recent_Posts');
-		register_widget('Lovecraft_Recent_Comments');
+		register_widget( 'Lovecraft_Recent_Posts' );
+		register_widget( 'Lovecraft_Recent_Comments' );
 
 		// Unregister replaced Core widgets
-		unregister_widget('WP_Widget_Recent_Posts');
-		unregister_widget('WP_Widget_Recent_Comments');
+		unregister_widget( 'WP_Widget_Recent_Posts' );
+		unregister_widget( 'WP_Widget_Recent_Comments' );
+
 	}
-	add_action('widgets_init', 'lovecraft_modify_widgets');
+	add_action( 'widgets_init', 'lovecraft_modify_widgets' );
 endif;
 
 
@@ -231,13 +268,13 @@ endif;
    CHECK FOR JAVASCRIPT SUPPORT
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_html_js_class')) :
-	function lovecraft_html_js_class()
-	{
+if ( ! function_exists( 'lovecraft_html_js_class' ) ) :
+	function lovecraft_html_js_class() {
 
 		echo '<script>document.documentElement.className = document.documentElement.className.replace("no-js","js");</script>' . "\n";
+
 	}
-	add_action('wp_head', 'lovecraft_html_js_class', 1);
+	add_action( 'wp_head', 'lovecraft_html_js_class', 1 );
 endif;
 
 
@@ -245,13 +282,13 @@ endif;
    CUSTOM READ MORE LINK TEXT
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_modify_read_more_link')) :
-	function lovecraft_modify_read_more_link()
-	{
+if ( ! function_exists( 'lovecraft_modify_read_more_link' ) ) :
+	function lovecraft_modify_read_more_link() {
 
-		return '<p class="more-link-wrapper"><a class="more-link faux-button" href="' . get_permalink() . '">' . __('Read More', 'lovecraft') . '</a></p>';
+		return '<p class="more-link-wrapper"><a class="more-link faux-button" href="' . get_permalink() . '">' . __( 'Read More', 'lovecraft' ) . '</a></p>';
+
 	}
-	add_filter('the_content_more_link', 'lovecraft_modify_read_more_link');
+	add_filter( 'the_content_more_link', 'lovecraft_modify_read_more_link' );
 endif;
 
 
@@ -259,23 +296,23 @@ endif;
    BODY CLASSES
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_body_classes')) :
-	function lovecraft_body_classes($classes)
-	{
+if ( ! function_exists( 'lovecraft_body_classes' ) ) :
+	function lovecraft_body_classes( $classes ) {
 
 		// Has post thumbnail
-		if (is_single() && has_post_thumbnail()) {
+		if ( is_single() && has_post_thumbnail() ) {
 			$classes[] = 'has-featured-image';
 		}
 
 		// Check whether we're showing the sidebar on mobile
-		if (get_theme_mod('lovecraft_show_sidebar_on_mobile', false)) {
+		if ( get_theme_mod( 'lovecraft_show_sidebar_on_mobile', false ) ) {
 			$classes[] = 'show-mobile-sidebar';
 		}
 
 		return $classes;
+
 	}
-	add_filter('body_class', 'lovecraft_body_classes');
+	add_filter( 'body_class', 'lovecraft_body_classes' );
 endif;
 
 
@@ -283,27 +320,27 @@ endif;
    GET COMMENT EXCERPT LENGTH
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_get_comment_excerpt')) :
-	function lovecraft_get_comment_excerpt($comment_id = 0, $num_words = 20)
-	{
+if ( ! function_exists( 'lovecraft_get_comment_excerpt' ) ) :
+	function lovecraft_get_comment_excerpt( $comment_id = 0, $num_words = 20 ) {
 
-		$comment = get_comment($comment_id);
-		$comment_text = strip_tags($comment->comment_content);
-		$blah = explode(' ', $comment_text);
-		if (count($blah) > $num_words) {
+		$comment = get_comment( $comment_id );
+		$comment_text = strip_tags( $comment->comment_content );
+		$blah = explode( ' ', $comment_text );
+		if ( count( $blah ) > $num_words ) {
 			$k = $num_words;
 			$use_dotdotdot = 1;
 		} else {
-			$k = count($blah);
+			$k = count( $blah );
 			$use_dotdotdot = 0;
 		}
 		$excerpt = '';
-		for ($i = 0; $i < $k; $i++) {
-			$excerpt .= $blah[$i] . ' ';
+		for ( $i = 0; $i < $k; $i++ ) {
+			$excerpt .= $blah[ $i ] . ' ';
 		}
-		$excerpt .= ($use_dotdotdot) ? '...' : '';
+		$excerpt .= ( $use_dotdotdot ) ? '...' : '';
 
-		return apply_filters('get_comment_excerpt', $excerpt);
+		return apply_filters( 'get_comment_excerpt', $excerpt );
+
 	}
 endif;
 
@@ -312,23 +349,22 @@ endif;
    OUTPUT POST META
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_post_meta')) :
-	function lovecraft_post_meta()
-	{
+if ( ! function_exists( 'lovecraft_post_meta' ) ) :
+	function lovecraft_post_meta() {
 
-?>
-
+		?>
+		
 		<div class="post-meta">
 
-			<p class="post-author"><span><?php _e('By', 'lovecraft'); ?> </span><?php the_author_posts_link(); ?></p>
+			<p class="post-author"><span><?php _e( 'By', 'lovecraft' ); ?> </span><?php the_author_posts_link(); ?></p>
 
-			<p class="post-date"><span><?php _e('On', 'lovecraft'); ?> </span><a href="<?php the_permalink(); ?>"><?php the_time(get_option('date_format')); ?></a></p>
+			<p class="post-date"><span><?php _e( 'On', 'lovecraft' ); ?> </span><a href="<?php the_permalink(); ?>"><?php the_time( get_option( 'date_format' ) ); ?></a></p>
 
-			<?php if (has_category()) : ?>
-				<p class="post-categories"><span><?php _e('In', 'lovecraft'); ?> </span><?php the_category(', '); ?></p>
+			<?php if ( has_category() ) : ?>
+				<p class="post-categories"><span><?php _e( 'In', 'lovecraft' ); ?> </span><?php the_category( ', ' ); ?></p>
 			<?php endif; ?>
 
-			<?php edit_post_link(__('Edit', 'lovecraft'), '<p>', '</p>'); ?>
+			<?php edit_post_link( __( 'Edit', 'lovecraft' ), '<p>', '</p>' ); ?>
 
 		</div><!-- .post-meta -->
 
@@ -342,17 +378,16 @@ endif;
    COMMENT FUNCTION
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_comment')) :
-	function lovecraft_comment($comment, $args, $depth)
-	{
+if ( ! function_exists( 'lovecraft_comment' ) ) :
+	function lovecraft_comment( $comment, $args, $depth ) {
 
-		if (in_array($comment->comment_type, array('pingback', 'trackback'))) : ?>
+		if ( in_array( $comment->comment_type, array( 'pingback', 'trackback' ) ) ) : ?>
 
 			<li <?php comment_class(); ?> id="comment-<?php comment_ID(); ?>">
-				<?php __('Pingback:', 'lovecraft'); ?> <?php comment_author_link(); ?> <?php edit_comment_link(__('Edit', 'lovecraft'), '<span class="edit-link">', '</span>'); ?>
+				<?php __( 'Pingback:', 'lovecraft' ); ?> <?php comment_author_link(); ?> <?php edit_comment_link( __( 'Edit', 'lovecraft' ), '<span class="edit-link">', '</span>' ); ?>
 			</li>
 
-		<?php
+			<?php
 		else :
 			global $post; ?>
 
@@ -362,11 +397,11 @@ if (!function_exists('lovecraft_comment')) :
 
 					<?php
 
-					echo get_avatar($comment, 160);
+					echo get_avatar( $comment, 160 );
 
-					if ($comment->user_id === $post->post_author) : ?>
+					if ( $comment->user_id === $post->post_author ) : ?>
 
-						<a class="comment-author-icon" href="<?php echo esc_url(get_comment_link($comment->comment_ID)); ?>">
+						<a class="comment-author-icon" href="<?php echo esc_url( get_comment_link( $comment->comment_ID ) ); ?>">
 							<div class="genericon genericon-user"></div>
 						</a>
 
@@ -385,28 +420,28 @@ if (!function_exists('lovecraft_comment')) :
 						<div class="comment-meta">
 
 							<div>
-								<div class="genericon genericon-day"></div><a class="comment-date-link" href="<?php echo esc_url(get_comment_link($comment->comment_ID)); ?>"><?php echo get_comment_date(get_option('date_format')); ?></a>
+								<div class="genericon genericon-day"></div><a class="comment-date-link" href="<?php echo esc_url( get_comment_link( $comment->comment_ID ) ); ?>"><?php echo get_comment_date( get_option( 'date_format' ) ); ?></a>
 							</div>
 
-							<?php edit_comment_link(__('Edit', 'lovecraft'), '<div><div class="genericon genericon-edit"></div>', '</div>'); ?>
+							<?php edit_comment_link( __( 'Edit', 'lovecraft' ), '<div><div class="genericon genericon-edit"></div>', '</div>' ); ?>
 
-							<?php if (0 == $comment->comment_approved) : ?>
+							<?php if ( 0 == $comment->comment_approved ) : ?>
 
 								<div class="comment-awaiting-moderation">
 									<div class="genericon genericon-show"></div>
-									<?php _e('Your comment is awaiting moderation.', 'lovecraft'); ?>
+									<?php _e( 'Your comment is awaiting moderation.', 'lovecraft' ); ?>
 								</div>
 
-							<?php
+								<?php
 							else :
 
-								comment_reply_link(array(
-									'reply_text' 	=> __('Reply', 'lovecraft'),
+								comment_reply_link( array(
+									'reply_text' 	=> __( 'Reply', 'lovecraft' ),
 									'depth'			=> $depth,
 									'max_depth' 	=> $args['max_depth'],
 									'before'		=> '<div><div class="genericon genericon-reply"></div>',
 									'after'			=> '</div>',
-								));
+								) );
 
 							endif; ?>
 
@@ -416,8 +451,9 @@ if (!function_exists('lovecraft_comment')) :
 
 				</div><!-- .comment-## -->
 
-	<?php
+			<?php
 		endif;
+
 	}
 endif;
 
@@ -426,81 +462,81 @@ endif;
    SPECIFY BLOCK EDITOR SUPPORT
 ------------------------------------------------------------------------------------------------ */
 
-if (!function_exists('lovecraft_add_block_editor_features')) :
-	function lovecraft_add_block_editor_features()
-	{
+if ( ! function_exists( 'lovecraft_add_block_editor_features' ) ) :
+	function lovecraft_add_block_editor_features() {
 
 		/* Block Editor Features ------------- */
 
-		add_theme_support('align-wide');
+		add_theme_support( 'align-wide' );
 
 		/* Block Editor Palette -------------- */
 
-		$accent_color = get_theme_mod('accent_color', '#CA2017');
+		$accent_color = get_theme_mod( 'accent_color', '#CA2017' );
 
-		add_theme_support('editor-color-palette', array(
+		add_theme_support( 'editor-color-palette', array(
 			array(
-				'name' 	=> _x('Accent', 'Name of the accent color in the Block Editor palette', 'lovecraft'),
+				'name' 	=> _x( 'Accent', 'Name of the accent color in the Block Editor palette', 'lovecraft' ),
 				'slug' 	=> 'accent',
 				'color' => $accent_color,
 			),
 			array(
-				'name' 	=> _x('Black', 'Name of the black color in the Block Editor palette', 'lovecraft'),
+				'name' 	=> _x( 'Black', 'Name of the black color in the Block Editor palette', 'lovecraft' ),
 				'slug' 	=> 'black',
 				'color' => '#111',
 			),
 			array(
-				'name' 	=> _x('Dark Gray', 'Name of the dark gray color in the Block Editor palette', 'lovecraft'),
+				'name' 	=> _x( 'Dark Gray', 'Name of the dark gray color in the Block Editor palette', 'lovecraft' ),
 				'slug' 	=> 'dark-gray',
 				'color' => '#333',
 			),
 			array(
-				'name' 	=> _x('Medium Gray', 'Name of the medium gray color in the Block Editor palette', 'lovecraft'),
+				'name' 	=> _x( 'Medium Gray', 'Name of the medium gray color in the Block Editor palette', 'lovecraft' ),
 				'slug' 	=> 'medium-gray',
 				'color' => '#555',
 			),
 			array(
-				'name' 	=> _x('Light Gray', 'Name of the light gray color in the Block Editor palette', 'lovecraft'),
+				'name' 	=> _x( 'Light Gray', 'Name of the light gray color in the Block Editor palette', 'lovecraft' ),
 				'slug' 	=> 'light-gray',
 				'color' => '#777',
 			),
 			array(
-				'name' 	=> _x('White', 'Name of the white color in the Block Editor palette', 'lovecraft'),
+				'name' 	=> _x( 'White', 'Name of the white color in the Block Editor palette', 'lovecraft' ),
 				'slug' 	=> 'white',
 				'color' => '#fff',
 			),
-		));
+		) );
 
 		/* Block Editor Font Sizes ----------- */
 
-		add_theme_support('editor-font-sizes', array(
+		add_theme_support( 'editor-font-sizes', array(
 			array(
-				'name' 		=> _x('Small', 'Name of the small font size in Block Editor', 'lovecraft'),
-				'shortName' => _x('S', 'Short name of the small font size in the Block Editor editor.', 'lovecraft'),
+				'name' 		=> _x( 'Small', 'Name of the small font size in Block Editor', 'lovecraft' ),
+				'shortName' => _x( 'S', 'Short name of the small font size in the Block Editor editor.', 'lovecraft' ),
 				'size' 		=> 16,
 				'slug' 		=> 'small',
 			),
 			array(
-				'name' 		=> _x('Normal', 'Name of the normal font size in Block Editor', 'lovecraft'),
-				'shortName' => _x('N', 'Short name of the normal font size in the Block Editor editor.', 'lovecraft'),
+				'name' 		=> _x( 'Normal', 'Name of the normal font size in Block Editor', 'lovecraft' ),
+				'shortName' => _x( 'N', 'Short name of the normal font size in the Block Editor editor.', 'lovecraft' ),
 				'size' 		=> 18,
 				'slug' 		=> 'normal',
 			),
 			array(
-				'name' 		=> _x('Large', 'Name of the large font size in Block Editor', 'lovecraft'),
-				'shortName' => _x('L', 'Short name of the large font size in the Block Editor editor.', 'lovecraft'),
+				'name' 		=> _x( 'Large', 'Name of the large font size in Block Editor', 'lovecraft' ),
+				'shortName' => _x( 'L', 'Short name of the large font size in the Block Editor editor.', 'lovecraft' ),
 				'size' 		=> 24,
 				'slug' 		=> 'large',
 			),
 			array(
-				'name' 		=> _x('Larger', 'Name of the larger font size in Block Editor', 'lovecraft'),
-				'shortName' => _x('XL', 'Short name of the larger font size in the Block Editor editor.', 'lovecraft'),
+				'name' 		=> _x( 'Larger', 'Name of the larger font size in Block Editor', 'lovecraft' ),
+				'shortName' => _x( 'XL', 'Short name of the larger font size in the Block Editor editor.', 'lovecraft' ),
 				'size' 		=> 27,
 				'slug' 		=> 'larger',
 			),
-		));
+		) );
+
 	}
-	add_action('after_setup_theme', 'lovecraft_add_block_editor_features');
+	add_action( 'after_setup_theme', 'lovecraft_add_block_editor_features' );
 endif;
 
 
@@ -508,150 +544,19 @@ endif;
    BLOCK EDITOR EDITOR STYLES
    --------------------------------------------------------------------------------------------- */
 
-if (!function_exists('lovecraft_block_editor_styles')) :
-	function lovecraft_block_editor_styles()
-	{
+if ( ! function_exists( 'lovecraft_block_editor_styles' ) ) :
+	function lovecraft_block_editor_styles() {
 
-		$dependencies = array();
-		$theme_version = wp_get_theme('lovecraft')->get('Version');
-
-		/**
-		 * Translators: If there are characters in your language that are not
-		 * supported by the theme fonts, translate this to 'off'. Do not translate
-		 * into your own language.
-		 */
-		if ('off' !== _x('on', 'Google Fonts: on or off', 'lovecraft')) {
-			wp_register_style('lovecraft-block-editor-styles-font', '//fonts.googleapis.com/css?family=Lato:400,700,900|Playfair+Display:400,700,400italic');
-			$dependencies[] = 'lovecraft-block-editor-styles-font';
+		// Only load in the editor. Hooked to enqueue_block_assets so the styles reach the iframed editor canvas.
+		if ( ! is_admin() ) {
+			return;
 		}
 
-		wp_enqueue_style('lovecraft-block-editor-styles', get_theme_file_uri('/assets/css/lovecraft-block-editor-styles.css'), $dependencies, $theme_version);
+		$theme_version = wp_get_theme( 'lovecraft' )->get( 'Version' );
+
+		wp_register_style( 'lovecraft-block-editor-styles-font', get_theme_file_uri( '/assets/css/fonts.css' ) );
+		wp_enqueue_style( 'lovecraft-block-editor-styles', get_theme_file_uri( '/assets/css/lovecraft-block-editor-styles.css' ), array( 'lovecraft-block-editor-styles-font' ), $theme_version );
+
 	}
-	add_action('enqueue_block_editor_assets', 'lovecraft_block_editor_styles');
+	add_action( 'enqueue_block_assets', 'lovecraft_block_editor_styles', 1 );
 endif;
-
-
-
-
-function remove_max_srcset_image_width($max_width)
-{
-	return false;
-}
-add_filter('max_srcset_image_width', 'remove_max_srcset_image_width');
-function wdo_disable_srcset($sources)
-{
-	return false;
-}
-add_filter('wp_calculate_image_srcset', 'wdo_disable_srcset');
-
-function CF_replace_domain($content)
-{
-	if (!is_admin()) {
-		$urlpars = parse_url($content);
-		// echo '<!-- '.$urlpars["path"].' -->';
-		// if (($_ENV["ENVIRON"] == "DES") || ($_ENV["ENVIRON"] == "PRE")) {
-		//     if (strpos($content, "oferplanblog.abc.es") > 0) {
-		//         return "/blog".$urlpars["path"];
-		//     }
-		// } else {
-		//     // if (strpos($content, 'mejorcoche-2020.abc.es') > 0) {
-		//     //     return "https://mejorcoche-2020.abc.es".$urlpars["path"];
-		//     // }
-		// if (strpos($content, '/blog') > 0) {
-		// 	return $content;
-		// }else{
-		// 	return "/blog".$urlpars["path"];
-		// }
-		// }
-		// if(strpos($urlpars["path"], '/blog') > 0){
-		// 	return $urlpars["path"];
-		// }else{
-		// 	return '/blog'.$urlpars["path"];
-		// }
-
-		$pos = strpos($urlpars["path"], '/blog');
-		if ($pos === false) {
-			return '/blog' . $urlpars["path"];
-		} else {
-			return $urlpars["path"];
-		}
-
-		// return $content;
-	}
-	return $content;
-}
-
-
-
-add_filter('script_uri', 'CF_replace_domain');
-add_filter('stylesheet_uri', 'CF_replace_domain');
-add_filter('bloginfo_url', 'CF_replace_domain');
-add_filter('bloginfo', 'CF_replace_domain');
-add_filter('post_link', 'CF_replace_domain');
-add_filter('category_link', 'CF_replace_domain');
-add_filter('category_feed_link', 'CF_replace_domain');
-add_filter('wp_get_attachment_url', 'CF_replace_domain');
-add_filter('wp_get_attachment_thumb_url', 'CF_replace_domain');
-add_filter('post_comments_feed_link', 'CF_replace_domain');
-add_filter('author_link', 'CF_replace_domain');
-add_filter('author_feed_link', 'CF_replace_domain');
-add_filter('plugins_url', 'CF_replace_domain');
-add_filter('bloginfo_rss', 'CF_replace_domain');
-add_filter('home_url', 'CF_replace_domain');
-// add_filter('script_loader_src', 'CF_replace_domain');
-// add_filter('style_loader_src', 'CF_replace_domain');
-// add_filter('stylesheet_directory_uri', 'CF_replace_domain');
-add_filter('site_url', 'CF_replace_domain');
-add_filter('template_directory_uri', 'CF_replace_domain');
-add_filter('esc_url', 'CF_replace_domain');
-
-
-add_filter('the_content', 'filter_the_content_in_the_main_loop', 1);
-
-function filter_the_content_in_the_main_loop($content)
-{
-
-	$content = str_replace('src="/wp-content/uploads', 'src="/blog/wp-content/uploads', $content);
-
-	return $content;
-}
-
-add_action('admin_init', function () {
-	// Redirect any user trying to access comments page
-	global $pagenow;
-
-	if ($pagenow === 'edit-comments.php') {
-		wp_redirect(admin_url());
-		exit;
-	}
-
-	// Remove comments metabox from dashboard
-	remove_meta_box('dashboard_recent_comments', 'dashboard', 'normal');
-
-	// Disable support for comments and trackbacks in post types
-	foreach (get_post_types() as $post_type) {
-		if (post_type_supports($post_type, 'comments')) {
-			remove_post_type_support($post_type, 'comments');
-			remove_post_type_support($post_type, 'trackbacks');
-		}
-	}
-});
-
-// Close comments on the front-end
-add_filter('comments_open', '__return_false', 20, 2);
-add_filter('pings_open', '__return_false', 20, 2);
-
-// Hide existing comments
-add_filter('comments_array', '__return_empty_array', 10, 2);
-
-// Remove comments page in menu
-add_action('admin_menu', function () {
-	remove_menu_page('edit-comments.php');
-});
-
-// Remove comments links from admin bar
-add_action('init', function () {
-	if (is_admin_bar_showing()) {
-		remove_action('admin_bar_menu', 'wp_admin_bar_comments_menu', 60);
-	}
-});

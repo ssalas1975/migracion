@@ -5,6 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	die( '-1' );
 }
 
+// phpcs:ignoreFile WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+
 /**
  * @var string      $form_type
  * @var PodsUI      $obj
@@ -12,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @var null|string $thank_you
  * @var null|string $thank_you_alt
  * @var null|string $label
+ * @var string|null $form_key
  */
 
 use Pods\Static_Cache;
@@ -57,24 +60,24 @@ foreach ( $groups as $g => $group ) {
 
 			continue;
 		} elseif ( ! pods_permission( $field ) ) {
-			if ( (boolean) pods_v( 'hidden', $field['options'], false ) ) {
-				$group['fields'][ $k ]['type'] = 'hidden';
-			} elseif ( (boolean) pods_v( 'read_only', $field['options'], false ) ) {
-				$group['fields'][ $k ]['readonly'] = true;
+			if ( pods_v_bool( 'hidden', $field['options'] ) ) {
+				$group['fields'][ $k ] = pods_form_field_make_hidden( $group['fields'][ $k ] );
+			} elseif ( pods_v_bool( 'read_only_restricted', $group['fields'][ $k ]['options'] ) ) {
+				$group['fields'][ $k ] = pods_form_field_make_readonly( $group['fields'][ $k ] );
 			} else {
 				unset( $group['fields'][ $k ] );
 
 				continue;
 			}
 		} elseif ( ! pods_has_permissions( $field ) ) {
-			if ( (boolean) pods_v( 'hidden', $field['options'], false ) ) {
-				$group['fields'][ $k ]['type'] = 'hidden';
-			} elseif ( (boolean) pods_v( 'read_only', $field['options'], false ) ) {
-				$group['fields'][ $k ]['readonly'] = true;
+			if ( pods_v_bool( 'hidden', $field['options'] ) ) {
+				$group['fields'][ $k ] = pods_form_field_make_hidden( $group['fields'][ $k ] );
+			} elseif ( pods_v_bool( 'read_only', $field['options'] ) ) {
+				$group['fields'][ $k ] = pods_form_field_make_readonly( $group['fields'][ $k ] );
 			}
 		}//end if
 
-		if ( ! pods_v_sanitized( 'readonly', $field, false ) ) {
+		if ( ! pods_v_bool( 'readonly', $field ) ) {
 			$submittable_fields[ $field['name'] ] = $group['fields'][ $k ];
 		}
 
@@ -95,14 +98,13 @@ $submit_result = null;
 if ( pods_access_form_nonce_present_in_request( 'form' ) ) {
 	try {
 		$params = pods_unslash( (array) $_POST );
-		$new_id     = $pod->api->process_form( $params, $pod, $submittable_fields, $thank_you );
 
-		$submit_result = 0 < $new_id;
+		$submit_result = 0 !== $pod->api->process_form( $params, $pod, $submittable_fields, $thank_you );
 	} catch ( Exception $e ) {
-		echo $obj->error( wp_kses_post( $e->getMessage() ) );
+		$obj->error( wp_kses_post( $e->getMessage() ) );
 	}
 } elseif ( isset( $_GET['do'] ) ) {
-	$submit_result = 0 < $pod->id();
+	$submit_result = 0 !== $pod->id();
 }
 
 if ( null !== $submit_result ) {
@@ -150,11 +152,11 @@ if ( null !== $submit_result ) {
 			);
 		}
 
-		echo $obj->message( wp_kses_post( $message ) );
+		$obj->message( wp_kses_post( $message ) );
 	} else {
 		$error = sprintf( $error_message, $obj->item );
 
-		echo $obj->error( wp_kses_post( $error ) );
+		$obj->error( wp_kses_post( $error ) );
 	}
 }
 
@@ -194,16 +196,16 @@ pods_static_cache_set( $pod->pod . '-counter', $counter, 'pods-forms' );
 >
 	<div class="pods-submittable-fields">
 		<?php
-		echo PodsForm::field( 'action', 'pods_admin', 'hidden' );
-		echo PodsForm::field( 'method', 'process_form', 'hidden' );
-		echo PodsForm::field( 'do', $do, 'hidden' );
+		PodsForm::output_field( 'action', 'pods_admin', 'hidden' );
+		PodsForm::output_field( 'method', 'process_form', 'hidden' );
+		PodsForm::output_field( 'do', $do, 'hidden' );
 		pods_access_output_form_nonce_fields( $pod->pod, $item_id, $submittable_fields, pods_access_form_field_names( 'form' ), $uri_hash );
-		echo PodsForm::field( '_pods_form_key', ! empty( $form_key ) ? $form_key : '', 'hidden' );
-		echo PodsForm::field( '_pods_location', $_SERVER['REQUEST_URI'], 'hidden' );
+		PodsForm::output_field( '_pods_form_key', ! empty( $form_key ) ? $form_key : '', 'hidden' );
+		PodsForm::output_field( '_pods_location', $_SERVER['REQUEST_URI'], 'hidden' );
 
 		// Nonce for the non-AJAX/direct-POST save path. With JavaScript the form submits via AJAX to process_form(); without JS it posts directly and is handled by PodsUI::go() -> save().
 		if ( $obj instanceof PodsUI ) {
-			echo PodsForm::field( $obj->num_prefix . '_wpnonce' . $obj->num, wp_create_nonce( 'pods-ui-save' ), 'hidden' );
+			PodsForm::output_field( $obj->num_prefix . '_wpnonce' . $obj->num, wp_create_nonce( 'pods-ui-save' ), 'hidden' );
 		}
 
 		pods_view( PODS_DIR . 'ui/forms/type/' . sanitize_title( $form_type ) . '.php', compact( array_keys( get_defined_vars() ) ) );

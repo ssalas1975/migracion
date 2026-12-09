@@ -2,54 +2,58 @@
 # This file is distributed under the same license as the Themes - Lovecraft package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2022-02-18 07:39:30+0000\n"
+"PO-Revision-Date: 2026-11-03 17:29:10+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: GlotPress/3.0.0-alpha.2\n"
+"X-Generator: GlotPress/4.1.0\n"
 "Language: es\n"
 "Project-Id-Version: Themes - Lovecraft\n"
 
 #. Description of the theme
-msgid "Lovecraft is a beautiful two-column theme for bloggers. It features a responsive design, great typography, Block Editor support, a full-width header image (which is replaced with the post thumbnail on single posts/pages), custom accent color support, custom logo support, editor style support, recent posts and recent comments widgets with thumbnails, and a full-width template. Demo: https://www.andersnoren.se/themes/lovecraft/"
-msgstr "Lovecraft es un bonito tema de dos columnas para bloggers. Cuenta con un diseño adaptable, gran tipografía, compatibilidad con el editor de bloques, imagen de cabecera de ancho completo (que es reemplazada con la miniatura de la entrada en las entradas/páginas individuales), compatibilidad con color de énfasis personalizable, con logotipo personalizable, compatibilidad con estilos en el editor, widgets de entradas y comentarios recientes con miniaturas y una plantilla de ancho completo. Demostración: https://www.andersnoren.se/themes/lovecraft/"
+#: style.css
+#, gp-priority: high
+msgid "Lovecraft is a beautiful two-column theme for bloggers. It features a responsive design, great typography, Block Editor support, a full-width header image (which is replaced with the post thumbnail on single posts/pages), custom accent color support, custom logo support, editor style support, recent posts and recent comments widgets with thumbnails, and a full-width template. Demo: https://lovecraft.andersnoren.se"
+msgstr "Lovecraft es un bonito tema de dos columnas para bloggers. Cuenta con un diseño adaptable, gran tipografía, compatibilidad con el editor de bloques, imagen de cabecera de ancho completo (que es reemplazada con la miniatura de la entrada en las entradas/páginas individuales), compatibilidad con color de énfasis personalizable, con logotipo personalizable, compatibilidad con estilos en el editor, widgets de entradas y comentarios recientes con miniaturas y una plantilla de ancho completo. Demostración: https://lovecraft.andersnoren.se"
 
 #. Theme Name of the theme
+#: style.css
+#, gp-priority: high
 msgid "Lovecraft"
 msgstr "Lovecraft"
 
-#: functions.php:494
+#: functions.php:531
 msgctxt "Name of the larger font size in Block Editor"
 msgid "Larger"
 msgstr "Muy grande"
 
-#: functions.php:488
+#: functions.php:525
 msgctxt "Name of the large font size in Block Editor"
 msgid "Large"
 msgstr "Grande"
 
-#: functions.php:483
+#: functions.php:520
 msgctxt "Short name of the normal font size in the Block Editor editor."
 msgid "N"
 msgstr "N"
 
-#: functions.php:482
+#: functions.php:519
 msgctxt "Name of the normal font size in Block Editor"
 msgid "Normal"
 msgstr "Normal"
 
-#: functions.php:476
+#: functions.php:513
 msgctxt "Name of the small font size in Block Editor"
 msgid "Small"
 msgstr "Pequeña"
 
-#: functions.php:466
+#: functions.php:503
 msgctxt "Name of the white color in the Block Editor palette"
 msgid "White"
 msgstr "Blanco"
 
-#: functions.php:446
+#: functions.php:483
 msgctxt "Name of the black color in the Block Editor palette"
 msgid "Black"
 msgstr "Negro"
@@ -70,45 +74,40 @@ msgstr "Alternar el campo de búsqueda"
 msgid "Toggle the mobile menu"
 msgstr "Alternar el menú móvil"
 
-#: functions.php:495
+#: functions.php:532
 msgctxt "Short name of the larger font size in the Block Editor editor."
 msgid "XL"
 msgstr "XL"
 
-#: functions.php:489
+#: functions.php:526
 msgctxt "Short name of the large font size in the Block Editor editor."
 msgid "L"
 msgstr "L"
 
-#: functions.php:477
+#: functions.php:514
 msgctxt "Short name of the small font size in the Block Editor editor."
 msgid "S"
 msgstr "S"
 
-#: functions.php:461
+#: functions.php:498
 msgctxt "Name of the light gray color in the Block Editor palette"
 msgid "Light Gray"
 msgstr "Gris claro"
 
-#: functions.php:456
+#: functions.php:493
 msgctxt "Name of the medium gray color in the Block Editor palette"
 msgid "Medium Gray"
 msgstr "Gris medio"
 
-#: functions.php:451
+#: functions.php:488
 msgctxt "Name of the dark gray color in the Block Editor palette"
 msgid "Dark Gray"
 msgstr "Gris oscuro"
 
-#: functions.php:441
+#: functions.php:478
 msgctxt "Name of the accent color in the Block Editor palette"
 msgid "Accent"
 msgstr "Énfasis"
-
-#: functions.php:119 functions.php:148 functions.php:521
-msgctxt "Google Fonts: on or off"
-msgid "on"
-msgstr "on"
 
 #: index.php:26
 msgctxt "Translators: %s = search query text"
@@ -124,7 +123,7 @@ msgid "Show Sidebar on Mobile"
 msgstr "Mostrar la barra lateral en móvil"
 
 #. Translators: %1$s = current page, %2$s = max number of pages
-#: pagination.php:15 index.php:20
+#: index.php:20 pagination.php:15
 msgctxt "Translators: %1$s = current page, %2$s = max number of pages"
 msgid "Page %1$s of %2$s"
 msgstr "Página %1$s de %2$s"
@@ -218,59 +217,59 @@ msgstr "Te permite personalizar los ajustes del tema Lovecraft."
 msgid "Options for Lovecraft"
 msgstr "Opciones para Lovecraft"
 
-#: functions.php:402
+#: functions.php:439
 msgid "Reply"
 msgstr "Respuesta"
 
-#: functions.php:395
+#: functions.php:432
 msgid "Your comment is awaiting moderation."
 msgstr "Tu comentario está pendiente de moderación."
 
-#: functions.php:330 functions.php:350 functions.php:389
+#: functions.php:367 functions.php:387 functions.php:426
 msgid "Edit"
 msgstr "Editar"
 
-#: functions.php:350
+#: functions.php:387
 msgid "Pingback:"
 msgstr "Pingback: "
 
-#: functions.php:251
+#: functions.php:288
 msgid "Read More"
 msgstr "Leer más"
 
-#: functions.php:198
+#: functions.php:235
 msgid "Widgets in this area will be shown in the right footer column."
 msgstr "Los widgets de esta área se mostrarán en la columna derecha del pie de página."
 
-#: functions.php:196
+#: functions.php:233
 msgid "Footer Three"
 msgstr "Pie de página tres"
 
-#: functions.php:188
+#: functions.php:225
 msgid "Widgets in this area will be shown in the middle footer column."
 msgstr "Los widgets de esta área se mostrarán en la columna central del pie de página."
 
-#: functions.php:186
+#: functions.php:223
 msgid "Footer Two"
 msgstr "Pie de página dos"
 
-#: functions.php:178
+#: functions.php:215
 msgid "Widgets in this area will be shown in the left footer column."
 msgstr "Los widgets de esta área se mostrarán en la columna izquierda del pie de página."
 
-#: functions.php:176
+#: functions.php:213
 msgid "Footer One"
 msgstr "Pie de página uno"
 
-#: functions.php:168
+#: functions.php:205
 msgid "Widgets in this area will be shown in the sidebar."
 msgstr "Los widgets de esta área serán mostrados en la barra lateral."
 
-#: functions.php:166
+#: functions.php:203
 msgid "Sidebar"
 msgstr "Barra lateral"
 
-#: functions.php:58
+#: functions.php:90
 msgid "Primary Menu"
 msgstr "Menú principal"
 
@@ -286,23 +285,23 @@ msgstr "Funciona con"
 msgid "Sticky post"
 msgstr "Entrada fija"
 
-#: functions.php:327
+#: functions.php:364
 msgid "In"
 msgstr "en"
 
-#: functions.php:324 image.php:29
+#: functions.php:361 image.php:29
 msgid "On"
 msgstr "el"
 
-#: functions.php:322 image.php:27
+#: functions.php:359 image.php:27
 msgid "By"
 msgstr "por"
 
-#: pagination.php:26 comments.php:68 singular.php:80
+#: comments.php:68 pagination.php:26 singular.php:80
 msgid "Next"
 msgstr "Siguiente"
 
-#: pagination.php:22 comments.php:67 singular.php:73
+#: comments.php:67 pagination.php:22 singular.php:73
 msgid "Previous"
 msgstr "Anterior"
 
@@ -319,13 +318,19 @@ msgid "Error 404"
 msgstr "Error 404 "
 
 #. Author URI of the theme
-msgid "https://www.andersnoren.se"
-msgstr "https://www.andersnoren.se"
+#: style.css
+#, gp-priority: low
+msgid "https://andersnoren.se"
+msgstr "https://andersnoren.se"
 
 #. Author of the theme
+#: style.css
+#, gp-priority: low
 msgid "Anders Norén"
 msgstr "Anders Norén"
 
 #. Theme URI of the theme
-msgid "https://www.andersnoren.se/teman/lovecraft-wordpress-theme/"
-msgstr "https://www.andersnoren.se/teman/lovecraft-wordpress-theme/"
+#: style.css
+#, gp-priority: low
+msgid "https://andersnoren.se/teman/lovecraft-wordpress-theme/"
+msgstr "https://andersnoren.se/teman/lovecraft-wordpress-theme/"

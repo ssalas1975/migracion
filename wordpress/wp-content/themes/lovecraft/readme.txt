@@ -3,10 +3,33 @@ Contributors: Anlino
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=anders%40andersnoren%2ese&lc=US&item_name=Free%20WordPress%20Themes%20from%20Anders%20Noren&currency_code=USD&bn=PP%2dDonationsBF%3abtn_donateCC_LG%2egif%3aNonHosted
 Requires at least: 4.5
 Requires PHP: 5.4
-Tested up to: 5.4.1
+Tested up to: 7.1
 Stable tag: trunk
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+A beautiful two-column theme for bloggers.
+
+
+== Description ==
+
+Lovecraft is a beautiful two-column theme for bloggers. It features a responsive design, great typography, Block Editor support, a full-width header image (which is replaced with the post thumbnail on single posts/pages), custom accent color support, custom logo support, editor style support, recent posts and recent comments widgets with thumbnails, and a full-width template. Demo: https://lovecraft.andersnoren.se
+
+
+== Copyright ==
+
+Lovecraft WordPress Theme, (C) 2014-2026 Anders Norén.
+Lovecraft is distributed under the terms of the GNU GPL.
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 2 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
 
 
 == Installation ==
@@ -15,6 +38,15 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 2. Activate the theme
 
 All theme specific options are handled through the WordPress Customizer.
+
+
+== Frequently Asked Questions ==
+
+= Where can I get support? =
+Post your question in the Lovecraft support forum on WordPress.org: https://wordpress.org/support/theme/lovecraft/
+
+= Where can I request a feature or report a bug? =
+Open an issue in the Lovecraft GitHub repository: https://github.com/andersnoren/lovecraft
 
 
 == Licenses ==
@@ -33,11 +65,11 @@ Source: http://genericons.com
 
 Included header image
 License: CC0 Public Domain 
-Source: http://www.unsplash.com
+Source: Unsplash (added before the 2017 change to the Unsplash license, when its photos were released under CC0)
 
-screenshot.png images
+screenshot.jpg images
 License: CC0 Public Domain 
-Source: http://www.unsplash.com
+Source: Unsplash (added before the 2017 change to the Unsplash license, when its photos were released under CC0)
 
 Doubletaptogo.js
 License: MIT License
@@ -45,6 +77,43 @@ Source: https://github.com/dachcom-digital/jquery-doubletaptogo
 
 
 == Changelog ==
+
+Version 2.1.4 (2026-11-09)
+-------------------------
+- Added an aria-expanded attribute to the menu and search toggles, so screen readers announce whether they're open, and replaced the block elements inside them with valid button content.
+- Converted the Genericons icon font from WOFF to WOFF2, which is smaller and supported by all browsers that WordPress supports.
+- Removed vendor prefixes that are no longer needed, and replaced the rest with their standard equivalents where available.
+- Fixed the placeholder text color not being applied in Firefox.
+
+Version 2.1.3 (2026-11-03)
+-------------------------
+- Tested with WordPress 7.1.
+- Fixed Jetpack Infinite Scroll adding the contents of the page <head> to the page when loading more posts.
+- Fixed JavaScript errors after Jetpack Infinite Scroll loads more posts, caused by leftover masonry and slider code that doesn't apply to Lovecraft.
+- Fixed the DoubleTapToGo script registration, which passed the version number in place of the dependencies.
+- Replaced the deprecated jQuery .resize() method with .on().
+- Fixed the block editor styles not loading in the iframed editor.
+- Fixed the classic editor styles not loading, since the stylesheet path was wrong.
+- Fixed the block editor fonts loading from the child theme folder when a child theme is active.
+- Updated the demo URL.
+- Added Description, FAQ and Upgrade Notice sections to the readme, and updated the image source notes.
+
+Version 2.1.2 (2026-06-23)
+-------------------------
+- Moved register_nav_menus() to init hook to prevent issues with the "_load_textdomain_just_in_time was called incorrectly" notice.
+- Bumped "Tested up to" to 7.0.
+- Added copyright text to readme.txt.
+
+Version 2.1.1 (2022-07-01)
+-------------------------
+- Fixed potential notice for missing header image.
+- Improved fonts.css enqueue for child themes.
+
+Version 2.1 (2022-06-29)
+-------------------------
+- Switched from the Google Fonts CDN to font files included in the theme folder.
+- Bumped "Tested up to" to 6.0.
+- Removed the www prefix from andersnoren.se URLs.
 
 Version 2.0.1 (2021-01-23)
 -------------------------
@@ -279,3 +348,12 @@ Version 1.01 (2014-01-01)
 
 Version 1.00 (2014-01-01)
 ------------------------- 
+
+
+== Upgrade Notice ==
+
+= 2.1.4 =
+Improves the accessibility of the menu and search toggles, switches the icon font to the smaller WOFF2 format, removes outdated CSS, and fixes the placeholder color in Firefox.
+
+= 2.1.3 =
+Tested with WordPress 7.1. Fixes Jetpack Infinite Scroll and the editor styles.

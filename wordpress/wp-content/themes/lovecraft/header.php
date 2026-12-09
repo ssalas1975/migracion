@@ -45,7 +45,7 @@
 
 						<<?php echo $blog_title_elem; ?> class="<?php echo esc_attr( $blog_title_class ); ?>">
 							<a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
-								<img src="/blog<?php echo esc_url( $custom_logo_url ); ?>">
+								<img src="<?php echo esc_url( $custom_logo_url ); ?>">
 								<span class="screen-reader-text"><?php echo $blog_title; ?></span>
 							</a>
 						</<?php echo $blog_title_elem; ?>>
@@ -68,15 +68,15 @@
 
 			<div class="toggles group">
 
-				<button type="button" class="nav-toggle toggle">
-					<div class="bar"></div>
-					<div class="bar"></div>
-					<div class="bar"></div>
+				<button type="button" class="nav-toggle toggle" aria-expanded="false">
+					<span class="bar" aria-hidden="true"></span>
+					<span class="bar" aria-hidden="true"></span>
+					<span class="bar" aria-hidden="true"></span>
 					<span class="screen-reader-text"><?php _e( 'Toggle the mobile menu', 'lovecraft' ); ?></span>
 				</button>
 
-				<button type="button" class="search-toggle toggle">
-					<div class="genericon genericon-search"></div>
+				<button type="button" class="search-toggle toggle" aria-expanded="false">
+					<span class="genericon genericon-search" aria-hidden="true"></span>
 					<span class="screen-reader-text"><?php _e( 'Toggle the search field', 'lovecraft' ); ?></span>
 				</button>
 
@@ -143,10 +143,14 @@
 
 		<?php else :
 
+			$header_image_alt = '';
+
 			if ( get_header_image() ) {
-				$header_image = get_header_image();
-				$header_image_data = get_theme_mod( 'header_image_data' );
-				$header_image_alt = get_post_meta( $header_image_data->attachment_id, '_wp_attachment_image_alt', true );
+				$header_image 		= get_header_image();
+				$header_image_data 	= get_theme_mod( 'header_image_data' );
+				if ( $header_image_data ) {
+					$header_image_alt = get_post_meta( $header_image_data->attachment_id, '_wp_attachment_image_alt', true );
+				}
 			} else {
 				$header_image = get_template_directory_uri() . '/assets/images/header.jpg';
 				$header_image_alt = get_bloginfo( 'name' );
