@@ -20,7 +20,7 @@ class VocentoAnalyticsAdminInspectlet extends VocentoAnalyticsAdminBase
 
     }
 
-    public function render_page()
+    public function render_page($render_links = true)
     {
         // Set class property
         
