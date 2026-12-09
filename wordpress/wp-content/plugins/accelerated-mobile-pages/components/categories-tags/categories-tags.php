@@ -9,6 +9,9 @@ TODO: 1: Connect with options panel(archive support and translational panel)
 global $post;
 function ampforwp_framework_get_categories_list( $separator = '' ){
 	global $post, $redux_builder_amp;
+	if ( ! is_object( $post ) ) {
+		return;
+	}
 	$ampforwp_categories = get_the_terms( $post->ID, 'category' );
 	$cat_id = '';
 	if (function_exists('seopress_activation')){
@@ -56,6 +59,7 @@ function ampforwp_framework_get_categories_list( $separator = '' ){
 							}
 							$anchorTag = '<a href="'.esc_url($url).'" title="'.esc_html($term_name).'">';
 							$anchorClose = "</a>";
+							//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 							echo ('<span class="amp-cat amp-cat-'.esc_attr($term_id).' '.esc_attr($cat).' ">'.$anchorTag.esc_html($term_name).$anchorClose.'</span>');
 					}else{
 						echo ('<span class="amp-cat"> '.esc_html($term_name).'</span>');
@@ -73,8 +77,10 @@ function ampforwp_framework_get_categories_list( $separator = '' ){
 		if( true == ampforwp_get_setting('ampforwp-archive-support') && true == ampforwp_get_setting('ampforwp-archive-support-cat')){
 			$url = ampforwp_url_controller($url);
 		}
+		//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			$anchorTag = '<a href="'.esc_url($url).'" title="'.esc_html($cat_name).'">';
 			$anchorClose = "</a>";
+			//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo ('<span class="amp-cat amp-cat-'.esc_attr($cat_id).'">'.$anchorTag.esc_html($cat_name).$anchorClose.'</span>');
 	}else{
 			echo ('<span class="amp-cat"> '.esc_html($cat_name).'</span>');
@@ -83,6 +89,9 @@ function ampforwp_framework_get_categories_list( $separator = '' ){
 }
 function ampforwp_framework_get_tags_list($separator=''){
 	global $post, $redux_builder_amp;
+	if ( ! is_object( $post ) ) {
+		return;
+	}
 	 	$ampforwp_tags = get_the_terms( $post->ID, 'post_tag' );
 			if ( $ampforwp_tags && ! is_wp_error( $ampforwp_tags )  ) :?>
 				<div class="amp-tags">
@@ -97,6 +106,7 @@ function ampforwp_framework_get_tags_list($separator=''){
 							}
 							$anchorTag = '<a href="'.esc_url($url).'" title="'.esc_html($tag->name).'">';
 							$anchorClose = "</a>";
+							//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 							echo ('<span class="amp-tag amp-tag-'.esc_attr($tag->term_id).'">'.$anchorTag.esc_html($tag->name).$anchorClose.'</span>');
 						}else{
 							echo ('<span class="amp-tag"> '.esc_html($tag->name).'</span>');

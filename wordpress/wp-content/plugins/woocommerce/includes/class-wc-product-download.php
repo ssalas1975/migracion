@@ -8,6 +8,9 @@
  */
 
 use Automattic\Jetpack\Constants;
+use Automattic\WooCommerce\Internal\ProductDownloads\ApprovedDirectories\Register as Download_Directories;
+use Automattic\WooCommerce\Internal\Utilities\FilesystemUtil;
+use Automattic\WooCommerce\Internal\Utilities\URL;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,10 +26,19 @@ class WC_Product_Download implements ArrayAccess {
 	 * @var array
 	 */
 	protected $data = array(
-		'id'   => '',
-		'name' => '',
-		'file' => '',
+		'id'      => '',
+		'name'    => '',
+		'file'    => '',
+		'enabled' => true,
 	);
+
+	/**
+	 * Extra data array.
+	 *
+	 * @since 10.6.0
+	 * @var array
+	 */
+	protected $extra_data = array();
 
 	/**
 	 * Returns all data for this object.
@@ -34,7 +46,7 @@ class WC_Product_Download implements ArrayAccess {
 	 * @return array
 	 */
 	public function get_data() {
-		return $this->data;
+		return array_merge( $this->extra_data, $this->data );
 	}
 
 	/**
@@ -77,7 +89,8 @@ class WC_Product_Download implements ArrayAccess {
 	 * @return string
 	 */
 	public function get_file_type() {
-		$type = wp_check_filetype( strtok( $this->get_file(), '?' ), $this->get_allowed_mime_types() );
+		// Cut the query string and fragment, as WC_Download_Handler::parse_file_path() does before it opens a local file.
+		$type = wp_check_filetype( strtok( $this->get_file(), '?#' ), $this->get_allowed_mime_types() );
 		return $type['type'];
 	}
 
@@ -89,6 +102,48 @@ class WC_Product_Download implements ArrayAccess {
 	public function get_file_extension() {
 		$parsed_url = wp_parse_url( $this->get_file(), PHP_URL_PATH );
 		return pathinfo( $parsed_url, PATHINFO_EXTENSION );
+	}
+
+	/**
+	 * Confirms that the download is of an allowed filetype, that it exists and that it is
+	 * contained within an approved directory. Used before adding to a product's list of
+	 * downloads.
+	 *
+	 * @internal
+	 * @throws Exception If the download is determined to be invalid.
+	 *
+	 * @param bool $auto_add_to_approved_directory_list If the download is not already in the approved directory list, automatically add it if possible.
+	 */
+	public function check_is_valid( bool $auto_add_to_approved_directory_list = true ) {
+		$download_file = $this->get_file();
+
+		if ( ! $this->data['enabled'] ) {
+			throw new Exception(
+				sprintf(
+					/* translators: %s: Downloadable file. */
+					__( 'The downloadable file %s cannot be used as it has been disabled.', 'woocommerce' ),
+					'<code>' . basename( $download_file ) . '</code>'
+				)
+			);
+		}
+
+		if ( ! $this->is_allowed_filetype() ) {
+			throw new Exception(
+				sprintf(
+					/* translators: 1: Downloadable file, 2: List of allowed filetypes. */
+					__( 'The downloadable file %1$s cannot be used as it does not have an allowed file type. Allowed types include: %2$s', 'woocommerce' ),
+					'<code>' . basename( $download_file ) . '</code>',
+					'<code>' . implode( ', ', array_keys( $this->get_allowed_mime_types() ) ) . '</code>'
+				)
+			);
+		}
+
+		// Validate the file exists.
+		if ( ! $this->file_exists() ) {
+			$this->raise_invalid_file_exception( $download_file );
+		}
+
+		$this->approved_directory_checks( $auto_add_to_approved_directory_list );
 	}
 
 	/**
@@ -106,7 +161,7 @@ class WC_Product_Download implements ArrayAccess {
 
 		// Shortcodes are allowed, validations should be done by the shortcode provider in this case.
 		if ( 'shortcode' === $file_path_type ) {
-			return true;
+			return 0 === validate_file( $file_path );
 		}
 
 		// Remote paths are allowed.
@@ -116,8 +171,9 @@ class WC_Product_Download implements ArrayAccess {
 
 		// On windows system, local files ending with `.` are not allowed.
 		// @link https://docs.microsoft.com/en-us/windows/win32/fileio/naming-a-file?redirectedfrom=MSDN#naming-conventions.
+		// Also check the path the download handler opens, which drops a query string or fragment after the period.
 		if ( $is_file_on_server && ! $this->get_file_extension() && 'WIN' === strtoupper( substr( Constants::get_constant( 'PHP_OS' ), 0, 3 ) ) ) {
-			if ( '.' === substr( $file_path, -1 ) ) {
+			if ( '.' === substr( $file_path, -1 ) || '.' === substr( (string) $parsed_file_path['file_path'], -1 ) ) {
 				return false;
 			}
 		}
@@ -134,13 +190,114 @@ class WC_Product_Download implements ArrayAccess {
 		if ( 'relative' !== $this->get_type_of_file_path() ) {
 			return true;
 		}
-		$file_url = $this->get_file();
-		if ( '..' === substr( $file_url, 0, 2 ) || '/' !== substr( $file_url, 0, 1 ) ) {
-			$file_url = realpath( ABSPATH . $file_url );
-		} elseif ( substr( WP_CONTENT_DIR, strlen( untrailingslashit( ABSPATH ) ) ) === substr( $file_url, 0, strlen( substr( WP_CONTENT_DIR, strlen( untrailingslashit( ABSPATH ) ) ) ) ) ) {
-			$file_url = realpath( WP_CONTENT_DIR . substr( $file_url, 11 ) );
-		}
+
+		$file_url = $this->get_absolute_file_path( $this->get_file() );
+
 		return apply_filters( 'woocommerce_downloadable_file_exists', file_exists( $file_url ), $this->get_file() );
+	}
+
+	/**
+	 * Resolve a stored "relative" download file reference to an absolute filesystem path.
+	 *
+	 * A relative reference can be expressed either against the WordPress root (ABSPATH)
+	 * or as a root-relative path into the content directory; this resolves both, honoring
+	 * a relocated WP_CONTENT_DIR.
+	 *
+	 * @param string $file_url The stored file reference, of "relative" type.
+	 * @return string|false The absolute filesystem path, the reference unchanged, or false if realpath() fails.
+	 */
+	private function get_absolute_file_path( $file_url ) {
+		// Paths starting with ".." or not starting with "/" are taken relative to ABSPATH.
+		$is_abspath_relative = '..' === substr( $file_url, 0, 2 ) || '/' !== substr( $file_url, 0, 1 );
+		if ( $is_abspath_relative ) {
+			return realpath( ABSPATH . $file_url );
+		}
+
+		// Root-relative paths into the content directory are resolved against WP_CONTENT_DIR.
+		// Match the content dirname only at a path-segment boundary, so a content dir such as
+		// "/app" does not false-match an unrelated path like "/application/...".
+		$content_dirname     = FilesystemUtil::get_content_directory_relative_path();
+		$is_content_relative = $file_url === $content_dirname || 0 === strpos( $file_url, trailingslashit( $content_dirname ) );
+		if ( $is_content_relative ) {
+			$path_within_content_dir = substr( $file_url, strlen( $content_dirname ) );
+			return realpath( WP_CONTENT_DIR . $path_within_content_dir );
+		}
+
+		// Not an ABSPATH- or content-relative path; leave it untouched.
+		return $file_url;
+	}
+
+	/**
+	 * Confirms that the download exists within an approved directory.
+	 *
+	 * If it is not within an approved directory but the current user has sufficient
+	 * capabilities, then the method will try to add the download's directory to the
+	 * approved directory list.
+	 *
+	 * @throws Exception If the download is not in an approved directory.
+	 *
+	 * @param bool $auto_add_to_approved_directory_list If the download is not already in the approved directory list, automatically add it if possible.
+	 */
+	private function approved_directory_checks( bool $auto_add_to_approved_directory_list = true ) {
+		$download_directories = wc_get_container()->get( Download_Directories::class );
+
+		if ( $download_directories->get_mode() !== Download_Directories::MODE_ENABLED ) {
+			return;
+		}
+
+		$download_file = $this->get_file();
+
+		/**
+		 * Controls whether shortcodes should be resolved and validated using the Approved Download Directory feature.
+		 *
+		 * @param bool $should_validate
+		 */
+		if ( apply_filters( 'woocommerce_product_downloads_approved_directory_validation_for_shortcodes', true ) && 'shortcode' === $this->get_type_of_file_path() ) {
+			$download_file = do_shortcode( $download_file );
+		}
+
+		$is_site_administrator   = is_multisite() ? current_user_can( 'manage_sites' ) : current_user_can( 'manage_options' );
+		$valid_storage_directory = $download_directories->is_valid_path( $download_file );
+
+		if ( $valid_storage_directory ) {
+			return;
+		}
+
+		if ( $auto_add_to_approved_directory_list ) {
+			try {
+				// Add the parent URL to the approved directories list, but *do not enable it* unless the current user is a site admin.
+				$download_directories->add_approved_directory( ( new URL( $download_file ) )->get_parent_url(), $is_site_administrator );
+				$valid_storage_directory = $download_directories->is_valid_path( $download_file );
+			} catch ( Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
+				// At this point, $valid_storage_directory will be false. Fall-through so the appropriate exception is
+				// triggered (same as if the storage directory was invalid and $auto_add_to_approved_directory_list was false.
+			}
+		}
+
+		if ( ! $valid_storage_directory ) {
+			$this->raise_invalid_file_exception( $download_file );
+		}
+	}
+
+	/**
+	 * Convenience method, allows us to re-use the same exception messaging from different areas.
+	 *
+	 * @throws Exception
+	 *
+	 * @param string $download_file
+	 *
+	 * @return void
+	 */
+	private function raise_invalid_file_exception( string $download_file ): void {
+		throw new Exception(
+			sprintf(
+				/* translators: %1$s is the downloadable file path, %2$s is an opening link tag, %3%s is a closing link tag. */
+				__( 'The downloadable file %s cannot be used as it does not exist on the server, or is not located within an approved directory. Please contact a site administrator for help. %2$sLearn more.%3$s', 'woocommerce' ),
+				'<code>' . $download_file . '</code>',
+				'<a href="https://woocommerce.com/document/approved-download-directories">',
+				'</a>'
+			)
+		);
 	}
 
 	/*
@@ -148,6 +305,17 @@ class WC_Product_Download implements ArrayAccess {
 	| Setters
 	|--------------------------------------------------------------------------
 	*/
+
+	/**
+	 * Set extra data by key.
+	 *
+	 * @since 10.6.0
+	 * @param string $key   Extra data key.
+	 * @param mixed  $value Extra data value.
+	 */
+	public function set_extra_data( string $key, $value ): void {
+		$this->extra_data[ $key ] = $value;
+	}
 
 	/**
 	 * Set ID.
@@ -199,11 +367,41 @@ class WC_Product_Download implements ArrayAccess {
 		}
 	}
 
+	/**
+	 * Sets the status of the download to enabled (true) or disabled (false).
+	 *
+	 * @param bool $enabled True indicates the downloadable file is enabled, false indicates it is disabled.
+	 */
+	public function set_enabled( bool $enabled = true ) {
+		$this->data['enabled'] = $enabled;
+	}
+
 	/*
 	|--------------------------------------------------------------------------
 	| Getters
 	|--------------------------------------------------------------------------
 	*/
+
+	/**
+	 * Get all extra data.
+	 *
+	 * @since 10.6.0
+	 * @return array
+	 */
+	public function get_all_extra_data() {
+		return $this->extra_data;
+	}
+
+	/**
+	 * Get extra data by key.
+	 *
+	 * @since 10.6.0
+	 * @param string $key Extra data key.
+	 * @return mixed
+	 */
+	public function get_extra_data( string $key ) {
+		return $this->extra_data[ $key ] ?? null;
+	}
 
 	/**
 	 * Get id.
@@ -243,6 +441,15 @@ class WC_Product_Download implements ArrayAccess {
 		return $this->data['file'];
 	}
 
+	/**
+	 * Get status of the download.
+	 *
+	 * @return bool
+	 */
+	public function get_enabled(): bool {
+		return $this->data['enabled'];
+	}
+
 	/*
 	|--------------------------------------------------------------------------
 	| ArrayAccess/Backwards compatibility.
@@ -262,6 +469,9 @@ class WC_Product_Download implements ArrayAccess {
 				if ( is_callable( array( $this, "get_$offset" ) ) ) {
 					return $this->{"get_$offset"}();
 				}
+				if ( isset( $this->extra_data[ $offset ] ) ) {
+					return $this->extra_data[ $offset ];
+				}
 				break;
 		}
 		return '';
@@ -279,7 +489,9 @@ class WC_Product_Download implements ArrayAccess {
 			default:
 				if ( is_callable( array( $this, "set_$offset" ) ) ) {
 					$this->{"set_$offset"}( $value );
+					break;
 				}
+				$this->extra_data[ $offset ] = $value;
 				break;
 		}
 	}
@@ -300,6 +512,6 @@ class WC_Product_Download implements ArrayAccess {
 	 */
 	#[\ReturnTypeWillChange]
 	public function offsetExists( $offset ) {
-		return in_array( $offset, array_keys( $this->data ), true );
+		return in_array( $offset, array_merge( array_keys( $this->data ), array_keys( $this->extra_data ) ), true );
 	}
 }

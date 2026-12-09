@@ -5,7 +5,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <?php global $redux_builder_amp, $wp, $wp_query;  ?>
 <!doctype html>
-<html amp <?php echo AMP_HTML_Utils::build_attributes_string( $this->get( 'html_tag_attributes' ) ); ?>>
+<html amp <?php 
+//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+echo AMP_HTML_Utils::build_attributes_string( $this->get( 'html_tag_attributes' ) ); ?>>
 <head>
 	<meta charset="utf-8">
 	<?php do_action('amp_experiment_meta', $this); ?>
@@ -69,6 +71,7 @@ if ( get_query_var( 'paged' ) ) {
 			'no_found_rows' 	  => true,
 			'ignore_sticky_posts' => 1,
 			'paged'               => esc_attr($paged),
+			/* phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in */
 			'post__not_in' 		  => $exclude_ids,
 			'has_password' => false ,
 			'post_status'=> 'publish'
@@ -110,7 +113,7 @@ if ( get_query_var( 'paged' ) ) {
 			if( $arch_desc ) {  
 				if($paged <= '1' && ampforwp_get_setting('ampforwp-cat-description')) {?>
 					<div class="taxonomy-description">
-						<?php echo do_shortcode($arch_desc);// amphtml content, no kses ?>
+						<?php ampforwp_print_archive_description( $arch_desc ); // amphtml content, no kses ?>
 				  </div>
 			  </div> <?php
 				}
@@ -171,7 +174,9 @@ if ( get_query_var( 'paged' ) ) {
                 <ul class="amp-wp-tags">
 					<?php foreach((get_the_category()) as $category) { 
 						if ( true == $redux_builder_amp['ampforwp-archive-support'] ) { ?>
-						<li class="amp-cat-<?php echo esc_attr($category->term_id);?>"><a href="<?php echo ampforwp_url_controller( get_category_link( $category->term_id ) ); ?>" ><?php echo esc_attr($category->cat_name) ?></a></li>
+						<li class="amp-cat-<?php echo esc_attr($category->term_id);?>"><a href="<?php 
+						//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						echo ampforwp_url_controller( get_category_link( $category->term_id ) ); ?>" ><?php echo esc_attr($category->cat_name) ?></a></li>
 					<?php }
 					else { ?>
 					   <li class="amp-cat-<?php echo esc_attr($category->term_id);?>"><?php echo esc_attr($category->cat_name) ?></li>
@@ -181,9 +186,15 @@ if ( get_query_var( 'paged' ) ) {
                 <?php 
 					$title_name = '<a href="'.esc_url( $ampforwp_amp_post_url ).'">'.get_the_title().'</a>';
 					if( ampforwp_default_logo() ){ ?>
-						<h2 class="amp-wp-title"><?php echo $title_name;//escaped above ?></h2>
+						<h2 class="amp-wp-title">
+							<?php 
+							//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+							echo $title_name;//escaped above ?></h2>
 					<?php }else{ ?>
-						<h3 class="amp-wp-title"><?php echo $title_name;//escaped above ?></h3>
+						<h3 class="amp-wp-title">
+							<?php 
+							//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+							echo $title_name;//escaped above ?></h3>
 					<?php } ?>
 					<?php if( ampforwp_check_excerpt() ) {
 						$class = 'large-screen-excerpt-design-3';
@@ -206,14 +217,25 @@ if ( get_query_var( 'paged' ) ) {
 		         $count++;
 	endwhile;  ?>
 	<?php do_action('ampforwp_loop_before_pagination') ?>
+	<?php $infinite_scroll = ( int ) ampforwp_get_setting( 'ampforwp-infinite-scroll' );
+		$infinite_scroll_home = ( int ) ampforwp_get_setting( 'ampforwp-infinite-scroll-home' );
+		if ( $infinite_scroll === 0 || ( $infinite_scroll === 1 && $infinite_scroll_home === 0 ) ) {
+			?>
 	<div class="amp-wp-content pagination-holder">		
 		<div id="pagination">
         	<?php
-        	 if ( get_next_posts_link('next', $wp_query->max_num_pages) ){ ?><div class="next"><?php echo apply_filters('ampforwp_next_posts_link',get_next_posts_link( ampforwp_translation($redux_builder_amp['amp-translator-next-text'], 'Show more Posts' ).'&raquo;', 0), $paged);?></div><?php }?>
-        	<?php if ( get_previous_posts_link() ){ ?><div class="prev"><?php echo apply_filters( 'ampforwp_previous_posts_link', get_previous_posts_link( '&laquo; '. ampforwp_translation($redux_builder_amp['amp-translator-previous-text'], 'Show Previous Posts' )), $paged ); ?></div><?php }?>
+        	 if ( get_next_posts_link('next', $wp_query->max_num_pages) ){ ?><div class="next">
+				<?php
+				//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				 echo apply_filters('ampforwp_next_posts_link',get_next_posts_link( ampforwp_translation($redux_builder_amp['amp-translator-next-text'], 'Show more Posts' ).'&raquo;', 0), $paged);?></div><?php }?>
+        	<?php if ( get_previous_posts_link() ){ ?><div class="prev">
+				<?php 
+					//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					echo apply_filters( 'ampforwp_previous_posts_link', get_previous_posts_link( '&laquo; '. ampforwp_translation($redux_builder_amp['amp-translator-previous-text'], 'Show Previous Posts' )), $paged ); ?></div><?php }?>
 			<div class="clearfix"></div>
 		</div>
 	</div>
+	<?php } ?>
 	<?php endif; ?>
 	<?php wp_reset_postdata(); ?>
 	<?php do_action('ampforwp_post_after_loop') ?>

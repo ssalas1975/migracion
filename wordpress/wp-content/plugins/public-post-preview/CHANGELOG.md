@@ -1,5 +1,30 @@
 # Changelog
 
+## 3.1.1 / 3.1.2 (2026-06-16)
+* Fix hidden dynamic content added through the Block Bindings API. Props [@krokodok](https://github.com/krokodok).
+
+## 3.1.0 (2026-03-01)
+* Requires WordPress 6.6.
+* Compatibility with WordPress 7.0.
+* Add `ppp_show_public_preview` action for plugin extenders.
+
+## 3.0.1 (2024-12-23)
+* Fix calculation of expiration time for preview nonce.
+
+## 3.0.0 (2024-12-21)
+* Requires WordPress 6.5.
+* Requires PHP 8.0.
+* Add setting to increase the default expiration time (Settings > Reading > Public Post Preview).
+* Show icon for preview link in list tables next to the state.
+* Change interface in block editor to match latest editor design.
+* Update sidebar description to include the preview link.
+* Extend Preview dropdown for public preview in WordPress 6.7+.
+* Add Public Preview post list view. Props [@rafaucau](https://github.com/rafaucau).
+
+## 2.10.0 (2022-11-19)
+* Compatibility with WordPress 6.1.
+* Integrate with [User Switching](https://wordpress.org/plugins/user-switching/): Direct the user to the public preview of a post when they switch off from the post editing screen. Props [@johnbillion](https://github.com/johnbillion).
+
 ## 2.9.3 (2021-03-12)
 * Compatibility with WordPress 5.7.
 * Create a fresh preview URL when enabling public preview.

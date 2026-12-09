@@ -5,8 +5,10 @@
  *
  * @author        Redux Framework
  * @package       ReduxFramework/Templates
- * @version:      4.0.0
+ * @version:      4.4.2
  */
+
+defined( 'ABSPATH' ) || exit;
 
 ?>
 <div id="redux-sticky">
@@ -28,7 +30,6 @@
 			}
 			?>
 		</div>
-		<div class="redux-ajax-loading" alt="<?php esc_attr_e( 'Working...', 'redux-framework' ); ?>">&nbsp;</div>
 		<div class="clear"></div>
 	</div>
 

@@ -7,19 +7,26 @@ function wpcf7cf_admin_enqueue_scripts( $hook_suffix ) {
 	wp_enqueue_script('cf7cf-scripts-admin-all-pages', wpcf7cf_plugin_url( 'js/scripts_admin_all_pages.js' ),array( 'jquery' ), WPCF7CF_VERSION,true);
 
 
-	if ( false === strpos( $hook_suffix, 'wpcf7' ) ) {
-		return; //don't load styles and scripts if this isn't a CF7 page.
+	if ( isset($_GET['page']) && ( $_GET['page'] == 'wpcf7' && isset($_GET['post']) || $_GET['page'] == 'wpcf7-new' ) ) {
+		//only load styles and scripts if this is a CF7 detail page.
+		wpcf7cf_admin_enqueue_form_edit_scripts($hook_suffix);
 	}
 
+}
+
+/* fix for std post editor used in Smart Grid */
+add_action('cf7sg_enqueue_admin_editor_scripts', 'wpcf7cf_admin_enqueue_form_edit_scripts');
+
+function wpcf7cf_admin_enqueue_form_edit_scripts($hook_suffix){
 	wp_enqueue_script('cf7cf-scripts-admin', wpcf7cf_plugin_url( 'js/scripts_admin.js' ),array('jquery-ui-autocomplete', 'jquery-ui-sortable'), WPCF7CF_VERSION,true);
 	wp_localize_script('cf7cf-scripts-admin', 'wpcf7cf_options_0', wpcf7cf_get_settings());
-
+	//wp_localize_script('cf7cf-scripts-admin', 'wpcf7cf_newEntryHTML', );
 }
 
 add_filter('wpcf7_editor_panels', 'add_conditional_panel');
 
 function add_conditional_panel($panels) {
-	if ( current_user_can( 'wpcf7_edit_contact_form' ) ) {
+	if ( current_user_can( 'wpcf7_edit_contact_forms' ) ) {
 		$panels['wpcf7cf-conditional-panel'] = array(
 			'title'    => __( 'Conditional fields', 'cf7-conditional-fields' ),
 			'callback' => 'wpcf7cf_editor_panel_conditional'
@@ -81,19 +88,12 @@ function wpcf7cf_editor_panel_conditional($form) {
 
 	$form_id = isset($_GET['post']) ? $_GET['post'] : false;
 
-	if ($form_id === false) {
-		?>
-		    <div class="wpcf7cf-inner-container">
-				<h2><?php _e( 'Conditional fields', 'cf7-conditional-fields' ); ?></h2>
-				<p><?php _e( 'You need to save your form, before you can start adding conditions.', 'cf7-conditional-fields' ); ?></p>
-			</div>
-		<?php
-		return;
+	if ($form_id !== false) {
+		$wpcf7cf_entries = CF7CF::getConditions($form_id);
+		$wpcf7cf_entries = array_values($wpcf7cf_entries);
+	} else {
+		$wpcf7cf_entries = [];
 	}
-
-	$wpcf7cf_entries = CF7CF::getConditions($form_id);
-
-	$wpcf7cf_entries = array_values($wpcf7cf_entries);
 
 	?>
     <div class="wpcf7cf-inner-container">
@@ -109,13 +109,7 @@ function wpcf7cf_editor_panel_conditional($form) {
 		<h2><?php _e( 'Conditional fields', 'cf7-conditional-fields' ); ?></h2>
 
 		<div id="wpcf7cf-entries-ui" style="display:none">
-			<?php
-			print_entries_html($form);
-			?>
 			<div id="wpcf7cf-entries">
-				<?php
-				//print_entries_html($form, $wpcf7cf_entries);
-				?>
 			</div>
 			
 			<span id="wpcf7cf-add-button" title="<?php _e( 'add new rule', 'cf7-conditional-fields' ); ?>"><?php _e( '+ add new conditional rule', 'cf7-conditional-fields'); ?></span>
@@ -127,7 +121,7 @@ function wpcf7cf_editor_panel_conditional($form) {
 					// translators: 1. max recommended conditions
 					echo sprintf( __( 'You can only add up to %d conditions using this interface.', 'cf7-conditional-fields' ), WPCF7CF_MAX_RECOMMENDED_CONDITIONS ) . ' ';
 					// translators: 1,2: strong tags, 3. max recommended conditions
-					printf( __( 'Please switch to %1$sText mode%2$s if you want to add more than %3$d conditions.', 'cf7-conditional-fields' ), '<strong>', '</strong>', WPCF7CF_MAX_RECOMMENDED_CONDITIONS ); ?>
+					printf( __( 'Please switch to %1$sText mode%2$s if you want to add more than %3$d conditions.', 'cf7-conditional-fields' ), '<a href="#" class="wpcf7cf-switch-to-txt-link">', '</a>', WPCF7CF_MAX_RECOMMENDED_CONDITIONS ); ?>
 				</p>
 			</div>
 
@@ -135,14 +129,39 @@ function wpcf7cf_editor_panel_conditional($form) {
 
         <div id="wpcf7cf-text-entries">
             <div id="wpcf7cf-settings-text-wrap">
-
-                <textarea id="wpcf7cf-settings-text" name="wpcf7cf-settings-text"><?php echo CF7CF::serializeConditions($wpcf7cf_entries) ?></textarea>
+                <textarea id="wpcf7cf-settings-text" name="wpcf7cf-settings-text"><?php echo esc_textarea( CF7CF::serializeConditions($wpcf7cf_entries) ) ?></textarea>
                 <br>
             </div>
         </div>
     </div>
 <?php
 }
+
+// Save conditions and summary field
+add_action( 'wpcf7_after_save', function($contact_form) {
+
+	if ( ! isset( $_POST ) || empty( $_POST ) || ! isset( $_POST['wpcf7cf-settings-text'] ) ) {
+		return;
+	}
+	$post_id = $contact_form->id();
+	if ( ! $post_id ) {
+		return;
+	}
+
+	// we intentionally don't use sanitize_textarea_field here,
+	// because basically any character is a valid character.
+	// To arm against SQL injections and other funky junky, the CF7CF::parse_conditions function is used.
+	$conditions_string = stripslashes($_POST['wpcf7cf-settings-text']);
+	$conditions = CF7CF::parse_conditions($conditions_string);
+
+	CF7CF::setConditions($post_id, $conditions);
+
+	if (isset($_POST['wpcf7cf-summary-template'])) {
+		WPCF7CF_Summary::saveSummaryTemplate($_POST['wpcf7cf-summary-template'],$post_id);
+		WPCF7CF_Summary::saveSummaryExcludeBlank(isset($_POST['wpcf7cf-summary-exclude-blank']),$post_id);
+	}
+	
+}, 8, 1 );
 
 // duplicate conditions on duplicate form part 1.
 add_filter('wpcf7_copy','wpcf7cf_copy', 10, 2);
@@ -170,36 +189,6 @@ function wpcf7cf_after_save($contact_form) {
 	}
 }
 
-// wpcf7_save_contact_form callback
-add_action( 'wpcf7_save_contact_form', 'wpcf7cf_save_contact_form', 10, 1 );
-function wpcf7cf_save_contact_form( $contact_form )
-{
-
-	if ( ! isset( $_POST ) || empty( $_POST ) || ! isset( $_POST['wpcf7cf-settings-text'] ) ) {
-		return;
-	}
-	$post_id = $contact_form->id();
-	if ( ! $post_id ) {
-		return;
-	}
-
-
-	// we intentionally don't use sanitize_textarea_field here,
-	// because basically any character is a valid character.
-	// To arm agains SQL injections and other funky junky, the CF7CF::parse_conditions function is used.
-	$conditions_string = stripslashes($_POST['wpcf7cf-settings-text']);
-	$conditions = CF7CF::parse_conditions($conditions_string);
-
-	CF7CF::setConditions($post_id, $conditions);
-
-	if (isset($_POST['wpcf7cf-summary-template'])) {
-		WPCF7CF_Summary::saveSummaryTemplate($_POST['wpcf7cf-summary-template'],$post_id);
-	}
-
-    return;
-
-};
-
 function wpcf7cf_sanitize_options($options) {
     //$options = array_values($options);
     $sanitized_options = [];
@@ -219,92 +208,49 @@ function wpcf7cf_sanitize_options($options) {
     return $sanitized_options;
 }
 
-function print_entries_html($form, $wpcf7cf_entries = false) {
-
-    $is_dummy = !$wpcf7cf_entries;
-
-    if ($is_dummy) {
-	    $wpcf7cf_entries = array(
-		    '{id}' => array(
-			    'then_field' => '-1',
-			    'and_rules' => array(
-				    0 => array(
-					    'if_field' => '-1',
-					    'operator' => 'equals',
-					    'if_value' => ''
-				    )
-			    )
-		    )
-	    );
-	}
-	
-	foreach($wpcf7cf_entries as $i => $entry) {
-
-		// check for backwards compatibility ( < 2.0 )
-		if (!key_exists('and_rules', $wpcf7cf_entries[$i]) || !is_array($wpcf7cf_entries[$i]['and_rules'])) {
-			$wpcf7cf_entries[$i]['and_rules'][0] = $wpcf7cf_entries[$i];
-		}
-
-		$and_entries = array_values($wpcf7cf_entries[$i]['and_rules']);
-
-		if ($is_dummy) {
-			echo '<div id="wpcf7cf-new-entry">';
-        } else {
-        	echo '<div class="entry">';
-        }
-		?>
-            <div class="wpcf7cf-if">
-                <span class="label"><?php _e( 'Show', 'cf7-conditional-fields' ); ?></span>
-                <select class="then-field-select"><?php wpcf7cf_all_group_options($form, $entry['then_field']); ?></select>
-            </div>
-            <div class="wpcf7cf-and-rules" data-next-index="<?php echo count($and_entries) ?>">
-				<?php
-
-
-
-				foreach($and_entries as $and_i => $and_entry) {
-					?>
-                    <div class="wpcf7cf-and-rule">
-                        <span class="rule-part if-txt label"><?php _e( 'if', 'cf7-conditional-fields' ); ?></span>
-                        <select class="rule-part if-field-select"><?php wpcf7cf_all_field_options( $form, $and_entry['if_field'] ); ?></select>
-                        <select class="rule-part operator"><?php all_operator_options( $and_entry['operator'] ) ?></select>
-                        <input class="rule-part if-value" type="text" placeholder="<?php _e( 'value', 'cf7-conditional-fields' ); ?>" value="<?php echo $and_entry['if_value'] ?>">
-                        <span class="and-button"><?php _e( 'And', 'cf7-conditional-fields' ); ?></span>
-                        <span title="<?php _e( 'delete rule', 'cf7-conditional-fields' ); ?>" class="rule-part delete-button"><?php _e( 'remove', 'cf7-conditional-fields' ); ?></span>
-                    </div>
-					<?php
-				}
-				?>
-            </div>
-		<?php
-		echo '</div>';
-	}
-}
-
 add_action('admin_notices', function () {
 
 	$settings = wpcf7cf_get_settings();
+	$plugin_name = '<strong>Conditional Fields for Contact Form 7</strong>';
+	$cf7_zip_url = 'https://downloads.wordpress.org/plugin/contact-form-7.' . WPCF7CF_CF7_MAX_VERSION . '.zip';
 
 	$nid = 'install-cf7';
-	if (!defined('WPCF7_VERSION') && empty($settings['notice_dismissed_'.$nid])) {
-		?>
-			<div class="wpcf7cf-admin-notice notice notice-warning is-dismissible" data-notice-id="<?php echo $nid ?>">
-				<p>
-					<strong>Conditional Fields for Contact Form 7</strong> depends on Contact Form 7. Please install <a target="_blank" href="https://downloads.wordpress.org/plugin/contact-form-7.<?php echo WPCF7CF_CF7_MAX_VERSION ?>.zip">Contact Form 7</a>.
-				</p>
-			</div>
-		<?php
+	if ( !defined('WPCF7_VERSION') ) {
+		if ( current_user_can('update_plugins') ) {
+			?>
+				<div class="wpcf7cf-admin-notice notice notice-warning" data-notice-id="<?php echo esc_attr( $nid ) ?>">
+					<p>
+						<?php
+						printf(
+							/* translators: 1: plugin name, 2: opening link tag, 3: closing link tag */
+							esc_html__( '%1$s depends on Contact Form 7. Please install %2$sContact Form 7%3$s.', 'cf7-conditional-fields' ),
+							$plugin_name,
+							'<a target="_blank" href="' . esc_url( $cf7_zip_url ) . '">',
+							'</a>'
+						);
+						?>
+					</p>
+				</div>
+			<?php
+		}
 		return;
 	}
 
 	$nid = 'rollback-cf7-'.WPCF7CF_CF7_MAX_VERSION;
 	if ( version_compare( WPCF7CF_CF7_MAX_VERSION, WPCF7_VERSION, '<' ) && empty($settings['notice_dismissed_'.$nid]) && current_user_can('update_plugins') ) {
 		?>
-			<div class="wpcf7cf-admin-notice notice notice-warning is-dismissible" data-notice-id="<?php echo $nid ?>">
+			<div class="wpcf7cf-admin-notice notice notice-warning is-dismissible" data-notice-id="<?php echo esc_attr( $nid ) ?>" data-nonce="<?php echo esc_attr( wpcf7cf_get_dismiss_notice_nonce() ) ?>">
 				<p>
-					<strong>Conditional Fields for Contact Form 7</strong> is not yet tested with your current version of Contact Form 7.
-					<br>If you notice any problems with your forms, please roll back to Contact Form 7 <strong>version <?php echo WPCF7CF_CF7_MAX_VERSION ?></strong>.
-					<br>For a quick and safe rollback, we recommend <a href="https://wordpress.org/plugins/wp-rollback/" target="_blank">WP Rollback</a>.
+					<?php
+					/* translators: %s: plugin name */
+					printf( esc_html__( '%s is not yet tested with your current version of Contact Form 7.', 'cf7-conditional-fields' ), $plugin_name );
+					echo '<br>';
+					/* translators: 1: opening bold tag, 2: Contact Form 7 version number, 3: closing bold tag */
+					printf( esc_html__( 'If you notice any problems with your forms, please roll back to Contact Form 7 %1$sversion %2$s%3$s.', 'cf7-conditional-fields' ), '<strong>', esc_html( WPCF7CF_CF7_MAX_VERSION ), '</strong>' );
+					echo '<br>';
+					/* translators: 1: opening link tag, 2: closing link tag */
+					printf( esc_html__( 'For a quick and safe rollback, we recommend %1$sWP Rollback%2$s.', 'cf7-conditional-fields' ), '<a href="https://wordpress.org/plugins/wp-rollback/" target="_blank">', '</a>' );
+					?>
 				</p>
 			</div>
 		<?php
@@ -313,10 +259,15 @@ add_action('admin_notices', function () {
 	$nid = 'update-cf7-'.WPCF7CF_CF7_MAX_VERSION;
 	if ( version_compare( WPCF7CF_CF7_MAX_VERSION, WPCF7_VERSION, '>' ) && empty($settings['notice_dismissed_'.$nid]) && current_user_can('update_plugins') ) {
 		?>
-			<div class="wpcf7cf-admin-notice notice notice-warning is-dismissible" data-notice-id="<?php echo $nid ?>">
+			<div class="wpcf7cf-admin-notice notice notice-warning is-dismissible" data-notice-id="<?php echo esc_attr( $nid ) ?>" data-nonce="<?php echo esc_attr( wpcf7cf_get_dismiss_notice_nonce() ) ?>">
 				<p>
-					<strong>Conditional Fields for Contact Form 7</strong> is fully compatible and tested with Contact Form 7 version <?php echo WPCF7CF_CF7_MAX_VERSION ?>.
-					<br>Compatibility with other versions of CF7 is not guaranteed, so please install <a target="_blank" href="https://downloads.wordpress.org/plugin/contact-form-7.<?php echo WPCF7CF_CF7_MAX_VERSION ?>.zip">CF7 version <?php echo WPCF7CF_CF7_MAX_VERSION ?></a>
+					<?php
+					/* translators: 1: plugin name, 2: Contact Form 7 version number */
+					printf( esc_html__( '%1$s is fully compatible and tested with Contact Form 7 version %2$s.', 'cf7-conditional-fields' ), $plugin_name, esc_html( WPCF7CF_CF7_MAX_VERSION ) );
+					echo '<br>';
+					/* translators: 1: opening link tag, 2: Contact Form 7 version number, 3: closing link tag */
+					printf( esc_html__( 'Compatibility with other versions of CF7 is not guaranteed, so please install %1$sCF7 version %2$s%3$s.', 'cf7-conditional-fields' ), '<a target="_blank" href="' . esc_url( $cf7_zip_url ) . '">', esc_html( WPCF7CF_CF7_MAX_VERSION ), '</a>' );
+					?>
 				</p>
 			</div>
 		<?php

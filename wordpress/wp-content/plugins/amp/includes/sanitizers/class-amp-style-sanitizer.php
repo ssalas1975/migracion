@@ -155,6 +155,8 @@ class AMP_Style_Sanitizer extends AMP_Base_Sanitizer {
 	protected $DEFAULT_ARGS = [
 		'disable_style_processing'       => false,
 		'dynamic_element_selectors'      => [
+			'amp-img',
+			'amp-anim',
 			'amp-list',
 			'amp-live-list',
 			'[submit-error]',
@@ -256,7 +258,7 @@ class AMP_Style_Sanitizer extends AMP_Base_Sanitizer {
 	 *
 	 * @link https://www.ampproject.org/docs/reference/components/amp-dynamic-css-classes
 	 * @since 1.0
-	 * @var array
+	 * @var array|null
 	 */
 	private $used_class_names;
 
@@ -301,7 +303,7 @@ class AMP_Style_Sanitizer extends AMP_Base_Sanitizer {
 	 * Tag names used in document.
 	 *
 	 * @since 1.0
-	 * @var array
+	 * @var array|null
 	 */
 	private $used_tag_names;
 
@@ -344,7 +346,6 @@ class AMP_Style_Sanitizer extends AMP_Base_Sanitizer {
 		'amp-brightcove',
 		'amp-dailymotion',
 		'amp-delight-player',
-		'amp-gfycat',
 		'amp-ima-video',
 		'amp-mowplayer',
 		'amp-nexxtv-player',
@@ -890,8 +891,6 @@ class AMP_Style_Sanitizer extends AMP_Base_Sanitizer {
 	 * @param AMP_Base_Sanitizer[] $sanitizers Sanitizers.
 	 */
 	public function init( $sanitizers ) {
-		parent::init( $sanitizers );
-
 		$this->sanitizers = $sanitizers;
 	}
 
@@ -1015,6 +1014,7 @@ class AMP_Style_Sanitizer extends AMP_Base_Sanitizer {
 			}
 		} else {
 			foreach ( $styled_elements as $element ) {
+				/** @var DOMElement $element */
 				$attr = $element->getAttributeNode( Attribute::STYLE );
 				if ( $attr && preg_match( '/!\s*important/i', $attr->value ) ) {
 					ValidationExemption::mark_node_as_px_verified( $attr );
@@ -1656,7 +1656,7 @@ class AMP_Style_Sanitizer extends AMP_Base_Sanitizer {
 	 */
 	private function get_parsed_stylesheet( $stylesheet, $options = [] ) {
 		$cached         = true;
-		$cache_group    = 'amp-parsed-stylesheet-v39'; // This should be bumped whenever the PHP-CSS-Parser is updated or parsed format is updated.
+		$cache_group    = 'amp-parsed-stylesheet-v40'; // This should be bumped whenever the PHP-CSS-Parser is updated or parsed format is updated.
 		$use_transients = $this->should_use_transient_caching();
 
 		// @todo If ValidationExemption::is_px_verified_for_node( $this->current_node ) then keep !important.
@@ -2755,12 +2755,16 @@ class AMP_Style_Sanitizer extends AMP_Base_Sanitizer {
 		// If the font-display is auto, block, or swap then we should automatically add the preload link for the first font file.
 		$properties = $ruleset->getRules( 'font-display' );
 		$property   = end( $properties ); // Last since the last property wins in CSS.
+
+		/** @var RuleValueList|string|null */
+		$property_value = $property instanceof Rule ? $property->getValue() : '';
+
 		if (
 			(
 				// Defaults to 'auto', hence should be preloaded as well.
 				! $property instanceof Rule
 				||
-				in_array( $property->getValue(), [ 'auto', 'block', 'swap' ], true )
+				in_array( $property_value, [ 'auto', 'block', 'swap' ], true )
 			)
 			&&
 			'file' === $first_src_type
@@ -2967,7 +2971,7 @@ class AMP_Style_Sanitizer extends AMP_Base_Sanitizer {
 	 */
 	private function collect_inline_styles( DOMElement $element ) {
 		$attr_node = $element->getAttributeNode( 'style' );
-		if ( ! $attr_node ) {
+		if ( ! $attr_node instanceof DOMAttr ) {
 			return;
 		}
 

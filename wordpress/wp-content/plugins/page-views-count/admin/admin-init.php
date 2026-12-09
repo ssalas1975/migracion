@@ -36,7 +36,7 @@ class Admin_Init extends Admin_UI
 	/*-----------------------------------------------------------------------------------*/
 	public function init() {
 
-		add_action( 'plugins_loaded', array( $this, 'add_admin_menu' ), 7 );
+		add_action( 'after_setup_theme', array( $this, 'add_admin_menu' ), 20 );
 
 		// Filter to add admin pages for Amin UI process
 		add_filter( $this->plugin_name . '_admin_pages', array( $this, 'add_admin_pages' ) );
@@ -44,7 +44,7 @@ class Admin_Init extends Admin_UI
 		$menu_hook = 'admin_menu';
 		add_action( $menu_hook, array( $this, 'register_admin_menu' ) );
 
-		add_action( 'plugins_loaded', array( $this, 'get_all_settings' ), 8 );
+		add_action( 'after_setup_theme', array( $this, 'get_all_settings' ), 20 );
 	}
 
 	/*-----------------------------------------------------------------------------------*/
@@ -199,7 +199,7 @@ class Admin_Init extends Admin_UI
 			<?php
 					if ( $page_data !== false) {
 						echo esc_html( $page_data['page_title'] );
-						if ( isset( $page_data['view_doc'] ) ) echo $page_data['view_doc'];
+						if ( isset( $page_data['view_doc'] ) ) echo wp_kses_post( $page_data['view_doc'] );
 					}
 			?>
 			</h1>
@@ -217,7 +217,7 @@ class Admin_Init extends Admin_UI
 					$activated_first_tab = false;
 					$tab_data = false;
 					foreach ( $tabs as $tab ) {
-						echo '<a href="' . add_query_arg( array( 'page' => $current_page, 'tab' => $tab['name'] ), admin_url( $page_data['admin_url'] ) ) . '" class="nav-tab ';
+						echo '<a href="' . esc_url( add_query_arg( array( 'page' => $current_page, 'tab' => $tab['name'] ), admin_url( $page_data['admin_url'] ) ) ) . '" class="nav-tab ';
 						if ( $current_tab == '' && $activated_first_tab === false ) {
 							echo 'nav-tab-active';
 							$activated_first_tab = true;
@@ -281,7 +281,7 @@ class Admin_Init extends Admin_UI
 			$separate_text = '';
 			$activated_first_subtab = false;
 			foreach ( $subtabs as $subtab ) {
-				echo '<li>' . $separate_text . '<a href="#' . trim( esc_attr( $subtab['name'] ) ) . '" class="';
+				echo '<li>' . esc_html( $separate_text ) . '<a href="#' . trim( esc_attr( $subtab['name'] ) ) . '" class="';
 				if ( $current_subtab == '' && $activated_first_subtab === false ) {
 					echo 'current';
 					$activated_first_subtab = true;

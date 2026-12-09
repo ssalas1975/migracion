@@ -1,13 +1,14 @@
 /* jshint unused:false */
 /* global redux */
+// noinspection JSUnresolvedReference
 
-var confirmOnPageExit = function( e ) {
+const confirmOnPageExit = function ( e ) {
 
 	// Return; // ONLY FOR DEBUGGING.
 	// If we haven't been passed the event get the window.event.
 	'use strict';
 
-	var message;
+	let message;
 
 	e = e || window.event;
 
@@ -27,28 +28,21 @@ var confirmOnPageExit = function( e ) {
 function redux_change( variable ) {
 	'use strict';
 
-	(function( $ ) {
-		var rContainer;
-		var opt_name;
-		var parentID;
-		var id;
-		var th;
-		var li;
-		var subParent;
-		var errorCount;
-		var errorsLeft;
-		var warningCount;
-		var warningsLeft;
+	(function ( $ ) {
+		let rContainer;
+		let parentID;
+		let id;
+		let th;
+		let li;
+		let subParent;
+		let errorCount;
+		let errorsLeft;
+		let warningCount;
+		let warningsLeft;
 
 		variable = $( variable );
 
 		rContainer = $( variable ).parents( '.redux-container:first' );
-
-		if ( redux.customizer ) {
-			opt_name = $( '.redux-customizer-opt-name' ).data( 'opt-name' );
-		} else {
-			opt_name = $.redux.getOptName( rContainer );
-		}
 
 		$( 'body' ).trigger( 'check_dependencies', variable );
 
@@ -85,7 +79,7 @@ function redux_change( variable ) {
 				if ( errorsLeft <= 0 ) {
 					th.find( '.redux-menu-error:first' ).fadeOut().remove();
 				} else {
-					th.find( '.redux-menu-error:first' ).text( errorsLeft );
+					th.find( 'li .redux-menu-error:first' ).text( errorsLeft );
 				}
 
 				rContainer.find( '.redux-field-errors span' ).text( errorCount );
@@ -121,7 +115,7 @@ function redux_change( variable ) {
 					th.find( '.redux-menu-warning:first' ).text( warningsLeft );
 				}
 
-				rContainer.find( '.redux-field-warning span' ).text( warningCount );
+				rContainer.find( 'li .redux-field-warning span' ).text( warningCount );
 			}
 
 			if ( 0 !== subParent.length ) {

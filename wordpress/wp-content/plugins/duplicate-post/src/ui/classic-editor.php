@@ -53,24 +53,24 @@ class Classic_Editor {
 	public function register_hooks() {
 		\add_action( 'post_submitbox_misc_actions', [ $this, 'add_check_changes_link' ], 90 );
 
-		if ( \intval( Utils::get_option( 'duplicate_post_show_link_in', 'submitbox' ) ) === 1 ) {
-			if ( \intval( Utils::get_option( 'duplicate_post_show_link', 'new_draft' ) ) === 1 ) {
+		if ( (int) Utils::get_option( 'duplicate_post_show_link_in', 'submitbox' ) === 1 ) {
+			if ( (int) Utils::get_option( 'duplicate_post_show_link', 'new_draft' ) === 1 ) {
 				\add_action( 'post_submitbox_start', [ $this, 'add_new_draft_post_button' ] );
 			}
 
-			if ( \intval( Utils::get_option( 'duplicate_post_show_link', 'rewrite_republish' ) ) === 1 ) {
+			if ( (int) Utils::get_option( 'duplicate_post_show_link', 'rewrite_republish' ) === 1 ) {
 				\add_action( 'post_submitbox_start', [ $this, 'add_rewrite_and_republish_post_button' ] );
 			}
 		}
 
-		\add_filter( 'gettext', [ $this, 'change_republish_strings_classic_editor' ], 10, 2 );
-		\add_filter( 'gettext_with_context', [ $this, 'change_schedule_strings_classic_editor' ], 10, 3 );
-		\add_filter( 'post_updated_messages', [ $this, 'change_scheduled_notice_classic_editor' ], 10, 1 );
+		\add_action( 'load-post.php', [ $this, 'hook_translations' ] );
+		\add_filter( 'post_updated_messages', [ $this, 'change_scheduled_notice_classic_editor' ] );
 
 		\add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_classic_editor_scripts' ] );
-		if ( \intval( Utils::get_option( 'duplicate_post_show_link_in', 'submitbox' ) ) === 1 ) {
-			if ( \intval( Utils::get_option( 'duplicate_post_show_link', 'new_draft' ) ) === 1
-				|| \intval( Utils::get_option( 'duplicate_post_show_link', 'rewrite_republish' ) ) === 1 ) {
+		if ( (int) Utils::get_option( 'duplicate_post_show_link_in', 'submitbox' ) === 1 ) {
+			if ( (int) Utils::get_option( 'duplicate_post_show_link', 'new_draft' ) === 1
+				|| (int) Utils::get_option( 'duplicate_post_show_link', 'rewrite_republish' ) === 1
+			) {
 				\add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_classic_editor_styles' ] );
 			}
 		}
@@ -78,6 +78,16 @@ class Classic_Editor {
 		// Remove slug editing from Classic Editor.
 		\add_action( 'add_meta_boxes', [ $this, 'remove_slug_meta_box' ], 10, 2 );
 		\add_filter( 'get_sample_permalink_html', [ $this, 'remove_sample_permalink_slug_editor' ], 10, 5 );
+	}
+
+	/**
+	 * Hooks the functions to change the translations.
+	 *
+	 * @return void
+	 */
+	public function hook_translations() {
+			\add_filter( 'gettext', [ $this, 'change_republish_strings_classic_editor' ], 10, 3 );
+			\add_filter( 'gettext_with_context', [ $this, 'change_schedule_strings_classic_editor' ], 10, 4 );
 	}
 
 	/**
@@ -90,7 +100,7 @@ class Classic_Editor {
 			$id   = \intval( \wp_unslash( $_GET['post'] ) );
 			$post = \get_post( $id );
 
-			if ( ! \is_null( $post ) && $this->permissions_helper->is_rewrite_and_republish_copy( $post ) ) {
+			if ( $post !== null && $this->permissions_helper->is_rewrite_and_republish_copy( $post ) ) {
 				$this->asset_manager->enqueue_strings_script();
 			}
 		}
@@ -107,7 +117,7 @@ class Classic_Editor {
 			$id   = \intval( \wp_unslash( $_GET['post'] ) );
 			$post = \get_post( $id );
 
-			if ( ! \is_null( $post ) && $this->permissions_helper->should_links_be_displayed( $post ) ) {
+			if ( $post !== null && $this->permissions_helper->should_links_be_displayed( $post ) ) {
 				$this->asset_manager->enqueue_styles();
 			}
 		}
@@ -121,7 +131,7 @@ class Classic_Editor {
 	 * @return void
 	 */
 	public function add_new_draft_post_button( $post = null ) {
-		if ( \is_null( $post ) ) {
+		if ( $post === null ) {
 			if ( isset( $_GET['post'] ) ) {
 				$id   = \intval( \wp_unslash( $_GET['post'] ) );
 				$post = \get_post( $id );
@@ -147,7 +157,7 @@ class Classic_Editor {
 	 * @return void
 	 */
 	public function add_rewrite_and_republish_post_button( $post = null ) {
-		if ( \is_null( $post ) ) {
+		if ( $post === null ) {
 			if ( isset( $_GET['post'] ) ) {
 				$id   = \intval( \wp_unslash( $_GET['post'] ) );
 				$post = \get_post( $id );
@@ -176,7 +186,7 @@ class Classic_Editor {
 	 * @return void
 	 */
 	public function add_check_changes_link( $post = null ) {
-		if ( \is_null( $post ) ) {
+		if ( $post === null ) {
 			if ( isset( $_GET['post'] ) ) {
 				$id   = \intval( \wp_unslash( $_GET['post'] ) );
 				$post = \get_post( $id );
@@ -185,7 +195,7 @@ class Classic_Editor {
 
 		if ( $post instanceof WP_Post && $this->permissions_helper->is_rewrite_and_republish_copy( $post ) ) {
 			?>
-				<div id="check-changes-action">
+				<div id="check-changes-action" class="misc-pub-section">
 					<?php \esc_html_e( 'Do you want to compare your changes with the original version before merging? Please save any changes first.', 'duplicate-post' ); ?>
 					<br><br>
 					<a class='button' href=<?php echo \esc_url( $this->link_builder->build_check_link( $post ) ); ?>>
@@ -201,19 +211,23 @@ class Classic_Editor {
 	 *
 	 * @param string $translation The translated text.
 	 * @param string $text        The text to translate.
+	 * @param string $domain      The translation domain.
 	 *
 	 * @return string The to-be-used copy of the text.
 	 */
-	public function change_republish_strings_classic_editor( $translation, $text ) {
-		if ( $this->should_change_rewrite_republish_copy( \get_post() ) ) {
-			if ( $text === 'Publish' ) {
-				return \__( 'Republish', 'duplicate-post' );
-			}
+	public function change_republish_strings_classic_editor( $translation, $text, $domain ) {
+		if ( $domain !== 'default' ) {
+			return $translation;
+		}
 
-			if ( $text === 'Publish on: %s' ) {
-				/* translators: %s: Date on which the post is to be republished. */
-				return \__( 'Republish on: %s', 'duplicate-post' );
-			}
+		if ( $text === 'Publish'
+			&& $this->should_change_rewrite_republish_copy( \get_post() ) ) {
+				return \__( 'Republish', 'duplicate-post' );
+		}
+		elseif ( $text === 'Publish on: %s'
+			&& $this->should_change_rewrite_republish_copy( \get_post() ) ) {
+			/* translators: %s: Date on which the post is to be republished. */
+			return \__( 'Republish on: %s', 'duplicate-post' );
 		}
 
 		return $translation;
@@ -224,11 +238,18 @@ class Classic_Editor {
 	 *
 	 * @param string $translation The translated text.
 	 * @param string $text        The text to translate.
+	 * @param string $context     The translation context.
+	 * @param string $domain      The translation domain.
 	 *
 	 * @return string The to-be-used copy of the text.
 	 */
-	public function change_schedule_strings_classic_editor( $translation, $text ) {
-		if ( $this->should_change_rewrite_republish_copy( \get_post() ) && $text === 'Schedule' ) {
+	public function change_schedule_strings_classic_editor( $translation, $text, $context, $domain ) {
+		if ( $domain !== 'default' || $context !== 'post action/button label' ) {
+			return $translation;
+		}
+
+		if ( $text === 'Schedule'
+			&& $this->should_change_rewrite_republish_copy( \get_post() ) ) {
 			return \__( 'Schedule republish', 'duplicate-post' );
 		}
 
@@ -238,9 +259,9 @@ class Classic_Editor {
 	/**
 	 * Changes the post-scheduled notice when a post or page intended for republishing is scheduled.
 	 *
-	 * @param array[] $messages Post updated messaged.
+	 * @param array<string, array<int, string>> $messages Post updated messaged.
 	 *
-	 * @return array[] The to-be-used messages.
+	 * @return array<string, array<int, string>> The to-be-used messages.
 	 */
 	public function change_scheduled_notice_classic_editor( $messages ) {
 		$post = \get_post();
@@ -248,7 +269,8 @@ class Classic_Editor {
 			return $messages;
 		}
 
-		$permalink      = \get_permalink( $post->ID );
+		$permalink      = \esc_url( \get_permalink( $post->ID ) );
+		$title          = \esc_html( $post->post_title );
 		$scheduled_date = \get_the_time( \get_option( 'date_format' ), $post );
 		$scheduled_time = \get_the_time( \get_option( 'time_format' ), $post );
 
@@ -257,10 +279,10 @@ class Classic_Editor {
 				/* translators: 1: The post title with a link to the frontend page, 2: The scheduled date and time. */
 				\esc_html__(
 					'This rewritten post %1$s is now scheduled to replace the original post. It will be published on %2$s.',
-					'duplicate-post'
+					'duplicate-post',
 				),
-				'<a href="' . $permalink . '">' . $post->post_title . '</a>',
-				'<strong>' . $scheduled_date . ' ' . $scheduled_time . '</strong>'
+				'<a href="' . $permalink . '">' . $title . '</a>',
+				'<strong>' . $scheduled_date . ' ' . $scheduled_time . '</strong>',
 			);
 			return $messages;
 		}
@@ -270,10 +292,10 @@ class Classic_Editor {
 				/* translators: 1: The page title with a link to the frontend page, 2: The scheduled date and time. */
 				\esc_html__(
 					'This rewritten page %1$s is now scheduled to replace the original page. It will be published on %2$s.',
-					'duplicate-post'
+					'duplicate-post',
 				),
-				'<a href="' . $permalink . '">' . $post->post_title . '</a>',
-				'<strong>' . $scheduled_date . ' ' . $scheduled_time . '</strong>'
+				'<a href="' . $permalink . '">' . $title . '</a>',
+				'<strong>' . $scheduled_date . ' ' . $scheduled_time . '</strong>',
 			);
 		}
 

@@ -35,13 +35,15 @@ function a3_pvc_plugin_init() {
 
 		// Build sass
 		$GLOBALS[A3_PVC_PREFIX.'less']->plugin_build_sass();
+
+		\A3Rev\PageViewsCount\A3_PVC::validate_pvc_endpoint_rest_api_enable();
 	}
 
 	// Set up localisation
 	a3_pvc_load_plugin_textdomain();
 }
 
-add_action( 'init', 'a3_pvc_plugin_init' );
+add_action( 'after_setup_theme', 'a3_pvc_plugin_init' );
 
 add_action( 'widgets_init', function() {
 	register_widget( '\A3Rev\PageViewsCount\Widget\PVC' );
@@ -69,7 +71,7 @@ add_filter( $GLOBALS[A3_PVC_PREFIX.'admin_init']->plugin_name . '_plugin_extensi
 add_action( 'pvc_empty_daily_table_daily_event_hook', 'pvc_empty_daily_table_do_daily' );
 function pvc_empty_daily_table_do_daily() {
 	global $wpdb;
-	$wpdb->query("DELETE FROM " . $wpdb->prefix . "pvc_daily WHERE time <= '".date('Y-m-d', strtotime('-2 days'))."'");
+	$wpdb->query("DELETE FROM " . $wpdb->prefix . "pvc_daily WHERE time <= '".wp_date('Y-m-d', strtotime('-2 days'))."'");
 }
 
 $pvc_settings = get_option( 'pvc_settings', array( 'position' => 'bottom' ) );
@@ -86,19 +88,17 @@ add_filter('the_excerpt', array('\A3Rev\PageViewsCount\A3_PVC','excerpt_pvc_stat
 // Add ajax script to load page view count stats into footer
 add_action( 'wp_enqueue_scripts', array( '\A3Rev\PageViewsCount\A3_PVC', 'register_plugin_scripts' ) );
 
+// AJAX hide yellow message dontshow
+add_action('wp_ajax_pvc_yellow_message_dontshow', array('\A3Rev\PageViewsCount\A3_PVC', 'yellow_message_dontshow') );
+
 // Check upgrade functions
 add_action('plugins_loaded', 'pvc_lite_upgrade_plugin');
 function pvc_lite_upgrade_plugin () {
 
-	if(version_compare(get_option('a3_pvc_version'), '1.2') === -1){
-		update_option('a3_pvc_version', '1.2');
-		\A3Rev\PageViewsCount\A3_PVC::upgrade_version_1_2();
-	}
-
 	if(version_compare(get_option('a3_pvc_version'), '1.3.5') === -1){
 		update_option('a3_pvc_version', '1.3.5');
 
-		wp_schedule_event( strtotime( date('Y-m-d'). ' 00:00:00' ), 'daily', 'pvc_empty_daily_table_daily_event_hook' );
+		wp_schedule_event( strtotime( wp_date('Y-m-d'). ' 00:00:00' ), 'daily', 'pvc_empty_daily_table_daily_event_hook' );
 		global $wpdb;
 		$sql = "ALTER TABLE ". $wpdb->prefix . "pvc_daily  CHANGE `id` `id` BIGINT NOT NULL AUTO_INCREMENT";
 		$wpdb->query($sql);
@@ -136,9 +136,19 @@ function pvc_lite_upgrade_plugin () {
 		$GLOBALS[A3_PVC_PREFIX.'less']->plugin_build_sass();
 	}
 
+	if ( version_compare( get_option('a3_pvc_version'), '2.8.0' ) === -1 ) {
+		update_option('a3_pvc_version', '2.8.0');
+
+		add_action( 'admin_init', function() {
+			\A3Rev\PageViewsCount\A3_PVC::validate_pvc_endpoint_rest_api_enable();
+		} );
+	}
+
 	update_option( 'a3_pvc_version', A3_PVC_VERSION );
 
 }
+
+add_action( 'admin_notices', array( '\A3Rev\PageViewsCount\A3_PVC', 'pvc_endpoint_rest_api_disabled_warning' ) );
 
 if ( 'responsi' === get_template() ) {
    remove_filter('the_content', array(
@@ -164,7 +174,7 @@ if ( 'responsi' === get_template() ) {
 
            if (function_exists('pvc_stats_update'))
                $html .= '<div class="add_view_count' . $class . '">' . pvc_stats_update($postid, 0) . '</div>';
-           echo $html;
+           echo wp_kses_post( $html );
        }
    }
 
@@ -191,13 +201,13 @@ if ( 'responsi' === get_template() ) {
 function pvc_ict_t_e( $name, $string ) {
 	global $pvc_wpml;
 	$string = ( function_exists('icl_t') ? icl_t( $pvc_wpml->plugin_wpml_name, $name, $string ) : $string );
-	
-	echo $string;
+
+	echo wp_kses_post( $string );
 }
 
 function pvc_ict_t__( $name, $string ) {
 	global $pvc_wpml;
 	$string = ( function_exists('icl_t') ? icl_t( $pvc_wpml->plugin_wpml_name, $name, $string ) : $string );
-	
+
 	return $string;
 }

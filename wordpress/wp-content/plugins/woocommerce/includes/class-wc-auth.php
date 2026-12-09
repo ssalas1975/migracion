@@ -124,11 +124,11 @@ class WC_Auth {
 
 		return add_query_arg(
 			array(
-				'app_name'     => wc_clean( $data['app_name'] ),
-				'user_id'      => wc_clean( $data['user_id'] ),
-				'return_url'   => rawurlencode( $this->get_formatted_url( $data['return_url'] ) ),
-				'callback_url' => rawurlencode( $this->get_formatted_url( $data['callback_url'] ) ),
-				'scope'        => wc_clean( $data['scope'] ),
+				'app_name'     => rawurlencode( sanitize_text_field( $data['app_name'] ) ),
+				'user_id'      => rawurlencode( sanitize_text_field( $data['user_id'] ) ),
+				'return_url'   => rawurlencode( $data['return_url'] ),
+				'callback_url' => rawurlencode( $data['callback_url'] ),
+				'scope'        => rawurlencode( sanitize_text_field( $data['scope'] ) ),
 			),
 			$url
 		);
@@ -167,12 +167,18 @@ class WC_Auth {
 		);
 
 		foreach ( $params as $param ) {
-			if ( empty( $_REQUEST[ $param ] ) ) { // WPCS: input var ok, CSRF ok.
+			if ( empty( $_REQUEST[ $param ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Values are required for handshake validation; key creation verifies capability and nonce.
 				/* translators: %s: parameter */
 				throw new Exception( sprintf( __( 'Missing parameter %s', 'woocommerce' ), $param ) );
 			}
 
-			$data[ $param ] = wp_unslash( $_REQUEST[ $param ] ); // WPCS: input var ok, CSRF ok, sanitization ok.
+			// Every handshake parameter is a single string; anything else, an array in particular, is rejected here so that it cannot reach the string-only functions used below.
+			if ( ! is_string( $_REQUEST[ $param ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Values are required for handshake validation; key creation verifies capability and nonce.
+				/* translators: %s: parameter */
+				throw new Exception( sprintf( __( 'Invalid parameter %s', 'woocommerce' ), $param ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The caught message is escaped by esc_html() where it is rendered; escaping here would double-encode translated text.
+			}
+
+			$data[ $param ] = wp_unslash( $_REQUEST[ $param ] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw values are needed to validate the submitted URLs and scope; each value is sanitized or escaped where it is used, and key creation verifies capability and nonce.
 		}
 
 		if ( ! in_array( $data['scope'], array( 'read', 'write', 'read_write' ), true ) ) {
@@ -290,12 +296,12 @@ class WC_Auth {
 	public function handle_auth_requests() {
 		global $wp;
 
-		if ( ! empty( $_GET['wc-auth-version'] ) ) { // WPCS: input var ok, CSRF ok.
-			$wp->query_vars['wc-auth-version'] = wc_clean( wp_unslash( $_GET['wc-auth-version'] ) ); // WPCS: input var ok, CSRF ok.
+		if ( ! empty( $_GET['wc-auth-version'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Values are required for handshake validation; key creation verifies capability and nonce.
+			$wp->query_vars['wc-auth-version'] = wc_clean( wp_unslash( $_GET['wc-auth-version'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Values are required for handshake validation; key creation verifies capability and nonce.
 		}
 
-		if ( ! empty( $_GET['wc-auth-route'] ) ) { // WPCS: input var ok, CSRF ok.
-			$wp->query_vars['wc-auth-route'] = wc_clean( wp_unslash( $_GET['wc-auth-route'] ) ); // WPCS: input var ok, CSRF ok.
+		if ( ! empty( $_GET['wc-auth-route'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Values are required for handshake validation; key creation verifies capability and nonce.
+			$wp->query_vars['wc-auth-route'] = wc_clean( wp_unslash( $_GET['wc-auth-route'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Values are required for handshake validation; key creation verifies capability and nonce.
 		}
 
 		// wc-auth endpoint requests.
@@ -320,10 +326,41 @@ class WC_Auth {
 			$route = strtolower( wc_clean( $route ) );
 			$this->make_validation();
 
-			$data = wp_unslash( $_REQUEST ); // WPCS: input var ok, CSRF ok.
+			// Validated by make_validation() above. Values are cleaned or escaped where they are rendered or stored; create_keys() sanitizes what it persists.
+			$data = wp_unslash( $_REQUEST );
 
 			// Login endpoint.
 			if ( 'login' === $route && ! is_user_logged_in() ) {
+				/**
+				 * If a merchant is using the WordPress SSO (handled through Jetpack)
+				 * to manage their authorisation then it is likely they'll find that
+				 * their username and password do not work through this form. We
+				 * instead need to redirect them to the WordPress login so that they
+				 * can then be redirected back here with a valid token.
+				 */
+
+				// Check if Jetpack is installed and activated.
+				if ( class_exists( 'Jetpack' ) && Jetpack::connection()->has_connected_owner() ) {
+
+					// Check if the user is using the WordPress.com SSO.
+					if ( Jetpack::is_module_active( 'sso' ) ) {
+
+						$redirect_url = $this->build_url( $data, 'authorize' );
+
+						// Build the SSO URL.
+						$login_url = \Automattic\Jetpack\Connection\SSO::get_instance()->build_sso_button_url(
+							array(
+								'redirect_to' => rawurlencode( esc_url_raw( $redirect_url ) ),
+								'action'      => 'login',
+							)
+						);
+
+						// Perform the redirect.
+						wp_safe_redirect( $login_url );
+						exit;
+					}
+				}
+
 				wc_get_template(
 					'auth/form-login.php',
 					array(
@@ -331,7 +368,7 @@ class WC_Auth {
 						'return_url'   => add_query_arg(
 							array(
 								'success' => 0,
-								'user_id' => wc_clean( $data['user_id'] ),
+								'user_id' => rawurlencode( sanitize_text_field( $data['user_id'] ) ),
 							),
 							$this->get_formatted_url( $data['return_url'] )
 						),
@@ -355,26 +392,27 @@ class WC_Auth {
 				wc_get_template(
 					'auth/form-grant-access.php',
 					array(
-						'app_name'    => wc_clean( $data['app_name'] ),
-						'return_url'  => add_query_arg(
+						'app_name'     => wc_clean( $data['app_name'] ),
+						'callback_url' => $this->get_formatted_url( $data['callback_url'] ),
+						'return_url'   => add_query_arg(
 							array(
 								'success' => 0,
-								'user_id' => wc_clean( $data['user_id'] ),
+								'user_id' => rawurlencode( sanitize_text_field( $data['user_id'] ) ),
 							),
 							$this->get_formatted_url( $data['return_url'] )
 						),
-						'scope'       => $this->get_i18n_scope( wc_clean( $data['scope'] ) ),
-						'permissions' => $this->get_permissions_in_scope( wc_clean( $data['scope'] ) ),
-						'granted_url' => wp_nonce_url( $this->build_url( $data, 'access_granted' ), 'wc_auth_grant_access', 'wc_auth_nonce' ),
-						'logout_url'  => wp_logout_url( $this->build_url( $data, 'login' ) ),
-						'user'        => wp_get_current_user(),
+						'scope'        => $this->get_i18n_scope( wc_clean( $data['scope'] ) ),
+						'permissions'  => $this->get_permissions_in_scope( wc_clean( $data['scope'] ) ),
+						'granted_url'  => wp_nonce_url( $this->build_url( $data, 'access_granted' ), 'wc_auth_grant_access', 'wc_auth_nonce' ),
+						'logout_url'   => wp_logout_url( $this->build_url( $data, 'login' ) ),
+						'user'         => wp_get_current_user(),
 					)
 				);
 				exit;
 
 			} elseif ( 'access_granted' === $route && current_user_can( 'manage_woocommerce' ) ) {
 				// Granted access endpoint.
-				if ( ! isset( $_GET['wc_auth_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_GET['wc_auth_nonce'] ) ), 'wc_auth_grant_access' ) ) { // WPCS: input var ok.
+				if ( ! isset( $_GET['wc_auth_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_GET['wc_auth_nonce'] ) ), 'wc_auth_grant_access' ) ) {
 					throw new Exception( __( 'Invalid nonce verification', 'woocommerce' ) );
 				}
 
@@ -387,7 +425,7 @@ class WC_Auth {
 							add_query_arg(
 								array(
 									'success' => 1,
-									'user_id' => wc_clean( $data['user_id'] ),
+									'user_id' => rawurlencode( sanitize_text_field( $data['user_id'] ) ),
 								),
 								$this->get_formatted_url( $data['return_url'] )
 							)

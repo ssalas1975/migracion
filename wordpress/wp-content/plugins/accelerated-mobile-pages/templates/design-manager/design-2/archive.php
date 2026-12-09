@@ -5,7 +5,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <?php global $redux_builder_amp; global $wp;  ?>
 <!doctype html>
-<html amp <?php echo AMP_HTML_Utils::build_attributes_string( $this->get( 'html_tag_attributes' ) ); ?>>
+<html amp <?php 
+//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+echo AMP_HTML_Utils::build_attributes_string( $this->get( 'html_tag_attributes' ) ); ?>>
 <head>
 	<meta charset="utf-8">
 	<?php do_action('amp_experiment_meta', $this); ?>
@@ -86,7 +88,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		    }
 				if($paged <= '1' && ampforwp_get_setting('ampforwp-cat-description')) {?>
 					<div class="amp-wp-content taxonomy-description">
-						<?php echo do_shortcode($arch_desc);// amphtml content, no kses ?>
+						<?php ampforwp_print_archive_description( $arch_desc ); // amphtml content, no kses ?>
 				  </div> <?php
 				}
 			}
@@ -133,11 +135,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 			<div class="amp-wp-post-content">
 				<?php 
-					$title_name = '<a href="'.esc_url( $ampforwp_amp_post_url ).'">'.get_the_title().'</a>';
+					$title_name = '<a href="'.esc_url( $ampforwp_amp_post_url ).'">'.esc_attr(get_the_title()).'</a>';
 					if( ampforwp_default_logo() ){ ?>
-						<h2 class="amp-wp-title"><?php echo $title_name; // escaped above ?></h2>
+						<h2 class="amp-wp-title">
+							<?php 
+							//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+							echo $title_name; // escaped above 
+							?>
+						</h2>
 					<?php }else{ ?>
-						<h3 class="amp-wp-title"><?php echo $title_name; // escaped above ?></h3>
+						<h3 class="amp-wp-title">
+							<?php 
+							//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+							echo $title_name; // escaped above 
+							?>
+						</h3>
 					<?php } ?> 
 				<?php if( ampforwp_check_excerpt() ) {
 					$class = 'large-screen-excerpt';
@@ -155,13 +167,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 		         $count++;
 	 endwhile;  ?>
 	 	<?php do_action('ampforwp_loop_before_pagination') ?>
+		<?php $infinite_scroll = ( int ) ampforwp_get_setting( 'ampforwp-infinite-scroll' );
+		$infinite_scroll_home = ( int ) ampforwp_get_setting( 'ampforwp-infinite-scroll-home' );
+		if ( $infinite_scroll === 0 || ( $infinite_scroll === 1 && $infinite_scroll_home === 0 ) ) {
+			?>
 		<div class="amp-wp-content pagination-holder">
 			<div id="pagination">
-				<?php $paged = get_query_var('paged'); if ( get_next_posts_link() ){ ?><div class="next"><?php echo apply_filters('ampforwp_next_posts_link',get_next_posts_link( ampforwp_translation($redux_builder_amp['amp-translator-next-text'], 'Next' ).'&raquo;', 0), $paged);?></div><?php }?>
-				<?php if ( get_previous_posts_link() ){ ?><div class="prev"><?php echo apply_filters( 'ampforwp_previous_posts_link', get_previous_posts_link( '&laquo; '. ampforwp_translation($redux_builder_amp['amp-translator-previous-text'], 'Previous' )), $paged ); ?></div><?php }?>
+				<?php $paged = get_query_var('paged'); 
+				if ( get_next_posts_link() ){ ?><div class="next">
+					<?php 
+						//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						echo apply_filters('ampforwp_next_posts_link',get_next_posts_link( ampforwp_translation($redux_builder_amp['amp-translator-next-text'], 'Next' ).'&raquo;', 0), $paged);
+					?></div><?php }?>
+				<?php if ( get_previous_posts_link() ){ ?><div class="prev">
+					<?php 
+						//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						echo apply_filters( 'ampforwp_previous_posts_link', get_previous_posts_link( '&laquo; '. ampforwp_translation($redux_builder_amp['amp-translator-previous-text'], 'Previous' )), $paged ); ?></div><?php }?>
 				<div class="clearfix"></div>
 			</div>
 		</div>
+		<?php } ?>
 
 	<?php endif; ?>
 	<?php do_action('ampforwp_post_after_loop') ?>

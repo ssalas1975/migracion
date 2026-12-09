@@ -70,7 +70,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="scripts_es6.js.html">scripts_es6.js</a>, <a href="scripts_es6.js.html#line1030">line 1030</a>
+        <a href="scripts.js.html">scripts.js</a>, <a href="scripts.js.html#line1205">line 1205</a>
     </li></ul></dd>
     
 
@@ -102,6 +102,741 @@
 
     
         <h3 class="subsection-title">Methods</h3>
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id=".calculatedfieldsCreateFieldsHelper"><span class="type-signature">(static) </span>calculatedfieldsCreateFieldsHelper<span class="signature">(form, suffix)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Create a fields helper object for use in user-defined calculation functions.
+Provides get(), raw(), all(), and sum() methods.
+When suffix is provided, get() and raw() auto-resolve to the same repeater sub.</p>
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>form</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type"><a href="Wpcf7cfForm.html">Wpcf7cfForm</a></span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>The form object</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>suffix</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>Repeater suffix (e.g. '__2' or '__1__3'), empty string if not in repeater</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="scripts.js.html">scripts.js</a>, <a href="scripts.js.html#line1709">line 1709</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>The fields helper</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id=".calculatedfieldsEvaluateFormula"><span class="type-signature">(static) </span>calculatedfieldsEvaluateFormula<span class="signature">(formula, form, suffix)</span><span class="type-signature"> &rarr; {Number}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Evaluate a formula string by replacing [field-name] references with actual field values.
+Supports: +, -, *, /, parentheses, and nested field references.
+When suffix is provided, field references auto-resolve to the same repeater sub.</p>
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>formula</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>The formula string, e.g. &quot;[quantity] * [price] + 10&quot;</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>form</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type"><a href="Wpcf7cfForm.html">Wpcf7cfForm</a></span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>The form object</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>suffix</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>Repeater suffix (e.g. '__2'), empty string if not in repeater</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="scripts.js.html">scripts.js</a>, <a href="scripts.js.html#line1816">line 1816</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>The calculated result</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Number</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id=".calculatedfieldsGetCalcValue"><span class="type-signature">(static) </span>calculatedfieldsGetCalcValue<span class="signature">(fieldName, form)</span><span class="type-signature"> &rarr; {Number|null}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Get the numeric calc value for a field by reading data-calc-value from DOM elements.
+Returns the sum of data-calc-value attributes from selected options or checked inputs.
+Returns null if no data-calc-value attributes are found (field is not a calc_select/radio/checkbox).</p>
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>fieldName</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>The field name (possibly with [] suffix)</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>form</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type"><a href="Wpcf7cfForm.html">Wpcf7cfForm</a></span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>The form object</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="scripts.js.html">scripts.js</a>, <a href="scripts.js.html#line1892">line 1892</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Number</span>
+|
+
+<span class="param-type">null</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id=".calculatedfieldsSafeMathEval"><span class="type-signature">(static) </span>calculatedfieldsSafeMathEval<span class="signature">(expr)</span><span class="type-signature"> &rarr; {Number}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Safely evaluate a mathematical expression string.
+Only allows numbers, +, -, *, /, parentheses, and decimal points.
+Does NOT use eval().</p>
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>expr</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>The mathematical expression</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="scripts.js.html">scripts.js</a>, <a href="scripts.js.html#line1935">line 1935</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>The result, or 0 on error</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Number</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
 
         
             
@@ -236,7 +971,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="scripts_es6.js.html">scripts_es6.js</a>, <a href="scripts_es6.js.html#line1481">line 1481</a>
+        <a href="scripts.js.html">scripts.js</a>, <a href="scripts.js.html#line1678">line 1678</a>
     </li></ul></dd>
     
 
@@ -399,7 +1134,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="scripts_es6.js.html">scripts_es6.js</a>, <a href="scripts_es6.js.html#line1492">line 1492</a>
+        <a href="scripts.js.html">scripts.js</a>, <a href="scripts.js.html#line1689">line 1689</a>
     </li></ul></dd>
     
 
@@ -562,7 +1297,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="scripts_es6.js.html">scripts_es6.js</a>, <a href="scripts_es6.js.html#line1413">line 1413</a>
+        <a href="scripts.js.html">scripts.js</a>, <a href="scripts.js.html#line1610">line 1610</a>
     </li></ul></dd>
     
 
@@ -748,7 +1483,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="scripts_es6.js.html">scripts_es6.js</a>, <a href="scripts_es6.js.html#line1433">line 1433</a>
+        <a href="scripts.js.html">scripts.js</a>, <a href="scripts.js.html#line1630">line 1630</a>
     </li></ul></dd>
     
 
@@ -934,7 +1669,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="scripts_es6.js.html">scripts_es6.js</a>, <a href="scripts_es6.js.html#line1457">line 1457</a>
+        <a href="scripts.js.html">scripts.js</a>, <a href="scripts.js.html#line1654">line 1654</a>
     </li></ul></dd>
     
 
@@ -1120,7 +1855,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="scripts_es6.js.html">scripts_es6.js</a>, <a href="scripts_es6.js.html#line1445">line 1445</a>
+        <a href="scripts.js.html">scripts.js</a>, <a href="scripts.js.html#line1642">line 1642</a>
     </li></ul></dd>
     
 
@@ -1307,7 +2042,7 @@ Subs are either appended to or removed from the end of the repeater.</p>
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="scripts_es6.js.html">scripts_es6.js</a>, <a href="scripts_es6.js.html#line1470">line 1470</a>
+        <a href="scripts.js.html">scripts.js</a>, <a href="scripts.js.html#line1667">line 1667</a>
     </li></ul></dd>
     
 
@@ -1353,13 +2088,13 @@ Subs are either appended to or removed from the end of the repeater.</p>
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="wpcf7cf.html">wpcf7cf</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Namespaces</h3><ul><li><a href="wpcf7cf.html">wpcf7cf</a></li></ul><h3>Global</h3><ul><li><a href="global.html#all">all</a></li><li><a href="global.html#get">get</a></li><li><a href="global.html#raw">raw</a></li><li><a href="global.html#suffix">suffix</a></li><li><a href="global.html#sum">sum</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 3.6.5</a> on Thu Jan 27 2022 21:16:07 GMT+0100 (Midden-Europese standaardtijd)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.2</a> on Mon Nov 23 2026 09:59:26 GMT+0100 (Central European Standard Time)
 </footer>
 
 <script> prettyPrint(); </script>

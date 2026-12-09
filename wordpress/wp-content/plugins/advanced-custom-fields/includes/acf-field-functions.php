@@ -1,7 +1,19 @@
 <?php
+/**
+ * @package ACF
+ * @author  WP Engine
+ *
+ * © 2026 Advanced Custom Fields (ACF®). All rights reserved.
+ * "ACF" is a trademark of WP Engine.
+ * Licensed under the GNU General Public License v2 or later.
+ * https://www.gnu.org/licenses/gpl-2.0.html
+ */
 
 // Register store.
 acf_register_store( 'fields' )->prop( 'multisite', true );
+
+// Register store for field type JSON schemas.
+acf_register_store( 'field-type-schemas' );
 
 /**
  * acf_get_field
@@ -93,7 +105,7 @@ function acf_get_raw_field( $id = 0 ) {
 	}
 
 	// Unserialize post_content.
-	$field = (array) maybe_unserialize( $post->post_content );
+	$field = (array) acf_maybe_unserialize( $post->post_content );
 
 	// update attributes
 	$field['ID']         = $post->ID;
@@ -176,7 +188,7 @@ function acf_get_field_post( $id = 0 ) {
  * @since   5.0.0
  *
  * @param   string $id The identifier.
- * @return  bool
+ * @return  boolean
  */
 function acf_is_field_key( $id = '' ) {
 
@@ -223,6 +235,7 @@ function acf_validate_field( $field = array() ) {
 			'key'               => '',
 			'label'             => '',
 			'name'              => '',
+			'aria-label'        => '',
 			'prefix'            => '',
 			'type'              => 'text',
 			'value'             => null,
@@ -244,8 +257,9 @@ function acf_validate_field( $field = array() ) {
 
 	// Add backwards compatibility for wrapper attributes.
 	// Todo: Remove need for this.
+	// Wrapper settings are printed as attributes, so only allow an array of scalar values.
 	$field['wrapper'] = wp_parse_args(
-		$field['wrapper'],
+		is_array( $field['wrapper'] ) ? array_filter( $field['wrapper'], 'is_scalar' ) : array(),
 		array(
 			'width' => '',
 			'class' => '',
@@ -308,7 +322,6 @@ function acf_translate_field( $field = array() ) {
 
 	// Translate field settings if textdomain is set.
 	if ( $l10n && $l10n_textdomain ) {
-
 		$field['label']        = acf_translate( $field['label'] );
 		$field['instructions'] = acf_translate( $field['instructions'] );
 
@@ -394,7 +407,7 @@ function acf_get_fields( $parent ) {
  * @date    18/1/19
  * @since   5.7.10
  *
- * @param   int $id The field group or field id.
+ * @param   integer $id The field group or field id.
  * @return  array
  */
 function acf_get_raw_fields( $id = 0 ) {
@@ -449,7 +462,7 @@ function acf_get_raw_fields( $id = 0 ) {
  * @since   5.0.0
  *
  * @param   array $parent The field group or field array.
- * @return  int
+ * @return  integer
  */
 function acf_get_field_count( $parent ) {
 
@@ -469,7 +482,7 @@ function acf_get_field_count( $parent ) {
 	 * @since   5.0.0
 	 *
 	 * @param   int $count The number of fields.
-	  * @param  array $parent The field group or field array.
+	 * @param  array $parent The field group or field array.
 	 */
 	return apply_filters( 'acf/get_field_count', count( $raw_fields ), $parent );
 }
@@ -482,7 +495,7 @@ function acf_get_field_count( $parent ) {
  * @date    8/03/2016
  * @since   5.3.2
  *
- * @param   array $field The field being cloned.
+ * @param   array $field       The field being cloned.
  * @param   array $clone_field The clone field.
  * @return  array
  */
@@ -570,20 +583,28 @@ acf_add_filter_variations( 'acf/prepare_field', array( 'type', 'name', 'key' ), 
  * @date    8/10/13
  * @since   5.0.0
  * @since   5.6.9 Changed parameter order.
+ * @since   6.8.11 Added the $args parameter, and outputs the list of rendered top-level field keys.
  *
- * @param   array        $fields An array of fields.
- * @param   (int|string) $post_id The post ID to load values from.
- * @param   string       $element The wrapping element type.
+ * The $args are:
+ *
+ * - `render_id` (string|false): The object the fields are rendered for, which save handlers verify the list
+ *   against. Defaults to `$post_id`, or no list if it is empty.
+ * - `prefix` (string): The form's base input prefix. Default `acf`.
+ * - `list_name` (string|false): The root name of the list input, or false for no list. Default `_acf_fields`.
+ *
+ * @param   array        $fields      An array of fields.
+ * @param   (int|string) $post_id     The post ID to load values from.
+ * @param   string       $element     The wrapping element type.
  * @param   string       $instruction The instruction render position (label|field).
+ * @param   array        $args        Optional. How the outermost render call outputs the list of rendered
+ *                                    top-level field keys, as described above.
  * @return  void
  */
-function acf_render_fields( $fields, $post_id = 0, $el = 'div', $instruction = 'label' ) {
+function acf_render_fields( $fields, $post_id = 0, $el = 'div', $instruction = 'label', $args = array() ) {
 
 	// Parameter order changed in ACF 5.6.9.
 	if ( is_array( $post_id ) ) {
-		$args    = func_get_args();
-		$fields  = $args[1];
-		$post_id = $args[0];
+		list( $fields, $post_id ) = array( $post_id, $fields );
 	}
 
 	/**
@@ -600,25 +621,45 @@ function acf_render_fields( $fields, $post_id = 0, $el = 'div', $instruction = '
 	// Filter our false results.
 	$fields = array_filter( $fields );
 
-	// Loop over and render fields.
-	if ( $fields ) {
-		foreach ( $fields as $field ) {
+	$args = wp_parse_args(
+		$args,
+		array(
+			'render_id' => $post_id ? (string) $post_id : false,
+			'prefix'    => 'acf',
+			'list_name' => '_acf_fields',
+		)
+	);
 
-			// Load value if not already loaded.
-			if ( $field['value'] === null ) {
-				$field['value'] = acf_get_value( $post_id, $field );
+	// Only the outermost render call lists the keys it rendered.
+	$rendered = array();
+	$is_outer = _acf_in_field_render(
+		$args['render_id'],
+		function () use ( $fields, $post_id, $el, $instruction, $args, &$rendered ) {
+			foreach ( $fields as $field ) {
+				$field = apply_filters( 'acf/pre_render_field', $field, $post_id );
+
+				// Load value if not already loaded.
+				if ( $field['value'] === null ) {
+					$field['value'] = acf_get_value( $post_id, $field );
+				}
+
+				// Render wrap.
+				if ( acf_render_field_wrap( $field, $el, $instruction ) ) {
+					$rendered[] = acf_get_field_root_key( $field, $args['prefix'] );
+				}
 			}
-
-			// Render wrap.
-			acf_render_field_wrap( $field, $el, $instruction );
 		}
+	);
+
+	if ( $is_outer ) {
+		_acf_render_field_list( $rendered, $args['render_id'], $args['list_name'] );
 	}
 
 	/**
-	*  Fires after fields have been rendered.
+	* Fires after fields have been rendered.
 	*
-	*  @date    12/02/2014
-	*  @since   5.0.0
+	* @date    12/02/2014
+	* @since   5.0.0
 	*
 	* @param    array $fields An array of fields.
 	* @param    (int|string) $post_id The post ID to load values from.
@@ -627,30 +668,110 @@ function acf_render_fields( $fields, $post_id = 0, $el = 'div', $instruction = '
 }
 
 /**
- * acf_render_field_wrap
- *
  * Render the wrapping element for a given field.
  *
- * @date    28/09/13
  * @since   5.0.0
+ * @since   6.8.11 Returns whether the field was rendered.
  *
- * @param   array  $field The field array.
- * @param   string $element The wrapping element type.
- * @param   string $instruction The instruction render position (label|field).
- * @return  void
+ * @param   array   $field         The field array.
+ * @param   string  $element       The wrapping element type.
+ * @param   string  $instruction   The instruction render position (label|field).
+ * @param   boolean $field_setting If a field setting is being rendered.
+ * @return  boolean True if the field was rendered, false if acf/prepare_field removed it.
  */
-function acf_render_field_wrap( $field, $element = 'div', $instruction = 'label' ) {
+function acf_render_field_wrap( $field, $element = 'div', $instruction = 'label', $field_setting = false ) {
 
 	// Ensure field is complete (adds all settings).
 	$field = acf_validate_field( $field );
+
+	// The top-level key is read from the field before acf/prepare_field, which can change the key of clone sub fields.
+	$unprepared = $field;
 
 	// Prepare field for input (modifies settings).
 	$field = acf_prepare_field( $field );
 
 	// Allow filters to cancel render.
 	if ( ! $field ) {
-		return;
+		return false;
 	}
+
+	$is_outer = _acf_in_field_render(
+		false,
+		function () use ( $field, $element, $instruction, $field_setting ) {
+			_acf_render_field_wrap_html( $field, $element, $instruction, $field_setting );
+		}
+	);
+
+	// A field rendered outside acf_render_fields() lists its own key, if it is submitted under acf[].
+	$root_key = $is_outer ? acf_get_field_root_key( $unprepared ) : '';
+	if ( '' !== $root_key ) {
+		_acf_render_field_list( array( $root_key ), acf_get_current_render_id(), '_acf_fields' );
+	}
+
+	return true;
+}
+
+/**
+ * Outputs the wrapping element and input of a prepared field.
+ *
+ * @since   6.8.11
+ * @access  private
+ *
+ * @param   array   $field         The prepared field array.
+ * @param   string  $element       The wrapping element type.
+ * @param   string  $instruction   The instruction render position (label|field).
+ * @param   boolean $field_setting If a field setting is being rendered.
+ * @return  void
+ */
+function _acf_render_field_wrap_html( $field, $element, $instruction, $field_setting ) {
+
+	list( $element, $inner_element ) = _acf_get_field_wrap_elements( $element );
+
+	$wrapper = _acf_get_field_wrapper_attributes( $field, $element );
+
+	// Custom attributes are added to the wrapper rather than passed on to the field.
+	if ( ! empty( $field['data'] ) && is_array( $field['data'] ) ) {
+		unset( $field['data'] );
+	}
+
+	// Escaped vars for render.
+	$attributes_html = acf_esc_attrs( $wrapper );
+	$element         = esc_attr( $element );
+	$inner_element   = esc_attr( $inner_element );
+
+	// Render HTML
+	echo "<$element $attributes_html>\n"; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped earlier in function.
+	if ( $element !== 'td' ) {
+		echo "<$inner_element class=\"acf-label\">\n"; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped earlier in function.
+			acf_render_field_label( $field );
+		if ( $instruction === 'label' ) {
+			acf_render_field_instructions( $field, $field_setting );
+		}
+			echo "</$inner_element>\n"; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped earlier in function.
+	}
+		echo "<$inner_element class=\"acf-input\">\n"; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped earlier in function.
+			acf_render_field( $field );
+	if ( ! $field_setting && $instruction === 'field' ) {
+		acf_render_field_instructions( $field );
+	}
+		echo "</$inner_element>\n"; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped earlier in function.
+
+	if ( $field_setting && $instruction === 'field' ) {
+		acf_render_field_instructions( $field );
+	}
+	echo "</$element>\n";  //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped earlier in function.
+}
+
+/**
+ * Returns the wrapping and inner element types for a field's wrapper.
+ *
+ * @since   6.8.11
+ * @access  private
+ *
+ * @param   string $element The wrapping element type.
+ * @return  array The wrapping element and the inner element.
+ */
+function _acf_get_field_wrap_elements( $element ) {
 
 	// Determine wrapping element.
 	$elements = array(
@@ -663,10 +784,23 @@ function acf_render_field_wrap( $field, $element = 'div', $instruction = 'label'
 	);
 
 	if ( isset( $elements[ $element ] ) ) {
-		$inner_element = $elements[ $element ];
-	} else {
-		$element = $inner_element = 'div';
+		return array( $element, $elements[ $element ] );
 	}
+
+	return array( 'div', 'div' );
+}
+
+/**
+ * Returns the attributes of a prepared field's wrapping element.
+ *
+ * @since   6.8.11
+ * @access  private
+ *
+ * @param   array  $field   The prepared field array.
+ * @param   string $element The wrapping element type.
+ * @return  array The wrapper attributes.
+ */
+function _acf_get_field_wrapper_attributes( $field, $element ) {
 
 	// Generate wrapper attributes.
 	$wrapper = array(
@@ -694,13 +828,31 @@ function acf_render_field_wrap( $field, $element = 'div', $instruction = 'label'
 		$wrapper['data-required'] = 1;
 	}
 
+	// Support custom attributes.
+	if ( ! empty( $field['data'] ) && is_array( $field['data'] ) ) {
+		foreach ( $field['data'] as $name => $attr ) {
+			$wrapper[ 'data-' . $name ] = $attr;
+		}
+		unset( $field['data'] );
+	}
+
 	// Clean up class attribute.
 	$wrapper['class'] = str_replace( '_', '-', $wrapper['class'] );
 	$wrapper['class'] = str_replace( 'field-field-', 'field-', $wrapper['class'] );
 
 	// Merge in field 'wrapper' setting without destroying class and style.
 	if ( $field['wrapper'] ) {
-		$wrapper = acf_merge_attributes( $wrapper, $field['wrapper'] );
+		// Event handlers can't come from field settings. Use the
+		// "acf/field_wrapper_attributes" filter to add them intentionally.
+		$field_wrapper = array_filter(
+			$field['wrapper'],
+			function ( $name ) {
+				return stripos( (string) $name, 'on' ) !== 0;
+			},
+			ARRAY_FILTER_USE_KEY
+		);
+
+		$wrapper = acf_merge_attributes( $wrapper, $field_wrapper );
 	}
 
 	// Extract wrapper width and generate style.
@@ -737,26 +889,7 @@ function acf_render_field_wrap( $field, $element = 'div', $instruction = 'label'
 		$wrapper['data-conditions'] = $field['conditions'];
 	}
 
-	// Vars for render.
-	$attributes_html = acf_esc_attr( $wrapper );
-
-	// Render HTML
-	echo "<$element $attributes_html>" . "\n";
-	if ( $element !== 'td' ) {
-		echo "<$inner_element class=\"acf-label\">" . "\n";
-			acf_render_field_label( $field );
-		if ( $instruction == 'label' ) {
-			acf_render_field_instructions( $field );
-		}
-			echo "</$inner_element>" . "\n";
-	}
-		echo "<$inner_element class=\"acf-input\">" . "\n";
-			acf_render_field( $field );
-	if ( $instruction == 'field' ) {
-		acf_render_field_instructions( $field );
-	}
-		echo "</$inner_element>" . "\n";
-	echo "</$element>" . "\n";
+	return $wrapper;
 }
 
 /**
@@ -815,7 +948,12 @@ function acf_render_field_label( $field ) {
 
 	// Output label.
 	if ( $label ) {
-		echo '<label' . ( $field['id'] ? ' for="' . esc_attr( $field['id'] ) . '"' : '' ) . '>' . acf_esc_html( $label ) . '</label>';
+		// For multi-choice fields (radio, checkbox, taxonomy, button_group), don't use 'for' attribute but add ID for aria-labelledby
+		if ( in_array( $field['type'], array( 'radio', 'checkbox', 'taxonomy', 'button_group' ), true ) && $field['id'] ) {
+			echo '<label id="' . esc_attr( $field['id'] ) . '-label">' . acf_esc_html( $label ) . '</label>';
+		} else {
+			echo '<label' . ( $field['id'] ? ' for="' . esc_attr( $field['id'] ) . '"' : '' ) . '>' . acf_esc_html( $label ) . '</label>';
+		}
 	}
 }
 
@@ -827,14 +965,14 @@ function acf_render_field_label( $field ) {
  * @date    4/11/2013
  * @since   5.0.0
  *
- * @param   array  $field The field array.
+ * @param   array  $field   The field array.
  * @param   string $context The output context (admin).
- * @return  void
+ * @return  string The field label in HTML format.
  */
 function acf_get_field_label( $field, $context = '' ) {
 
 	// Get label.
-	$label = $field['label'];
+	$label = esc_html( $field['label'] );
 
 	// Display empty text when editing field.
 	if ( $context == 'admin' && $label === '' ) {
@@ -844,6 +982,13 @@ function acf_get_field_label( $field, $context = '' ) {
 	// Add required HTML.
 	if ( $field['required'] ) {
 		$label .= ' <span class="acf-required">*</span>';
+	}
+
+	if ( ! empty( $field['experimental'] ) ) {
+		$label .= sprintf(
+			' <span class="acf-experimental-badge">%s</span>',
+			esc_html__( 'Experimental', 'acf' )
+		);
 	}
 
 	/**
@@ -863,21 +1008,26 @@ function acf_get_field_label( $field, $context = '' ) {
 }
 
 /**
- * acf_render_field_instructions
- *
  * Renders the field's instructions.
  *
- * @date    19/9/17
  * @since   5.6.3
  *
- * @param   array $field The field array.
- * @return  void
+ * @param array   $field   The field array.
+ * @param boolean $tooltip If the instructions are being rendered as a tooltip.
+ * @return void
  */
-function acf_render_field_instructions( $field ) {
-
-	// Output instructions.
+function acf_render_field_instructions( $field, $tooltip = false ) {
 	if ( $field['instructions'] ) {
-		echo '<p class="description">' . acf_esc_html( $field['instructions'] ) . '</p>';
+		$instructions = acf_esc_html( $field['instructions'] );
+
+		if ( $tooltip ) {
+			printf( '<div class="acf-tip"><i tabindex="0" class="acf-icon acf-icon-help acf-js-tooltip" title="%s">?</i></div>', esc_attr( $instructions ) ); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped earlier in function.
+		} else {
+			printf( '<p class="description">%s</p>', $instructions ); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped earlier in function.
+		}
+	} elseif ( ! empty( $field['hint'] ) ) {
+		$instructions = acf_esc_html( $field['hint'] );
+		printf( '<p class="description">%s</p>', $instructions ); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped earlier in function.
 	}
 }
 
@@ -889,9 +1039,9 @@ function acf_render_field_instructions( $field ) {
  * @date    21/1/19
  * @since   5.7.10
  *
- * @param   array $field The field array.
- * @param   array $setting The settings field array.
- * @param   bool  $global Whether this setting is a global or field type specific one.
+ * @param   array   $field   The field array.
+ * @param   array   $setting The settings field array.
+ * @param   boolean $global  Whether this setting is a global or field type specific one.
  * @return  void
  */
 function acf_render_field_setting( $field, $setting, $global = false ) {
@@ -904,6 +1054,14 @@ function acf_render_field_setting( $field, $setting, $global = false ) {
 	$setting['wrapper']['class']   .= ' acf-field-setting-' . $setting['name'];
 	if ( ! $global ) {
 		$setting['wrapper']['data-setting'] = $field['type'];
+	}
+
+	// Add classes for appended and prepended fields.
+	if ( ! empty( $setting['append'] ) ) {
+		$setting['wrapper']['class'] .= ' acf-field-appended';
+	}
+	if ( ! empty( $setting['prepend'] ) ) {
+		$setting['wrapper']['class'] .= ' acf-field-prepended';
 	}
 
 	// Copy across prefix.
@@ -927,8 +1085,16 @@ function acf_render_field_setting( $field, $setting, $global = false ) {
 		$setting['wrapper']['data-append'] = $setting['_append'];
 	}
 
+	// If we're using a hint, set the label location as field so it appears after.
+	$label_location = ! empty( $setting['instructions'] ) ? 'field' : 'label';
+
+	// If we're a true false field, force label location to label.
+	if ( $setting['type'] === 'true_false' ) {
+		$label_location = 'label';
+	}
+
 	// Render setting.
-	acf_render_field_wrap( $setting, 'tr', 'label' );
+	acf_render_field_wrap( $setting, 'div', $label_location );
 }
 
 /**
@@ -939,9 +1105,9 @@ function acf_render_field_setting( $field, $setting, $global = false ) {
  * @date    21/1/19
  * @since   5.7.10
  *
- * @param   array $field The field array.
+ * @param   array $field    The field array.
  * @param   array $specific An array of specific field attributes to update.
- * @return  void
+ * @return  array
  */
 function acf_update_field( $field, $specific = array() ) {
 
@@ -980,6 +1146,16 @@ function acf_update_field( $field, $specific = array() ) {
 	 */
 	$field = apply_filters( 'acf/update_field', $field );
 
+	// Sanitize for users without unfiltered_html, as the settings are stored exactly as given.
+	$field = _acf_maybe_kses_internal_post_settings( $field );
+
+	// Wrapper settings and "data" are printed as attribute names, which kses can't sanitize.
+	// For these users, only keep the wrapper settings ACF's field group editor provides.
+	if ( _acf_should_sanitize_internal_post_settings() ) {
+		$field['wrapper'] = array_intersect_key( (array) ( $field['wrapper'] ?? array() ), array_flip( array( 'width', 'class', 'id' ) ) );
+		unset( $field['data'] );
+	}
+
 	// Make a backup of field data and remove some args.
 	$_field = $field;
 	acf_extract_vars( $_field, array( 'ID', 'key', 'label', 'name', 'prefix', 'value', 'menu_order', 'id', 'class', 'parent', '_name', '_prepare', '_valid' ) );
@@ -1003,18 +1179,14 @@ function acf_update_field( $field, $specific = array() ) {
 		$save       = acf_get_sub_array( $save, $specific );
 	}
 
-	// Unhook wp_targeted_link_rel() filter from WP 5.1 corrupting serialized data.
-	remove_filter( 'content_save_pre', 'wp_targeted_link_rel' );
-
 	// Slash data.
 	// WP expects all data to be slashed and will unslash it (fixes '\' character issues).
 	$save = wp_slash( $save );
 
-	// Update or Insert.
-	if ( $field['ID'] ) {
-		wp_update_post( $save );
-	} else {
-		$field['ID'] = wp_insert_post( $save );
+	// Update or Insert, storing the serialized settings exactly as given.
+	$post_id = acf_insert_or_update_internal_post( $save );
+	if ( ! $field['ID'] ) {
+		$field['ID'] = $post_id;
 	}
 
 	// Flush field cache.
@@ -1045,12 +1217,12 @@ acf_add_filter_variations( 'acf/update_field', array( 'type', 'name', 'key' ), 0
  * @date    21/1/19
  * @since   5.7.10
  *
- * @param string $slug          The post slug.
- * @param int    $post_ID       Post ID.
- * @param string $post_status   The post status.
- * @param string $post_type     Post type.
- * @param int    $post_parent   Post parent ID
- * @param string $original_slug The original post slug.
+ * @param string  $slug          The post slug.
+ * @param integer $post_ID       Post ID.
+ * @param string  $post_status   The post status.
+ * @param string  $post_type     Post type.
+ * @param integer $post_parent   Post parent ID
+ * @param string  $original_slug The original post slug.
  */
 function _acf_apply_unique_field_slug( $slug, $post_ID, $post_status, $post_type, $post_parent, $original_slug ) {
 
@@ -1099,7 +1271,7 @@ function acf_flush_field_cache( $field ) {
  * @since   5.7.10
  *
  * @param   (int|string) $id The field ID, key or name.
- * @return  bool True if field was deleted.
+ * @return  boolean True if field was deleted.
  */
 function acf_delete_field( $id = 0 ) {
 
@@ -1143,7 +1315,7 @@ acf_add_action_variations( 'acf/delete_field', array( 'type', 'name', 'key' ), 0
  * @since   5.0.0
  *
  * @param   (int|string) $id The field ID, key or name.
- * @return  bool True if field was trashed.
+ * @return  boolean True if field was trashed.
  */
 function acf_trash_field( $id = 0 ) {
 
@@ -1181,7 +1353,7 @@ function acf_trash_field( $id = 0 ) {
  * @since   5.0.0
  *
  * @param   (int|string) $id The field ID, key or name.
- * @return  bool True if field was trashed.
+ * @return  boolean True if field was trashed.
  */
 function acf_untrash_field( $id = 0 ) {
 
@@ -1220,9 +1392,9 @@ function acf_untrash_field( $id = 0 ) {
  *
  * @since 5.9.5
  *
- * @param string $new_status      The new status of the post being restored.
- * @param int    $post_id         The ID of the post being restored.
- * @param string $previous_status The status of the post at the point where it was trashed.
+ * @param string  $new_status      The new status of the post being restored.
+ * @param integer $post_id         The ID of the post being restored.
+ * @param string  $previous_status The status of the post at the point where it was trashed.
  * @return string.
  */
 function _acf_untrash_field_post_status( $new_status, $post_id, $previous_status ) {
@@ -1261,7 +1433,7 @@ function acf_prefix_fields( &$fields, $prefix = 'acf' ) {
  * @date    21/1/19
  * @since   5.7.10
  *
- * @param   (int|string) $id The field ID, key or name.
+ * @param   (int|string) $id    The field ID, key or name.
  * @param   array        $field The parent field array.
  * @return  (array|false)
  */
@@ -1289,7 +1461,6 @@ function acf_get_sub_field( $id, $field ) {
 
 	// return
 	return $sub_field;
-
 }
 
 // Register variation.
@@ -1303,7 +1474,7 @@ acf_add_filter_variations( 'acf/get_sub_field', array( 'type' ), 2 );
  * @date    12/2/19
  * @since   5.7.11
  *
- * @param   (int|string) $id The field ID, key or name.
+ * @param   (int|string) $id       The field ID, key or name.
  * @param   array        $haystack The array of fields.
  * @return  (int|false)
  */
@@ -1334,8 +1505,8 @@ function acf_search_fields( $id, $fields ) {
  * @since   5.7.10
  *
  * @param   array $field The field array.
- * @param   mixed $id An optional identifier to search for.
- * @return  bool
+ * @param   mixed $id    An optional identifier to search for.
+ * @return  boolean
  */
 function acf_is_field( $field = false, $id = '' ) {
 	return (
@@ -1378,8 +1549,8 @@ function acf_get_field_ancestors( $field ) {
  * @date    16/06/2014
  * @since   5.0.0
  *
- * @param   array $fields An array of fields.
- * @param   int   $parent_id The new parent ID.
+ * @param   array   $fields    An array of fields.
+ * @param   integer $parent_id The new parent ID.
  * @return  array
  */
 function acf_duplicate_fields( $fields = array(), $parent_id = 0 ) {
@@ -1393,6 +1564,8 @@ function acf_duplicate_fields( $fields = array(), $parent_id = 0 ) {
 		$keys[ $field['key'] ] = uniqid( 'field_' );
 	}
 	acf_append_data( 'generated_keys', $keys );
+
+	$duplicates = array();
 
 	// Duplicate fields.
 	foreach ( $fields as $field ) {
@@ -1412,9 +1585,9 @@ function acf_duplicate_fields( $fields = array(), $parent_id = 0 ) {
  * @date    16/06/2014
  * @since   5.0.0
  *
- * @param   (int|string) $id The field ID, key or name.
- * @param   int          $parent_id The new parent ID.
- * @return  bool True if field was duplicated.
+ * @param   (int|string) $id        The field ID, key or name.
+ * @param   integer      $parent_id The new parent ID.
+ * @return  boolean True if field was duplicated.
  */
 function acf_duplicate_field( $id = 0, $parent_id = 0 ) {
 
@@ -1455,18 +1628,24 @@ function acf_duplicate_field( $id = 0, $parent_id = 0 ) {
 		}
 	}
 
-	/**
-	 * Filters the $field array after it has been duplicated.
-	 *
-	 * @date    12/02/2014
-	 * @since   5.0.0
-	 *
-	 * @param   array $field The field array.
-	 */
-	$field = apply_filters( 'acf/duplicate_field', $field );
+	// The settings are copied from the database, so skip sanitization.
+	// This includes the filter, as field types like Repeater save their sub fields there.
+	return acf_skip_internal_post_sanitization(
+		function () use ( $field ) {
+			/**
+			 * Filters the $field array after it has been duplicated.
+			 *
+			 * @date    12/02/2014
+			 * @since   5.0.0
+			 *
+			 * @param   array $field The field array.
+			 */
+			$field = apply_filters( 'acf/duplicate_field', $field );
 
-	// Update and return.
-	return acf_update_field( $field );
+			// Update and return.
+			return acf_update_field( $field );
+		}
+	);
 }
 
 // Register variation.
@@ -1552,7 +1731,7 @@ function acf_prepare_fields_for_import( $fields = array() ) {
 		}
 
 		// Iterate.
-		$i++;
+		++$i;
 	}
 
 	/**
@@ -1593,3 +1772,68 @@ function acf_prepare_field_for_import( $field ) {
 
 // Register variation.
 acf_add_filter_variations( 'acf/prepare_field_for_import', array( 'type' ), 0 );
+
+/**
+ * Retrieves the JSON schema for a field.
+ *
+ * @since 6.8.0
+ *
+ * @param string $field_type The field to get the JSON schema for.
+ * @return array
+ */
+function acf_get_field_json_schema( string $field_type ): array {
+	// Check store cache first.
+	$store = acf_get_store( 'field-type-schemas' );
+	if ( $store->has( $field_type ) ) {
+		return $store->get( $field_type );
+	}
+
+	$schema = array();
+
+	// Sanitize field name to prevent directory traversal.
+	$safe_name = preg_replace( '/[^a-z0-9_-]/i', '', $field_type );
+
+	// Early return if sanitization removed the name.
+	if ( empty( $safe_name ) || $safe_name !== $field_type ) {
+		// Cache the empty result to avoid repeated validation attempts.
+		$store->set( $field_type, $schema );
+		return $schema;
+	}
+
+	// Build schema file path.
+	$schema_file = ACF_PATH . 'schemas/fields/v1/' . $safe_name . '.json';
+
+	// Get cached schema directory path or compute it once.
+	$real_schema_dir = $store->has( '_schema_dir' )
+		? $store->get( '_schema_dir' )
+		: realpath( ACF_PATH . 'schemas/fields/v1/' );
+
+	// Cache the schema directory for subsequent calls.
+	if ( ! $store->has( '_schema_dir' ) && $real_schema_dir ) {
+		$store->set( '_schema_dir', $real_schema_dir );
+	}
+
+	// Verify the resolved path is within the expected directory (security check).
+	$real_schema_path = realpath( $schema_file );
+
+	if ( ! $real_schema_path || ! $real_schema_dir || strpos( $real_schema_path, $real_schema_dir ) !== 0 ) {
+		// Cache the empty result to avoid repeated file system checks.
+		$store->set( $field_type, array() );
+		return array();
+	}
+
+	// Read and parse JSON file.
+	$json_content = wp_json_file_decode( $real_schema_path, array( 'associative' => true ) );
+
+	if ( is_array( $json_content ) ) {
+		$schema = $json_content;
+
+		// Remove JSON Schema meta properties not needed for WordPress REST API validation.
+		unset( $schema['$schema'], $schema['$id'] );
+	}
+
+	// Cache the parsed schema.
+	$store->set( $field_type, $schema );
+
+	return $schema;
+}

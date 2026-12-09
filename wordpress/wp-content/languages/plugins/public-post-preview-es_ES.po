@@ -2,59 +2,86 @@
 # This file is distributed under the same license as the Plugins - Public Post Preview - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2021-09-24 18:54:25+0000\n"
+"PO-Revision-Date: 2025-01-10 16:20:18+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: GlotPress/3.0.0-alpha.2\n"
+"X-Generator: GlotPress/4.0.3\n"
 "Language: es\n"
 "Project-Id-Version: Plugins - Public Post Preview - Stable (latest release)\n"
 
-#: public-post-preview.php:499
-msgid "This link has expired!"
-msgstr "¡Este enlace ha caducado!"
+#: public-post-preview.php:119
+msgid "hours"
+msgstr "horas"
+
+#. translators: %s: Post title
+#: public-post-preview.php:212
+msgid "Open public preview of &#8220;%s&#8221;"
+msgstr "Abrir vista previa pública de &#8220;%s&#8221;"
+
+#: public-post-preview.php:120
+msgid "Default expiration time of a preview link in hours."
+msgstr "Tiempo de caducidad por defecto en horas de un enlace de vista previa."
+
+#: public-post-preview.php:115
+msgid "Expiration Time"
+msgstr "Caducidad"
+
+#: public-post-preview.php:90
+msgid "Default expiration time in seconds."
+msgstr "Tiempo de caducidad por defecto en segundos."
+
+#. Plugin URI of the plugin
+#: public-post-preview.php
+msgid "https://github.com/ocean90/public-post-preview"
+msgstr "https://github.com/ocean90/public-post-preview"
 
 #. Author URI of the plugin
+#: public-post-preview.php
 msgid "https://dominikschilling.de/"
 msgstr "https://dominikschilling.de/"
 
+#: public-post-preview.php:676
+msgid "This link has expired!"
+msgstr "¡Este enlace ha caducado!"
+
 #. Description of the plugin
+#: public-post-preview.php
 msgid "Allow anonymous users to preview a post before it is published."
 msgstr "Permitir a los usuarios anónimos la vista previa de una entrada antes de que sea publicada."
 
-#: public-post-preview.php:222 js/dist/gutenberg-integration.js:1
+#: public-post-preview.php:404
 msgid "Copy and share this preview URL."
 msgstr "Copia y comparte esta URL de la vista previa."
 
-#. Plugin URI of the plugin
-msgid "https://dominikschilling.de/wp-plugins/public-post-preview/en/"
-msgstr "https://dominikschilling.de/wp-plugins/public-post-preview/en/"
-
 #. Author of the plugin
+#: public-post-preview.php
 msgid "Dominik Schilling"
 msgstr "Dominik Schilling"
 
-#. Plugin Name of the plugin
-msgid "Public Post Preview"
-msgstr "Public Post Preview"
+#: public-post-preview.php:187
+msgid "Enabled!"
+msgstr "¡Activado!"
 
-#: public-post-preview.php:503
-msgid "No public preview available!"
-msgstr "¡No hay una vista previa pública disponible!"
-
-#: public-post-preview.php:217 js/dist/gutenberg-integration.js:1
-msgid "Enable public preview"
-msgstr "Activar la vista previa pública"
-
-#: public-post-preview.php:145
-msgid "Public Preview"
-msgstr "Vista previa pública"
-
-#: public-post-preview.php:128
+#: public-post-preview.php:188
 msgid "Disabled!"
 msgstr "¡Desactivado!"
 
-#: public-post-preview.php:127
-msgid "Enabled!"
-msgstr "¡Activado!"
+#: public-post-preview.php:680
+msgid "No public preview available!"
+msgstr "¡No hay una vista previa pública disponible!"
+
+#: public-post-preview.php:207 public-post-preview.php:258
+msgid "Public Preview"
+msgstr "Vista previa pública"
+
+#. Plugin Name of the plugin
+#: public-post-preview.php public-post-preview.php:108
+msgid "Public Post Preview"
+msgstr "Public Post Preview"
+
+#: public-post-preview.php:399 js/dist/gutenberg-integration.js:2
+#: js/src/components/preview-toggle/index.js:200
+msgid "Enable public preview"
+msgstr "Activar la vista previa pública"

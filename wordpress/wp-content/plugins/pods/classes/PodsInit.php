@@ -242,6 +242,11 @@ class PodsInit {
 				if ( ! defined( 'TRIBE_HIDE_MARKETING_NOTICES' ) ) {
 					define( 'TRIBE_HIDE_MARKETING_NOTICES', true );
 				}
+
+				// Disable shortcodes/customizer/widgets handling since we aren't using these.
+				add_filter( 'tribe_shortcodes_is_active', '__return_false' );
+				add_filter( 'tribe_customizer_is_active', '__return_false' );
+				add_filter( 'tribe_widgets_is_active', '__return_false' );
 			}
 
 			$GLOBALS['tribe-common-info'] = [
@@ -265,18 +270,18 @@ class PodsInit {
 				remove_action( 'plugins_loaded', [ 'Tribe__Admin__Notices', 'instance' ], 1 );
 
 				/** @var Tribe__Assets $assets */
-				$assets = tribe( 'assets' );
+				$assets = pods_container( 'assets' );
 				$assets->remove( 'tribe-tooltip' );
 
 				/** @var Tribe__Asset__Data $asset_data */
-				$asset_data = tribe( 'asset.data' );
+				$asset_data = pods_container( 'asset.data' );
 
 				remove_action( 'admin_footer', [ $asset_data, 'render_json' ] );
 				remove_action( 'customize_controls_print_footer_scripts', [ $asset_data, 'render_json' ] );
 				remove_action( 'wp_footer', [ $asset_data, 'render_json' ] );
 
 				/** @var Tribe__Assets_Pipeline $assets_pipeline */
-				$assets_pipeline = tribe( 'assets.pipeline' );
+				$assets_pipeline = pods_container( 'assets.pipeline' );
 				remove_filter( 'script_loader_tag', [ $assets_pipeline, 'prevent_underscore_conflict' ] );
 
 				// Disable the Debug Bar panels.
@@ -1029,12 +1034,22 @@ class PodsInit {
 
 		wp_localize_script( 'pods-dfv', 'podsDFVConfig', $config );
 
+		/**
+		 * Allow filtering whether to load Pods DFV on the front of the site.
+		 *
+		 * @since 2.8.18
+		 *
+		 * @param bool $load_pods_dfv_on_front Whether to load Pods DFV on the front of the site.
+		 */
+		$load_pods_dfv_on_front = (bool) apply_filters( 'pods_init_register_assets_load_pods_dfv_on_front', false );
+
 		// Page builders.
 		if (
 			// @todo Finish Elementor & Divi support.
 			// doing_action( 'elementor/editor/before_enqueue_scripts' ) || // Elementor.
 			// null !== pods_v( 'et_fb', 'get' ) // Divi.
 			null !== pods_v( 'fl_builder', 'get' ) // Beaver Builder.
+			|| ( $load_pods_dfv_on_front && ! is_admin() )
 		) {
 			wp_enqueue_script( 'pods-dfv' );
 			wp_enqueue_style( 'pods-form' );
@@ -1208,16 +1223,18 @@ class PodsInit {
 			$force = true;
 		}
 
-		$existing_post_types = get_post_types( [], 'objects' );
-		$existing_taxonomies = get_taxonomies( [], 'objects' );
+		if ( $force ) {
+			$existing_post_types_cached = null;
+			$existing_taxonomies_cached = null;
+		} else {
+			$existing_post_types_cached = pods_static_cache_get( 'post_type', __CLASS__ . '/existing_content_types' );
+			$existing_taxonomies_cached = pods_static_cache_get( 'taxonomy', __CLASS__ . '/existing_content_types' );
+		}
 
-		// Handle static cache for determining whether an object was extended or not.
-		$static_cache = tribe( Static_Cache::class );
-
-		$existing_post_types_cached = $static_cache->get( 'post_type', __CLASS__ . '/existing_content_types' );
-
-		if ( $force || empty( $existing_post_types_cached ) || ! is_array( $existing_post_types_cached ) ) {
+		if ( empty( $existing_post_types_cached ) || ! is_array( $existing_post_types_cached ) ) {
 			$existing_post_types_cached = [];
+
+			$existing_post_types = get_post_types( [], 'objects' );
 
 			foreach ( $existing_post_types as $post_type ) {
 				// Skip Pods types.
@@ -1228,13 +1245,13 @@ class PodsInit {
 				$existing_post_types_cached[ $post_type->name ] = $post_type->name;
 			}
 
-			$static_cache->set( 'post_type', $existing_post_types_cached, __CLASS__ . '/existing_content_types' );
+			pods_static_cache_set( 'post_type', $existing_post_types_cached, __CLASS__ . '/existing_content_types' );
 		}
 
-		$existing_taxonomies_cached = $static_cache->get( 'taxonomy', __CLASS__ . '/existing_content_types' );
-
-		if ( $force || empty( $existing_taxonomies_cached ) || ! is_array( $existing_taxonomies_cached ) ) {
+		if ( empty( $existing_taxonomies_cached ) || ! is_array( $existing_taxonomies_cached ) ) {
 			$existing_taxonomies_cached = [];
+
+			$existing_taxonomies = get_taxonomies( [], 'objects' );
 
 			foreach ( $existing_taxonomies as $taxonomy ) {
 				// Skip Pods types.
@@ -1245,7 +1262,7 @@ class PodsInit {
 				$existing_taxonomies_cached[ $taxonomy->name ] = $taxonomy->name;
 			}
 
-			$static_cache->set( 'taxonomy', $existing_taxonomies_cached, __CLASS__ . '/existing_content_types' );
+			pods_static_cache_set( 'taxonomy', $existing_taxonomies_cached, __CLASS__ . '/existing_content_types' );
 		}
 
 		if ( 1 === (int) pods_v( 'pods_debug_register', 'get', 0 ) && pods_is_admin( array( 'pods' ) ) ) {
@@ -1454,10 +1471,10 @@ class PodsInit {
 					$cpt_rewrite['slug'] = preg_replace( '/[^a-zA-Z0-9%\-_\/]/', '-', $cpt_rewrite['slug'] );
 				}
 
-				$capability_type = pods_v( 'capability_type', $post_type, 'post' );
+				$capability_type = pods_v( 'capability_type', $post_type, 'post', true );
 
 				if ( 'custom' === $capability_type ) {
-					$capability_type = pods_v( 'capability_type_custom', $post_type, 'post' );
+					$capability_type = pods_v( 'capability_type_custom', $post_type, $post_type_name, true );
 				}
 
 				$show_in_menu = (boolean) pods_v( 'show_in_menu', $post_type, true );
@@ -1657,6 +1674,7 @@ class PodsInit {
 					'labels'                => $ct_labels,
 					'description'           => esc_html( pods_v( 'description', $taxonomy ) ),
 					'public'                => (boolean) pods_v( 'public', $taxonomy, true ),
+					'publicly_queryable'    => (boolean) pods_v( 'publicly_queryable', $taxonomy, (boolean) pods_v( 'public', $taxonomy, true ) ),
 					'show_ui'               => (boolean) pods_v( 'show_ui', $taxonomy, (boolean) pods_v( 'public', $taxonomy, true ) ),
 					'show_in_menu'          => (boolean) pods_v( 'show_in_menu', $taxonomy, (boolean) pods_v( 'public', $taxonomy, true ) ),
 					'show_in_nav_menus'     => (boolean) pods_v( 'show_in_nav_menus', $taxonomy, (boolean) pods_v( 'public', $taxonomy, true ) ),
@@ -1824,6 +1842,10 @@ class PodsInit {
 				pods_debug( [ __METHOD__ . '/register_taxonomy', compact( 'taxonomy', 'ct_post_types', 'options' ) ] );
 			}
 
+			if ( 1 === (int) pods_v( 'pods_debug_register_export', 'get', 0 ) && pods_is_admin( array( 'pods' ) ) ) {
+				echo '<textarea cols="100" rows="24">' . esc_textarea( 'register_taxonomy( ' . var_export( $taxonomy, true ) . ', ' . var_export( $ct_post_types, true ) . ', ' . var_export( $options, true ) . ' );' ) . '</textarea>';
+			}
+
 			register_taxonomy( $taxonomy, $ct_post_types, $options );
 
 			if ( ! empty( $options['show_in_rest'] ) ) {
@@ -1870,6 +1892,10 @@ class PodsInit {
 
 			if ( 1 === (int) pods_v( 'pods_debug_register', 'get', 0 ) && pods_is_admin( array( 'pods' ) ) ) {
 				pods_debug( [ __METHOD__ . '/register_post_type', compact( 'post_type', 'options' ) ] );
+			}
+
+			if ( 1 === (int) pods_v( 'pods_debug_register_export', 'get', 0 ) && pods_is_admin( array( 'pods' ) ) ) {
+				echo '<textarea cols="100" rows="24">' . esc_textarea( 'register_post_type( ' . var_export( $post_type, true ) . ', ' . var_export( $options, true ) . ' );' ) . '</textarea>';
 			}
 
 			register_post_type( $post_type, $options );
@@ -2335,8 +2361,19 @@ class PodsInit {
 		}
 
 		// Setup DB tables
-		$pods_version      = get_option( 'pods_framework_version' );
-		$pods_version_last = get_option( 'pods_framework_version_last' );
+		$pods_version       = get_option( 'pods_framework_version' );
+		$pods_version_first = get_option( 'pods_framework_version_first' );
+		$pods_version_last  = get_option( 'pods_framework_version_last' );
+
+		if ( empty( $pods_version_first ) ) {
+			delete_option( 'pods_framework_version_first' );
+
+			if ( ! empty( $pods_version_last ) ) {
+				add_option( 'pods_framework_version_first', $pods_version_last );
+			} else {
+				add_option( 'pods_framework_version_first', PODS_VERSION );
+			}
+		}
 
 		if ( empty( $pods_version ) ) {
 			// Install Pods
@@ -2714,14 +2751,24 @@ class PodsInit {
 	 * Register widgets for Pods
 	 */
 	public function register_widgets() {
+		$widgets = [];
 
-		$widgets = array(
-			'PodsWidgetSingle',
-			'PodsWidgetList',
-			'PodsWidgetField',
-			'PodsWidgetForm',
-			'PodsWidgetView',
-		);
+		// Maybe register the display widgets.
+		if ( pods_can_use_dynamic_feature( 'display' ) ) {
+			$widgets[] = 'PodsWidgetSingle';
+			$widgets[] = 'PodsWidgetList';
+			$widgets[] = 'PodsWidgetField';
+		}
+
+		// Maybe register the form widget.
+		if ( pods_can_use_dynamic_feature( 'form' ) ) {
+			$widgets[] = 'PodsWidgetForm';
+		}
+
+		// Maybe register the view widget.
+		if ( pods_can_use_dynamic_feature( 'view' ) ) {
+			$widgets[] = 'PodsWidgetView';
+		}
 
 		foreach ( $widgets as $widget ) {
 			if ( ! file_exists( PODS_DIR . 'classes/widgets/' . $widget . '.php' ) ) {

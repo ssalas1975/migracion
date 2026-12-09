@@ -1,6 +1,10 @@
 <?php
 
-use Pods\Static_Cache;
+// Don't load directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
 use Pods\Whatsit\Pod;
 use Pods\Whatsit\Field;
 use Pods\Whatsit\Object_Field;
@@ -949,6 +953,7 @@ class PodsMeta {
 
 				$groups[] = [
 					'pod'                 => $pod,
+					'name'                => sanitize_key( sanitize_title( pods_v( 'name', $group, $group['label'] ) ) ),
 					'label'               => $group['label'],
 					'fields'              => $group['fields'],
 					'context'             => pods_v( 'meta_box_context', $group, 'normal', true ),
@@ -972,6 +977,7 @@ class PodsMeta {
 		if ( empty( $groups ) && ! empty( $fields ) ) {
 			$groups[] = [
 				'pod'                 => $pod,
+				'name'                => sanitize_key( sanitize_title( $title ) ),
 				'label'               => $title,
 				'fields'              => $fields,
 				'context'             => 'normal',
@@ -1048,13 +1054,14 @@ class PodsMeta {
 				$group['label'] = get_post_type_object( $post_type )->labels->label;
 			}
 
+			$group_name = sanitize_title_with_dashes( ! empty( $group['name'] ) ? $group['name'] : $group['label'] );
+
 			if ( $field_found ) {
 				$pods_field_found = true;
-				add_meta_box( 'pods-meta-' . sanitize_title( $group['label'] ), wp_kses_post( $group['label'] ), array(
-						$this,
-						'meta_post'
-					), $post_type, $group['context'], $group['priority'], array( 'group' => $group ) );
-
+				add_meta_box( 'pods-meta-' . sanitize_key( str_replace( '_', '-', $group_name ) ), wp_kses_post( $group['label'] ), array(
+					$this,
+					'meta_post',
+				), $post_type, $group['context'], $group['priority'], array( 'group' => $group ) );
 			}
 		}
 
@@ -1106,7 +1113,7 @@ class PodsMeta {
 		$revisions_to_keep_limit = pods_v( 'revisions_to_keep_limit', $pod->pod_data );
 
 		// Check if we have a valid limit.
-		if ( ! is_numeric( $revisions_to_keep_limit ) ) {
+		if ( ! is_numeric( $revisions_to_keep_limit ) || 0 === (int) $revisions_to_keep_limit ) {
 			return $num;
 		}
 
@@ -1153,6 +1160,150 @@ class PodsMeta {
 	}
 
 	/**
+	 * Get submittable field names from a set of meta groups.
+	 *
+	 * @since 3.3.9.2
+	 *
+	 * @param array $groups The groups to extract submittable field names from.
+	 *
+	 * @return array List of submittable field names.
+	 */
+	private function get_submittable_meta_field_names( $groups ) {
+		$field_names = array();
+
+		if ( empty( $groups ) || ! is_array( $groups ) ) {
+			return $field_names;
+		}
+
+		$layout_field_types = PodsForm::layout_field_types();
+
+		foreach ( $groups as $group ) {
+			if ( empty( $group['fields'] ) || ! is_array( $group['fields'] ) ) {
+				continue;
+			}
+
+			if ( ! pods_permission( $group ) ) {
+				continue;
+			}
+
+			foreach ( $group['fields'] as $field ) {
+				$field_type = isset( $field['type'] ) ? $field['type'] : '';
+				$field_name = isset( $field['name'] ) ? $field['name'] : '';
+
+				if ( '' === $field_name || in_array( $field_type, $layout_field_types, true ) ) {
+					continue;
+				}
+
+				if ( ! pods_permission( $field ) ) {
+					if ( 1 !== (int) pods_v( 'hidden', $field, 0 ) ) {
+						continue;
+					}
+				}
+
+				$field_names[] = $field_name;
+			}
+		}
+
+		return $field_names;
+	}
+
+	/**
+	 * Get a stable nonce group key for a meta group.
+	 *
+	 * @since 3.3.9.2
+	 *
+	 * @param array|string $group The group to get a key for.
+	 *
+	 * @return string The sanitized group key.
+	 */
+	private function get_meta_nonce_group_key( $group ) {
+		$group_key = '';
+
+		if ( is_string( $group ) ) {
+			$group_key = $group;
+		} elseif ( ! is_array( $group ) ) {
+			return '';
+		}
+
+		if ( ! empty( $group['name'] ) && is_string( $group['name'] ) ) {
+			$group_key = $group['name'];
+		} elseif ( ! empty( $group['label'] ) && is_string( $group['label'] ) ) {
+			$group_key = sanitize_title( $group['label'] );
+		}
+
+		return sanitize_key( $group_key );
+	}
+
+	/**
+	 * Return whether a valid meta form nonce is present, or die if it is present but invalid.
+	 *
+	 * @since 3.3.9.2
+	 *
+	 * @param string $context   The form context. Accepts 'form' or 'meta'.
+	 * @param string $group_key Optional group key used to suffix the field names.
+	 *
+	 * @return bool True when a valid nonce is present, false when no nonce is present.
+	 */
+	private function verify_meta_form_nonce_or_die( $context, $group_key = '' ) {
+		if ( ! pods_access_form_nonce_present_in_request( $context, $group_key ) ) {
+			return false;
+		}
+
+		$nonce_field_names = pods_access_form_field_names( $context, $group_key );
+
+		if ( ! pods_access_verify_form_nonce_from_request( $nonce_field_names ) ) {
+			return pods_error( __( 'The form nonce is invalid. Please go back, refresh the page, and try again.', 'pods' ) );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Output meta form nonce fields once per context.
+	 *
+	 * @since 3.3.9.2
+	 *
+	 * @param string     $context_key       The unique context key for the current form.
+	 * @param string     $pod_name          The Pod name used in the nonce action.
+	 * @param int|null   $id                The object ID.
+	 * @param array      $groups            The groups whose fields are covered by the nonce.
+	 * @param bool       $return            Whether to return the HTML instead of outputting it.
+	 * @param array|null $nonce_field_names The hidden nonce field names. Defaults to the meta field names.
+	 *
+	 * @return string|null The nonce field HTML when returning, otherwise null.
+	 */
+	private function maybe_output_meta_nonce_fields( $context_key, $pod_name, $id, $groups, $return = false, $nonce_field_names = null ) {
+		static $nonced_contexts = array();
+
+		if ( isset( $nonced_contexts[ $context_key ] ) ) {
+			return $return ? '' : null;
+		}
+
+		$nonced_contexts[ $context_key ] = true;
+
+		if ( null === $nonce_field_names ) {
+			$nonce_field_names = pods_access_form_field_names( 'meta' );
+		}
+
+		$fields = $this->get_submittable_meta_field_names( $groups );
+
+		$html = pods_access_get_form_nonce_fields(
+			$pod_name,
+			(int) $id,
+			$fields,
+			$nonce_field_names
+		);
+
+		if ( $return ) {
+			return $html;
+		}
+
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+		return null;
+	}
+
+	/**
 	 * @param $post
 	 * @param $metabox
 	 */
@@ -1161,10 +1312,16 @@ class PodsMeta {
 		pods_form_enqueue_style( 'pods-form' );
 		pods_form_enqueue_script( 'pods' );
 
-		$pod_type = 'post';
+		$pod_type         = 'post_type';
+		$pod_name         = $post->post_type;
+		$context_key      = $post->post_type;
+		$no_conflict_type = 'post';
 
-		if ( 'attachment' == $post->post_type ) {
-			$pod_type = 'media';
+		if ( 'attachment' === $post->post_type ) {
+			$pod_type         = 'media';
+			$pod_name         = 'media';
+			$context_key      = 'media';
+			$no_conflict_type = 'media';
 		}
 
 		do_action( 'pods_meta_meta_post', $post );
@@ -1198,7 +1355,18 @@ class PodsMeta {
 			return;
 		}
 
-		echo PodsForm::field( 'pods_meta', wp_create_nonce( 'pods_meta_' . $pod_type ), 'hidden' );
+		$group             = $metabox['args']['group'];
+		$group_key         = $this->get_meta_nonce_group_key( $group );
+		$nonce_field_names = pods_access_form_field_names( 'meta', $group_key );
+
+		$this->maybe_output_meta_nonce_fields(
+			$context_key . ':' . $group_key,
+			$pod_name,
+			$id,
+			array( array_merge( $group, array( 'fields' => $fields ) ) ),
+			false,
+			$nonce_field_names
+		);
 		?>
 		<table class="form-table pods-metabox pods-admin pods-dependency">
 			<?php
@@ -1206,8 +1374,8 @@ class PodsMeta {
 			$field_row_classes = 'form-field pods-field-input';
 			$th_scope          = 'row';
 
-			$value_callback = static function( $field_name, $id, $field, $pod ) {
-				pods_no_conflict_on( 'post' );
+			$value_callback = static function ( $field_name, $id, $field, $pod ) use ( $no_conflict_type ) {
+				pods_no_conflict_on( $no_conflict_type );
 
 				$value = null;
 
@@ -1226,7 +1394,7 @@ class PodsMeta {
 					}
 				}
 
-				pods_no_conflict_off( 'post' );
+				pods_no_conflict_off( $no_conflict_type );
 
 				return $value;
 			};
@@ -1299,17 +1467,6 @@ class PodsMeta {
 			$is_new_item = true;
 		}
 
-		$nonced = wp_verify_nonce( pods_v( 'pods_meta', 'post' ), 'pods_meta_post' );
-
-		if ( ! $is_new_item && false === $nonced ) {
-			return;
-		}
-
-		// Unset to avoid manual new post issues
-		if ( isset( self::$old_post_status[ $post->post_type ] ) ) {
-			unset( self::$old_post_status[ $post->post_type ] );
-		}
-
 		$blacklisted_types = array(
 			'revision',
 			'_pods_pod',
@@ -1362,9 +1519,12 @@ class PodsMeta {
 				return;
 			}
 		}
-		// The following code will run for all post_types (not just Pods)
 
-		if ( false !== $nonced && ! empty( $groups ) ) {
+		// The following code will run for all post types that have been registered with PodsMeta (not just added by Pods admin UI)
+
+		$any_group_nonced = false;
+
+		if ( ! empty( $groups ) ) {
 			$layout_field_types = PodsForm::layout_field_types();
 
 			foreach ( $groups as $group ) {
@@ -1376,8 +1536,17 @@ class PodsMeta {
 					continue;
 				}
 
+				if ( ! $this->verify_meta_form_nonce_or_die( 'meta', $this->get_meta_nonce_group_key( $group ) ) ) {
+					continue;
+				}
+
+				$any_group_nonced = true;
+
 				foreach ( $group['fields'] as $field ) {
-					if ( in_array( $field['type'], $layout_field_types, true ) ) {
+					$field_type = isset( $field['type'] ) ? $field['type'] : '';
+					$field_name = isset( $field['name'] ) ? $field['name'] : '';
+
+					if ( '' === $field_name || in_array( $field_type, $layout_field_types, true ) ) {
 						continue;
 					}
 
@@ -1387,14 +1556,36 @@ class PodsMeta {
 						}
 					}
 
-					$data[ $field['name'] ] = '';
+					// Check if field wasn't submitted (likely hidden by conditional logic).
+					if ( ! isset( $_POST[ 'pods_meta_' . $field['name'] ] ) ) {
+					}
 
-					if ( isset( $_POST[ 'pods_meta_' . $field['name'] ] ) ) {
-						$data[ $field['name'] ] = $_POST[ 'pods_meta_' . $field['name'] ];
+					if ( isset( $_POST[ 'pods_meta_' . $field_name ] ) ) {
+						$data[ $field_name ] = pods_unslash( $_POST[ 'pods_meta_' . $field_name ] );
+					} else {
+						continue;
+					}
+
+					if ( 'boolean' === $field_type ) {
+						$data[ $field_name ] = (int) $data[ $field_name ];
 					}
 				}
 			}
+		}
 
+		if ( ! $is_new_item && ! $any_group_nonced ) {
+			return;
+		}
+
+		/*
+		 * Unset after we know this save will be processed so skipped nonce-less
+		 * updates still leave the detected previous status available to callers.
+		 */
+		if ( isset( self::$old_post_status[ $post->post_type ] ) ) {
+			unset( self::$old_post_status[ $post->post_type ] );
+		}
+
+		if ( $any_group_nonced && ! empty( $data ) ) {
 			if ( $is_new_item ) {
 				do_action( 'pods_meta_create_pre_post', $data, $pod, $id, $groups, $post, $post->post_type );
 				do_action( "pods_meta_create_pre_post_{$post->post_type}", $data, $pod, $id, $groups, $post );
@@ -1404,16 +1595,15 @@ class PodsMeta {
 			do_action( "pods_meta_save_pre_post_{$post->post_type}", $data, $pod, $id, $groups, $post, $is_new_item );
 		}
 
-		if ( $is_new_item || false !== $nonced ) {
+		if ( $is_new_item || $any_group_nonced ) {
 			pods_no_conflict_on( 'post' );
 
 			if ( ! empty( $pod ) ) {
-				// Fix for Pods doing it's own sanitizing.
-				$data = pods_unslash( (array) $data );
-
 				$pod->save( $data, null, $id, array(
-					'is_new_item' => $is_new_item,
-					'podsmeta'    => true
+					'is_new_item'      => $is_new_item,
+					'podsmeta'         => true,
+					'from'             => 'process_form_meta',
+					'submitted_fields' => array_keys( $data ),
 				) );
 			} elseif ( ! empty( $id ) ) {
 				foreach ( $data as $field => $value ) {
@@ -1424,7 +1614,7 @@ class PodsMeta {
 			pods_no_conflict_off( 'post' );
 		}
 
-		if ( false !== $nonced && ! empty( $groups ) ) {
+		if ( $any_group_nonced && ! empty( $data ) ) {
 			if ( $is_new_item ) {
 				do_action( 'pods_meta_create_post', $data, $pod, $id, $groups, $post, $post->post_type );
 				do_action( "pods_meta_create_post_{$post->post_type}", $data, $pod, $id, $groups, $post );
@@ -1484,7 +1674,7 @@ class PodsMeta {
 
 		$pod = null;
 
-		$meta_nonce = PodsForm::field( 'pods_meta', wp_create_nonce( 'pods_meta_media' ), 'hidden' );
+		$did_init = false;
 
 		foreach ( $groups as $group ) {
 			if ( empty( $group['fields'] ) ) {
@@ -1499,7 +1689,18 @@ class PodsMeta {
 				$pod = $this->maybe_set_up_pod( $group['pod']['name'], $id, 'media' );
 			}
 
-			$did_init = false;
+			$group_key         = $this->get_meta_nonce_group_key( $group );
+			$nonce_field_names = pods_access_form_field_names( 'meta', $group_key );
+			$group_nonce       = $this->maybe_output_meta_nonce_fields(
+				'media:' . $group_key,
+				'media',
+				$id,
+				array( $group ),
+				true,
+				$nonce_field_names
+			);
+
+			$did_group_nonce = false;
 
 			foreach ( $group['fields'] as $field ) {
 				if ( ! pods_permission( $field ) ) {
@@ -1532,24 +1733,31 @@ class PodsMeta {
 					'helps' => PodsForm::comment( 'pods_meta_' . $field['name'], $field['description'], $field )
 				);
 
-				// Manually force DFV initialization.  This is needed for attachments in "grid mode" in the
-				// media library.  Note that this should only occur for attachment_fields_to_edit (see #4785)
-				$dfv_init_script = '<script>window.PodsDFV.init(\'script[data-pod="' . $group['pod']['name'] . '"]\');</script>';
-
-				// Only output nonce/init script on the very first field of the first group we have.
-				if ( ! $did_init ) {
-					$form_fields[ 'pods_meta_' . $field['name'] ]['html'] .= $meta_nonce;
-					$form_fields[ 'pods_meta_' . $field['name'] ]['html'] .= $dfv_init_script;
-
-					$did_init = true;
-				}
-
 				if ( 'heading' === $field['type'] ) {
 					$form_fields[ 'pods_meta_' . $field['name'] ]['html']  = $form_fields[ 'pods_meta_' . $field['name'] ]['label'];
 					$form_fields[ 'pods_meta_' . $field['name'] ]['label'] = '';
 				} elseif ( 'html' === $field['type'] ) {
 					$form_fields[ 'pods_meta_' . $field['name'] ]['label'] = '';
 					$form_fields[ 'pods_meta_' . $field['name'] ]['helps'] = '';
+				}
+
+				/*
+				 * Manually force DFV initialization. This is needed for attachments in
+				 * "grid mode" in the media library. Note that this should only occur for
+				 * attachment_fields_to_edit (see #4785).
+				 */
+				$dfv_init_script = '<script>window.PodsDFV.init(\'script[data-pod=' . json_encode( sanitize_key( (string) $group['pod']['name'] ) ) . ']\');</script>';
+
+				if ( ! $did_group_nonce ) {
+					$form_fields[ 'pods_meta_' . $field['name'] ]['html'] .= $group_nonce;
+
+					$did_group_nonce = true;
+				}
+
+				if ( ! $did_init ) {
+					$form_fields[ 'pods_meta_' . $field['name'] ]['html'] .= $dfv_init_script;
+
+					$did_init = true;
 				}
 			}
 		}
@@ -1575,7 +1783,7 @@ class PodsMeta {
 
 		$post_id = $attachment;
 
-		if ( empty( $_POST ) || ! wp_verify_nonce( pods_v( 'pods_meta', 'post' ), 'pods_meta_media' ) ) {
+		if ( empty( $_POST ) ) {
 			return $post;
 		}
 
@@ -1593,6 +1801,7 @@ class PodsMeta {
 		$pod = null;
 
 		$layout_field_types = PodsForm::layout_field_types();
+		$any_group_nonced   = false;
 
 		foreach ( $groups as $group ) {
 			if ( empty( $group['fields'] ) ) {
@@ -1602,6 +1811,12 @@ class PodsMeta {
 			if ( ! pods_permission( $group ) ) {
 				continue;
 			}
+
+			if ( ! $this->verify_meta_form_nonce_or_die( 'meta', $this->get_meta_nonce_group_key( $group ) ) ) {
+				continue;
+			}
+
+			$any_group_nonced = true;
 
 			if ( null === $pod || ( is_object( $pod ) && (int) $pod->id() !== (int) $id ) ) {
 				$pod = $this->maybe_set_up_pod( $group['pod']['name'], $id, 'media' );
@@ -1621,9 +1836,13 @@ class PodsMeta {
 				$data[ $field['name'] ] = '';
 
 				if ( isset( $_POST[ 'pods_meta_' . $field['name'] ] ) ) {
-					$data[ $field['name'] ] = $_POST[ 'pods_meta_' . $field['name'] ];
+					$data[ $field['name'] ] = pods_unslash( $_POST[ 'pods_meta_' . $field['name'] ] );
 				}
 			}
+		}
+
+		if ( ! $any_group_nonced ) {
+			return $post;
 		}
 
 		if ( $pod ) {
@@ -1638,10 +1857,11 @@ class PodsMeta {
 		do_action( 'pods_meta_save_pre_media', $data, $pod, $id, $groups, $post, $attachment );
 
 		if ( ! empty( $pod ) ) {
-			// Fix for Pods doing it's own sanitization
-			$data = pods_unslash( (array) $data );
-
-			$pod->save( $data, null, $id, array( 'podsmeta' => true ) );
+			$pod->save( $data, null, $id, array(
+				'podsmeta'         => true,
+				'from'             => 'process_form_meta',
+				'submitted_fields' => array_keys( $data ),
+			) );
 		} elseif ( ! empty( $id ) ) {
 			pods_no_conflict_on( 'post' );
 
@@ -1726,7 +1946,7 @@ class PodsMeta {
 
 		$pod = null;
 
-		echo PodsForm::field( 'pods_meta', wp_create_nonce( 'pods_meta_taxonomy' ), 'hidden' );
+		$this->maybe_output_meta_nonce_fields( $taxonomy_name, $taxonomy_name, $id, $groups );
 
 		foreach ( $groups as $group ) {
 			if ( empty( $group['fields'] ) ) {
@@ -1800,7 +2020,7 @@ class PodsMeta {
 			$is_new_item = true;
 		}
 
-		if ( empty( $_POST ) || ! wp_verify_nonce( pods_v( 'pods_meta', 'post' ), 'pods_meta_taxonomy' ) ) {
+		if ( empty( $_POST ) || ! $this->verify_meta_form_nonce_or_die( 'meta' ) ) {
 			return $term_id;
 		}
 
@@ -1861,7 +2081,7 @@ class PodsMeta {
 				$data[ $field['name'] ] = '';
 
 				if ( isset( $_POST[ 'pods_meta_' . $field['name'] ] ) ) {
-					$data[ $field['name'] ] = $_POST[ 'pods_meta_' . $field['name'] ];
+					$data[ $field['name'] ] = pods_unslash( $_POST[ 'pods_meta_' . $field['name'] ] );
 				}
 			}
 		}
@@ -1890,10 +2110,12 @@ class PodsMeta {
 		pods_no_conflict_on( 'taxonomy' );
 
 		if ( ! empty( $pod ) ) {
-			// Fix for Pods doing it's own sanitization
-			$data = pods_unslash( (array) $data );
-
-			$pod->save( $data, null, $id, array( 'is_new_item' => $is_new_item, 'podsmeta' => true ) );
+			$pod->save( $data, null, $id, array(
+				'is_new_item'      => $is_new_item,
+				'podsmeta'         => true,
+				'from'             => 'process_form_meta',
+				'submitted_fields' => array_keys( $data ),
+			) );
 		}
 
 		pods_no_conflict_off( 'taxonomy' );
@@ -1966,6 +2188,8 @@ class PodsMeta {
 		$id  = $user_id;
 		$pod = null;
 
+		$this->maybe_output_meta_nonce_fields( 'user', 'user', $id, $groups );
+
 		foreach ( $groups as $group ) {
 			if ( empty( $group['fields'] ) ) {
 				continue;
@@ -2025,14 +2249,10 @@ class PodsMeta {
 				<fieldset class="bbp-form pods-meta">
 					<legend><?php echo wp_kses_post( $group['label'] ); ?></legend>
 
-					<?php echo PodsForm::field( 'pods_meta', wp_create_nonce( 'pods_meta_user' ), 'hidden' ); ?>
-
 					<?php pods_view( PODS_DIR . 'ui/forms/div-rows.php', compact( array_keys( get_defined_vars() ) ) ); ?>
 				</fieldset>
 			<?php } else { ?>
 				<h3><?php echo wp_kses_post( $group['label'] ); ?></h3>
-
-				<?php echo PodsForm::field( 'pods_meta', wp_create_nonce( 'pods_meta_user' ), 'hidden' ); ?>
 
 				<table class="form-table pods-meta">
 					<tbody>
@@ -2062,9 +2282,9 @@ class PodsMeta {
 			$is_new_item = true;
 		}
 
-		$nonced = wp_verify_nonce( pods_v( 'pods_meta', 'post' ), 'pods_meta_user' );
+		$nonced = pods_access_form_nonce_present_in_request( 'meta' );
 
-		if ( ! $is_new_item && false === $nonced ) {
+		if ( ! $is_new_item && ! $nonced ) {
 			return;
 		}
 
@@ -2087,7 +2307,11 @@ class PodsMeta {
 			}
 		}
 
-		if ( false !== $nonced && ! empty( $groups ) ) {
+		if ( $nonced && ! empty( $groups ) ) {
+			if ( ! $this->verify_meta_form_nonce_or_die( 'meta' ) ) {
+				return;
+			}
+
 			$layout_field_types = PodsForm::layout_field_types();
 
 			foreach ( $groups as $group ) {
@@ -2113,7 +2337,7 @@ class PodsMeta {
 					$data[ $field['name'] ] = '';
 
 					if ( isset( $_POST[ 'pods_meta_' . $field['name'] ] ) ) {
-						$data[ $field['name'] ] = $_POST[ 'pods_meta_' . $field['name'] ];
+						$data[ $field['name'] ] = pods_unslash( $_POST[ 'pods_meta_' . $field['name'] ] );
 					}
 				}
 			}
@@ -2125,14 +2349,16 @@ class PodsMeta {
 			do_action( 'pods_meta_save_pre_user', $data, $pod, $id, $groups, $is_new_item );
 		}
 
-		if ( $is_new_item || false !== $nonced ) {
+		if ( $is_new_item || $nonced ) {
 			pods_no_conflict_on( 'user' );
 
 			if ( ! empty( $pod ) ) {
-				// Fix for Pods doing it's own sanitizing
-				$data = pods_unslash( (array) $data );
-
-				$pod->save( $data, null, $id, array( 'is_new_item' => $is_new_item, 'podsmeta' => true ) );
+				$pod->save( $data, null, $id, array(
+					'is_new_item'      => $is_new_item,
+					'podsmeta'         => true,
+					'from'             => 'process_form_meta',
+					'submitted_fields' => array_keys( $data ),
+				) );
 			} elseif ( ! empty( $id ) ) {
 				foreach ( $data as $field => $value ) {
 					update_user_meta( $id, $field, $value );
@@ -2142,7 +2368,7 @@ class PodsMeta {
 			pods_no_conflict_off( 'user' );
 		}
 
-		if ( false !== $nonced && ! empty( $groups ) ) {
+		if ( $nonced && ! empty( $groups ) ) {
 			if ( $is_new_item ) {
 				do_action( 'pods_meta_create_user', $data, $pod, $id, $groups );
 			}
@@ -2201,7 +2427,7 @@ class PodsMeta {
 		$id  = null;
 		$pod = null;
 
-		echo PodsForm::field( 'pods_meta', wp_create_nonce( 'pods_meta_comment' ), 'hidden' );
+		$this->maybe_output_meta_nonce_fields( 'comment', 'comment', $id, $groups );
 
 		foreach ( $groups as $group ) {
 			if ( empty( $group['fields'] ) ) {
@@ -2343,11 +2569,13 @@ class PodsMeta {
 				}
 			}
 
+			$group_name = sanitize_title_with_dashes( ! empty( $group['name'] ) ? $group['name'] : $group['label'] );
+
 			if ( $field_found ) {
-				add_meta_box( 'pods-meta-' . sanitize_title( $group['label'] ), wp_kses_post( $group['label'] ), array(
-						$this,
-						'meta_comment'
-					), $comment_type, $group['context'], $group['priority'], array( 'group' => $group ) );
+				add_meta_box( 'pods-meta-' . sanitize_key( str_replace( '_', '-', $group_name ) ), wp_kses_post( $group['label'] ), array(
+					$this,
+					'meta_comment',
+				), $comment_type, $group['context'], $group['priority'], array( 'group' => $group ) );
 			}
 		}
 	}
@@ -2365,15 +2593,27 @@ class PodsMeta {
 
 		$hidden_fields = array();
 
-		echo PodsForm::field( 'pods_meta', wp_create_nonce( 'pods_meta_comment' ), 'hidden' );
+		$id = null;
+
+		if ( is_object( $comment ) ) {
+			$id = $comment->comment_ID;
+		}
+
+		$group             = $metabox['args']['group'];
+		$group_key         = $this->get_meta_nonce_group_key( $group );
+		$nonce_field_names = pods_access_form_field_names( 'meta', $group_key );
+
+		$this->maybe_output_meta_nonce_fields(
+			'comment:' . $group_key,
+			'comment',
+			$id,
+			array( $group ),
+			false,
+			$nonce_field_names
+		);
 		?>
 		<table class="form-table editcomment pods-metabox">
 			<?php
-			$id = null;
-
-			if ( is_object( $comment ) ) {
-				$id = $comment->comment_ID;
-			}
 
 			$pod = $this->maybe_set_up_pod( $metabox['args']['group']['pod']['name'], $id, 'comment' );
 
@@ -2460,7 +2700,7 @@ class PodsMeta {
 				$data[ $field['name'] ] = '';
 
 				if ( isset( $_POST[ 'pods_meta_' . $field['name'] ] ) ) {
-					$data[ $field['name'] ] = $_POST[ 'pods_meta_' . $field['name'] ];
+					$data[ $field['name'] ] = pods_unslash( $_POST[ 'pods_meta_' . $field['name'] ] );
 				}
 
 				$validate = $api->handle_field_validation( $data[ $field['name'] ], $field['name'], $api->get_wp_object_fields( 'comment' ), $pod->fields(), $pod, array() );
@@ -2482,14 +2722,13 @@ class PodsMeta {
 	 * @param $comment_id
 	 */
 	public function save_comment( $comment_id ) {
+		if ( empty( $_POST ) ) {
+			return $comment_id;
+		}
 
 		$groups = $this->groups_get( 'comment', 'comment' );
 
 		if ( empty( $groups ) ) {
-			return $comment_id;
-		} elseif ( empty( $_POST ) ) {
-			return $comment_id;
-		} elseif ( ! wp_verify_nonce( pods_v( 'pods_meta', 'post' ), 'pods_meta_comment' ) ) {
 			return $comment_id;
 		}
 
@@ -2499,6 +2738,7 @@ class PodsMeta {
 		$pod = null;
 
 		$layout_field_types = PodsForm::layout_field_types();
+		$any_group_nonced   = false;
 
 		foreach ( $groups as $group ) {
 			if ( empty( $group['fields'] ) ) {
@@ -2509,12 +2749,21 @@ class PodsMeta {
 				continue;
 			}
 
+			if ( ! $this->verify_meta_form_nonce_or_die( 'meta', $this->get_meta_nonce_group_key( $group ) ) ) {
+				continue;
+			}
+
+			$any_group_nonced = true;
+
 			if ( null === $pod || ( is_object( $pod ) && (int) $pod->id() !== (int) $id ) ) {
 				$pod = $this->maybe_set_up_pod( $group['pod']['name'], $id, 'comment' );
 			}
 
 			foreach ( $group['fields'] as $field ) {
-				if ( in_array( $field['type'], $layout_field_types, true ) ) {
+				$field_type = isset( $field['type'] ) ? $field['type'] : '';
+				$field_name = isset( $field['name'] ) ? $field['name'] : '';
+
+				if ( '' === $field_name || in_array( $field_type, $layout_field_types, true ) ) {
 					continue;
 				}
 
@@ -2524,12 +2773,16 @@ class PodsMeta {
 					}
 				}
 
-				$data[ $field['name'] ] = '';
+				$data[ $field_name ] = '';
 
-				if ( isset( $_POST[ 'pods_meta_' . $field['name'] ] ) ) {
-					$data[ $field['name'] ] = $_POST[ 'pods_meta_' . $field['name'] ];
+				if ( isset( $_POST[ 'pods_meta_' . $field_name ] ) ) {
+					$data[ $field_name ] = pods_unslash( $_POST[ 'pods_meta_' . $field_name ] );
 				}
 			}
+		}
+
+		if ( ! $any_group_nonced ) {
+			return $comment_id;
 		}
 
 		if ( $pod ) {
@@ -2544,10 +2797,11 @@ class PodsMeta {
 		do_action( 'pods_meta_save_pre_comment', $data, $pod, $id, $groups );
 
 		if ( ! empty( $pod ) ) {
-			// Fix for Pods doing it's own sanitization
-			$data = pods_unslash( (array) $data );
-
-			$pod->save( $data, null, $id, array( 'podsmeta' => true ) );
+			$pod->save( $data, null, $id, array(
+				'podsmeta'         => true,
+				'from'             => 'process_form_meta',
+				'submitted_fields' => array_keys( $data ),
+			) );
 		} elseif ( ! empty( $id ) ) {
 			pods_no_conflict_on( 'comment' );
 
@@ -2749,14 +3003,26 @@ class PodsMeta {
 				'customize_changeset' => true,
 				'oembed_cache'        => true,
 				'user_request'        => true,
+				'wp_block'            => true,
+				'wp_global_styles'    => true,
+				'wp_navigation'       => true,
 				'wp_template'         => true,
+				'wp_template_part'    => true,
+				// Disable Beaver Builder post types.
 				'fl-theme-layout'     => true,
 				'fl-builder-template' => true,
+				// Disable Performance Monitor post types (loaded by Nexcess).
+				'pm_report'           => true,
+				'pm_page'             => true,
+				'pm_site_change'      => true,
+				'pm_insight'          => true,
 			],
 			'taxonomy'  => [
 				'nav_menu'                     => true,
 				'post_format'                  => true,
 				'wp_theme'                     => true,
+				'wp_template_part_area'        => true,
+				// Disable Beaver Builder taxonomies.
 				'fl-builder-template-category' => true,
 				'fl-builder-template-type'     => true,
 			],
@@ -2815,10 +3081,8 @@ class PodsMeta {
 			$cached_is_key_covered = pods_cache_get( $type . '/' . $object_name, __CLASS__ . '/is_key_covered' );
 
 			if ( '404' !== $cached_is_key_covered ) {
-				$static_cache = tribe( Static_Cache::class );
-
 				// Check if object type/name/key is not covered.
-				$cached_is_key_covered = $static_cache->get( $type . '/' . $object_name . '/' . $key, __CLASS__ . '/is_key_covered' );
+				$cached_is_key_covered = pods_static_cache_get( $type . '/' . $object_name . '/' . $key, __CLASS__ . '/is_key_covered' );
 			}
 
 			if ( '404' === $cached_is_key_covered ) {
@@ -3628,6 +3892,23 @@ class PodsMeta {
 	 * @return array|bool|int|mixed|null|string|void
 	 */
 	public function get_meta( $object_type, $_null = null, $object_id = 0, $meta_key = '', $single = false ) {
+		$metadata_integration = (int) pods_get_setting( 'metadata_integration', 1 );
+
+		// Only continue if metadata is integrated with.
+		if ( 0 === $metadata_integration ) {
+			return $_null;
+		}
+
+		$first_pods_version = get_option( 'pods_framework_version_first' );
+		$first_pods_version = '' === $first_pods_version ? PODS_VERSION : $first_pods_version;
+
+		$metadata_override_get = (int) pods_get_setting( 'metadata_override_get', version_compare( $first_pods_version, '2.8.21', '<=' ) ? 1 : 0 );
+
+		// Only continue if metadata is overridden.
+		if ( 0 === $metadata_override_get ) {
+			return $_null;
+		}
+
 		// Enforce boolean as it can be a string sometimes
 		$single = filter_var( $single, FILTER_VALIDATE_BOOLEAN );
 
@@ -3721,8 +4002,7 @@ class PodsMeta {
 			}
 
 			if ( $meta_key ) {
-				$static_cache = tribe( Static_Cache::class );
-				$static_cache->set( $object_type . '/' . $object_name . '/' . $meta_key, '404', __CLASS__ . '/is_key_covered' );
+				pods_static_cache_set( $object_type . '/' . $object_name . '/' . $meta_key, '404', __CLASS__ . '/is_key_covered' );
 			}
 
 			if ( ! $no_conflict ) {
@@ -3867,6 +4147,13 @@ class PodsMeta {
 			return $_null;
 		}
 
+		$metadata_integration = (int) pods_get_setting( 'metadata_integration', 1 );
+
+		// Only continue if metadata is integrated with.
+		if ( 0 === $metadata_integration ) {
+			return $_null;
+		}
+
 		if ( in_array( $object_type, array( 'post', 'post_type', 'media' ) ) ) {
 			$object_name = get_post_type( $object_id );
 		} elseif ( 'taxonomy' == $object_type ) {
@@ -3920,8 +4207,7 @@ class PodsMeta {
 			}
 
 			if ( $meta_key ) {
-				$static_cache = tribe( Static_Cache::class );
-				$static_cache->set( $object_type . '/' . $object_name . '/' . $meta_key, '404', __CLASS__ . '/is_key_covered' );
+				pods_static_cache_set( $object_type . '/' . $object_name . '/' . $meta_key, '404', __CLASS__ . '/is_key_covered' );
 			}
 
 			return $_null;
@@ -3982,6 +4268,13 @@ class PodsMeta {
 			return $_null;
 		}
 
+		$metadata_integration = (int) pods_get_setting( 'metadata_integration', 1 );
+
+		// Only continue if metadata is integrated with.
+		if ( 0 === $metadata_integration ) {
+			return $_null;
+		}
+
 		if ( in_array( $object_type, array( 'post', 'post_type', 'media' ) ) ) {
 			$object_name = get_post_type( $object_id );
 		} elseif ( 'taxonomy' == $object_type ) {
@@ -4035,8 +4328,7 @@ class PodsMeta {
 			}
 
 			if ( $meta_key ) {
-				$static_cache = tribe( Static_Cache::class );
-				$static_cache->set( $object_type . '/' . $object_name . '/' . $meta_key, '404', __CLASS__ . '/is_key_covered' );
+				pods_static_cache_set( $object_type . '/' . $object_name . '/' . $meta_key, '404', __CLASS__ . '/is_key_covered' );
 			}
 
 			return $_null;
@@ -4096,6 +4388,13 @@ class PodsMeta {
 	 * @return bool|int|null
 	 */
 	public function update_meta_by_id( $object_type, $_null = null, $meta_id = 0, $meta_key = '', $meta_value = '' ) {
+		$metadata_integration = (int) pods_get_setting( 'metadata_integration', 1 );
+
+		// Only continue if metadata is integrated with.
+		if ( 0 === $metadata_integration ) {
+			return $_null;
+		}
+
 		$meta_type = 'post_type' === $object_type ? 'post' : $object_type;
 
 		// Get the original meta record.
@@ -4126,6 +4425,13 @@ class PodsMeta {
 	 */
 	public function delete_meta( $object_type, $_null = null, $object_id = 0, $meta_key = '', $meta_value = '', $delete_all = false ) {
 		if ( pods_tableless() ) {
+			return $_null;
+		}
+
+		$metadata_integration = (int) pods_get_setting( 'metadata_integration', 1 );
+
+		// Only continue if metadata is integrated with.
+		if ( 0 === $metadata_integration ) {
 			return $_null;
 		}
 
@@ -4182,8 +4488,7 @@ class PodsMeta {
 			}
 
 			if ( $meta_key ) {
-				$static_cache = tribe( Static_Cache::class );
-				$static_cache->set( $object_type . '/' . $object_name . '/' . $meta_key, '404', __CLASS__ . '/is_key_covered' );
+				pods_static_cache_set( $object_type . '/' . $object_name . '/' . $meta_key, '404', __CLASS__ . '/is_key_covered' );
 			}
 
 			return $_null;
@@ -4242,6 +4547,13 @@ class PodsMeta {
 	 * @return bool|int|null
 	 */
 	public function delete_meta_by_id( $object_type, $_null = null, $meta_id = 0 ) {
+		$metadata_integration = (int) pods_get_setting( 'metadata_integration', 1 );
+
+		// Only continue if metadata is integrated with.
+		if ( 0 === $metadata_integration ) {
+			return $_null;
+		}
+
 		$meta_type = 'post_type' === $object_type ? 'post' : $object_type;
 
 		// Get the original meta record.
@@ -4312,11 +4624,8 @@ class PodsMeta {
 	 * @param string $taxonomy         Taxonomy for the split term.
 	 */
 	public static function split_shared_term( $term_id, $new_term_id, $term_taxonomy_id, $taxonomy ) {
-
-
 		$term_splitting = new Pods_Term_Splitting( $term_id, $new_term_id, $taxonomy );
 		$term_splitting->split_shared_term();
-
 	}
 
 	/**
@@ -4325,7 +4634,6 @@ class PodsMeta {
 	 * @return bool
 	 */
 	public function delete_user( $id ) {
-
 		return $this->delete_object( 'user', $id );
 	}
 
@@ -4335,7 +4643,6 @@ class PodsMeta {
 	 * @return bool
 	 */
 	public function delete_comment( $id ) {
-
 		return $this->delete_object( 'comment', $id );
 	}
 
@@ -4357,7 +4664,6 @@ class PodsMeta {
 	 * @return bool
 	 */
 	public function delete_object( $type, $id, $name = null ) {
-
 		if ( empty( $name ) ) {
 			$name = $type;
 		}

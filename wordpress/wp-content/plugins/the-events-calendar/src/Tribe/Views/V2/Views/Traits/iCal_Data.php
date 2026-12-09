@@ -29,22 +29,49 @@ trait iCal_Data {
 	 *
 	 * @return object
 	 */
-	protected function get_ical_data() {
-		$slug = $this->slug;
+	public function get_ical_data() {
+		$slug         = static::get_view_slug();
+		$display_ical = true;
 
 		/**
 		 * A filter to control whether the "iCal Import" link shows up or not.
 		 *
-		 * @since unknown
+		 * @since 5.14.0
+		 *
+		 * @deprecated 5.14.0 Changed to a more generic filter name and deprecated for the new subscribe to calendar links.
 		 *
 		 * @param boolean $show Whether to show the "iCal Import" link; defaults to true.
 		 */
-		$display_ical = apply_filters( 'tribe_events_list_show_ical_link', true );
+		$display_ical = apply_filters_deprecated(
+			'tribe_events_list_show_ical_link',
+			[$display_ical],
+			'5.14.0',
+			'tec_events_show_ical_link',
+			'Changed to a more generic filter name and deprecated for the new subscribe to calendar links, see also tribe_events_{$slug}_show_ical_link below for a view-specific filter.'
+		);
+
+		/**
+		 * A filter to control whether the "iCal Import" link shows up or not.
+		 *
+		 * @since 5.14.0
+		 *
+		 * @param boolean $show Whether to show the "iCal Import" link; defaults to true.
+		 */
+		$display_ical = apply_filters( 'tec_events_show_ical_link', $display_ical );
+
+		/**
+		 * A view-specific filter to control whether the "iCal Import" link shows up or not.
+		 *
+		 * @since 5.14.0
+		 *
+		 * @param boolean $show Whether to show the "iCal Import" link; defaults to true.
+		 */
+		$display_ical = apply_filters( "tec_events_{$slug}_show_ical_link", $display_ical );
 
 		/**
 		 * Allow for customization of the iCal export link "Export Events" text.
 		 *
-		 * @since unknown
+		 * @since 5.14.0
 		 *
 		 * @param string $text The default link text, which is "Export Events".
 		 */

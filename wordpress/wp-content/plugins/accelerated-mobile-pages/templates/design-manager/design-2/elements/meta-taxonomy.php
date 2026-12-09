@@ -3,11 +3,13 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 global $redux_builder_amp;
-	if( isset($redux_builder_amp['ampforwp-tags-single']) && $redux_builder_amp['ampforwp-tags-single']) { ?>
+	$ampforwp_has_custom_tax = ampforwp_post_has_custom_taxonomies( $this->ID );
+	if( ( isset($redux_builder_amp['ampforwp-tags-single']) && $redux_builder_amp['ampforwp-tags-single'] ) || $ampforwp_has_custom_tax ) { ?>
 <div class="amp-wp-article-header amp-wp-article-category ampforwp-meta-taxonomy ">
-<?php	$ampforwp_tags=  get_the_terms( $this->ID, 'post_tag' );
+<?php	do_action('ampforwp_before_meta_taxonomy_hook',$this);
+		if( isset($redux_builder_amp['ampforwp-tags-single']) && $redux_builder_amp['ampforwp-tags-single'] ) {
+			$ampforwp_tags=  get_the_terms( $this->ID, 'post_tag' );
 			if ( $ampforwp_tags && ! is_wp_error( $ampforwp_tags ) ) :?>
-		<?php do_action('ampforwp_before_meta_taxonomy_hook',$this); ?>
 		<div class="amp-wp-meta amp-wp-tax-tag ampforwp-tax-tag">
 				<?php
 				//if RTL is OFF
@@ -21,7 +23,7 @@ global $redux_builder_amp;
 						if( ampforwp_get_setting('ampforwp-archive-support') == true && ampforwp_get_setting('ampforwp-archive-support-tag') == true){
 							$tag_link = ampforwp_url_controller(get_tag_link( $tag->term_id ));
 						}
-						echo ('<span class="amp-tag-'.$tag->term_id.'"><a href="'.esc_url($tag_link).'" >'.esc_html($tag->name).'</a></span>');//#934
+						echo ('<span class="amp-tag-'.esc_attr($tag->term_id).'"><a href="'.esc_url($tag_link).'" >'.esc_html($tag->name).'</a></span>');//#934
 					}else{
 						echo ('<span>'.esc_html($tag->name).'</span>');
 					}
@@ -33,7 +35,10 @@ global $redux_builder_amp;
 				?>
 
 		</div>
-<?php endif;?>
+<?php endif;
+		}
+		ampforwp_display_custom_taxonomies( $this->ID );
+?>
 </div> <?php } ?>
 
 <?php
@@ -54,8 +59,11 @@ if( array_key_exists( 'amp-author-description' , $redux_builder_amp ) && is_sing
 	                    <amp-img <?php if(ampforwp_get_data_consent()){?>data-block-on-consent <?php } ?> src="<?php echo esc_url($author_avatar_url); ?>" width="70" height="70" layout="fixed"></amp-img>
 	                    <?php
 	                }
+					//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	                echo ampforwp_get_author_details( $post_author , 'meta-taxonomy' );  
+					//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	                echo ampforwp_yoast_twitter_handle();
+					//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	             	echo  $post_author->description;
 	            } ?>
 	    </div>

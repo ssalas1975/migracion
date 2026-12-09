@@ -50,6 +50,18 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 		);
 
 		/**
+		 * Default font weights.
+		 *
+		 * @var string[]
+		 */
+		private $default_font_weights = array(
+			'400'       => 'Normal 400',
+			'700'       => 'Bold 700',
+			'400italic' => 'Normal 400 Italic',
+			'700italic' => 'Bold 700 Italic',
+		);
+
+		/**
 		 * User font array.
 		 *
 		 * @var bool $user_fonts
@@ -61,25 +73,25 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 		 *
 		 * @param array  $field  Field array.
 		 * @param string $value  Field values.
-		 * @param null   $parent ReduxFramework object pointer.
+		 * @param null   $redux  ReduxFramework object pointer.
 		 *
 		 * @throws ReflectionException Exception.
 		 */
-		public function __construct( $field = array(), $value = null, $parent = null ) { // phpcs:ignore Generic.CodeAnalysis.UselessOverridingMethod
-			parent::__construct( $field, $value, $parent );
+		public function __construct( $field = array(), $value = null, $redux = null ) { // phpcs:ignore Generic.CodeAnalysis.UselessOverridingMethod
+			parent::__construct( $field, $value, $redux );
 
-			$this->parent = $parent;
+			$this->parent = $redux;
 			$this->field  = $field;
 			$this->value  = $value;
 
 			$this->set_defaults();
 
-			$path_info = Redux_Helpers::path_info( __file__ );
+			$path_info = Redux_Helpers::path_info( __FILE__ );
 			$this->dir = trailingslashit( dirname( $path_info['real_path'] ) );
 			$this->url = trailingslashit( dirname( $path_info['url'] ) );
 
 			$this->timestamp = Redux_Core::$version;
-			if ( $parent->args['dev_mode'] ) {
+			if ( $redux->args['dev_mode'] ) {
 				$this->timestamp .= '.' . time();
 			}
 		}
@@ -186,6 +198,8 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 				$this->field['fonts'] = $this->std_fonts;
 			}
 
+			$this->field['weights'] = $this->field['weights'] ?? $this->default_font_weights;
+
 			// Localize std fonts.
 			$this->localize_std_fonts();
 		}
@@ -272,7 +286,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 				}
 
 				// Is selected font a Google font.
-				if ( isset( $this->parent->fonts['google'][ $font_family[0] ] ) ) {
+				if ( isset( Redux_Core::$fonts['google'][ $font_family[0] ] ) ) {
 					$is_google_font = '1';
 				}
 
@@ -306,7 +320,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 						id="' . esc_attr( $this->field['id'] ) . '-google-font">';
 
 				echo '<div class="select_wrapper typography-family" style="width: 220px; margin-right: 5px;">';
-				echo '<label>' . esc_html__( 'Font Family', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-family">' . esc_html__( 'Font Family', 'redux-framework' ) . '</label>';
 
 				$placeholder = esc_html__( 'Font family', 'redux-framework' );
 
@@ -347,7 +361,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 
 				if ( true === $this->field['font-backup'] ) {
 					echo '<div class="select_wrapper typography-family-backup" style="width: 220px; margin-right: 5px;">';
-					echo '<label>' . esc_html__( 'Backup Font Family', 'redux-framework' ) . '</label>';
+					echo '<label for="' . esc_attr( $this->field['id'] ) . '-family-backup">' . esc_html__( 'Backup Font Family', 'redux-framework' ) . '</label>';
 					echo '<select
 							data-placeholder="' . esc_html__( 'Backup Font Family', 'redux-framework' ) . '"
 							name="' . esc_attr( $this->field['name'] . $this->field['name_suffix'] ) . '[font-backup]"
@@ -368,8 +382,8 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 
 			/* Font Style/Weight */
 			if ( true === $this->field['font-style'] || true === $this->field['font-weight'] ) {
-				echo '<div class="select_wrapper typography-style" original-title="' . esc_html__( 'Font style', 'redux-framework' ) . '">';
-				echo '<label>' . esc_html__( 'Font Weight &amp; Style', 'redux-framework' ) . '</label>';
+				echo '<div data-weights="' . rawurlencode( wp_json_encode( $this->field['weights'] ) ) . '" class="select_wrapper typography-style" original-title="' . esc_html__( 'Font style', 'redux-framework' ) . '">';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '_style">' . esc_html__( 'Font Weight &amp; Style', 'redux-framework' ) . '</label>';
 
 				$style = $this->value['font-weight'] . $this->value['font-style'];
 
@@ -409,7 +423,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 						value="' . esc_attr( $this->value['subsets'] ) . '"
 						data-id="' . esc_attr( $this->field['id'] ) . '"  /> ';
 
-				echo '<label>' . esc_html__( 'Font Subsets', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-subsets">' . esc_html__( 'Font Subsets', 'redux-framework' ) . '</label>';
 				$multi = ( isset( $this->field['multi']['subsets'] ) && $this->field['multi']['subsets'] ) ? ' multiple="multiple"' : '';
 				echo '<select' . esc_html( $multi ) . '
 						data-placeholder="' . esc_html__( 'Subsets', 'redux-framework' ) . '"
@@ -429,7 +443,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 			/* Font Align */
 			if ( true === $this->field['text-align'] ) {
 				echo '<div class="select_wrapper typography-align tooltip" original-title="' . esc_html__( 'Text Align', 'redux-framework' ) . '">';
-				echo '<label>' . esc_html__( 'Text Align', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-align">' . esc_html__( 'Text Align', 'redux-framework' ) . '</label>';
 				echo '<select
 						data-placeholder="' . esc_html__( 'Text Align', 'redux-framework' ) . '"
 						class="redux-typography redux-typography-align ' . esc_attr( $this->field['class'] ) . '"
@@ -460,7 +474,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 			/* Text Transform */
 			if ( true === $this->field['text-transform'] ) {
 				echo '<div class="select_wrapper typography-transform tooltip" original-title="' . esc_html__( 'Text Transform', 'redux-framework' ) . '">';
-				echo '<label>' . esc_html__( 'Text Transform', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-transform">' . esc_html__( 'Text Transform', 'redux-framework' ) . '</label>';
 				echo '<select
 						data-placeholder="' . esc_html__( 'Text Transform', 'redux-framework' ) . '"
 						class="redux-typography redux-typography-transform ' . esc_attr( $this->field['class'] ) . '"
@@ -491,7 +505,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 			/* Font Variant */
 			if ( true === $this->field['font-variant'] ) {
 				echo '<div class="select_wrapper typography-font-variant tooltip" original-title="' . esc_html__( 'Font Variant', 'redux-framework' ) . '">';
-				echo '<label>' . esc_html__( 'Font Variant', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-font-variant">' . esc_html__( 'Font Variant', 'redux-framework' ) . '</label>';
 				echo '<select
 						data-placeholder="' . esc_html__( 'Font Variant', 'redux-framework' ) . '"
 						class="redux-typography redux-typography-font-variant ' . esc_attr( $this->field['class'] ) . '"
@@ -519,7 +533,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 			/* Text Decoration */
 			if ( true === $this->field['text-decoration'] ) {
 				echo '<div class="select_wrapper typography-decoration tooltip" original-title="' . esc_html__( 'Text Decoration', 'redux-framework' ) . '">';
-				echo '<label>' . esc_html__( 'Text Decoration', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-decoration">' . esc_html__( 'Text Decoration', 'redux-framework' ) . '</label>';
 				echo '<select
 						data-placeholder="' . esc_html__( 'Text Decoration', 'redux-framework' ) . '"
 						class="redux-typography redux-typography-decoration ' . esc_attr( $this->field['class'] ) . '"
@@ -552,7 +566,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 				$the_unit = '' !== $this->field['font-size-unit'] ? $this->field['font-size-unit'] : $unit;
 
 				echo '<div class="input_wrapper font-size redux-container-typography">';
-				echo '<label>' . esc_html__( 'Font Size', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-size">' . esc_html__( 'Font Size', 'redux-framework' ) . '</label>';
 				echo '<div class="input-append">';
 				echo '<input
 						type="text"
@@ -574,7 +588,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 				$the_unit = $this->field['line-height-unit'] ?? $unit;
 
 				echo '<div class="input_wrapper line-height redux-container-typography">';
-				echo '<label>' . esc_html__( 'Line Height', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-height">' . esc_html__( 'Line Height', 'redux-framework' ) . '</label>';
 				echo '<div class="input-append">';
 				echo '<input
 						type="text"
@@ -602,7 +616,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 				$the_unit = '' !== $this->field['word-spacing-unit'] ? $this->field['word-spacing-unit'] : $unit;
 
 				echo '<div class="input_wrapper word-spacing redux-container-typography">';
-				echo '<label>' . esc_html__( 'Word Spacing', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-word">' . esc_html__( 'Word Spacing', 'redux-framework' ) . '</label>';
 				echo '<div class="input-append">';
 				echo '<input
 						type="text"
@@ -625,7 +639,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 				$the_unit = '' !== $this->field['letter-spacing-unit'] ? $this->field['letter-spacing-unit'] : $unit;
 
 				echo '<div class="input_wrapper letter-spacing redux-container-typography">';
-				echo '<label>' . esc_html__( 'Letter Spacing', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-letter">' . esc_html__( 'Letter Spacing', 'redux-framework' ) . '</label>';
 				echo '<div class="input-append">';
 				echo '<input
 						type="text"
@@ -656,7 +670,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 				$the_unit = '' !== $this->field['margin-top-unit'] ? $this->field['margin-top-unit'] : $unit;
 
 				echo '<div class="input_wrapper margin-top redux-container-typography">';
-				echo '<label>' . esc_html__( 'Margin Top', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-margin-top">' . esc_html__( 'Margin Top', 'redux-framework' ) . '</label>';
 				echo '<div class="input-append">';
 				echo '<input
 						type="text"
@@ -683,7 +697,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 				$the_unit = '' !== $this->field['margin-bottom-unit'] ? $this->field['margin-bottom-unit'] : $unit;
 
 				echo '<div class="input_wrapper margin-bottom redux-container-typography">';
-				echo '<label>' . esc_html__( 'Margin Bottom', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-margin-bottom">' . esc_html__( 'Margin Bottom', 'redux-framework' ) . '</label>';
 				echo '<div class="input-append">';
 				echo '<input
 						type="text"
@@ -715,7 +729,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 				}
 
 				echo '<div class="picker-wrapper">';
-				echo '<label>' . esc_html__( 'Font Color', 'redux-framework' ) . '</label>';
+				echo '<label for="' . esc_attr( $this->field['id'] ) . '-color">' . esc_html__( 'Font Color', 'redux-framework' ) . '</label>';
 				echo '<div id="' . esc_attr( $this->field['id'] ) . '_color_picker" class="colorSelector typography-color">';
 				echo '<div style="background-color: ' . esc_attr( $this->value['color'] ) . '"></div>';
 				echo '</div>';
@@ -772,22 +786,17 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 					$in_use = '0';
 				}
 
-				if ( Redux_Helpers::google_fonts_update_needed() && ! get_option( 'auto_update_redux_google_fonts', false ) && $this->field['font-family'] && $this->field['google'] ) {
-					$nonce = wp_create_nonce( 'redux_update_google_fonts' );
+				// Filter to disable Google font updates.
+				if ( apply_filters( "redux/{$this->parent->args['opt_name']}/field/typography/google_font_update", true ) ) { // phpcs:ignored WordPress.NamingConventions.ValidHookName
+					if ( Redux_Helpers::google_fonts_update_needed() && ! get_option( 'auto_update_redux_google_fonts', false ) && $this->field['font-family'] && $this->field['google'] ) {
+						$nonce = wp_create_nonce( 'redux_update_google_fonts' );
 
-					echo '<div data-nonce="' . esc_attr( $nonce ) . '" class="redux-update-google-fonts update-message notice inline notice-warning notice-alt">';
-					echo '<p>' . esc_html__( 'Your Google Fonts are out of date. In order to update them you must register for Redux to enable updates.', 'redux-framework' );
-					if ( ! Redux_Functions_Ex::activated() ) {
-						echo '&nbsp;<a href="#" class="update-google-fonts" data-action="activate" aria-label="' . esc_attr__( 'Register', 'redux-framework' ) . '">' . esc_html__( 'Register', 'redux-framework' ) . '</a> ' . esc_html__( 'to enable font updates', 'redux-framework' ) . '.';
-						echo ' (<a class="redux-insights-data-we-collect-typography" href="#" style="white-space: nowrap;">' . esc_html__( 'learn more', 'redux-framework' ) . '</a>)';
-						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-						echo '<small class="description" style="display:none;"><br />' . Redux_Connection_Banner::tos_blurb( 'google_fonts' ) . ' </small>';
-					} else {
-						echo '&nbsp;<a href="#" class="update-google-fonts" data-action="automatic" aria-label="' . esc_attr__( 'Automated updates', 'redux-framework' ) . '">' . esc_html__( 'Automated updates', 'redux-framework' ) . '</a> or <a href="#" class="update-google-fonts" data-action="manual" aria-label="' . esc_attr__( 'one-time update', 'redux-framework' ) . '">' . esc_html__( 'one-time update', 'redux-framework' ) . '</a>.';
+						echo '<div data-nonce="' . esc_attr( $nonce ) . '" class="redux-update-google-fonts update-message notice inline notice-warning notice-alt">';
+						echo '<p>' . esc_html__( 'Your Google Fonts are out of date. To update them, please click one of the following:', 'redux-framework' );
+						echo '&nbsp;<a href="#" class="update-google-fonts" data-action="automatic" aria-label="' . esc_attr__( 'Automated updates', 'redux-framework' ) . '">' . esc_html__( 'Automated updates', 'redux-framework' ) . '</a> ' . esc_html__( 'or', 'redux-framework' ) . ' <a href="#" class="update-google-fonts" data-action="manual" aria-label="' . esc_attr__( 'one-time update', 'redux-framework' ) . '">' . esc_html__( 'one-time update', 'redux-framework' ) . '</a>.';
+						echo '</p>';
+						echo '</div>';
 					}
-
-					echo '</p>';
-					echo '</div>';
 				}
 
 				echo '<p data-preview-size="' . esc_attr( $in_use ) . '" class="clear ' . esc_attr( $this->field['id'] ) . '_previewer typography-preview" style="' . esc_attr( $style ) . '">' . esc_html( $g_text ) . '</p>';
@@ -796,7 +805,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 
 					/* Shadow Colour */
 					echo '<div class="picker-wrapper">';
-					echo '<label>' . esc_html__( 'Shadow Color', 'redux-framework' ) . '</label>';
+					echo '<label for="' . esc_attr( $this->field['id'] ) . '-shadow-color">' . esc_html__( 'Shadow Color', 'redux-framework' ) . '</label>';
 					echo '<div id="' . esc_attr( $this->field['id'] ) . '_color_picker" class="colorSelector typography-shadow-color"><div style="background-color: ' . esc_attr( $this->value['color'] ) . '"></div></div>';
 					echo '<input
 		                    data-default-color="' . esc_attr( $this->value['shadow-color'] ) . '"
@@ -813,7 +822,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 
 					/* Shadow Horizontal Length */
 					echo '<div class="input_wrapper shadow-horizontal redux-container-typography" style="top:-60px;margin-left:20px;width:20%">';
-					echo '<label>' . esc_html__( 'Horizontal', 'redux-framework' ) . ': <strong>' . esc_attr( $this->value['shadow-horizontal'] ) . 'px</strong></label>';
+					echo '<div class="label">' . esc_html__( 'Horizontal', 'redux-framework' ) . ': <strong>' . esc_attr( $this->value['shadow-horizontal'] ) . 'px</strong></div>';
 					echo '<div
                             class="redux-typography-slider span2 redux-typography redux-typography-shadow-horizontal mini typography-input ' . esc_attr( $this->field['class'] ) . '"
                             id="' . esc_attr( $this->field['id'] ) . '"
@@ -830,7 +839,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 
 					/* Shadow Vertical Length */
 					echo '<div class="input_wrapper shadow-vertical redux-container-typography" style="top:-60px;margin-left:20px;width:20%">';
-					echo '<label>' . esc_html__( 'Vertical', 'redux-framework' ) . ': <strong>' . esc_attr( $this->value['shadow-vertical'] ) . 'px</strong></label>';
+					echo '<div>' . esc_html__( 'Vertical', 'redux-framework' ) . ': <strong>' . esc_attr( $this->value['shadow-vertical'] ) . 'px</strong></div>';
 					echo '<div
                             class="redux-typography-slider span2 redux-typography redux-typography-shadow-vertical mini typography-input ' . esc_attr( $this->field['class'] ) . '"
                             id="' . esc_attr( $this->field['id'] ) . '"
@@ -847,7 +856,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 
 					/* Shadow Blur */
 					echo '<div class="input_wrapper shadow-blur redux-container-typography" style="top:-60px;margin-left:20px;width:20%">';
-					echo '<label>' . esc_html__( 'Blur', 'redux-framework' ) . ': <strong>' . esc_attr( $this->value['shadow-blur'] ) . 'px</strong></label>';
+					echo '<div>' . esc_html__( 'Blur', 'redux-framework' ) . ': <strong>' . esc_attr( $this->value['shadow-blur'] ) . 'px</strong></div>';
 					echo '<div
                             class="redux-typography-slider span2 redux-typography redux-typography-shadow-blur mini typography-input ' . esc_attr( $this->field['class'] ) . '"
                             id="' . esc_attr( $this->field['id'] ) . '"
@@ -868,6 +877,36 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 		}
 
 		/**
+		 * Enqueue for every field instance.
+		 */
+		public function always_enqueue() {
+			$min = Redux_Functions::is_min();
+
+			if ( isset( $this->field['color_alpha'] ) && is_array( $this->field['color_alpha'] ) ) {
+				if ( $this->field['color_alpha']['color'] || $this->field['color_alpha']['shadow-color'] ) {
+					wp_enqueue_script( 'redux-wp-color-picker-alpha' );
+				}
+			}
+
+			if ( ! wp_style_is( 'redux-nouislider' ) && isset( $this->field['text-shadow'] ) && $this->field['text-shadow'] ) {
+				wp_enqueue_style(
+					'redux-nouislider',
+					Redux_Core::$url . "assets/css/vendor/nouislider$min.css",
+					array(),
+					'5.0.0'
+				);
+
+				wp_enqueue_script(
+					'redux-nouislider',
+					Redux_Core::$url . "assets/js/vendor/nouislider/redux.jquery.nouislider$min.js",
+					array( 'jquery' ),
+					'5.0.0',
+					true
+				);
+			}
+		}
+
+		/**
 		 * Enqueue Function.
 		 * If this field requires any scripts, or CSS define this function and register/enqueue the scripts/css
 		 *
@@ -884,14 +923,26 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 				wp_enqueue_style( 'wp-color-picker' );
 			}
 
-			wp_enqueue_script( 'redux-webfont-js', '//' . 'ajax' . '.googleapis' . '.com/ajax/libs/webfont/1.6.26/webfont.js', array(), '1.6.26', true ); // phpcs:ignore Generic.Strings.UnnecessaryStringConcat
+			wp_enqueue_script(
+				'redux-webfont',
+				'//' . 'ajax' . '.googleapis' . '.com/ajax/libs/webfont/1.6.26/webfont.js', // phpcs:ignore Generic.Strings.UnnecessaryStringConcat
+				array(),
+				'1.6.26',
+				true
+			);
 
-			$dep_array = array( 'jquery', 'wp-color-picker', 'select2-js', 'redux-js', 'redux-webfont-js' );
+			$dep_array = array( 'jquery', 'wp-color-picker', 'select2-js', 'redux-js', 'redux-webfont' );
 
-			wp_enqueue_script( 'redux-field-typography-js', Redux_Core::$url . "inc/fields/typography/redux-typography$min.js", $dep_array, $this->timestamp, true );
+			wp_enqueue_script(
+				'redux-field-typography',
+				Redux_Core::$url . "inc/fields/typography/redux-typography$min.js",
+				$dep_array,
+				$this->timestamp,
+				true
+			);
 
 			wp_localize_script(
-				'redux-field-typography-js',
+				'redux-field-typography',
 				'redux_typography_ajax',
 				array(
 					'ajaxurl'             => esc_url( admin_url( 'admin-ajax.php' ) ),
@@ -900,39 +951,16 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 						// translators: Aria title, link title.
 						'error'    => sprintf( esc_html__( 'Update Failed|msg. %1$s', 'redux-framework' ), sprintf( '<a href="#" class="update-google-fonts" data-action="manual" aria-label="%s">%s</a>', esc_html__( 'Retry?', 'redux-framework' ), esc_html__( 'Retry?', 'redux-framework' ) ) ),
 						// translators: Javascript reload command, link title.
-						'success'  => sprintf( esc_html__( 'Updated! %1$s to start using your updated fonts.', 'redux-framework' ), sprintf( '<a href="%1$s">%2$s</a>', 'javascript:location.reload();', esc_html__( 'Reload the page', 'redux-framework' ) ) ),
+						'success'  => sprintf( esc_html__( 'Updated! %1$s to start using your updated fonts.', 'redux-framework' ), sprintf( '<a href="	%1$s">%2$s</a>', 'javascript:location.reload();', esc_html__( 'Reload the page', 'redux-framework' ) ) ),
 					),
 				)
 			);
 
-			if ( isset( $this->field['color_alpha'] ) && is_array( $this->field['color_alpha'] ) ) {
-				if ( $this->field['color_alpha']['color'] || $this->field['color_alpha']['shadow-color'] ) {
-					wp_enqueue_script( 'redux-wp-color-picker-alpha-js' );
-				}
-			}
-
-			if ( ! wp_style_is( 'redux-nouislider-css' ) && isset( $this->field['text-shadow'] ) && $this->field['text-shadow'] ) {
-				wp_enqueue_style(
-					'redux-nouislider-css',
-					Redux_Core::$url . "assets/css/vendor/nouislider$min.css",
-					array(),
-					'5.0.0'
-				);
-
-				wp_enqueue_script(
-					'redux-nouislider-js',
-					Redux_Core::$url . "assets/js/vendor/nouislider/redux.jquery.nouislider$min.js",
-					array( 'jquery' ),
-					'5.0.0',
-					true
-				);
-			}
-
 			if ( $this->parent->args['dev_mode'] ) {
-				wp_enqueue_style( 'redux-color-picker-css' );
+				wp_enqueue_style( 'redux-color-picker' );
 
 				wp_enqueue_style(
-					'redux-field-typography-css',
+					'redux-field-typography',
 					Redux_Core::$url . 'inc/fields/typography/redux-typography.css',
 					array(),
 					$this->timestamp
@@ -989,9 +1017,12 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 			if ( ! empty( $subsets ) ) {
 				$link .= '&subset=' . implode( ',', $subsets );
 			}
-			$link .= '&display=' . $this->parent->args['font_display'];
 
-			//return 'https://fonts.bunny.net/css?family=' . $link;
+			$display = $this->parent->args['font_display'] ?? 'swap';
+
+			$link .= '&display=' . $display;
+
+			// return 'https://fonts.bunny.net/css?family=' . $link;
 			return 'https://fonts.googleapis.com/css?family=' . $link;
 		}
 
@@ -1159,8 +1190,6 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 
 					$style .= $key . ':' . $value . ';';
 				}
-
-				$style .= 'font-display:' . $this->parent->args['font_display'] . ';';
 			}
 
 			return $style;
@@ -1226,10 +1255,13 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 						$arr[ $key ] = $value;
 					}
 
-					$lc_fonts = array_change_key_case( $this->field['custom_fonts'] );
-					foreach ( $lc_fonts as $font_arr ) {
-						foreach ( $font_arr as $key => $value ) {
-							$arr[ Redux_Core::strtolower( $key ) ] = $key;
+					if ( is_array( $this->field['custom_fonts'] ) ) {
+						$lc_fonts = array_change_key_case( $this->field['custom_fonts'] );
+
+						foreach ( $lc_fonts as $font_arr ) {
+							foreach ( $font_arr as $key => $value ) {
+								$arr[ Redux_Core::strtolower( $key ) ] = $key;
+							}
 						}
 					}
 
@@ -1255,16 +1287,16 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 						$font['font-family'] = str_replace( ' ', '+', $font['font-family'] );
 
 						// Push data to parent typography variable.
-						if ( empty( $this->parent->typography[ $font['font-family'] ] ) ) {
-							$this->parent->typography[ $font['font-family'] ] = array();
+						if ( empty( Redux_Core::$typography[ $font['font-family'] ] ) ) {
+							Redux_Core::$typography[ $font['font-family'] ] = array();
 						}
 
 						if ( isset( $this->field['all-styles'] ) || isset( $this->field['all-subsets'] ) ) {
 							if ( empty( $font['font-options'] ) ) {
 								$this->get_google_array();
 
-								if ( isset( $this->parent->google_array ) && ! empty( $this->parent->google_array ) && isset( $this->parent->google_array[ $family ] ) ) {
-									$font['font-options'] = $this->parent->google_array[ $family ];
+								if ( isset( Redux_Core::$google_array ) && ! empty( Redux_Core::$google_array ) && isset( Redux_Core::$google_array[ $family ] ) ) {
+									$font['font-options'] = Redux_Core::$google_array[ $family ];
 								}
 							} else {
 								$font['font-options'] = json_decode( $font['font-options'], true );
@@ -1273,10 +1305,10 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 
 						if ( isset( $font['font-options'] ) && ! empty( $font['font-options'] ) && isset( $this->field['all-styles'] ) && filter_var( $this->field['all-styles'], FILTER_VALIDATE_BOOLEAN ) ) {
 							if ( ! empty( $font['font-options']['variants'] ) ) {
-								if ( ! isset( $this->parent->typography[ $font['font-family'] ]['all-styles'] ) || empty( $this->parent->typography[ $font['font-family'] ]['all-styles'] ) ) {
-									$this->parent->typography[ $font['font-family'] ]['all-styles'] = array();
+								if ( ! isset( Redux_Core::$typography[ $font['font-family'] ]['all-styles'] ) || empty( Redux_Core::$typography[ $font['font-family'] ]['all-styles'] ) ) {
+									Redux_Core::$typography[ $font['font-family'] ]['all-styles'] = array();
 									foreach ( $font['font-options']['variants'] as $variant ) {
-										$this->parent->typography[ $font['font-family'] ]['all-styles'][] = $variant['id'];
+										Redux_Core::$typography[ $font['font-family'] ]['all-styles'][] = $variant['id'];
 									}
 								}
 							}
@@ -1284,10 +1316,10 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 
 						if ( isset( $font['font-options'] ) && ! empty( $font['font-options'] ) && isset( $this->field['all-subsets'] ) && $this->field['all-styles'] ) {
 							if ( ! empty( $font['font-options']['subsets'] ) ) {
-								if ( ! isset( $this->parent->typography[ $font['font-family'] ]['all-subsets'] ) || empty( $this->parent->typography[ $font['font-family'] ]['all-subsets'] ) ) {
-									$this->parent->typography[ $font['font-family'] ]['all-subsets'] = array();
+								if ( ! isset( Redux_Core::$typography[ $font['font-family'] ]['all-subsets'] ) || empty( Redux_Core::$typography[ $font['font-family'] ]['all-subsets'] ) ) {
+									Redux_Core::$typography[ $font['font-family'] ]['all-subsets'] = array();
 									foreach ( $font['font-options']['subsets'] as $variant ) {
-										$this->parent->typography[ $font['font-family'] ]['all-subsets'][] = $variant['id'];
+										Redux_Core::$typography[ $font['font-family'] ]['all-subsets'][] = $variant['id'];
 									}
 								}
 							}
@@ -1296,7 +1328,7 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 						$style = '';
 
 						if ( ! empty( $font['font-weight'] ) ) {
-							if ( empty( $this->parent->typography[ $font['font-family'] ]['font-weight'] ) || ! in_array( $font['font-weight'], $this->parent->typography[ $font['font-family'] ]['font-weight'], true ) ) {
+							if ( empty( Redux_Core::$typography[ $font['font-family'] ]['font-weight'] ) || ! in_array( $font['font-weight'], Redux_Core::$typography[ $font['font-family'] ]['font-weight'], true ) ) {
 								$style = $font['font-weight'];
 							}
 
@@ -1304,14 +1336,14 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 								$style .= $font['font-style'];
 							}
 
-							if ( empty( $this->parent->typography[ $font['font-family'] ]['font-style'] ) || ! in_array( $style, $this->parent->typography[ $font['font-family'] ]['font-style'], true ) ) {
-								$this->parent->typography[ $font['font-family'] ]['font-style'][] = $style;
+							if ( empty( Redux_Core::$typography[ $font['font-family'] ]['font-style'] ) || ! in_array( $style, Redux_Core::$typography[ $font['font-family'] ]['font-style'], true ) ) {
+								Redux_Core::$typography[ $font['font-family'] ]['font-style'][] = $style;
 							}
 						}
 
 						if ( ! empty( $font['subsets'] ) ) {
-							if ( empty( $this->parent->typography[ $font['font-family'] ]['subset'] ) || ! in_array( $font['subsets'], $this->parent->typography[ $font['font-family'] ]['subset'], true ) ) {
-								$this->parent->typography[ $font['font-family'] ]['subset'][] = $font['subsets'];
+							if ( empty( Redux_Core::$typography[ $font['font-family'] ]['subset'] ) || ! in_array( $font['subsets'], Redux_Core::$typography[ $font['font-family'] ]['subset'], true ) ) {
+								Redux_Core::$typography[ $font['font-family'] ]['subset'][] = $font['subsets'];
 							}
 						}
 					}
@@ -1324,17 +1356,17 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 		 */
 		private function localize_std_fonts() {
 			if ( false === $this->user_fonts ) {
-				if ( isset( $this->parent->fonts['std'] ) && ! empty( $this->parent->fonts['std'] ) ) {
+				if ( isset( Redux_Core::$fonts['std'] ) && ! empty( Redux_Core::$fonts['std'] ) ) {
 					return;
 				}
 
-				$this->parent->font_groups['std'] = array(
+				Redux_Core::$font_groups['std'] = array(
 					'text'     => esc_html__( 'Standard Fonts', 'redux-framework' ),
 					'children' => array(),
 				);
 
 				foreach ( $this->field['fonts'] as $font => $extra ) {
-					$this->parent->font_groups['std']['children'][] = array(
+					Redux_Core::$font_groups['std']['children'][] = array(
 						'id'          => $font,
 						'text'        => $font,
 						'data-google' => 'false',
@@ -1348,13 +1380,13 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 
 				if ( ! empty( $this->field['custom_fonts'] ) ) {
 					foreach ( $this->field['custom_fonts'] as $group => $fonts ) {
-						$this->parent->font_groups['customfonts'] = array(
+						Redux_Core::$font_groups['customfonts'] = array(
 							'text'     => $group,
 							'children' => array(),
 						);
 
 						foreach ( $fonts as $family => $v ) {
-							$this->parent->font_groups['customfonts']['children'][] = array(
+							Redux_Core::$font_groups['customfonts']['children'][] = array(
 								'id'          => $family,
 								'text'        => $family,
 								'data-google' => 'false',
@@ -1370,13 +1402,13 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 
 			if ( ! empty( $typekit_fonts ) ) {
 				foreach ( $typekit_fonts as $group => $fonts ) {
-					$this->parent->font_groups['typekitfonts'] = array(
+					Redux_Core::$font_groups['typekitfonts'] = array(
 						'text'     => $group,
 						'children' => array(),
 					);
 
 					foreach ( $fonts as $family => $v ) {
-						$this->parent->font_groups['typekitfonts']['children'][] = array(
+						Redux_Core::$font_groups['typekitfonts']['children'][] = array(
 							'text'        => $family,
 							'id'          => $family,
 							'data-google' => 'false',
@@ -1390,35 +1422,35 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 		 *   Construct the Google array from the stored JSON/HTML
 		 */
 		private function get_google_array() {
-			if ( ( isset( $this->parent->fonts['google'] ) && ! empty( $this->parent->fonts['google'] ) ) || isset( $this->parent->fonts['google'] ) && false === $this->parent->fonts['google'] ) {
+			if ( ( ( isset( Redux_Core::$fonts['google'] ) && ! empty( Redux_Core::$fonts['google'] ) ) ) || ( isset( Redux_Core::$fonts['google'] ) && false === Redux_Core::$fonts['google'] ) ) {
 				return;
 			}
 
 			$fonts = Redux_Helpers::google_fonts_array( get_option( 'auto_update_redux_google_fonts', false ) );
 			if ( empty( $fonts ) ) {
-				$google_font = dirname( __FILE__ ) . '/googlefonts.php';
+				$google_font = __DIR__ . '/googlefonts.php';
 				$fonts       = include $google_font;
 			}
 
 			if ( true === $fonts ) {
-				$this->parent->fonts['google'] = false;
+				Redux_Core::$fonts['google'] = false;
 
 				return;
 			}
 
 			if ( isset( $fonts ) && ! empty( $fonts ) && is_array( $fonts ) ) {
-				$this->parent->fonts['google'] = $fonts;
-				$this->parent->google_array    = $fonts;
+				Redux_Core::$fonts['google'] = $fonts;
+				Redux_Core::$google_array    = $fonts;
 
 				// optgroup.
-				$this->parent->font_groups['google'] = array(
+				Redux_Core::$font_groups['google'] = array(
 					'text'     => esc_html__( 'Google Webfonts', 'redux-framework' ),
 					'children' => array(),
 				);
 
 				// options.
-				foreach ( $this->parent->fonts['google'] as $font => $extra ) {
-					$this->parent->font_groups['google']['children'][] = array(
+				foreach ( Redux_Core::$fonts['google'] as $font => $extra ) {
+					Redux_Core::$font_groups['google']['children'][] = array(
 						'id'          => $font,
 						'text'        => $font,
 						'data-google' => 'true',
@@ -1523,16 +1555,16 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 		 * Update google font array via AJAX call.
 		 */
 		public function google_fonts_update_ajax() {
+			if ( ! Redux_Helpers::current_user_can( $this->parent->args['page_permissions'] ) ) {
+				wp_die( esc_html__( 'You do not have permission to perform this action.', 'redux-framework' ), 403 );
+			}
+
 			if ( ! isset( $_POST['nonce'] ) || ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['nonce'] ) ), 'redux_update_google_fonts' ) ) ) {
 				die( 'Security check' );
 			}
 
 			if ( isset( $_POST['data'] ) && 'automatic' === $_POST['data'] ) {
 				update_option( 'auto_update_redux_google_fonts', true );
-			}
-
-			if ( ! Redux_Functions_Ex::activated() ) {
-				Redux_Functions_Ex::set_activated();
 			}
 
 			$fonts = Redux_Helpers::google_fonts_array( true );
@@ -1576,4 +1608,3 @@ if ( ! class_exists( 'Redux_Typography', false ) ) {
 if ( ! class_exists( 'ReduxFramework_Typography' ) ) {
 	class_alias( 'Redux_Typography', 'ReduxFramework_Typography' );
 }
-

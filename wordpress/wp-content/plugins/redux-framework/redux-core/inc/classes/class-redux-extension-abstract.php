@@ -5,6 +5,7 @@
  * @class   Redux_Extension_Abstract
  * @version 4.0.0
  * @package Redux Framework/Classes
+ * @noinspection PhpUnused
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -28,21 +29,21 @@ abstract class Redux_Extension_Abstract {
 	 *
 	 * @var string
 	 */
-	protected $extension_url;
+	protected string $extension_url;
 
 	/**
 	 * The extension dir.
 	 *
 	 * @var string
 	 */
-	protected $extension_dir;
+	protected string $extension_dir;
 
 	/**
 	 * The instance of the extension
 	 *
-	 * @var static
+	 * @var null|object
 	 */
-	protected static $instance;
+	protected static ?object $instance;
 
 	/**
 	 * The extension's file
@@ -54,27 +55,34 @@ abstract class Redux_Extension_Abstract {
 	/**
 	 * The redux framework instance that spawned the extension.
 	 *
-	 * @var ReduxFramework
+	 * @var ReduxFramework|null
 	 */
-	public $parent;
+	public ?ReduxFramework $parent;
 
 	/**
 	 * The ReflectionClass of the extension
 	 *
 	 * @var ReflectionClass
 	 */
-	protected $reflection_class;
+	protected ReflectionClass $reflection_class;
+
+	/**
+	 * Options defaults.
+	 *
+	 * @var null|array
+	 */
+	public array $options_defaults = array();
 
 	/**
 	 * Redux_Extension_Abstract constructor.
 	 *
-	 * @param object $parent ReduxFramework pointer.
-	 * @param string $file   Extension file.
+	 * @param ReduxFramework $redux ReduxFramework pointer.
+	 * @param string         $file  Extension file.
 	 */
-	public function __construct( $parent, string $file = '' ) {
-		$this->parent = $parent;
+	public function __construct( ReduxFramework $redux, string $file = '' ) {
+		$this->parent = $redux;
 
-		// If the file is not given make sure we have one.
+		// If the file is not given, make sure we have one.
 		if ( empty( $file ) ) {
 			$file = $this->get_reflection()->getFileName();
 		}
@@ -122,9 +130,9 @@ abstract class Redux_Extension_Abstract {
 	/**
 	 * Returns extension instance.
 	 *
-	 * @return Redux_Extension_Abstract
+	 * @return object
 	 */
-	public static function get_instance(): Redux_Extension_Abstract {
+	public static function get_instance(): object {
 		return static::$instance;
 	}
 
@@ -153,15 +161,7 @@ abstract class Redux_Extension_Abstract {
 	 */
 	protected function add_overload_field_filter( string $field_name ) {
 		// phpcs:ignore WordPress.NamingConventions.ValidHookName
-		add_filter(
-			'redux/' . $this->parent->args['opt_name'] . '/field/class/' . $field_name,
-			array(
-				&$this,
-				'overload_field_path',
-			),
-			10,
-			2
-		);
+		add_filter( 'redux/' . $this->parent->args['opt_name'] . '/field/class/' . $field_name, array( &$this, 'overload_field_path' ), 10, 2 );
 	}
 
 	/**
@@ -177,6 +177,7 @@ abstract class Redux_Extension_Abstract {
 			'redux/fields',
 			function ( $classes ) use ( $field_name, $class ) {
 				$classes[ $field_name ] = $class;
+
 				return $classes;
 			}
 		);
@@ -185,7 +186,7 @@ abstract class Redux_Extension_Abstract {
 	}
 
 	/**
-	 * Overload field path.
+	 * Overload a field path.
 	 *
 	 * @param string $file  Extension file.
 	 * @param array  $field Field array.
@@ -204,7 +205,7 @@ abstract class Redux_Extension_Abstract {
 	}
 
 	/**
-	 * Sets the minimum version of Redux to use.  Displays a notice if requirements not met.
+	 * Sets the minimum version of Redux to use.  Displays a notice if requirements are not met.
 	 *
 	 * @param string $min_version       Minimum version to evaluate.
 	 * @param string $extension_version Extension version number.
@@ -224,7 +225,7 @@ abstract class Redux_Extension_Abstract {
 					'parent'  => $this->parent,
 					'type'    => 'error',
 					'msg'     => $msg,
-					'id'      => $this->ext_name . '_notice_' . $extension_version,
+					'id'      => $this->extension_name . '_notice_' . $extension_version,
 					'dismiss' => false,
 				);
 
@@ -243,6 +244,63 @@ abstract class Redux_Extension_Abstract {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Collect the declared fields across a set of containers, applying the
+	 * container, section and field permission checks.
+	 *
+	 * @param array    $containers        Container definitions (boxes, terms, profiles), each with a `sections` array.
+	 * @param bool     $check_permissions Optional. Whether to apply the permission checks. Default true.
+	 * @param callable $resolve_option    Optional. Callback resolving the current value for a field id.
+	 *
+	 * @return array
+	 */
+	public function collect_declared_fields( array $containers, bool $check_permissions = true, ?callable $resolve_option = null ): array {
+		$result = array( 'allowed' => array(), 'options' => array(), 'defaults' => array() );
+
+		if ( empty( $containers ) || ! is_array( $containers ) ) {
+			return $result;
+		}
+
+		foreach ( $containers as $container ) {
+			if ( empty( $container['sections'] ) || ! is_array( $container['sections'] ) ) {
+				continue;
+			}
+
+			if ( $check_permissions && ! empty( $container['permissions'] ) && ! Redux_Helpers::current_user_can( $container['permissions'] ) ) {
+				continue;
+			}
+
+			foreach ( $container['sections'] as $section ) {
+				if ( empty( $section['fields'] ) || ! is_array( $section['fields'] ) ) {
+					continue;
+				}
+
+				if ( $check_permissions && ! empty( $section['permissions'] ) && ! Redux_Helpers::current_user_can( $section['permissions'] ) ) {
+					continue;
+				}
+
+				foreach ( $section['fields'] as $field ) {
+					if ( empty( $field['id'] ) ) {
+						continue;
+					}
+
+					if ( $check_permissions && ! empty( $field['permissions'] ) && ! Redux_Helpers::current_user_can( $field['permissions'] ) ) {
+						continue;
+					}
+
+					$result['allowed'][ $field['id'] ] = true;
+
+					if ( $resolve_option ) {
+						$result['options'][ $field['id'] ]  = $resolve_option( $field['id'] );
+						$result['defaults'][ $field['id'] ] = $this->options_defaults[ $field['id'] ] ?? '';
+					}
+				}
+			}
+		}
+
+		return $result;
 	}
 }
 

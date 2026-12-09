@@ -2,17 +2,220 @@
 # This file is distributed under the same license as the Plugins - AMP - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2022-01-23 22:43:41+0000\n"
+"PO-Revision-Date: 2024-11-12 21:24:11+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: GlotPress/3.0.0-alpha.2\n"
+"X-Generator: GlotPress/4.0.1\n"
 "Language: es\n"
 "Project-Id-Version: Plugins - AMP - Stable (latest release)\n"
 
+#: src/Cli/OptionCommand.php:346
+msgid "Try using --user=<id|login|email> to set the user context or set it in wp-cli.yml."
+msgstr "Prueba a utilizar --user=<id|login|email> para establecer el contexto de usuario o establécelo en wp-cli.yml."
+
+#. translators: %s: AMP plugin GitHub issues URL
+#: src/Cli/OptionCommand.php:288
+msgid "* Please raise a feature request at %s to request a new option to be managed via the CLI."
+msgstr "* Por favor, eleva una petición de función a %s para solicitar una nueva opción que se gestione a través de la CLI."
+
+#. translators: %s: wp option get amp-options command
+#: src/Cli/OptionCommand.php:280
+msgid "* Only the above listed options can currently be updated via the CLI. To list all options, use the %s command."
+msgstr "* Actualmente sólo se pueden actualizar mediante la CLI las opciones enumeradas arriba. Para listar todas las opciones, utiliza el comando %s."
+
+#. translators: %s: option name
+#: src/Cli/OptionCommand.php:199
+msgid "Updated \"%s\" option."
+msgstr "Opción «%s» actualizada."
+
+#. translators: %1$s: option name, %2$s: error message
+#: src/Cli/OptionCommand.php:195
+msgid "Could not update \"%1$s\" option: %2$s"
+msgstr "No se ha podido actualizar la opción \"%1$s\": %2$s"
+
+#. translators: %1$s: option name, %2$s: list of allowed options
+#: src/Cli/OptionCommand.php:183
+msgid "The option \"%1$s\" is not among the following options that can currently be managed via CLI: %2$s"
+msgstr "La opción «%1$s» no se encuentra entre las siguientes opciones que pueden gestionarse actualmente mediante CLI: %2$s"
+
+#. translators: %s: option name
+#: src/Cli/OptionCommand.php:144
+msgid "Could not get \"%s\" option. Does it exist?"
+msgstr "No se ha podido obtener la opción «%s». ¿Existe?"
+
+#. translators: %s: error message
+#: src/Cli/OptionCommand.php:139 src/Cli/OptionCommand.php:251
+msgid "Could not retrieve options: %s"
+msgstr "No se han podido recuperar las opciones: %s"
+
+#: includes/validation/class-amp-validation-error-taxonomy.php:3312
+msgid "(empty)"
+msgstr "(vacío)"
+
+#: src/Admin/SiteHealth.php:747
+msgid "Update site icon"
+msgstr "Actualizar el icono del sitio"
+
+#: src/Admin/SiteHealth.php:739
+msgid "Currently, the fallback WordPress logo is used."
+msgstr "Actualmente se utiliza el logotipo de WordPress de respaldo."
+
+#: src/Admin/SiteHealth.php:738
+msgid "Publisher logo is not defined"
+msgstr "No se ha definido el logo del editor"
+
+#: src/Admin/SiteHealth.php:734
+msgid "Publisher logo is defined"
+msgstr "Se ha definido el logo del editor"
+
+#: src/Admin/SiteHealth.php:729
+msgid "The publisher logo used in Schema.org metadata. The site icon is used as the publisher logo when it is specified."
+msgstr "El logotipo del editor utilizado en los metadatos de Schema.org. El icono del sitio se utiliza como logotipo del editor cuando se especifica."
+
+#: src/Admin/SiteHealth.php:123
+msgid "Publisher Logo"
+msgstr "Logo del editor"
+
+#: src/PluginSuppression.php:518
+msgid "Suppressed on AMP Pages"
+msgstr "Suprimido en páginas AMP"
+
+#: src/PluginSuppression.php:517
+msgid "Visit AMP Settings"
+msgstr "Ir a los ajustes de AMP"
+
+#: includes/validation/class-amp-validated-url-post-type.php:2819
+msgid "Pseudo-class selector used to increase specificity for rule extracted from inline styles and/or properties with !important qualifiers."
+msgstr "Selector de pseudoclase utilizado para aumentar la especificidad de la regla extraída de estilos en línea y/o propiedades con calificadores !important."
+
+#: includes/sanitizers/class-amp-core-theme-sanitizer.php:2183
+msgid "On"
+msgstr "On"
+
+#: includes/sanitizers/class-amp-core-theme-sanitizer.php:2182
+msgid "Off"
+msgstr "Off"
+
+#. translators: %s: On/Off
+#: includes/sanitizers/class-amp-core-theme-sanitizer.php:2181
+msgid "Dark Mode: %s"
+msgstr "Modo oscuro: %s"
+
+#: includes/sanitizers/class-amp-accessibility-sanitizer.php:156
+msgid "Skip to content"
+msgstr "Saltar al contenido"
+
+#: src/Validation/URLValidationRESTController.php:324
+msgid "The URL for AMP support."
+msgstr "La URL para la compatibilidad con AMP."
+
+#: src/Validation/ScannableURLsRestController.php:274
+msgid "Whether the Validated URL post is stale."
+msgstr "Si la entrada URL validada es antigua."
+
+#: src/Validation/ScannableURLsRestController.php:268
+msgid "Validation errors for validated URL if previously scanned."
+msgstr "Errores de validación para la URL validada si se ha escaneado previamente."
+
+#: src/Validation/ScannableURLsRestController.php:253
+msgid "Validated URL post if previously scanned."
+msgstr "Publicar URL validada si se ha escaneado previamente."
+
+#: src/Validation/ScannableURLsRestController.php:247
+msgid "Label"
+msgstr "Etiqueta"
+
+#: src/Validation/ScannableURLsRestController.php:234
+msgid "AMP URL"
+msgstr "URL de AMP"
+
+#: src/Validation/ScannableURLsRestController.php:114
+msgid "Sorry, you are not allowed to access validation data."
+msgstr "Lo siento, no puedes acceder a los datos de validación."
+
+#: src/Validation/ScannableURLsRestController.php:92
+msgid "Indicates whether to force Standard template mode."
+msgstr "Indica si se debe forzar el modo de plantilla Estándar."
+
+#: src/Validation/ScannableURLProvider.php:219
+msgid "Search Results"
+msgstr "Resultados de la búsqueda"
+
+#: src/Validation/ScannableURLProvider.php:211
+msgid "Date Archive"
+msgstr "Archivo de fecha"
+
+#: src/Validation/ScannableURLProvider.php:200
+msgid "Author Archive"
+msgstr "Archivo del autor"
+
+#: src/Sandboxing.php:268
+msgid "Sandboxing level: Strict (3)"
+msgstr "Nivel de sandboxing: Estricto (3)"
+
+#: src/Sandboxing.php:264
+msgid "Sandboxing level: Moderate (2)"
+msgstr "Nivel de sandboxing: Moderado (2)"
+
+#: src/Sandboxing.php:260
+msgid "Sandboxing level: Loose (1)"
+msgstr "Nivel de sandboxing: Flexible (1)"
+
+#: src/Admin/UserRESTEndpointExtension.php:59
+msgid "The template mode for which the Review panel on the Settings screen was dismissed by a user."
+msgstr "El modo de plantilla para el que el panel Revisar de la pantalla de ajustes fue descartado por un usuario."
+
+#: src/Admin/SupportLink.php:97 src/Admin/SupportLink.php:120
+#: assets/js/amp-block-validation.js:4
+msgid "Get Support"
+msgstr "Obtener soporte"
+
+#: src/Admin/SupportLink.php:73 src/Admin/SupportLink.php:141
+msgid "Get support"
+msgstr "Obtén soporte"
+
+#: src/Admin/AmpPlugins.php:325
+msgid "Visit site"
+msgstr "Visitar el sitio"
+
+#. translators: %s: Plugin name
+#: src/Admin/AmpPlugins.php:323
+msgid "Site link of %s"
+msgstr "Enlace del sitio de %s"
+
+#: src/Admin/AmpPlugins.php:245 src/Admin/AmpPlugins.php:350
+#: src/Admin/AmpThemes.php:285 assets/js/amp-theme-install.js:2
+msgid "AMP Compatible"
+msgstr "Compatible con AMP"
+
+#. translators: %s is attribute name
+#: includes/validation/class-amp-validation-error-taxonomy.php:3373
+msgid "Event handler attribute %s encountered"
+msgstr "Se ha encontrado el atributo %s del controlador de eventos"
+
+#: includes/validation/class-amp-validation-error-taxonomy.php:3368
+msgid "Custom inline script encountered"
+msgstr "Fragmento de código en línea persoanlizado encontrado"
+
+#. translators: %s is script basename
+#: includes/validation/class-amp-validation-error-taxonomy.php:3363
+msgid "Custom external script %s encountered"
+msgstr "Se ha encontrado el script externo personalizado %s"
+
+#. translators: %1$s is 'POST', %2$s is 'action-xhr'
+#: includes/validation/class-amp-validation-error-taxonomy.php:3355
+msgid "Native %1$s form has %2$s attribute."
+msgstr "El formulario nativo %1$s tiene el atributo %2$s."
+
+#. Description of the plugin
+#: amp.php
+msgid "An easier path to great Page Experience for everyone. Powered by AMP. <em class=\"amp-deletion-notice\"><strong>Uninstall Note:</strong> To control whether all data from this plugin is deleted at uninstallation, first activate the plugin, go to the Other section on the Settings screen, and set the “Delete plugin data at uninstall” toggle.</em>"
+msgstr "Un camino más fácil hacia una gran experiencia de página para todos. Desarrollado por AMP. <em class=\"amp-deletion-notice\"><strong>Nota de desinstalación:</strong> Para controlar si todos los datos de este plugin se eliminan al desinstalarlo, primero activa el plugin, ve a la sección Otros de la pantalla de Ajustes y activa la opción «Eliminar datos del plugin al desinstalarlo».</em>"
+
 #. translators: %s is the URL being redirected to.
-#: includes/validation/class-amp-validation-manager.php:2217
+#: includes/validation/class-amp-validation-manager.php:2230
 msgid "Unable to validate a URL on another site. Attempted to validate: %s"
 msgstr "No se ha podido validar una URL en otro sitio. Se ha intentado validar: %s"
 
@@ -29,9 +232,8 @@ msgstr "Para usar esta página, debes tener activado JavaScript."
 msgid "Check your connection and open your browser console to see if there are any error messages. You may share them on the <a href=\"%s\" target=\"_blank\" rel=\"noreferrer noopener\">support forum</a>."
 msgstr "Comprueba tu conexión y abre la consola de tu navegador para ver si hay algún mensaje de error. Puedes compartirlos en el <a href=\"%s\" target=\"_blank\" rel=\"noreferrer noopener\">foro de soporte</a>."
 
-#: src/LoadingError.php:37 assets/js/amp-onboarding-wizard.js:7
-#: assets/js/amp-settings.js:15 assets/js/amp-site-scan-notice.js:1
-#: assets/js/amp-support.js:19
+#: src/LoadingError.php:37 assets/js/amp-onboarding-wizard.js:1
+#: assets/js/amp-settings.js:8 assets/js/amp-site-scan-notice.js:1
 msgid "Something went wrong."
 msgstr "Algo ha ido mal."
 
@@ -40,8 +242,6 @@ msgid "Loading"
 msgstr "Cargando"
 
 #: src/DevTools/ErrorPage.php:277 src/LoadingError.php:47
-#: assets/js/amp-onboarding-wizard.js:8 assets/js/amp-settings.js:16
-#: assets/js/amp-site-scan-notice.js:2 assets/js/amp-support.js:20
 msgid "https://wordpress.org/support/plugin/amp/"
 msgstr "https://es.wordpress.org/support/plugin/amp/"
 
@@ -51,15 +251,11 @@ msgid "If you get stuck, you may want to share any details in a new topic on the
 msgstr "Si te quedas atascado, puede que quieras compartir cualquier detalle en un nuevo debate en el <a href=\"%s\" target=\"_blank\" rel=\"noreferrer noopener\">foro de soporte</a> del plugin."
 
 #. translators: %s is count of functions
-#: src/Admin/SiteHealth.php:581
+#: src/Admin/SiteHealth.php:235
 msgid "There is %s undefined cURL multi function"
 msgid_plural "There are %s undefined cURL multi functions"
 msgstr[0] "Hay %s función múltiple de cURL no definida"
 msgstr[1] "Hay %s funciones múltiples de cURL no definidas"
-
-#: src/Editor/EditorSupport.php:67
-msgid "AMP functionality is not available since your version of the Block Editor is too old. Please either update WordPress core to the latest version or activate the Gutenberg plugin."
-msgstr "La funcionalidad AMP no está disponible porque tu versión del editor de bloques es demasiado antigua. Por favor, actualiza el núcleo de WordPress a la última versión o activa el plugin Gutenberg."
 
 #: includes/templates/amp-enabled-classic-editor-toggle.php:32
 msgid "Your version of WordPress is too old to manage whether AMP is enabled. Please upgrade."
@@ -67,27 +263,27 @@ msgstr "Tu versión de WordPress es demasiado antigua para saber si AMP está ac
 
 #. translators: %1$s: the URL, %2$d: the HTTP status code, %3$s: the HTTP
 #. status message
-#: includes/sanitizers/class-amp-style-sanitizer.php:1595
+#: includes/sanitizers/class-amp-style-sanitizer.php:1606
 msgid "Failed to fetch: %1$s (HTTP %2$d: %3$s)"
 msgstr "Fallo al recuperar: %1$s (HTTP %2$d: %3$s)"
 
-#: includes/amp-helper-functions.php:2074
-#: includes/amp-helper-functions.php:2096
-#: includes/amp-helper-functions.php:2118
+#: includes/amp-helper-functions.php:2064
+#: includes/amp-helper-functions.php:2086
+#: includes/amp-helper-functions.php:2108
 msgid "Function cannot be called before services are registered."
 msgstr "No se puede llamar a la función antes de registrar los servicios."
 
-#: includes/amp-helper-functions.php:2072
-#: includes/amp-helper-functions.php:2094
-#: includes/amp-helper-functions.php:2116
+#: includes/amp-helper-functions.php:2062
+#: includes/amp-helper-functions.php:2084
+#: includes/amp-helper-functions.php:2106
 msgid "Function called while AMP is disabled via `amp_is_enabled` filter."
 msgstr "Se llamó a la función mientras que AMP estaba desactivado mediante el filtro `amp_is_enabled`."
 
-#: src/Validation/URLValidationRESTController.php:324
+#: src/Validation/URLValidationRESTController.php:319
 msgid "The URL where validation errors can be reviewed."
 msgstr "La URL donde pueden revisarse los errores de validación."
 
-#: src/Validation/URLValidationRESTController.php:276
+#: src/Validation/URLValidationRESTController.php:271
 msgid "Validation errors for the post."
 msgstr "Errores de validación de la publicación."
 
@@ -124,52 +320,52 @@ msgstr "Lo siento, no tienes permisos para ver contadores sin revisar de los err
 msgid "To customize the structure of the paired AMP URLs (given the site is not using the Standard template mode), go to the <a href=\"%s\">Paired URL Structure</a> section on the AMP settings screen."
 msgstr "Para personalizar la estructura de las URLs AMP emparejadas (dado que el sitio no está usando el modo de plantilla estándar),  ve a la sección de <a href=\"%s\">estructura de URLs emparejadas</a> en la pantalla de ajustes de AMP."
 
-#: src/DevTools/BlockSources.php:127
+#: src/DevTools/BlockSources.php:122
 msgid "WordPress core"
 msgstr "Núcleo de WordPress"
 
 #. translators: %1$s is the value of the slug
-#: src/Admin/SiteHealth.php:532
+#: src/Admin/SiteHealth.php:186
 msgid "Your AMP slug (%s) is defined early so you're good to go!"
 msgstr "¡Tu slug de AMP (%s) está definido pronto así que estás listo para empezar! "
 
 #. translators: %1$s is the value of the slug, %2$s is the constant name, %3$s
 #. is the filter name
-#: src/Admin/SiteHealth.php:523
+#: src/Admin/SiteHealth.php:177
 msgid "Your AMP slug (%1$s) is defined late, most likely in the theme via the %2$s filter or %3$s constant. Make sure this is being defined in a plugin at the top level so it happens before %4$s. While a late-defined AMP slug will still work, it requires extra work to make the slug available earlier in WordPress execution by storing it in an option."
 msgstr "Tu slug de AMP (%1$s) se ha definido tarde, lo más probable en el tema mediante el filtro %2$s o la constante %3$s. Asegúrate de que se está definiendo en un plugin en el nivel superior para que se lance antes de %4$s. Aunque un slug AMP definido tarde funcionará, requiere trabajo adicional para que el slug esté disponible pronto en la ejecución de WordPress almacenándolo en una opción."
 
 #. translators: %s is 'plugins_loaded'
-#: src/Admin/SiteHealth.php:515
+#: src/Admin/SiteHealth.php:169
 msgid "For best results, the AMP slug (query var) should be available early in WordPress's execution flow, specifically before the %s action occurs (at priority 4). This slug is used to construct the paired AMP URLs."
 msgstr "Para unos mejores resultados, el slug AMP (query var) debería estar disponible pronto en el flujo de ejecución de WordPress, específicamente antes de que ocurra la acción %s (con prioridad 4). Este slug se usa para. crear las URLs AMP emparejadas."
 
-#: src/Admin/SiteHealth.php:511
+#: src/Admin/SiteHealth.php:165
 msgid "The AMP slug (query var) was defined early"
 msgstr "El slug AMP (query var) se definió pronto"
 
-#: src/Admin/SiteHealth.php:510
+#: src/Admin/SiteHealth.php:164
 msgid "The AMP slug (query var) was defined late"
 msgstr "El slug AMP (query var) se definió tarde"
 
-#: src/Admin/SiteHealth.php:190
+#: src/Admin/SiteHealth.php:95
 msgid "AMP slug (query var) definition timing"
 msgstr "Tiempo de definició del slug AMP (query var)"
 
-#: includes/validation/class-amp-validated-url-post-type.php:2946
+#: includes/validation/class-amp-validated-url-post-type.php:2954
 #: includes/validation/class-amp-validation-error-taxonomy.php:1704
 msgid "Copy to clipboard"
 msgstr "Copiar al portapapeles"
 
-#: includes/validation/class-amp-validation-manager.php:547
+#: includes/validation/class-amp-validation-manager.php:551
 msgid "The requested URL is not an AMP page."
 msgstr "La URL solicitada no es una página AMP."
 
-#: includes/validation/class-amp-validation-manager.php:544
+#: includes/validation/class-amp-validation-manager.php:548
 msgid "The requested URL is not an AMP page. AMP may have been disabled for the URL. If so, you can forget the Validated URL."
 msgstr "La URL solicitada no es una página AMP. Puede que AMP esté desactivado para la URL. Si así fuera puedes olvidar la URL validada."
 
-#: includes/class-amp-theme-support.php:1941
+#: includes/class-amp-theme-support.php:1927
 msgid "The requested URL did not result in an AMP page being rendered."
 msgstr "La URL solicitada no resultó en la visualización de una página AMP."
 
@@ -177,13 +373,13 @@ msgstr "La URL solicitada no resultó en la visualización de una página AMP."
 msgid "View on Instagram"
 msgstr "Ver en Instagram"
 
-#: includes/embeds/class-amp-base-embed-handler.php:218
-#: includes/embeds/class-amp-base-embed-handler.php:235
+#: includes/embeds/class-amp-base-embed-handler.php:219
+#: includes/embeds/class-amp-base-embed-handler.php:236
 #: includes/embeds/class-amp-tumblr-embed-handler.php:87
 msgid "See more"
 msgstr "Ver más"
 
-#: includes/admin/class-amp-post-meta-box.php:440
+#: includes/admin/class-amp-post-meta-box.php:434
 msgid "The post data could not be successfully retrieved."
 msgstr "No se han podido recuperar los datos de la entrada."
 
@@ -191,70 +387,66 @@ msgstr "No se han podido recuperar los datos de la entrada."
 msgid "Leave review"
 msgstr "Dejar una reseña"
 
-#: includes/amp-helper-functions.php:444
+#: includes/amp-helper-functions.php:445
 msgid "The function was called too early (before the plugins_loaded action) to determine the plugin source."
 msgstr "Se ha llamado a la función demasiado pronto (antes de la acción `plugins_loaded`) para determinar la fuente del plugin."
 
-#: includes/amp-helper-functions.php:416
+#: includes/amp-helper-functions.php:417
 msgid "WordPress is not currently doing any hook."
 msgstr "En este momento, WordPress no está haciendo ningún gancho."
 
-#: includes/admin/class-amp-template-customizer.php:242
-msgid "While dark mode works on AMP pages, the toggle button is not currently available. It appears here only for preview purposes."
-msgstr "Aunque el modo oscuro funciona en las páginas AMP, el botón del conmutador no está disponible actualmente. Aparece aquí solo para fines de vista previa."
-
 #. translators: %s is the invalid attribute value
-#: includes/validation/class-amp-validation-error-taxonomy.php:3311
+#: includes/validation/class-amp-validation-error-taxonomy.php:3319
 msgid "Invalid or missing value for attribute %s"
 msgstr "Valor no disponible o no válido para el atributo %s"
 
-#: includes/validation/class-amp-validated-url-post-type.php:2945
+#: includes/validation/class-amp-validated-url-post-type.php:2953
 msgid "Mark unreviewed"
 msgstr "Marcar como sin revisar"
 
-#: includes/validation/class-amp-validated-url-post-type.php:2944
+#: includes/validation/class-amp-validated-url-post-type.php:2952
 msgid "Mark reviewed"
 msgstr "Marcar como revisado"
 
 #. translators: 1: the wp action, 2: the WP_Query class, 3: the amp_skip_post()
 #. function
-#: includes/amp-helper-functions.php:421
+#: includes/amp-helper-functions.php:422
 msgid "Calling this function before the %1$s action means it will not have access to %2$s and the queried object to determine if it is an AMP response, thus neither the %3$s filter nor the AMP enabled toggle will be considered."
 msgstr "Llamar a esta función antes de la acción %1$s significa que no se tendrá acceso a %2$s y el objeto de la consulta para determinar si es una respuesta AMP, por tanto, no se tendrán en cuenta ni el filtro %3$s ni el conmutador de que está activado AMP."
 
-#. translators: 1: amp_is_available() function, 2: amp_is_request() function,
-#. 3: is_amp_endpoint() function
-#: includes/amp-helper-functions.php:402
+#. translators: 1: amp_is_available function, 2: amp_is_request function, 3:
+#. is_amp_endpoint function
+#: includes/amp-helper-functions.php:403
 msgid "%1$s (or %2$s, formerly %3$s) was called too early and so it will not work properly."
 msgstr "%1$s (o %2$s, anteriormente %3$s) se llamó demasiado pronto y por tanto no funcionará correctamente."
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3461
+#: includes/validation/class-amp-validation-error-taxonomy.php:3469
 msgid "Duplicate dimensions"
 msgstr "Duplicar dimensiones"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3406
+#: includes/validation/class-amp-validation-error-taxonomy.php:3414
 msgid "Class name"
 msgstr "Nombre de la clase"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3404
+#: includes/validation/class-amp-validation-error-taxonomy.php:3412
 msgid "CSS selector"
 msgstr "Selector CSS"
 
 #. translators: %1$s is the attribute name, %2$s is the tag name
-#: includes/validation/class-amp-validation-error-taxonomy.php:3289
+#: includes/validation/class-amp-validation-error-taxonomy.php:3295
 msgid "Multiple image candidates with the same width or pixel density found in attribute %1$s in tag %2$s"
 msgstr "Encontradas varias imágenes candidatas con el mismo ancho o densidad de píxeles en el atributo %1$s en la etiqueta %2$s"
 
 #. translators: %s is the attribute name
-#: includes/validation/class-amp-validation-error-taxonomy.php:3248
+#: includes/validation/class-amp-validation-error-taxonomy.php:3254
 msgid "The attribute %s is set to an invalid value"
 msgstr "El atributo %s está configurado al valor no válido"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3077
+#: includes/validation/class-amp-validation-error-taxonomy.php:3083
 msgid "Disallowed class name"
 msgstr "Nombre de clase no permitida"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3075
+#: includes/validation/class-amp-validation-error-taxonomy.php:3081
 msgid "Illegal CSS selector"
 msgstr "Selector CSS ilegal"
 
@@ -263,20 +455,17 @@ msgid "All Validated URLs"
 msgstr "Toda las URLs validadas"
 
 #. translators: placeholder is the slug of the theme
-#. translators: placeholder is the slug of the theme
-#: includes/amp-helper-functions.php:441 src/DevTools/ErrorPage.php:315
+#: includes/amp-helper-functions.php:442 src/DevTools/ErrorPage.php:315
 msgid "It appears the theme with slug %s is responsible; please contact the author."
 msgstr "Parece que el tema con el slug %s es el responsable; por favor, contacta con el autor."
 
 #. translators: placeholder is the slug of the must-use plugin
-#. translators: placeholder is the slug of the must-use plugin
-#: includes/amp-helper-functions.php:437 src/DevTools/ErrorPage.php:311
+#: includes/amp-helper-functions.php:438 src/DevTools/ErrorPage.php:311
 msgid "It appears the must-use plugin with slug %s is responsible; please contact the author."
 msgstr "Parece que el plugin imprescindible con el slug %s es el responsable; por favor, contacta con el autor."
 
 #. translators: placeholder is the slug of the plugin
-#. translators: placeholder is the slug of the plugin
-#: includes/amp-helper-functions.php:433 src/DevTools/ErrorPage.php:307
+#: includes/amp-helper-functions.php:434 src/DevTools/ErrorPage.php:307
 msgid "It appears the plugin with slug %s is responsible; please contact the author."
 msgstr "Parece que el plugin con el slug %s es el responsable; por favor, contacta con el autor."
 
@@ -288,15 +477,15 @@ msgstr "Los temas del lector por defecto no se pueden mostrar porque parece que 
 msgid "The request for reader themes from WordPress.org resulted in an invalid response. Check your Site Health to confirm that your site can communicate with WordPress.org. Otherwise, please try again later or contact your host."
 msgstr "La solicitud de temas lectores desde WordPress.org resultó en una respuesta no válida. Comprueba la salud de tu sitio para confirmar que tu sitio pueda comunicarse con WordPress.org. En caso contrario, por favor, inténtalo de nuevo o contrata con tu alojamiento."
 
-#: includes/class-amp-theme-support.php:1800
+#: includes/class-amp-theme-support.php:1786
 msgid "Go to non-AMP version"
 msgstr "Ir a la versión no AMP"
 
-#: includes/class-amp-theme-support.php:1779
+#: includes/class-amp-theme-support.php:1765
 msgid "A PHP error occurred while trying to prepare the AMP response. This may not be caused by the AMP plugin but by some other active plugin or the current theme. You will need to review the error details to determine the source of the error."
 msgstr "Ha ocurrido un error PHP al tratar de preparar la respuesta AMP. Esto no puede haberlo provocado el plugin AMP sino algún otro plugin activo o el tema actual. Tendrás que revisar los detalles del error para determinar el origen del error."
 
-#: includes/class-amp-theme-support.php:1778
+#: includes/class-amp-theme-support.php:1764
 msgid "Failed to prepare AMP page"
 msgstr "Fallo al preparar la página AMP"
 
@@ -304,115 +493,115 @@ msgstr "Fallo al preparar la página AMP"
 msgid "The exact details of the error are hidden for security reasons. To learn more about this error, enable the WordPress debugging display (by setting both <code>WP_DEBUG</code> and <code>WP_DEBUG_DISPLAY</code> to <code>true</code>), or look into the PHP error log. Learn more about <a href=\"https://wordpress.org/support/article/debugging-in-wordpress/\">Debugging in WordPress</a>."
 msgstr "Los detalles exactos del error están ocultos por motivos de seguridad. Para aprender más sobre este error, activa la visualización de la depuración de WordPress (estableciendo tanto <code>WP_DEBUG</code> como <code>WP_DEBUG_DISPLAY</code> a <code>true</code>) o mira dentro del registro de errores de PHP. Aprende más sobre la <a href=\"https://wordpress.org/support/article/debugging-in-wordpress/\">depuración en WordPress</a>."
 
-#: src/Admin/ReaderThemes.php:247 assets/js/amp-settings.js:24
+#: src/Admin/ReaderThemes.php:247 assets/js/amp-settings.js:11
 msgid "Error:"
 msgstr "Error:"
 
-#: includes/admin/class-amp-post-meta-box.php:588
+#: includes/admin/class-amp-post-meta-box.php:582
 msgid "The AMP enabled status failed to be updated."
 msgstr "No se pudo actualizar el estado activo de AMP."
 
-#: includes/admin/class-amp-post-meta-box.php:571
+#: includes/admin/class-amp-post-meta-box.php:565
 msgid "Insufficient permissions to change whether AMP is enabled."
 msgstr "Permisos insuficientes para cambiar si AMP está activo o no."
 
 #. translators: %s: The name of the post type.
-#: includes/admin/class-amp-post-meta-box.php:561
+#: includes/admin/class-amp-post-meta-box.php:555
 msgid "AMP is not supported for the \"%s\" post type."
 msgstr "AMP no es compatible con el tipo de contenido «%s»."
 
 #. translators: %s is a link to the AMP settings screen
-#: includes/admin/class-amp-post-meta-box.php:432
+#: includes/admin/class-amp-post-meta-box.php:426
 msgid "This post type is not <a href=\"%s\" target=\"_blank\">enabled</a>."
 msgstr "Este tipo de contenido no está <a href=\"%s\" target=\"_blank\">activado</a>."
 
 #. translators: %s is a link to the AMP settings screen
-#: includes/admin/class-amp-post-meta-box.php:425
+#: includes/admin/class-amp-post-meta-box.php:419
 msgid "There are no <a href=\"%s\" target=\"_blank\">supported templates</a>."
 msgstr "No hay ninguna <a href=\"%s\" target=\"_blank\">plantilla compatible</a>."
 
-#: includes/admin/class-amp-template-customizer.php:584
+#: includes/admin/class-amp-template-customizer.php:553
 msgid "You can import some settings from the primary Active theme into the corresponding Reader theme settings."
 msgstr "Puedes importar algunos ajustes del tema activo principal en los ajustes correspondientes del tema lector."
 
-#: includes/admin/class-amp-template-customizer.php:578
+#: includes/admin/class-amp-template-customizer.php:547
 msgctxt "theme"
 msgid "Import"
 msgstr "Importar"
 
-#: includes/admin/class-amp-template-customizer.php:577
+#: includes/admin/class-amp-template-customizer.php:546
 msgid "Import settings"
 msgstr "Ajustes de importación"
 
 #. translators: placeholder is URL to non-AMP Customizer.
-#: includes/admin/class-amp-template-customizer.php:397
+#: includes/admin/class-amp-template-customizer.php:366
 msgid "You are customizing the AMP version of your site. <a href=\"%s\">Customize non-AMP version</a>."
 msgstr "Estás personalizando la versión AMP de tu sitio. <a href=\"%s\">Personaliza la versión no-AMP</a>."
 
 #. translators: 1: URL to AMP project, 2: URL to admin settings screen
-#: includes/admin/class-amp-template-customizer.php:316
+#: includes/admin/class-amp-template-customizer.php:288
 msgid "While <a href=\"%1$s\" target=\"_blank\">AMP</a> works well on both desktop and mobile pages, your site is <a href=\"%2$s\" target=\"_blank\">currently configured</a> in Reader mode to serve AMP pages to mobile visitors. These settings customize the experience for these users."
 msgstr "Aunque <a href=\"%1$s\" target=\"_blank\">AMP</a> funciona bien tanto en páginas de escritorio como móviles, tu sitio está  <a href=\"%2$s\" target=\"_blank\">configurado actualmente</a> en el modo lector para servir páginas AMP a los visitantes móviles. Estos ajustes personalizan la experiencia para esos usuarios."
 
 #. translators: %s is WP_DEBUG_DISPLAY
-#: includes/validation/class-amp-validation-manager.php:2546
+#: includes/validation/class-amp-validation-manager.php:2557
 msgid "Alternatively, you may enable %s to show the error details below."
 msgstr "Alternativamente, puedes activar %s para mostrar abajo los detalles del error."
 
-#: includes/validation/class-amp-validation-manager.php:2544
+#: includes/validation/class-amp-validation-manager.php:2555
 msgid "The error details appear below."
 msgstr "Los detalles del error aparecen abajo."
 
-#: includes/validation/class-amp-validation-manager.php:2542
+#: includes/validation/class-amp-validation-manager.php:2553
 msgid "A PHP fatal error occurred while validating the URL. This may indicate either a bug in theme/plugin code or it may be due to an issue in the AMP plugin itself."
 msgstr "Ocurrió un error fatal de PHP al validar la URL. Esto podría indicar que hay un fallo en el código del tema/plugin, o podría ser debido a un problema en el mismo plugin AMP."
 
 #. translators: %s is total count of validation errors
-#: includes/validation/class-amp-validation-manager.php:2143
+#: includes/validation/class-amp-validation-manager.php:2156
 msgid "%s issue:"
 msgid_plural "%s issues:"
 msgstr[0] "%s problema:"
 msgstr[1] "%s problemas:"
 
 #. translators: %s the total count of unreviewed validation errors
-#: includes/validation/class-amp-validation-manager.php:2121
+#: includes/validation/class-amp-validation-manager.php:2134
 msgid "%s kept"
 msgid_plural "%s kept"
 msgstr[0] "%s mantenido"
 msgstr[1] "%s mantenido"
 
 #. translators: %s the total count of unreviewed validation errors
-#: includes/validation/class-amp-validation-manager.php:2099
+#: includes/validation/class-amp-validation-manager.php:2112
 msgid "%s unreviewed"
 msgid_plural "%s unreviewed"
 msgstr[0] "%s sin revisar"
 msgstr[1] "%s sin revisar"
 
-#: includes/validation/class-amp-validation-manager.php:458
+#: includes/validation/class-amp-validation-manager.php:462
 msgid "View with AMP disabled"
 msgstr "Ver con AMP desactivado"
 
-#: includes/validation/class-amp-validation-manager.php:427
+#: includes/validation/class-amp-validation-manager.php:431
 msgid "Validate URL"
 msgstr "Validar URL"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3490
+#: includes/validation/class-amp-validation-error-taxonomy.php:3498
 msgid "Unreviewed"
 msgstr "Sin revisar"
 
 #. translators: %1$s is the layout, %2$s is the tag
-#: includes/validation/class-amp-validation-error-taxonomy.php:3339
+#: includes/validation/class-amp-validation-error-taxonomy.php:3347
 msgid "The specified layout %1$s is not supported by tag %2$s."
 msgstr "El diseño especificado %1$s no es compatible con la etiqueta %2$s."
 
 #. translators: %1$s is the layout, %2$s is the tag
-#: includes/validation/class-amp-validation-error-taxonomy.php:3331
+#: includes/validation/class-amp-validation-error-taxonomy.php:3339
 msgid "The implied layout %1$s is not supported by tag %2$s."
 msgstr "El diseño implicado %1$s no es compatible con la etiqueta %2$s."
 
 #. translators: %1$s is the element name, %2$s is the attribute name 'width',
 #. %3$s is the attribute name 'height'
-#: includes/validation/class-amp-validation-error-taxonomy.php:3322
+#: includes/validation/class-amp-validation-error-taxonomy.php:3330
 msgid "Incomplete layout attributes specified for tag %1$s. For example, provide attributes %2$s and %3$s"
 msgstr "Atributos de diseño incompletos especificados para la etiqueta %1$s. Por ejemplo, facilita los atributos %2$s y %3$s"
 
@@ -512,8 +701,8 @@ msgstr "Confirma que la acción realizada sobre el marcado no válido (que provo
 
 #: includes/validation/class-amp-validated-url-post-type.php:1384
 #: includes/validation/class-amp-validated-url-post-type.php:1388
-#: includes/validation/class-amp-validation-error-taxonomy.php:3488
-#: assets/js/amp-block-validation.js:21
+#: includes/validation/class-amp-validation-error-taxonomy.php:3496
+#: assets/js/amp-block-validation.js:12
 msgid "Reviewed"
 msgstr "Revisado"
 
@@ -521,7 +710,7 @@ msgstr "Revisado"
 msgid "AMP DevTools"
 msgstr "Herramientas de desarrollo de AMP"
 
-#: includes/class-amp-theme-support.php:2170
+#: includes/class-amp-theme-support.php:2156
 msgid "Redirecting since AMP version not available."
 msgstr "Redirigiendo ya que la versión AMP no está disponible."
 
@@ -539,12 +728,12 @@ msgstr "AMP no disponible"
 
 #. translators: 1: slug of the Reader theme, 2: the URL for the reader theme
 #. selection UI
-#: includes/options/class-amp-options-manager.php:502
+#: includes/options/class-amp-options-manager.php:501
 msgid "The AMP Reader theme %1$s cannot be found. Your site is currently falling back to using the Legacy templates for AMP pages. Please <a href=\"%2$s\">re-select</a> the desired Reader theme."
 msgstr "El tema lector AMP %1$s no está disponible. Tu sitio no está actualmente fallando en usar las plantillas heredadas para páginas AMP. Por favor, <a href=\"%2$s\">vuelve a seleccionar</a> el tema lector desado."
 
 #. translators: %s: $post
-#: includes/amp-helper-functions.php:1488
+#: includes/amp-helper-functions.php:1447
 msgid "The %s argument is deprecated."
 msgstr "El argumento %s está obsoleto."
 
@@ -555,7 +744,7 @@ msgid "Removal of %1$s link should be done by removing %2$s from the %3$s action
 msgstr "La eliminación del enlace %1$s debería hacerse eliminando %2$s de la acción %3$s en %4$s."
 
 #. translators: 1: amp_is_enabled filter name, 2: plugins_loaded action
-#: includes/amp-helper-functions.php:274
+#: includes/amp-helper-functions.php:275
 msgid "Filter for \"%1$s\" added too late. To disable AMP, this filter must be added before the \"%2$s\" action."
 msgstr "Filtro para «%1$s» añadido demasiado tarde. Para desactivar AMP, este filtro debe añadirse antes de la acción «%2$s»."
 
@@ -564,7 +753,7 @@ msgctxt "prefix for theme card in list"
 msgid "Reader:"
 msgstr "Lector:"
 
-#: src/ReaderThemeLoader.php:240 assets/js/amp-onboarding-wizard.js:31
+#: src/ReaderThemeLoader.php:240 assets/js/amp-onboarding-wizard.js:14
 msgid "Customize"
 msgstr "Personalizar"
 
@@ -574,57 +763,57 @@ msgid "This has been <a href=\"%s\">selected</a> as the AMP Reader theme."
 msgstr "Este se ha <a href=\"%s\">seleccionado</a> como el tema lector de AMP."
 
 #. translators: text is describing validation issue(s)
-#: includes/validation/class-amp-validation-manager.php:2090
-#: src/PluginSuppression.php:289
+#: includes/validation/class-amp-validation-manager.php:2103
+#: src/PluginSuppression.php:290
 msgid "unreviewed"
 msgid_plural "all unreviewed"
 msgstr[0] "sin revisar"
 msgstr[1] "todos sin revisar"
 
 #. translators: text is describing validation issue(s)
-#: includes/validation/class-amp-validation-manager.php:2133
-#: src/PluginSuppression.php:289
+#: includes/validation/class-amp-validation-manager.php:2146
+#: src/PluginSuppression.php:290
 msgid "reviewed"
 msgid_plural "all reviewed"
 msgstr[0] "revisado"
 msgstr[1] "todos revisados"
 
 #. translators: text is describing validation issue(s)
-#: includes/validation/class-amp-validation-manager.php:2112
-#: src/PluginSuppression.php:288
+#: includes/validation/class-amp-validation-manager.php:2125
+#: src/PluginSuppression.php:289
 msgid "kept"
 msgid_plural "all kept"
 msgstr[0] "mantenido"
 msgstr[1] "todos mantenidos"
 
-#: src/PluginSuppression.php:288
+#: src/PluginSuppression.php:289
 msgid "removed"
 msgstr "eliminado"
 
 #. translators: %1 is whether validation error is 'removed' or 'kept', %2 is
 #. whether validation error is 'reviewed' or 'unreviewed'
-#: src/PluginSuppression.php:287
+#: src/PluginSuppression.php:288
 msgid "Invalid markup causing the validation error is %1$s and %2$s. See all validated URL(s) with this validation error."
 msgstr "El marcado no válido que está provocando el error de validación está %1$s y %2$s. Ve todas las URLs validadas con este error de validación. "
 
-#: src/MobileRedirection.php:613
+#: src/MobileRedirection.php:589
 msgid "This link is not applicable in this context. It remains here for preview purposes only."
 msgstr "Este enlace no es aplicable en este contexto. Permanece aquí solo para poder previsualizarlo."
 
-#: src/MobileRedirection.php:562
+#: src/MobileRedirection.php:534
 msgid "Go to mobile version"
 msgstr "Ir a la versión móvil"
 
-#: src/MobileRedirection.php:558
+#: src/MobileRedirection.php:530
 msgid "Exit mobile version"
 msgstr "Salir de la versión móvil"
 
 #: includes/options/class-amp-reader-theme-rest-controller.php:67
-#: src/OptionsRESTController.php:153
+#: src/Cli/OptionCommand.php:341 src/OptionsRESTController.php:153
 msgid "Sorry, you are not allowed to manage options for the AMP plugin for WordPress."
 msgstr "Lo siento, no tienes permisos para gestionar opciones del plugin AMP para WordPress."
 
-#: src/DevTools/UserAccess.php:224
+#: src/DevTools/UserAccess.php:228
 msgid "Sorry, the current user is not allowed to make this change."
 msgstr "Lo siento, el usuario actual no tiene permisos para hacer este cambio."
 
@@ -632,7 +821,7 @@ msgstr "Lo siento, el usuario actual no tiene permisos para hacer este cambio."
 msgid "This presumes you have some experience coding with HTML, CSS, JS, and PHP."
 msgstr "Esto presume que tienes experiencia programando con HTML, CSS, JS y PHP."
 
-#: src/DevTools/UserAccess.php:180 assets/js/amp-settings.js:66
+#: src/DevTools/UserAccess.php:180 assets/js/amp-settings.js:26
 msgid "Enable AMP developer tools to surface validation errors when editing posts and viewing the site."
 msgstr "Activa las herramientas para desarrolladores de AMP para corregir errores de validación al editar entradas y ver el sitio."
 
@@ -644,7 +833,7 @@ msgstr "Herramientas para desarrolladores de AMP"
 msgid "Whether the user has enabled dev tools."
 msgstr "Si el usuario ha activado las herramientas de desarrollo."
 
-#: src/Admin/SiteHealth.php:873
+#: src/Admin/SiteHealth.php:527
 msgid "Additionally, AMP requires HTTPS for most components to work properly, including iframes and videos."
 msgstr "Adicionalmente, AMP requiere HTTPS para que funcionen correctamente la mayoría de los componentes, incluidos iframes y vídeos."
 
@@ -662,266 +851,266 @@ msgstr "Lleva la velocidad y capacidades del framework web AMP a tu sitio; compa
 msgid "AMP Onboarding Wizard"
 msgstr "Asistente de despegue de AMP"
 
-#: src/Admin/ReaderThemes.php:470
+#: src/Admin/ReaderThemes.php:471
 msgid "The original templates included in the plugin with limited customization options."
 msgstr "Las plantillas originales incluidas en el plugin con opciones de personalización limitadas."
 
-#: src/Admin/ReaderThemes.php:465
+#: src/Admin/ReaderThemes.php:466
 msgid "AMP Legacy"
 msgstr "AMP heredadas"
 
-#: src/Admin/SiteHealth.php:730
+#: src/Admin/SiteHealth.php:384
 msgid "The operation failed, please reload the page and try again."
 msgstr "La operación ha fallado, vuelve a cargar la página e inténtalo nuevamente."
 
-#: src/Admin/SiteHealth.php:729
+#: src/Admin/SiteHealth.php:383
 msgid "Reload the page to refresh the diagnostic check."
 msgstr "Recarga la página para actualizar la verificación de diagnóstico."
 
-#: src/Admin/SiteHealth.php:728
+#: src/Admin/SiteHealth.php:382
 msgid "Re-enable transient caching"
 msgstr "Reactiva el almacenamiento en caché de los datos transitorios"
 
-#: src/Admin/SiteHealth.php:725
+#: src/Admin/SiteHealth.php:379
 msgid "If you have identified and eliminated the cause of the variable CSS, please re-enable transient caching to reduce the amount of CSS processing required to generate AMP pages."
 msgstr "Si has identificado y eliminado la causa del CSS variable, vuelve a activar el almacenamiento en caché de los datos transitorios para reducir la cantidad de procesamiento CSS necesario para generar las páginas AMP."
 
 #. translators: %1$s is wp_options table, %2$s is the
 #. amp_css_transient_monitoring_threshold filter, and %3$s is the
 #. amp_css_transient_monitoring_sampling_range filter
-#: src/Admin/SiteHealth.php:710
+#: src/Admin/SiteHealth.php:364
 msgid "On sites which have highly variable CSS and are not using a persistent object cache, the transient caching of parsed stylesheets may be automatically disabled in order to prevent a site from filling up its <code>%1$s</code> table with too many transients. Examples of highly variable CSS include dynamically-generated style rules with selectors referring to user IDs or elements being given randomized background colors. There are two filters which may be used to configure the CSS transient monitoring: <code>%2$s</code> and <code>%3$s</code>."
 msgstr "En los sitios que tienen CSS muy variable y no están usando un almacenamiento en caché de objetos persistente, el almacenamiento en caché de datos transitorios de las hojas de estilo analizadas puede desactivarse automáticamente para evitar que un sitio llene su tabla <code>%1$s</code> con muchos datos transitorios. Los ejemplos de CSS altamente variable incluyen reglas de estilo generadas dinámicamente con selectores que se refieren a un ID de usuario o elementos que reciben colores de fondo aleatorios. Hay dos filtros que se pueden usar para configurar el seguimiento de datos transitorios CSS: <code>%2$s</code> y <code>%3$s</code>."
 
-#: src/Admin/PairedBrowsing.php:147 src/Admin/PairedBrowsing.php:255
+#: src/Admin/PairedBrowsing.php:147 src/Admin/PairedBrowsing.php:248
 msgid "Paired Browsing"
 msgstr "Navegación emparejada"
 
-#: src/Admin/SiteHealth.php:842
+#: src/Admin/SiteHealth.php:496
 msgid "Calculated time series for monitoring the stylesheet caching"
 msgstr "Series de tiempo calculadas para la supervisión del almacenamiento en la caché de la hoja de estilo"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3459
+#: includes/validation/class-amp-validation-error-taxonomy.php:3467
 msgid "Message"
 msgstr "Mensaje"
 
 #. translators: %1$s: the fetched URL, %2$s the error message that was returned
-#: includes/sanitizers/class-amp-style-sanitizer.php:1588
+#: includes/sanitizers/class-amp-style-sanitizer.php:1599
 msgid "Failed to fetch: %1$s (%2$s)"
 msgstr "Error al obtener: %1$s (%2$s)"
 
-#: src/Admin/PairedBrowsing.php:342
+#: src/Admin/PairedBrowsing.php:331
 msgid "AMP Paired Browsing:"
 msgstr "Navegación AMP emparejada:"
 
-#: includes/class-amp-theme-support.php:2144
+#: includes/class-amp-theme-support.php:2130
 msgid "AMP optimization could not be completed due to the following:"
 msgstr "La optimización AMP no se pudo completar debido a lo siguiente:"
 
-#: includes/validation/class-amp-validation-manager.php:2562
+#: includes/validation/class-amp-validation-manager.php:2573
 msgid "URL validation failed due to unexpected JSON in AMP validation response."
 msgstr "La validación de la URL falló debido a un JSON no esperado en la respuesta de validación AMP. "
 
-#: includes/validation/class-amp-validation-manager.php:2553
+#: includes/validation/class-amp-validation-manager.php:2564
 msgid "URL validation failed due to the AMP validation request not returning JSON data. This may be due to a PHP fatal error occurring."
 msgstr "La validación de la URL falló debido a que la petición de validación AMP no devolvió datos JSON. Esto podría ser debido a que ocurrió un error fatal de PHP."
 
-#: includes/validation/class-amp-validation-manager.php:2516
+#: includes/validation/class-amp-validation-manager.php:2527
 msgid "Unable to validate URL. A white screen of death was encountered which is likely due to a PHP fatal error."
 msgstr "No ha sido posible validar la URL. Se encontró una pantalla blanca de la muerte, lo que suele ser debido a un error fatal de PHP."
 
 #. translators: %1$s is link to Debugging in WordPress, %2$s is WP_DEBUG_LOG
-#: includes/validation/class-amp-validation-manager.php:2463
+#: includes/validation/class-amp-validation-manager.php:2476
 msgid "Please check your server PHP error logs; to do this you may need to <a href=\"%1$s\" target=\"_blank\">enable</a> %2$s."
 msgstr "Por favor, revisa los registros de errores PHP de tu servidor; para hacerlo puede que tengas que <a href=\"%1$s\" target=\"_blank\">activar</a> %2$s."
 
-#: includes/validation/class-amp-validation-manager.php:2321
+#: includes/validation/class-amp-validation-manager.php:2334
 msgid "Too many redirects."
 msgstr "Demasiadas redirecciones."
 
-#: includes/validation/class-amp-validation-manager.php:1751
+#: includes/validation/class-amp-validation-manager.php:1760
 msgid "Nonce authentication failed."
 msgstr "Falló la identificación nonce."
 
-#: includes/validation/class-amp-validation-manager.php:510
+#: includes/validation/class-amp-validation-manager.php:514
 msgid "Preview link expired. Please try again."
 msgstr "El enlace de vista previa ha caducado. Por favor, inténtalo de nuevo."
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3455
+#: includes/validation/class-amp-validation-error-taxonomy.php:3463
 msgid "Required attribute value"
 msgstr "Valor de atributo obligatorio"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3451
+#: includes/validation/class-amp-validation-error-taxonomy.php:3459
 msgid "Required ancestor element"
 msgstr "Elemento predecesor obligatorio"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3449
+#: includes/validation/class-amp-validation-error-taxonomy.php:3457
 msgid "Disallowed ancestor element"
 msgstr "Elemento predecesor desactivado"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3447
+#: includes/validation/class-amp-validation-error-taxonomy.php:3455
 msgid "Required parent element"
 msgstr "Elemento superior obligatorio"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3445
+#: includes/validation/class-amp-validation-error-taxonomy.php:3453
 msgid "Required minimum child count"
 msgstr "Contador mínimo de hijas obligatorias"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3443
+#: includes/validation/class-amp-validation-error-taxonomy.php:3451
 msgid "Required child count"
 msgstr "Conteo de hijas obligatorias"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3441
+#: includes/validation/class-amp-validation-error-taxonomy.php:3449
 msgid "Children count"
 msgstr "Contador de hijas"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3439
+#: includes/validation/class-amp-validation-error-taxonomy.php:3447
 msgid "First child tag"
 msgstr "Primera etiqueta hija"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3437
+#: includes/validation/class-amp-validation-error-taxonomy.php:3445
 msgid "Child tag"
 msgstr "Etiqueta hija"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3435
+#: includes/validation/class-amp-validation-error-taxonomy.php:3443
 msgid "Missing attributes"
 msgstr "Atributos no disponibles"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3433
+#: includes/validation/class-amp-validation-error-taxonomy.php:3441
 msgid "Property value"
 msgstr "Valor de propiedad"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3430
+#: includes/validation/class-amp-validation-error-taxonomy.php:3438
 msgid "Required property value"
 msgstr "Valor obligatorio de propiedad"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3428
+#: includes/validation/class-amp-validation-error-taxonomy.php:3436
 msgid "Invalid property value"
 msgstr "Valor de propiedad no válido"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3425
+#: includes/validation/class-amp-validation-error-taxonomy.php:3433
 msgid "Property name"
 msgstr "Nombre de la propiedad"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3422
+#: includes/validation/class-amp-validation-error-taxonomy.php:3430
 msgid "Missing property"
 msgstr "Propiedad no disponible"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3408
+#: includes/validation/class-amp-validation-error-taxonomy.php:3416
 msgid "Mutually exclusive attributes"
 msgstr "Atributos mútuamente excluyentes"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3317
+#: includes/validation/class-amp-validation-error-taxonomy.php:3325
 msgid "Inconsistent units for width and height"
 msgstr "Unidades inconsistentes de ancho y alto"
 
 #. translators: %1$s is the invalid attribute value, %2$s is the attribute name
-#: includes/validation/class-amp-validation-error-taxonomy.php:3304
+#: includes/validation/class-amp-validation-error-taxonomy.php:3310
 msgid "Invalid value %1$s for attribute %2$s"
 msgstr "Valor no válido %1$s para el atributo %2$s"
 
 #. translators: %1$s is attribute name
-#: includes/validation/class-amp-validation-error-taxonomy.php:3282
+#: includes/validation/class-amp-validation-error-taxonomy.php:3288
 msgid "Missing URL for attribute %s"
 msgstr "URL no disponible para el atributo %s"
 
 #. translators: %1$s is the relative URL, %2$s is attribute name
-#: includes/validation/class-amp-validation-error-taxonomy.php:3274
+#: includes/validation/class-amp-validation-error-taxonomy.php:3280
 msgid "The relative URL %1$s for attribute %2$s is disallowed"
 msgstr "La URL relativa %1$s del atributo %2$s está desactivada"
 
 #. translators: %1$s is the invalid URL, %2$s is attribute name
-#: includes/validation/class-amp-validation-error-taxonomy.php:3266
+#: includes/validation/class-amp-validation-error-taxonomy.php:3272
 msgid "Malformed URL %1$s for attribute %2$s"
 msgstr "URL %1$s mal formada para el atributo %2$s"
 
 #. translators: %1$s is the invalid protocol, %2$s is attribute name
-#: includes/validation/class-amp-validation-error-taxonomy.php:3258
+#: includes/validation/class-amp-validation-error-taxonomy.php:3264
 msgid "Invalid URL protocol %1$s for attribute %2$s"
 msgstr "Protocolo de URL %1$s no válido para el atributo %2$s"
 
 #. translators: %1$s is the node name, %2$s is the required ancestor tag name
-#: includes/validation/class-amp-validation-error-taxonomy.php:3236
+#: includes/validation/class-amp-validation-error-taxonomy.php:3242
 msgid "The tag %1$s may only appear as a descendant of tag %2$s"
 msgstr "La etiqueta %1$s solo puede aparecer como descendiente de la etiqueta %2$s"
 
 #. translators: %1$s is the node name, %2$s is the disallowed ancestor tag name
-#: includes/validation/class-amp-validation-error-taxonomy.php:3228
+#: includes/validation/class-amp-validation-error-taxonomy.php:3234
 msgid "The tag %1$s may not appear as a descendant of tag %2$s"
 msgstr "La etiquet %1$s no puede aparecer como descendiente de la etiqueta %2$s"
 
 #. translators: %1$s is the node name, %2$s is parent name
-#: includes/validation/class-amp-validation-error-taxonomy.php:3219
+#: includes/validation/class-amp-validation-error-taxonomy.php:3225
 msgid "The parent tag of tag %1$s cannot be %2$s"
 msgstr "La etiqueta superior de la etiqueta %1$s no puede ser %2$s"
 
 #. translators: %1$s is the node name, %2$s is required child count
-#: includes/validation/class-amp-validation-error-taxonomy.php:3205
+#: includes/validation/class-amp-validation-error-taxonomy.php:3211
 msgid "Tag %1$s must have a minimum of %2$s child tag"
 msgid_plural "Tag %1$s must have a minimum of %2$s child tags"
 msgstr[0] "La etiqueta %1$s debe tener un mínimo de %2$s etiqueta hija"
 msgstr[1] "La etiqueta %1$s debe tener un mínimo de %2$s etiquetas hijas"
 
 #. translators: %1$s is the node name, %2$s is required child count
-#: includes/validation/class-amp-validation-error-taxonomy.php:3190
+#: includes/validation/class-amp-validation-error-taxonomy.php:3196
 msgid "Tag %1$s must have %2$s child tag"
 msgid_plural "Tag %1$s must have %2$s child tags"
 msgstr[0] "La etiqueta %1$s debe tener %2$s etiqueta hija"
 msgstr[1] "La etiqueta %1$s debe tener %2$s etiquetas hijas"
 
 #. translators: %1$s is the first child tag, %2$s is node name
-#: includes/validation/class-amp-validation-error-taxonomy.php:3181
+#: includes/validation/class-amp-validation-error-taxonomy.php:3187
 msgid "Tag %1$s is disallowed as first child of tag %2$s"
 msgstr "La etiqueta %1$s está desactivada como primera hija de la etiqueta %2$s"
 
 #. translators: %1$s is the child tag, %2$s is node name
-#: includes/validation/class-amp-validation-error-taxonomy.php:3173
+#: includes/validation/class-amp-validation-error-taxonomy.php:3179
 msgid "Tag %1$s is disallowed as child of tag %2$s"
 msgstr "La etiqueta %1$s está desactivada como hija de la etiqueta %2$s"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3151
+#: includes/validation/class-amp-validation-error-taxonomy.php:3157
 msgid "Missing at least one mandatory attribute"
 msgstr "Al menos un atributo obligatorio no está disponible"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3148
+#: includes/validation/class-amp-validation-error-taxonomy.php:3154
 msgid "Missing exclusive mandatory attribute"
 msgstr "No está disponible un atributo obligatorio"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3130
+#: includes/validation/class-amp-validation-error-taxonomy.php:3136
 msgid "Mutually exclusive attributes encountered"
 msgstr "Se han encontrado atributos exclusivos"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3124
+#: includes/validation/class-amp-validation-error-taxonomy.php:3130
 msgid "Missing required attribute"
 msgstr "Atributo obligatorio no disponible"
 
 #. translators: %1$s is the property name, %2$s is the value for the property
-#: includes/validation/class-amp-validation-error-taxonomy.php:3117
+#: includes/validation/class-amp-validation-error-taxonomy.php:3123
 msgid "Invalid value for %1$s property: %2$s"
 msgstr "Valor  no válido para la propiedad %1$s : %2$s"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3109
+#: includes/validation/class-amp-validation-error-taxonomy.php:3115
 msgid "Missing required property"
 msgstr "Propiedad obligatoria no disponible"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3103
-#: includes/validation/class-amp-validation-error-taxonomy.php:3420
+#: includes/validation/class-amp-validation-error-taxonomy.php:3109
+#: includes/validation/class-amp-validation-error-taxonomy.php:3428
 msgid "Invalid property"
 msgstr "Propiedad no válida"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3095
+#: includes/validation/class-amp-validation-error-taxonomy.php:3101
 msgid "Invalid JSON"
 msgstr "JSON no válido"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3088
+#: includes/validation/class-amp-validation-error-taxonomy.php:3094
 msgid "Illegal text content"
 msgstr "Contenido de texto ilegal"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3066
+#: includes/validation/class-amp-validation-error-taxonomy.php:3072
 msgid "Stylesheet fetch error"
 msgstr "Error al recuperar la hoja de estilos"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3026
+#: includes/validation/class-amp-validation-error-taxonomy.php:3032
 msgid "Invalid inline script"
 msgstr "Script integrado no válido"
 
@@ -982,15 +1171,15 @@ msgstr "Se ha superado la profundidad máxima de la pila"
 msgid "Expected JSON, got an empty value"
 msgstr "Se esperaba un JSON, se obtuvo un valor vacío"
 
-#: includes/validation/class-amp-validated-url-post-type.php:2865
+#: includes/validation/class-amp-validated-url-post-type.php:2873
 msgid "Show styles removed during tree-shaking"
 msgstr "Mostrar estilos eliminados durante la sacudida de árboles"
 
-#: includes/validation/class-amp-validated-url-post-type.php:2857
+#: includes/validation/class-amp-validated-url-post-type.php:2865
 msgid "All of the stylesheet was removed during tree-shaking."
 msgstr "Todo lo que había en la hoja de estilos se eliminó durante la sacudida de árboles."
 
-#: includes/validation/class-amp-validated-url-post-type.php:2852
+#: includes/validation/class-amp-validated-url-post-type.php:2860
 msgid "The stylesheet was empty after minification (removal of comments and whitespace)."
 msgstr "La hoja de estilos estaba vacía tras el minimizado (eliminación de comentarios y espacios en blanco)."
 
@@ -1131,12 +1320,12 @@ msgstr "No ha sido posible recuperar datos de las hojas de estilo:"
 msgid "Stylesheets"
 msgstr "Hojas de estilos"
 
-#: includes/sanitizers/class-amp-style-sanitizer.php:3304
+#: includes/sanitizers/class-amp-style-sanitizer.php:3318
 #: includes/validation/class-amp-validated-url-post-type.php:1325
 msgid "CSS Usage"
 msgstr "Uso de CSS"
 
-#: includes/templates/amp-paired-browsing.php:70 assets/js/amp-support.js:11
+#: includes/templates/amp-paired-browsing.php:70
 msgid "AMP version"
 msgstr "Versión AMP"
 
@@ -1180,186 +1369,170 @@ msgstr "Cargando&#8230;"
 msgid "Large site detected. Deactivation will leave orphaned scheduled events behind."
 msgstr "Sitio grande detectado. La desactivación dejará atrás eventos programados huérfanos."
 
-#: src/Admin/SiteHealth.php:918
+#: src/Admin/SiteHealth.php:572
 msgid "This option does not apply to Reader mode."
 msgstr "Esta opción no se aplica al modo lector."
 
-#: src/Admin/SiteHealth.php:905
+#: src/Admin/SiteHealth.php:559
 msgid "No template supported"
 msgstr "No hay ninguna plantilla compatible"
 
-#: src/Admin/SiteHealth.php:837
+#: src/Admin/SiteHealth.php:491
 msgid "Number of stylesheet transient cache entries"
 msgstr "Número de registros de la caché transitoria de la hoja de estilos"
 
-#: src/Admin/SiteHealth.php:832
+#: src/Admin/SiteHealth.php:486
 msgid "Sampling range for monitoring stylesheet caching"
 msgstr "Rango de muestra de la caché de vigilancia de la hoja de estilos"
 
-#: src/Admin/SiteHealth.php:827
+#: src/Admin/SiteHealth.php:481
 msgid "Threshold for monitoring stylesheet caching"
 msgstr "Umbral de la caché de vigilancia de la hoja de estilos"
 
-#: src/Admin/SiteHealth.php:822
+#: src/Admin/SiteHealth.php:476
 msgid "Transient caching for stylesheets disabled"
 msgstr "Caché transitoria de las hojas de estilos desactivada"
 
-#: src/Admin/SiteHealth.php:817
+#: src/Admin/SiteHealth.php:471
 msgid "Serve all templates as AMP?"
 msgstr "¿Servir todas las plantillas como AMP?"
 
-#: src/Admin/SiteHealth.php:812
+#: src/Admin/SiteHealth.php:466
 msgid "Templates enabled"
 msgstr "Plantillas activas"
 
-#: src/Admin/SiteHealth.php:789
+#: src/Admin/SiteHealth.php:443
 msgid "Debugging information for the Official AMP Plugin for WordPress."
 msgstr "Información de depuración del plugin oficial de AMP para WordPress."
 
-#: src/Admin/SiteHealth.php:762
+#: src/Admin/SiteHealth.php:416
 msgid "Your server currently does not have the Xdebug PHP extension loaded"
 msgstr "Tu servidor actualmente no tiene cargada la extensión PHP Xdebug"
 
 #. translators: %s: the WP_DEBUG constant
-#: src/Admin/SiteHealth.php:759
+#: src/Admin/SiteHealth.php:413
 msgid "Please deactivate Xdebug to improve performance. Otherwise, you may enable %s to indicate that this site is currently under development or is undergoing debugging."
 msgstr "Por favor, desactiva Xdebug para mejorar el rendimiento. En caso contrario puedes activar %s para indicar que este sitio está actualmente en desarrollo o realizando tareas de depuración."
 
 #. translators: %s: the WP_DEBUG constant
-#: src/Admin/SiteHealth.php:754
+#: src/Admin/SiteHealth.php:408
 msgid "Nevertheless, %s is enabled which suggests that this site is currently under development or is undergoing debugging."
 msgstr "Sin embargo, está activado %s lo que sugiere que este sitio está actualmente en desarrollo o realizando tareas de depuración."
 
-#: src/Admin/SiteHealth.php:751
+#: src/Admin/SiteHealth.php:405
 msgid "Your server currently has the Xdebug PHP extension loaded"
 msgstr "Tu servidor tiene cargada actualmente la extensión PHP Xdebug"
 
-#: src/Admin/SiteHealth.php:748
+#: src/Admin/SiteHealth.php:402
 msgid "The Xdebug extension can cause some of the AMP plugin&#8217;s processes to time out depending on your system resources and configuration. It should not be enabled on a live site (production environment)."
 msgstr "La extensión Xdebug puede provocar que algunos de los procesos del plugin AMP no puedan terminar de ejecutarse dependiendo de los recursos y configuración del tu sistema. No debería estar activo en un sitio activo (entorno de producción)."
 
-#: src/Admin/SiteHealth.php:699
+#: src/Admin/SiteHealth.php:353
 msgid "Transient caching of parsed stylesheets is enabled"
 msgstr "La caché transitoria de las hojas de estilos analizadas está activada"
 
-#: src/Admin/SiteHealth.php:695
+#: src/Admin/SiteHealth.php:349
 msgid "Transient caching of parsed stylesheets is disabled"
 msgstr "La caché transitoria de las hojas de estilos analizadas está desactivada"
 
-#: src/Admin/SiteHealth.php:691
+#: src/Admin/SiteHealth.php:345
 msgid "Transient caching of parsed stylesheets is not used due to external object cache"
 msgstr "La caché transitoria de las hojas de estilos analizadas no se está usando debido a una caché de objetos externa"
 
 #. translators: %s: the ICU version
-#: src/Admin/SiteHealth.php:668
+#: src/Admin/SiteHealth.php:322
 msgid "The version of ICU (v%s) looks good"
 msgstr "La versión de ICU (v%s) parece correcta"
 
 #. translators: %s: the ICU version
-#: src/Admin/SiteHealth.php:664
+#: src/Admin/SiteHealth.php:318
 msgid "The version of ICU (v%s) is out of date"
 msgstr "La versión de ICU (v%s) está obsoleta"
 
 #. translators: %s: the constant for the ICU version
-#: src/Admin/SiteHealth.php:660
+#: src/Admin/SiteHealth.php:314
 msgid "The ICU version is unknown, as the constant %s is not defined"
 msgstr "La versión de ICU es desconocida, ya que la constante %s no está definida"
 
-#: src/Admin/SiteHealth.php:650
+#: src/Admin/SiteHealth.php:304
 msgid "Learn more about ICU"
 msgstr "Aprende más sobre ICU"
 
 #. translators: %s: the minimum recommended ICU version
-#: src/Admin/SiteHealth.php:643
+#: src/Admin/SiteHealth.php:297
 msgid "The version of ICU can affect how the intl extension runs. This extension is used to derive AMP Cache URLs for internationalized domain names (IDNs). The minimum recommended version of ICU is v%s."
 msgstr "La versión de ICU puede afectar a cómo se ejecute la extensión intl. Esta extensión se  utiliza para derivar URLs de la caché de AMP en nombres de dominio internacionales  (IDNs). La versión mínima recomenadad de ICU es la v%s."
 
-#: src/Admin/SiteHealth.php:620
+#: src/Admin/SiteHealth.php:274
 msgid "The cURL multi functions are defined"
 msgstr "Las funciones múltiples de cURL están definidas"
 
 #. translators: %1$s: the count of functions, %2$s: the name(s) of the cURL
 #. multi PHP function(s)
-#: src/Admin/SiteHealth.php:593
+#: src/Admin/SiteHealth.php:247
 msgid "The following %1$s cURL multi function is not defined: %2$s."
 msgid_plural "The following %1$s cURL multi functions are not defined: %2$s."
 msgstr[0] "La siguiente función múltiple de cURL %1$s, no está definida: %2$s."
 msgstr[1] "Las siguientes funciones múltiples de cURL %1$s, no están definidas: %2$s."
 
-#: src/Admin/SiteHealth.php:566
+#: src/Admin/SiteHealth.php:220
 msgid "Learn more about these functions"
 msgstr "Aprende más sobre estas funciones"
 
-#: src/Admin/SiteHealth.php:565
+#: src/Admin/SiteHealth.php:219
 msgid "https://www.php.net/manual/en/book.curl.php"
 msgstr "https://www.php.net/manual/es/book.curl.php"
 
-#: src/Admin/SiteHealth.php:562
+#: src/Admin/SiteHealth.php:216
 msgid "The AMP plugin is able to more efficiently determine the dimensions of images lacking width or height by making parallel requests via cURL multi."
 msgstr "El plugin AMP puede determinar de manera más eficaz las dimensiones de las imágenes sin ancho ni alto haciendo peticiones paralelas mediante cURL múltiples."
 
-#: src/Admin/SiteHealth.php:316
-msgid "Persistent object caching is not enabled"
-msgstr "La caché persistente de objetos no está activa"
-
-#: src/Admin/SiteHealth.php:308
-msgid "Persistent object caching is enabled"
-msgstr "La caché persistente de objetos está activa"
-
-#. translators: The accessibility text.
-#. translators: The accessibility text.
-#. translators: The accessibility text.
 #. translators: The accessibility text.
 #. translators: accessibility text
-#: src/Admin/AmpPlugins.php:326 src/Admin/SiteHealth.php:238
-#: src/Admin/SiteHealth.php:378 src/Admin/SiteHealth.php:568
-#: src/Admin/SiteHealth.php:652 assets/js/amp-block-editor.js:11
-#: assets/js/amp-onboarding-wizard.js:18 assets/js/amp-settings.js:68
-#: assets/js/amp-support.js:9 assets/js/amp-theme-install.js:1
+#: src/Admin/AmpPlugins.php:326 src/Admin/SiteHealth.php:141
+#: src/Admin/SiteHealth.php:222 src/Admin/SiteHealth.php:306
+#: assets/js/amp-block-editor.js:5 assets/js/amp-onboarding-wizard.js:9
+#: assets/js/amp-settings.js:27 assets/js/amp-theme-install.js:1
 msgid "(opens in a new tab)"
 msgstr "(abre en una nueva pestaña)"
 
-#: src/Admin/SiteHealth.php:236
+#: src/Admin/SiteHealth.php:139
 msgid "Learn more about persistent object caching"
 msgstr "Aprende más sobre la caché persistente de objetos"
 
-#: src/Admin/SiteHealth.php:211
+#: src/Admin/SiteHealth.php:118
 msgid "Xdebug extension"
 msgstr "Extensión Xdebug"
 
-#: src/Admin/SiteHealth.php:207
+#: src/Admin/SiteHealth.php:113
 msgid "Transient caching of stylesheets"
 msgstr "Caché transitoria de hojas de estilo"
 
-#: src/Admin/SiteHealth.php:201
+#: src/Admin/SiteHealth.php:107
 msgid "ICU version"
 msgstr "Versión de ICU"
 
-#: src/Admin/SiteHealth.php:195
+#: src/Admin/SiteHealth.php:101
 msgid "cURL multi functions"
 msgstr "Funciones múltiples de cURL"
 
-#: src/Admin/SiteHealth.php:184
-msgid "Persistent object cache"
-msgstr "Caché persistente de objetos"
-
-#: includes/validation/class-amp-validation-manager.php:2507
+#: includes/validation/class-amp-validation-manager.php:2518
 msgid "Failed to fetch URL to validate."
 msgstr "Fallo al recuperar la URL a validar."
 
 #. translators: %s is the URL to Site Health Info.
-#: includes/validation/class-amp-validation-manager.php:2488
+#: includes/validation/class-amp-validation-manager.php:2500
 msgid "Please include your <a href=\"%s\">Site Health Info</a>."
 msgstr "Por favor,  incluye tu <a href=\"%s\">información sobre la salud del sitio</a>."
 
 #. translators: %s is link to Site Health
-#: includes/validation/class-amp-validation-manager.php:2483
+#: includes/validation/class-amp-validation-manager.php:2494
 msgid "Please check your <a href=\"%s\">Site Health</a> to verify it can perform loopback requests."
 msgstr "Por favor, revisa tu <a href=\"%s\">salud del sitio</a> para verificar que puede realizar peticiones de respuesta."
 
 #. translators: %1$s: Link to support forum. %2$s: Link to new topic form in
 #. support forum.
-#: includes/validation/class-amp-validation-manager.php:2474
+#: includes/validation/class-amp-validation-manager.php:2487
 msgid "If you are stuck, please search the <a href=\"%1$s\">support forum</a> for possible related topics, or otherwise start a <a href=\"%2$s\">new support topic</a> including the error message, the URL to your site, and your active theme/plugins."
 msgstr "Si estás atascado, por favor, busca en el <a href=\"%1$s\">foro de soporte</a> debates posiblemente relacionados, o sino abre un <a href=\"%2$s\">nuevo debate de soporte</a> incluyendo el mensaje de error, la URL a tu sitio, y tus plugins/tema activos."
 
@@ -1367,27 +1540,27 @@ msgstr "Si estás atascado, por favor, busca en el <a href=\"%1$s\">foro de sopo
 msgid "Invalid Markup"
 msgstr "Marcado no válido"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3402
+#: includes/validation/class-amp-validation-error-taxonomy.php:3410
 msgid "CSS property"
 msgstr "Propiedad CSS"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3097
+#: includes/validation/class-amp-validation-error-taxonomy.php:3103
 msgid "Illegal CSS !important property"
 msgstr "No es legal la propiedad CSS `!important`"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3069
+#: includes/validation/class-amp-validation-error-taxonomy.php:3075
 msgid "Illegal CSS property"
 msgstr "Propiedad CSS no legal"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3064
+#: includes/validation/class-amp-validation-error-taxonomy.php:3070
 msgid "CSS parse error"
 msgstr "Error de análisis CSS"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3062
+#: includes/validation/class-amp-validation-error-taxonomy.php:3068
 msgid "Unrecognized CSS"
 msgstr "CSS no reconocido"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3020
+#: includes/validation/class-amp-validation-error-taxonomy.php:3026
 msgid "Invalid script"
 msgstr "Script no válido"
 
@@ -1403,44 +1576,44 @@ msgstr[1] "%s bytes"
 msgid "An expected parent was not found. Did you filter %s to not honor the template hierarchy?"
 msgstr "No se ha encontrado el principal esperado. ¿Has filtrado %s para no respetar la jerarquía de las plantillas?"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3410
+#: includes/validation/class-amp-validation-error-taxonomy.php:3418
 msgid "Text content"
 msgstr "Contenido del texto"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3400
+#: includes/validation/class-amp-validation-error-taxonomy.php:3408
 msgid "Parent element"
 msgstr "Elemento principal"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3397
+#: includes/validation/class-amp-validation-error-taxonomy.php:3405
 msgid "Node name"
 msgstr "Nombre del nodo"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3395
+#: includes/validation/class-amp-validation-error-taxonomy.php:3403
 msgid "Element name"
 msgstr "Nombre del elemento"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3393
+#: includes/validation/class-amp-validation-error-taxonomy.php:3401
 msgid "Attribute name"
 msgstr "Nombre del atributo"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3387
+#: includes/validation/class-amp-validation-error-taxonomy.php:3395
 msgid "At-rule"
 msgstr "En la regla"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3385
+#: includes/validation/class-amp-validation-error-taxonomy.php:3393
 msgid "Code"
 msgstr "Código"
 
 #. translators: %s error code
-#: includes/validation/class-amp-validation-error-taxonomy.php:3371
+#: includes/validation/class-amp-validation-error-taxonomy.php:3379
 msgid "Unknown error (%s)"
 msgstr "Error desconocido (%s)"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3058
+#: includes/validation/class-amp-validation-error-taxonomy.php:3064
 msgid "Duplicate element"
 msgstr "Elemento duplicado"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3042
+#: includes/validation/class-amp-validation-error-taxonomy.php:3048
 msgid "Invalid processing instruction"
 msgstr "Instrucción de proceso no válida"
 
@@ -1454,7 +1627,7 @@ msgid "(priority %d)"
 msgstr "(prioridad %d)"
 
 #: includes/validation/class-amp-validation-error-taxonomy.php:2660
-#: assets/js/amp-block-validation.js:21
+#: assets/js/amp-block-validation.js:12
 msgid "Core"
 msgstr "Núcleo"
 
@@ -1463,7 +1636,7 @@ msgid "Must-Use Plugin"
 msgstr "Plugin imprescindible"
 
 #: includes/validation/class-amp-validation-error-taxonomy.php:2652
-#: assets/js/amp-settings.js:42
+#: assets/js/amp-settings.js:16
 msgid "Plugin"
 msgstr "Plugin"
 
@@ -1537,8 +1710,8 @@ msgid "Misc"
 msgstr "Varios"
 
 #: includes/validation/class-amp-validation-error-taxonomy.php:1931
-#: includes/validation/class-amp-validation-error-taxonomy.php:3482
-#: assets/js/amp-block-validation.js:21
+#: includes/validation/class-amp-validation-error-taxonomy.php:3490
+#: assets/js/amp-block-validation.js:12
 msgid "Kept"
 msgstr "Mantener"
 
@@ -1593,7 +1766,7 @@ msgstr "Todos los tipos de marcado no válido"
 msgid "Filter by markup status"
 msgstr "Filtrar por el estado del marcado"
 
-#: includes/validation/class-amp-validated-url-post-type.php:3090
+#: includes/validation/class-amp-validated-url-post-type.php:3098
 msgid "AMP Validated URL"
 msgstr "URL validada de AMP"
 
@@ -1601,7 +1774,7 @@ msgstr "URL validada de AMP"
 msgid "AMP is enabled because no invalid markup is being kept."
 msgstr "AMP está activado porque no se mantiene ningún marcado no válido."
 
-#: includes/validation/class-amp-validated-url-post-type.php:2943
+#: includes/validation/class-amp-validated-url-post-type.php:2951
 msgid "Keep"
 msgstr "Mantener"
 
@@ -1679,12 +1852,12 @@ msgid_plural "%s validation errors with kept markup are new"
 msgstr[0] "Es nuevo %s error de validación con marcado mantenido"
 msgstr[1] "Son nuevos %s errores de validación con marcados mantenidos"
 
-#: includes/options/class-amp-options-manager.php:475
+#: includes/options/class-amp-options-manager.php:474
 msgid "https://wordpress.org/support/article/why-should-i-use-https/"
 msgstr "https://wordpress.org/support/article/why-should-i-use-https/"
 
 #. translators: %s: "Why should I use HTTPS" support URL
-#: includes/options/class-amp-options-manager.php:474
+#: includes/options/class-amp-options-manager.php:473
 msgid "Your site is not being fully served over a secure connection (using HTTPS).<br>As some AMP functionality requires a secure connection, you might experience degraded performance or broken components.<br><a href=\"%s\">More details</a>"
 msgstr "Tu sitio no está siendo totalmente servido a través de una conexión segura (usando HTTPS).<br>Dado que alguna funcionalidad de AMP necesita una conexión segura, puedes experimentar una degradación del rendimiento o rotura de componentes.<br><a href=\"%s\">Más detalles</a>"
 
@@ -1692,46 +1865,46 @@ msgstr "Tu sitio no está siendo totalmente servido a través de una conexión s
 msgid "Your server currently has the Xdebug PHP extension loaded. This can cause some of the AMP plugin's processes to timeout depending on your system resources and configuration. Please deactivate Xdebug for the best experience."
 msgstr "En este momento, tu servidor tiene cargada la extensión PHP Xdebug. Esto puede causar que algunos procesos del plugin AMP agoten el tiempo de espera, dependiendo de tus recursos del sistema y la configuración. Por favor, para la mejor experiencia, desactiva Xdebug."
 
-#: includes/validation/class-amp-validated-url-post-type.php:2942
+#: includes/validation/class-amp-validated-url-post-type.php:2950
 msgid "Remove"
 msgstr "Quitar"
 
-#: includes/sanitizers/class-amp-form-sanitizer.php:341
+#: includes/sanitizers/class-amp-form-sanitizer.php:356
 msgid "Please contact the developer of this form processor to improve this message."
 msgstr "Por favor, contacta con el desarrollador del procesador de este formulario para mejorar este mensaje."
 
-#: includes/sanitizers/class-amp-form-sanitizer.php:339
+#: includes/sanitizers/class-amp-form-sanitizer.php:354
 msgid "Even though the server responded OK, it is possible the submission was not processed."
 msgstr "Aunque el servidor ha respondido correctamente es posible que no se haya procesado el envío."
 
-#: includes/sanitizers/class-amp-form-sanitizer.php:338
+#: includes/sanitizers/class-amp-form-sanitizer.php:353
 msgid "It appears your submission was successful."
 msgstr "Parece que tu envío funcionó correctamente."
 
 #. translators: %1$s: HTTP status text, %2$s: HTTP status code
-#: includes/sanitizers/class-amp-form-sanitizer.php:336
+#: includes/sanitizers/class-amp-form-sanitizer.php:351
 msgid "The server responded with %1$s (code %2$s)."
 msgstr "El servidor respondió con %1$s (código %2$s)."
 
-#: includes/sanitizers/class-amp-form-sanitizer.php:334
+#: includes/sanitizers/class-amp-form-sanitizer.php:349
 msgid "Your submission failed."
 msgstr "Tu envío ha fallado."
 
-#: includes/sanitizers/class-amp-form-sanitizer.php:323
+#: includes/sanitizers/class-amp-form-sanitizer.php:338
 msgid "Submitting…"
 msgstr "Enviando…"
 
 #. translators: %s: CSS selector for admin bar element
-#: includes/sanitizers/class-amp-style-sanitizer.php:3216
+#: includes/sanitizers/class-amp-style-sanitizer.php:3230
 msgid "Admin bar (%s) was removed to preserve AMP validity due to excessive CSS."
 msgstr "La barra de administración (%s) se ha quitado para mantener la validez AMP debido a un CSS excesivo."
 
 #. translators: Admin screen title. %s: Admin screen name
-#: includes/validation/class-amp-validated-url-post-type.php:3093
+#: includes/validation/class-amp-validated-url-post-type.php:3101
 msgid "%s &#8212; WordPress"
 msgstr "%s &#8212; WordPress"
 
-#: includes/class-amp-http.php:389
+#: includes/class-amp-http.php:398
 msgid "Redirecting…"
 msgstr "Redireccionando…"
 
@@ -1739,26 +1912,26 @@ msgstr "Redireccionando…"
 msgid "Non-AMP"
 msgstr "No AMP"
 
-#: amp.php:171 amp.php:191
+#: amp.php:173 amp.php:193
 msgid "AMP plugin unable to initialize."
 msgstr "No se ha podido iniciar el plugin AMP."
 
 #. translators: %s is list of missing extensions
-#: amp.php:146
+#: amp.php:148
 msgid "The following PHP function is missing: %s. Please contact your host to finish installation."
 msgid_plural "The following PHP functions are missing: %s. Please contact your host to finish installation."
 msgstr[0] "Falta la siguiente función de PHP: %s. Ponte en contacto con tu hospedaje para terminar la instalación."
 msgstr[1] "Faltas las siguientes funciones de PHP: %s. Ponte en contacto con tu hospedaje para terminar la instalación."
 
 #. translators: %s is list of missing extensions
-#: amp.php:131
+#: amp.php:133
 msgid "The following PHP class is missing: %s. Please contact your host to finish installation."
 msgid_plural "The following PHP classes are missing: %s. Please contact your host to finish installation."
 msgstr[0] "Faltas la siguiente clase de PHP: %s. Ponte en contacto con tu hospedaje para terminar la instalación."
 msgstr[1] "Faltas las siguientes clases de PHP: %s. Ponte en contacto con tu hospedaje para terminar la instalación."
 
 #. translators: %s is list of missing extensions
-#: amp.php:116
+#: amp.php:118
 msgid "The following PHP extension is missing: %s. Please contact your host to finish installation."
 msgid_plural "The following PHP extensions are missing: %s. Please contact your host to finish installation."
 msgstr[0] "Faltas la siguiente extensión de PHP: %s. Ponte en contacto con tu hospedaje para terminar la instalación."
@@ -1775,7 +1948,7 @@ msgid "Please update to PWA v0.2. Expected argument to be %s."
 msgstr "Por favor, actualiza a PWA v0.2. Se esperaba que el argumento fuese %s."
 
 #. translators: %s is error code
-#: includes/validation/class-amp-validation-manager.php:2571
+#: includes/validation/class-amp-validation-manager.php:2582
 msgid "URL validation failed. Error code: %s."
 msgstr "Falló la validación de URL. Código de error: %s."
 
@@ -1784,7 +1957,7 @@ msgstr "Falló la validación de URL. Código de error: %s."
 msgid "F j, Y g:i a"
 msgstr "F j, Y g:i a"
 
-#: includes/sanitizers/class-amp-style-sanitizer.php:1603
+#: includes/sanitizers/class-amp-style-sanitizer.php:1614
 msgid "Response did not contain the expected text/css content type."
 msgstr "La respuesta no contiene el tipo de contenido texto/css esperado. "
 
@@ -1794,15 +1967,13 @@ msgid "Use %1$s function which is already included from %2$s"
 msgstr "Utiliza la función %1$s que ya está incluida en %2$s"
 
 #. translators: %s: the URL to the edit post screen.
-#. translators: %s: the URL to the edit post screen.
 #: includes/class-amp-theme-support.php:710
 #: includes/class-amp-theme-support.php:719
 msgid "Currently disabled at the <a href=\"%s\">page level</a>."
 msgstr "Actualmente está desactivado <a href=\"%s\">para páginas</a>."
 
 #. translators: 1: embed handler. 2: AMP_Base_Embed_Handler
-#. translators: 1: embed handler. 2: AMP_Base_Embed_Handler
-#: includes/class-amp-theme-support.php:996
+#: includes/class-amp-theme-support.php:1014
 #: includes/templates/class-amp-content.php:179
 msgid "Embed Handler (%1$s) must extend `%2$s`"
 msgstr "El gestor de incrustados (%1$s) debe ampliar `%2$s`."
@@ -1812,40 +1983,41 @@ msgstr "El gestor de incrustados (%1$s) debe ampliar `%2$s`."
 msgid "Sanitizer (%1$s) must extend `%2$s`"
 msgstr "El saneador (%1$s) debe ampliar `%2$s`"
 
-#: includes/class-amp-service-worker.php:344
+#: includes/class-amp-service-worker.php:324
 msgid "Installing service worker..."
 msgstr "Instalando el gestor de servicios…"
 
-#: includes/class-amp-service-worker.php:328
-#: includes/class-amp-service-worker.php:340
+#: includes/class-amp-service-worker.php:308
+#: includes/class-amp-service-worker.php:320
 msgid "Service Worker Installation"
 msgstr "Instalación de gestor de servicios"
 
-#: includes/class-amp-service-worker.php:327
+#: includes/class-amp-service-worker.php:307
 msgid "No service workers registered for the requested scope."
 msgstr "No se ha registrado ningún gestor de servicio para la extensión solicitada."
 
-#: includes/class-amp-service-worker.php:151
-#: includes/class-amp-service-worker.php:185
+#: includes/class-amp-service-worker.php:131
+#: includes/class-amp-service-worker.php:165
 msgid "Please update to PWA v0.2. Expected argument to be WP_Service_Worker_Scripts."
 msgstr "Por favor, actualiza a PWA v0.2. Se espera que el argumento sea WP_Service_Worker_Scripts."
 
 #. translators: 1: the analytics entry ID. 2: type. 3: attributes. 4:
 #. config_data. 5: comma-separated list of the actual entry keys.
-#: includes/amp-helper-functions.php:1317
+#: includes/amp-helper-functions.php:1264
 msgid "Analytics entry for %1$s is missing one of the following keys: `%2$s` or `%3$s` (array keys: %4$s)"
 msgstr "A la entrada de Analytics para %1$s le falta una de las siguientes claves: `%2$s`, `%3$s` (claves de array: %4$s)"
 
 #. Author of the plugin
+#: amp.php
 msgid "AMP Project Contributors"
 msgstr "Colaboradores con el proyecto AMP"
 
-#: includes/options/class-amp-options-manager.php:444
+#: includes/options/class-amp-options-manager.php:443
 msgid "PHP-CSS-Parser is not available so CSS processing will not be available."
 msgstr "PHP-CSS-Parser no está disponible por lo que el procesamiento CSS no estará disponible."
 
 #. translators: %s: path to the conflicting library
-#: includes/options/class-amp-options-manager.php:435
+#: includes/options/class-amp-options-manager.php:434
 msgid "A conflicting version of PHP-CSS-Parser appears to be installed by another plugin or theme (located in %s). Because of this, CSS processing will be limited, and tree shaking will not be available."
 msgstr "Parece que otro plugin/tema ha instalado una versión PHP-CSS-Parser en (localizado en '%s') que está provocado un conflicto. Debido a esto, el procesamiento de CSS será limitado, y no se dispondrá de sacudida de árboles."
 
@@ -1862,22 +2034,22 @@ msgid "There is no amphtml version available for this URL."
 msgstr "No hay ninguna versión amphtml disponible para esta URL."
 
 #. translators: 1: @import. 2: wp_enqueue_style(). 3: font CDN URL.
-#: includes/sanitizers/class-amp-style-sanitizer.php:1803
+#: includes/sanitizers/class-amp-style-sanitizer.php:1814
 msgid "It is not a best practice to use %1$s to load font CDN stylesheets. Please use %2$s to enqueue %3$s as its own separate script."
 msgstr "No es la mejor práctica usar %1$s para cargar hojas de estilos desde una CDN. Por favor, usa %2$s para poner en cola %3$s como un script propio separado."
 
-#: includes/sanitizers/class-amp-core-theme-sanitizer.php:382
-#: includes/sanitizers/class-amp-core-theme-sanitizer.php:408
-#: includes/sanitizers/class-amp-core-theme-sanitizer.php:424
-#: includes/sanitizers/class-amp-core-theme-sanitizer.php:440
+#: includes/sanitizers/class-amp-core-theme-sanitizer.php:388
+#: includes/sanitizers/class-amp-core-theme-sanitizer.php:414
+#: includes/sanitizers/class-amp-core-theme-sanitizer.php:430
+#: includes/sanitizers/class-amp-core-theme-sanitizer.php:446
 #: includes/sanitizers/class-amp-nav-menu-dropdown-sanitizer.php:155
 msgid "collapse child menu"
 msgstr "contraer el menú hijo"
 
-#: includes/sanitizers/class-amp-core-theme-sanitizer.php:381
-#: includes/sanitizers/class-amp-core-theme-sanitizer.php:407
-#: includes/sanitizers/class-amp-core-theme-sanitizer.php:423
-#: includes/sanitizers/class-amp-core-theme-sanitizer.php:439
+#: includes/sanitizers/class-amp-core-theme-sanitizer.php:387
+#: includes/sanitizers/class-amp-core-theme-sanitizer.php:413
+#: includes/sanitizers/class-amp-core-theme-sanitizer.php:429
+#: includes/sanitizers/class-amp-core-theme-sanitizer.php:445
 #: includes/sanitizers/class-amp-nav-menu-dropdown-sanitizer.php:152
 msgid "expand child menu"
 msgstr "expandir menú hijo"
@@ -1928,47 +2100,47 @@ msgstr "La plantilla compatible \"%s\" no tiene una variable a la que llamar."
 msgid "No WP_Query available."
 msgstr "Ninguna WP_Query disponible."
 
-#: includes/validation/class-amp-validation-manager.php:2533
+#: includes/validation/class-amp-validation-manager.php:2544
 msgid "An internal server error occurred when fetching the URL for validation."
 msgstr "Se ha producido un error interno del servidor al obtener la URL para la validación."
 
-#: includes/validation/class-amp-validation-manager.php:2525
+#: includes/validation/class-amp-validation-manager.php:2536
 msgid "The fetched URL was not found. It may have been deleted. If so, you can trash this."
 msgstr "No se ha encontrado la URL buscada. Puede que haya sido borrada. Si es así, puedes tirar esto a la papelera."
 
-#: includes/amp-helper-functions.php:1995
-#: includes/validation/class-amp-validation-manager.php:438
-#: includes/validation/class-amp-validation-manager.php:460
+#: includes/amp-helper-functions.php:1981
+#: includes/validation/class-amp-validation-manager.php:442
+#: includes/validation/class-amp-validation-manager.php:464
 msgid "View AMP version"
 msgstr "Ver versión AMP"
 
-#: includes/amp-helper-functions.php:1994
-#: includes/validation/class-amp-validation-manager.php:460
+#: includes/amp-helper-functions.php:1980
+#: includes/validation/class-amp-validation-manager.php:464
 msgid "View non-AMP version"
 msgstr "Ver versión no-AMP"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3052
+#: includes/validation/class-amp-validation-error-taxonomy.php:3058
 msgid "Illegal CSS at-rule"
 msgstr "CSS ilegal en la regla"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3048
+#: includes/validation/class-amp-validation-error-taxonomy.php:3054
 msgid "Excessive CSS"
 msgstr "CSS excesivo"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3036
-#: includes/validation/class-amp-validation-error-taxonomy.php:3453
+#: includes/validation/class-amp-validation-error-taxonomy.php:3042
+#: includes/validation/class-amp-validation-error-taxonomy.php:3461
 msgid "Invalid attribute"
 msgstr "Atributo no válido"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3029
+#: includes/validation/class-amp-validation-error-taxonomy.php:3035
 msgid "Invalid element"
 msgstr "Elemento no válido"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:2969
+#: includes/validation/class-amp-validation-error-taxonomy.php:2975
 msgid "You do not have authorization."
 msgstr "No tienes autorización."
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:2964
+#: includes/validation/class-amp-validation-error-taxonomy.php:2970
 msgid "The link you followed has expired."
 msgstr "El enlace que has seguido ha caducado."
 
@@ -1989,7 +2161,7 @@ msgstr "Elemento HTML"
 msgid "Invalid markup"
 msgstr "Marcado no válido"
 
-#: includes/validation/class-amp-validation-error-taxonomy.php:3390
+#: includes/validation/class-amp-validation-error-taxonomy.php:3398
 msgid "Element attributes"
 msgstr "Atributos del elemento"
 
@@ -2078,6 +2250,7 @@ msgstr "Volver a los errores de validación de AMP"
 
 #: includes/validation/class-amp-validation-error-taxonomy.php:262
 #: includes/validation/class-amp-validation-error-taxonomy.php:1744
+#: assets/js/amp-settings.js:32
 msgid "Error Index"
 msgstr "Índice de errores"
 
@@ -2100,39 +2273,38 @@ msgid "AMP Validation Error Index"
 msgstr "Índice de errores de validación de AMP"
 
 #. translators: %s is the number of posts restored from trash.
-#: includes/validation/class-amp-validated-url-post-type.php:3256
+#: includes/validation/class-amp-validated-url-post-type.php:3264
 msgid "%s validated URL unforgotten."
 msgid_plural "%s validated URLs unforgotten."
 msgstr[0] "%s URL validada sin olvidar."
 msgstr[1] "%s URLs validadas sin olvidar."
 
 #. translators: %s is the number of posts forgotten
-#. translators: %s is the number of posts forgotten
-#: includes/validation/class-amp-validated-url-post-type.php:3242
-#: includes/validation/class-amp-validated-url-post-type.php:3249
+#: includes/validation/class-amp-validated-url-post-type.php:3250
+#: includes/validation/class-amp-validated-url-post-type.php:3257
 msgid "%s validated URL forgotten."
 msgid_plural "%s validated URLs forgotten."
 msgstr[0] "%s URL validada olvidada."
 msgstr[1] "%s URLs validadas olvidadas."
 
-#: includes/validation/class-amp-validated-url-post-type.php:3221
+#: includes/validation/class-amp-validated-url-post-type.php:3229
 msgid "Forgotten"
 msgstr "Olvidada"
 
 #. translators: %s: post title
-#: includes/validation/class-amp-validated-url-post-type.php:3197
+#: includes/validation/class-amp-validated-url-post-type.php:3205
 msgid "Forget &#8220;%s&#8221;"
 msgstr "Olvidar &#8220;%s&#8221;"
 
-#: includes/validation/class-amp-validated-url-post-type.php:3175
+#: includes/validation/class-amp-validated-url-post-type.php:3183
 msgid "View"
 msgstr "Ver"
 
-#: includes/validation/class-amp-validated-url-post-type.php:2938
+#: includes/validation/class-amp-validated-url-post-type.php:2946
 msgid "Search Errors"
 msgstr "Buscar errores"
 
-#: includes/validation/class-amp-validated-url-post-type.php:2903
+#: includes/validation/class-amp-validated-url-post-type.php:2911
 msgid "Invalid taxonomy."
 msgstr "Taxonomía no válida."
 
@@ -2166,7 +2338,7 @@ msgid "Last checked: <b>%s</b>"
 msgstr "Última comprobación: <b>%s</b>"
 
 #: includes/sanitizers/class-amp-iframe-sanitizer.php:220
-#: assets/js/amp-validated-url-post-edit-screen.js:3
+#: assets/js/amp-validated-url-post-edit-screen.js:2
 msgid "Show all"
 msgstr "Mostrar todos"
 
@@ -2184,7 +2356,7 @@ msgstr[1] "%s errores de validación actualizados."
 
 #: includes/validation/class-amp-validated-url-post-type.php:1649
 #: includes/validation/class-amp-validated-url-post-type.php:2387
-#: includes/validation/class-amp-validated-url-post-type.php:3198
+#: includes/validation/class-amp-validated-url-post-type.php:3206
 msgid "Forget"
 msgstr "Olvidar"
 
@@ -2194,12 +2366,12 @@ msgid "%s (?)"
 msgstr "%s (?)"
 
 #: includes/validation/class-amp-validated-url-post-type.php:1569
-#: assets/js/amp-settings.js:73
+#: assets/js/amp-settings.js:32
 msgid "Other"
 msgstr "Otros"
 
 #: includes/validation/class-amp-validated-url-post-type.php:1542
-#: assets/js/amp-block-validation.js:19
+#: assets/js/amp-block-validation.js:10
 msgid "Plugins"
 msgstr "Plugins"
 
@@ -2209,15 +2381,15 @@ msgstr "Plugins dependientes"
 
 #: includes/validation/class-amp-validated-url-post-type.php:1416
 #: includes/validation/class-amp-validated-url-post-type.php:2280
-#: assets/js/amp-settings.js:72
+#: assets/js/amp-settings.js:29
 msgid "Stale results"
 msgstr "Resultados obsoletos"
 
 #: includes/validation/class-amp-validated-url-post-type.php:1358
 #: includes/validation/class-amp-validation-error-taxonomy.php:899
 #: includes/validation/class-amp-validation-error-taxonomy.php:2616
-#: includes/validation/class-amp-validation-error-taxonomy.php:3412
-#: src/Validation/ScannableURLsRestController.php:236
+#: includes/validation/class-amp-validation-error-taxonomy.php:3420
+#: src/Validation/ScannableURLsRestController.php:241
 msgid "Type"
 msgstr "Tipo"
 
@@ -2228,7 +2400,7 @@ msgstr "El elemento superior de dónde ocurrió el error."
 
 #: includes/validation/class-amp-validated-url-post-type.php:1357
 #: includes/validation/class-amp-validation-error-taxonomy.php:876
-#: includes/validation/class-amp-validation-manager.php:511
+#: includes/validation/class-amp-validation-manager.php:515
 msgid "Error"
 msgstr "Error"
 
@@ -2239,8 +2411,8 @@ msgstr "Última comprobación"
 
 #: includes/validation/class-amp-validated-url-post-type.php:1330
 #: includes/validation/class-amp-validated-url-post-type.php:1343
-#: includes/validation/class-amp-validation-error-taxonomy.php:3457
-#: src/Validation/ScannableURLsRestController.php:222
+#: includes/validation/class-amp-validation-error-taxonomy.php:3465
+#: src/Validation/ScannableURLsRestController.php:227
 msgid "URL"
 msgstr "URL"
 
@@ -2250,7 +2422,7 @@ msgstr "URL"
 #: includes/validation/class-amp-validated-url-post-type.php:2616
 #: includes/validation/class-amp-validated-url-post-type.php:2763
 #: includes/validation/class-amp-validation-error-taxonomy.php:2625
-#: includes/validation/class-amp-validation-error-taxonomy.php:3414
+#: includes/validation/class-amp-validation-error-taxonomy.php:3422
 msgid "Sources"
 msgstr "Orígenes"
 
@@ -2258,7 +2430,7 @@ msgstr "Orígenes"
 msgid "AMP disabled"
 msgstr "AMP desactivado"
 
-#: includes/admin/class-amp-post-meta-box.php:516
+#: includes/admin/class-amp-post-meta-box.php:510
 #: includes/validation/class-amp-validated-url-post-type.php:2323
 msgid "AMP enabled"
 msgstr "AMP activado"
@@ -2284,6 +2456,7 @@ msgid "Validated URL"
 msgstr "URL validada"
 
 #: includes/validation/class-amp-validated-url-post-type.php:165
+#: assets/js/amp-settings.js:32
 msgid "Validated URLs"
 msgstr "URLs validadas"
 
@@ -2300,8 +2473,7 @@ msgstr "Ahora puedes reutilizar los estilos y plantillas de tu tema en respuesta
 msgid "New AMP Template Modes"
 msgstr "Nuevos modos de plantilla AMP"
 
-#: includes/sanitizers/class-amp-form-sanitizer.php:351
-#: assets/js/amp-settings.js:24
+#: includes/sanitizers/class-amp-form-sanitizer.php:366
 msgid "Learn More"
 msgstr "Más información"
 
@@ -2309,13 +2481,11 @@ msgstr "Más información"
 msgid "Welcome to AMP for WordPress"
 msgstr "Bienvenido a AMP para WordPress"
 
-#: includes/validation/class-amp-validation-manager.php:480
-#: src/Admin/OptionsMenu.php:135 src/Admin/OptionsMenu.php:173
+#: includes/validation/class-amp-validation-manager.php:484
+#: src/Admin/OptionsMenu.php:131 src/Admin/OptionsMenu.php:169
 msgid "Settings"
 msgstr "Ajustes"
 
-#. translators: %s: the human-readable time difference.
-#. translators: %s: the human-readable time difference.
 #. translators: %s: the human-readable time difference.
 #: back-compat/templates-v0-3/meta-time.php:21
 #: includes/validation/class-amp-validation-error-taxonomy.php:1972
@@ -2325,20 +2495,22 @@ msgstr "hace %s"
 
 #. translators: %1$s is the current directory name, and %2$s is the required
 #. directory name
-#: amp.php:226
+#: amp.php:228
 msgid "You appear to have installed the AMP plugin incorrectly. It is currently installed in the <code>%1$s</code> directory, but it needs to be placed in a directory named <code>%2$s</code>. Please rename the directory. This is important for WordPress plugin auto-updates."
 msgstr "Parece que has instalado el plugin AMP de forma incorrecta. Actualmente está instalado en el directorio <code>%1$s</code>, pero necesita estar ubicado en un directorio llamado <code>%2$s</code>. Por favor, cambia el nombre del directorio. Esto es importante para las actualizaciones automáticas de plugins WordPress."
 
 #: includes/validation/class-amp-validated-url-post-type.php:1578
-#: assets/js/amp-block-editor.js:1 assets/js/amp-block-validation.js:21
+#: assets/js/amp-block-editor.js:1 assets/js/amp-block-validation.js:12
 msgid "Embed"
 msgstr "Incrustar"
 
 #. Plugin URI of the plugin
+#: amp.php
 msgid "https://amp-wp.org"
 msgstr "https://amp-wp.org"
 
 #. Author URI of the plugin
+#: amp.php
 msgid "https://github.com/ampproject/amp-wp/graphs/contributors"
 msgstr "https://github.com/ampproject/amp-wp/graphs/contributors"
 
@@ -2380,8 +2552,8 @@ msgid "URLs"
 msgstr "URLs"
 
 #: includes/validation/class-amp-validation-error-taxonomy.php:1928
-#: includes/validation/class-amp-validation-error-taxonomy.php:3479
-#: assets/js/amp-block-validation.js:21
+#: includes/validation/class-amp-validation-error-taxonomy.php:3487
+#: assets/js/amp-block-validation.js:12
 msgid "Removed"
 msgstr "Eliminado"
 
@@ -2392,7 +2564,7 @@ msgstr "j M, Y @ H:i"
 
 #: includes/validation/class-amp-validated-url-post-type.php:1851
 #: includes/validation/class-amp-validated-url-post-type.php:2195
-#: assets/js/amp-settings.js:42
+#: assets/js/amp-settings.js:16
 msgid "Status"
 msgstr "Estado"
 
@@ -2402,7 +2574,7 @@ msgstr "Error de validación"
 
 #: includes/validation/class-amp-validated-url-post-type.php:1653
 #: includes/validation/class-amp-validated-url-post-type.php:2264
-#: includes/validation/class-amp-validated-url-post-type.php:3182
+#: includes/validation/class-amp-validated-url-post-type.php:3190
 msgid "Recheck"
 msgstr "Volver a comprobar"
 
@@ -2417,12 +2589,11 @@ msgstr "--"
 msgid "No validation errors found."
 msgstr "No se han encontrado errores de validación."
 
-#: includes/validation/class-amp-validated-url-post-type.php:3165
+#: includes/validation/class-amp-validated-url-post-type.php:3173
 #: includes/validation/class-amp-validation-error-taxonomy.php:1698
 #: includes/validation/class-amp-validation-error-taxonomy.php:1718
-#: assets/js/amp-onboarding-wizard.js:8 assets/js/amp-settings.js:16
-#: assets/js/amp-settings.js:42 assets/js/amp-site-scan-notice.js:2
-#: assets/js/amp-support.js:20
+#: assets/js/amp-onboarding-wizard.js:1 assets/js/amp-settings.js:8
+#: assets/js/amp-settings.js:16 assets/js/amp-site-scan-notice.js:1
 msgid "Details"
 msgstr "Detalles"
 
@@ -2430,25 +2601,25 @@ msgstr "Detalles"
 msgid "Edit AMP Validation Error"
 msgstr "Editar el error de validación AMP"
 
-#: includes/class-amp-theme-support.php:1191
+#: includes/class-amp-theme-support.php:1209
 msgid "Click here to cancel reply."
 msgstr "Haz clic aquí para cancelar la respuesta."
 
-#: includes/class-amp-http.php:485
+#: includes/class-amp-http.php:494
 msgid "Your comment is awaiting moderation."
 msgstr "Tu comentario está esperando moderación."
 
-#: includes/class-amp-http.php:483
+#: includes/class-amp-http.php:492
 msgid "Your comment has been posted."
 msgstr "Tu comentario se ha publicado."
 
 #. translators: %s: $post
-#: includes/amp-helper-functions.php:1365
+#: includes/amp-helper-functions.php:1312
 msgid "The %s argument is deprecated when theme supports AMP."
 msgstr "El argumento %s está obsoleto cuando el tema es compatible con AMP."
 
 #. translators: %s: required PHP version
-#: amp.php:36
+#: amp.php:38
 msgid "The AMP plugin requires PHP %s. Please contact your host to update your PHP version."
 msgstr "El plugin AMP requiere PHP %s. Por favor, contacta con tu alojamiento para actualizar tu versión de PHP."
 
@@ -2468,11 +2639,11 @@ msgstr "Cancelar"
 msgid "OK"
 msgstr "Aceptar"
 
-#: includes/admin/class-amp-post-meta-box.php:443
+#: includes/admin/class-amp-post-meta-box.php:437
 msgid "Unavailable for an unknown reason."
 msgstr "No disponible por motivos desconocidos."
 
-#: includes/admin/class-amp-post-meta-box.php:437
+#: includes/admin/class-amp-post-meta-box.php:431
 msgid "A plugin or theme has disabled AMP support."
 msgstr "Un plugin o tema ha desactivado la compatibilidad con AMP."
 
@@ -2488,17 +2659,16 @@ msgstr "Editar"
 msgid "AMP:"
 msgstr "AMP:"
 
-#: src/Admin/OptionsMenu.php:162 src/Admin/OptionsMenu.php:172
-#: src/ReaderThemeLoader.php:243 assets/js/amp-block-editor.js:5
-#: assets/js/amp-block-editor.js:9
+#: src/Admin/OptionsMenu.php:158 src/Admin/OptionsMenu.php:168
+#: src/ReaderThemeLoader.php:243 assets/js/amp-block-editor.js:3
 msgid "AMP Settings"
 msgstr "Ajustes AMP"
 
-#: includes/admin/class-amp-post-meta-box.php:370
+#: includes/admin/class-amp-post-meta-box.php:364
 msgid "Disabled"
 msgstr "Desactivado"
 
-#: includes/admin/class-amp-post-meta-box.php:369
+#: includes/admin/class-amp-post-meta-box.php:363
 msgid "Enabled"
 msgstr "Activo"
 
@@ -2510,15 +2680,15 @@ msgstr "Vista previa de los cambios en AMP (abre en ventana nueva)"
 msgid "AMP status."
 msgstr "Estado de AMP."
 
-#: includes/admin/class-amp-template-customizer.php:771
+#: includes/admin/class-amp-template-customizer.php:734
 msgid "AMP preview enabled"
 msgstr "Vista previa de AMP activa"
 
-#: includes/admin/class-amp-template-customizer.php:630
+#: includes/admin/class-amp-template-customizer.php:596
 msgid "Navigate to an AMP compatible page"
 msgstr "Navega hasta una página compatible con AMP"
 
-#: includes/admin/class-amp-template-customizer.php:629
+#: includes/admin/class-amp-template-customizer.php:595
 msgid "AMP is not available for the page currently being previewed."
 msgstr "AMP no está disponible en la página que estás previsualizando en este momento."
 
@@ -2534,7 +2704,7 @@ msgid "Delete"
 msgstr "Borrar"
 
 #: src/Admin/AnalyticsOptionsSubmenu.php:59
-#: src/Admin/AnalyticsOptionsSubmenu.php:60 assets/js/amp-settings.js:73
+#: src/Admin/AnalyticsOptionsSubmenu.php:60 assets/js/amp-settings.js:32
 msgid "Analytics"
 msgstr "Analytics"
 
@@ -2590,15 +2760,14 @@ msgid "Leave a Comment"
 msgstr "Deja un comentario"
 
 #. Plugin Name of the plugin
-#: includes/admin/class-amp-admin-pointers.php:66
-#: includes/admin/class-amp-template-customizer.php:289
-#: includes/admin/functions.php:166 includes/admin/functions.php:167
-#: includes/amp-helper-functions.php:2000
+#: amp.php includes/admin/class-amp-admin-pointers.php:66
+#: includes/admin/class-amp-template-customizer.php:261
+#: includes/admin/functions.php:136 includes/admin/functions.php:137
+#: includes/amp-helper-functions.php:1986
 #: includes/templates/amp-paired-browsing.php:31
-#: includes/validation/class-amp-validation-manager.php:434
-#: src/Admin/OptionsMenu.php:163 src/Admin/SiteHealth.php:152
-#: assets/js/amp-block-validation.js:21 assets/js/amp-onboarding-wizard.js:25
-#: assets/js/amp-onboarding-wizard.js:31
+#: includes/validation/class-amp-validation-manager.php:438
+#: src/Admin/OptionsMenu.php:159 src/Admin/SiteHealth.php:83
+#: assets/js/amp-block-validation.js:12 assets/js/amp-onboarding-wizard.js:14
 msgid "AMP"
 msgstr "AMP"
 

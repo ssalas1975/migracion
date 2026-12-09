@@ -1,4 +1,7 @@
 <?php
+use Automattic\WooCommerce\Internal\ProductCustoms\ClassicEditorFields;
+use Automattic\WooCommerce\Utilities\I18nUtil;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -11,7 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				array(
 					'id'          => '_weight',
 					'value'       => $product_object->get_weight( 'edit' ),
-					'label'       => __( 'Weight', 'woocommerce' ) . ' (' . get_option( 'woocommerce_weight_unit' ) . ')',
+					'label'       => sprintf(
+						/* translators: %s: Weight unit */
+						__( 'Weight (%s)', 'woocommerce' ),
+						I18nUtil::get_weight_unit_label( get_option( 'woocommerce_weight_unit', 'kg' ) )
+					),
 					'placeholder' => wc_format_localized_decimal( 0 ),
 					'desc_tip'    => true,
 					'description' => __( 'Weight in decimal form', 'woocommerce' ),
@@ -24,8 +31,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 		if ( wc_product_dimensions_enabled() ) {
 			?>
 			<p class="form-field dimensions_field">
-				<?php /* translators: WooCommerce dimension unit*/ ?>
-				<label for="product_length"><?php printf( __( 'Dimensions (%s)', 'woocommerce' ), get_option( 'woocommerce_dimension_unit' ) ); ?></label>
+				<label for="product_length">
+					<?php
+					printf(
+						/* translators: WooCommerce dimension unit */
+						esc_html__( 'Dimensions (%s)', 'woocommerce' ),
+						esc_html( I18nUtil::get_dimensions_unit_label( get_option( 'woocommerce_dimension_unit' ) ) )
+					);
+					?>
+				</label>
 				<span class="wrap">
 					<input id="product_length" placeholder="<?php esc_attr_e( 'Length', 'woocommerce' ); ?>" class="input-text wc_input_decimal" size="6" type="text" name="_length" value="<?php echo esc_attr( wc_format_localized_decimal( $product_object->get_length( 'edit' ) ) ); ?>" />
 					<input id="product_width" placeholder="<?php esc_attr_e( 'Width', 'woocommerce' ); ?>" class="input-text wc_input_decimal" size="6" type="text" name="_width" value="<?php echo esc_attr( wc_format_localized_decimal( $product_object->get_width( 'edit' ) ) ); ?>" />
@@ -61,6 +75,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php
 
 		do_action( 'woocommerce_product_options_shipping' );
+		?>
+	</div>
+	<div class="options_group">
+		<?php
+		if ( isset( $product_object ) ) {
+			wc_get_container()->get( ClassicEditorFields::class )->render_fields( $product_object );
+		}
 		?>
 	</div>
 	<?php do_action( 'woocommerce_product_options_shipping_product_data' ); ?>

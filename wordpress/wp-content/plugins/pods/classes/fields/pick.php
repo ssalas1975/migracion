@@ -1,5 +1,10 @@
 <?php
 
+// Don't load directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	die( '-1' );
+}
+
 use Pods\Static_Cache;
 use Pods\Whatsit\Pod;
 use Pods\Whatsit\Field;
@@ -176,7 +181,7 @@ class PodsField_Pick extends PodsField {
 					'dropdown'     => __( 'Drop Down', 'pods' ),
 					'radio'        => __( 'Radio Buttons', 'pods' ),
 					'autocomplete' => __( 'Autocomplete', 'pods' ),
-					'list'         => __( 'List View (with reordering)', 'pods' ),
+					'list'         => __( 'List View (single value)', 'pods' ),
 				] ),
 				'pick_show_select_text' => 0,
 				'dependency'            => true,
@@ -187,7 +192,7 @@ class PodsField_Pick extends PodsField {
 				'depends-on'            => [
 					static::$type . '_format_type' => 'multi',
 				],
-				'default'               => 'checkbox',
+				'default'               => 'list',
 				'required'              => true,
 				'type'                  => 'pick',
 				'data'                  => apply_filters( 'pods_form_ui_field_pick_format_multi_options', [
@@ -258,7 +263,7 @@ class PodsField_Pick extends PodsField {
 					static::$type . '_object'        => array_merge( [
 						'site',
 						'network',
-					], self::simple_objects() ),
+					], $this->simple_objects() ),
 					static::$type . '_allow_add_new' => false,
 				],
 				'type'           => 'boolean',
@@ -272,7 +277,7 @@ class PodsField_Pick extends PodsField {
 					static::$type . '_format_multi'  => 'list',
 				],
 				'excludes-on'    => [
-					static::$type . '_object' => array_merge( [ 'site', 'network' ], self::simple_objects() ),
+					static::$type . '_object' => array_merge( [ 'site', 'network' ], $this->simple_objects() ),
 				],
 				'type'           => 'boolean',
 				'default'        => 1,
@@ -285,7 +290,7 @@ class PodsField_Pick extends PodsField {
 					static::$type . '_format_multi'  => 'list',
 				],
 				'excludes-on'    => [
-					static::$type . '_object' => array_merge( [ 'site', 'network' ], self::simple_objects() ),
+					static::$type . '_object' => array_merge( [ 'site', 'network' ], $this->simple_objects() ),
 				],
 				'type'           => 'boolean',
 				'default'        => 1,
@@ -298,7 +303,7 @@ class PodsField_Pick extends PodsField {
 					static::$type . '_format_multi'  => 'list',
 				],
 				'excludes-on'    => [
-					static::$type . '_object' => array_merge( [ 'site', 'network' ], self::simple_objects() ),
+					static::$type . '_object' => array_merge( [ 'site', 'network' ], $this->simple_objects() ),
 				],
 				'type'           => 'boolean',
 				'default'        => 1,
@@ -347,7 +352,7 @@ class PodsField_Pick extends PodsField {
 				'label'       => __( 'Display Field in Selection List', 'pods' ),
 				'help'        => __( 'Provide the name of a field on the related object to reference, example: {@post_title}', 'pods' ) . ' ' . $fallback_help,
 				'excludes-on' => [
-					static::$type . '_object' => array_merge( [ 'site', 'network' ], self::simple_objects() ),
+					static::$type . '_object' => array_merge( [ 'site', 'network' ], $this->simple_objects() ),
 				],
 				'default'     => '',
 				'type'        => 'text',
@@ -355,19 +360,19 @@ class PodsField_Pick extends PodsField {
 			static::$type . '_user_role'                => [
 				'label'            => __( 'Limit list by Role(s)', 'pods' ),
 				'help'             => __( 'You can choose to limit Users available for selection by specific role(s).', 'pods' ) . ' ' . $fallback_help,
-				'depends-on'       => [
-					static::$type . '_object' => 'user',
-				],
 				'default'          => '',
 				'type'             => 'pick',
 				'pick_object'      => 'role',
 				'pick_format_type' => 'multi',
+				'depends-on'       => [
+					static::$type . '_object' => 'user',
+				],
 			],
 			static::$type . '_where'                    => [
 				'label'       => __( 'Customized <em>WHERE</em>', 'pods' ),
 				'help'        => $fallback_help,
 				'excludes-on' => [
-					static::$type . '_object' => array_merge( [ 'site', 'network' ], self::simple_objects() ),
+					static::$type . '_object' => array_merge( [ 'site', 'network' ], $this->simple_objects() ),
 				],
 				'default'     => '',
 				'type'        => 'text',
@@ -376,7 +381,7 @@ class PodsField_Pick extends PodsField {
 				'label'       => __( 'Customized <em>ORDER BY</em>', 'pods' ),
 				'help'        => $fallback_help,
 				'excludes-on' => [
-					static::$type . '_object' => array_merge( [ 'site', 'network' ], self::simple_objects() ),
+					static::$type . '_object' => array_merge( [ 'site', 'network' ], $this->simple_objects() ),
 				],
 				'default'     => '',
 				'type'        => 'text',
@@ -385,7 +390,7 @@ class PodsField_Pick extends PodsField {
 				'label'       => __( 'Customized <em>GROUP BY</em>', 'pods' ),
 				'help'        => $fallback_help,
 				'excludes-on' => [
-					static::$type . '_object' => array_merge( [ 'site', 'network' ], self::simple_objects() ),
+					static::$type . '_object' => array_merge( [ 'site', 'network' ], $this->simple_objects() ),
 				],
 				'default'     => '',
 				'type'        => 'text',
@@ -398,21 +403,45 @@ class PodsField_Pick extends PodsField {
 			$post_type_pick_objects[] = 'post_type-' . $post_type;
 		}
 
-		$options[ static::$type . '_post_status' ] = array(
-			'name'             => 'post_status',
+		$options[ static::$type . '_post_status' ] = [
 			'label'            => __( 'Limit list by Post Status', 'pods' ),
 			'help'             => __( 'You can choose to limit Posts available for selection by one or more specific post status.', 'pods' ),
 			'type'             => 'pick',
 			'pick_object'      => 'post-status',
 			'pick_format_type' => 'multi',
 			'default'          => 'publish',
-			'depends-on'       => array(
+			'depends-on'       => [
 				static::$type . '_object' => $post_type_pick_objects,
-			),
-		);
+			],
+		];
+
+		$options[ static::$type . '_post_author' ] = [
+			'label'      => __( 'Limit list to the same Post Author', 'pods' ),
+			'help'       => __( 'You can choose to limit Posts available for selection to those created by the same Post Author. This only works if this pod is a Post Type and this field is related to a Post Type.', 'pods' ),
+			'type'       => 'boolean',
+			'default'    => 0,
+			'depends-on' => [
+				// @todo Support being able to depend on the current pod type like _pod_type => post_type or something.
+				static::$type . '_object' => $post_type_pick_objects,
+			],
+		];
 
 		return $options;
 
+	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function prepare( $options = null ) {
+		$format = static::$prepare;
+
+		// Maybe use number format for storage if not a simple relationship and limit is one.
+		if ( $options instanceof Field && ! $options->is_simple_relationship() && 1 === $options->get_limit() ) {
+			$format = '%d';
+		}
+
+		return $format;
 	}
 
 	/**
@@ -535,6 +564,8 @@ class PodsField_Pick extends PodsField {
 			asort( $post_types );
 
 			foreach ( $post_types as $post_type => $label ) {
+				$post_type = (string) $post_type;
+
 				if ( empty( $post_type ) || 'attachment' === $post_type || ! $pods_meta->is_type_covered( 'post_type', $post_type ) ) {
 					unset( $post_types[ $post_type ] );
 
@@ -583,6 +614,8 @@ class PodsField_Pick extends PodsField {
 			asort( $taxonomies );
 
 			foreach ( $taxonomies as $taxonomy => $label ) {
+				$taxonomy = (string) $taxonomy;
+
 				if ( empty( $taxonomy ) || ! $pods_meta->is_type_covered( 'taxonomy', $taxonomy ) ) {
 					unset( $taxonomies[ $taxonomy ] );
 
@@ -944,9 +977,7 @@ class PodsField_Pick extends PodsField {
 		if ( $this->can_ajax( $args->type, $field_options ) ) {
 			$ajax = true;
 
-			$static_cache = tribe( Static_Cache::class );
-
-			$field_data = $static_cache->get( $field_options['name'] . '/' . $field_options['id'], __CLASS__ . '/field_data' ) ?: [];
+			$field_data = pods_static_cache_get( $field_options['name'] . '/' . $field_options['id'], __CLASS__ . '/field_data' ) ?: [];
 
 			if ( isset( $field_data['autocomplete'] ) ) {
 				$ajax = (boolean) $field_data['autocomplete'];
@@ -1483,14 +1514,14 @@ class PodsField_Pick extends PodsField {
 
 		// Image icons always overwrite default icons
 		if ( ! empty( $img_icon ) ) {
-			$icon = $img_icon;
+			$icon = (string) $img_icon;
 		}
 
 		// Parse icon type
 		if ( 'none' === $icon || 'div' === $icon ) {
 			$icon = '';
-		} elseif ( 0 === strpos( $icon, 'dashicons-' ) ) {
-			$icon = sanitize_html_class( $icon );
+		} elseif ( 0 === strpos( (string) $icon, 'dashicons-' ) ) {
+			$icon = sanitize_html_class( (string) $icon );
 		}
 
 		// #5740 Check for WP_Error object.
@@ -1542,11 +1573,11 @@ class PodsField_Pick extends PodsField {
 		}
 
 		$item = array(
-			'id'        => html_entity_decode( esc_html( $item_id ) ),
-			'icon'      => esc_attr( $icon ),
-			'name'      => wp_strip_all_tags( html_entity_decode( $item_title ) ),
-			'edit_link' => html_entity_decode( esc_url( $edit_link ) ),
-			'link'      => html_entity_decode( esc_url( $link ) ),
+			'id'        => null !== $item_id ? html_entity_decode( esc_html( $item_id ), ENT_COMPAT ) : '',
+			'icon'      => null !== $icon ? esc_attr( (string) $icon ) : '',
+			'name'      => null !== $item_title ? wp_strip_all_tags( html_entity_decode( $item_title, ENT_COMPAT ) ) : '',
+			'edit_link' => null !== $edit_link ? html_entity_decode( esc_url( $edit_link ), ENT_COMPAT ) : '',
+			'link'      => null !== $link ? html_entity_decode( esc_url( $link ), ENT_COMPAT ) : '',
 			'selected'  => $selected,
 		);
 
@@ -1596,9 +1627,7 @@ class PodsField_Pick extends PodsField {
 
 		$options['id'] = (int) $options['id'];
 
-		$static_cache = tribe( Static_Cache::class );
-
-		$related_data = $static_cache->get( $options['name'] . '/' . $options['id'], __CLASS__ . '/related_data' ) ?: [];
+		$related_data = pods_static_cache_get( $options['name'] . '/' . $options['id'], __CLASS__ . '/related_data' ) ?: [];
 
 		if ( ! empty( $related_sister_id ) && ! in_array( $related_object, $simple_tableless_objects, true ) ) {
 			$related_pod = self::$api->load_pod( [
@@ -1671,7 +1700,7 @@ class PodsField_Pick extends PodsField {
 			$related_data['related_field']      = $related_field;
 			$related_data['related_pick_limit'] = $related_pick_limit;
 
-			$static_cache->set( $options['name'] . '/' . $options['id'], $related_data, __CLASS__ . '/related_data' );
+			pods_static_cache_set( $options['name'] . '/' . $options['id'], $related_data, __CLASS__ . '/related_data' );
 
 			$pick_limit = (int) pods_v( static::$type . '_limit', $options, 0 );
 
@@ -1681,7 +1710,7 @@ class PodsField_Pick extends PodsField {
 
 			$related_field['id'] = (int) $related_field['id'];
 
-			$bidirectional_related_data = $static_cache->get( $related_field['name'] . '/' . $related_field['id'], __CLASS__ . '/related_data' ) ?: [];
+			$bidirectional_related_data = pods_static_cache_get( $related_field['name'] . '/' . $related_field['id'], __CLASS__ . '/related_data' ) ?: [];
 
 			if ( empty( $bidirectional_related_data ) ) {
 				$bidirectional_related_data = [
@@ -1690,7 +1719,7 @@ class PodsField_Pick extends PodsField {
 					'related_pick_limit' => $pick_limit,
 				];
 
-				$static_cache->set( $related_field['name'] . '/' . $related_field['id'], $bidirectional_related_data, __CLASS__ . '/related_data' );
+				pods_static_cache_set( $related_field['name'] . '/' . $related_field['id'], $bidirectional_related_data, __CLASS__ . '/related_data' );
 			}
 		}//end if
 
@@ -1719,11 +1748,17 @@ class PodsField_Pick extends PodsField {
 		$current_ids        = [];
 		$remove_ids         = [];
 
+		if ( null === $value ) {
+			$value = [];
+		} elseif ( ! is_array( $value ) ) {
+			$value = [
+				$value,
+			];
+		}
+
 		$value_ids = array_unique( array_filter( $value ) );
 
-		$static_cache = tribe( Static_Cache::class );
-
-		$related_data = $static_cache->get( $options['name'] . '/' . $options['id'], __CLASS__ . '/related_data' ) ?: [];
+		$related_data = pods_static_cache_get( $options['name'] . '/' . $options['id'], __CLASS__ . '/related_data' ) ?: [];
 
 		if ( ! empty( $related_data ) && isset( $related_data['current_ids_' . $id ], $related_data['remove_ids_' . $id ] ) ) {
 			$related_pod        = $related_data['related_pod'];
@@ -1995,7 +2030,7 @@ class PodsField_Pick extends PodsField {
 	 */
 	public function simple_value( $name, $value = null, $options = null, $pod = null, $id = null, $raw = false ) {
 
-		if ( in_array( pods_v( static::$type . '_object', $options ), self::simple_objects(), true ) ) {
+		if ( in_array( pods_v( static::$type . '_object', $options ), $this->simple_objects(), true ) ) {
 			if ( ! is_array( $value ) && 0 < strlen( $value ) ) {
 				$simple = @json_decode( $value, true );
 
@@ -2346,9 +2381,7 @@ class PodsField_Pick extends PodsField {
 				);
 
 				if ( 'data' === $context ) {
-					$static_cache = tribe( Static_Cache::class );
-
-					$static_cache->set( $name . '/' . $options['id'], [
+					pods_static_cache_set( $name . '/' . $options['id'], [
 						'autocomplete' => false,
 					], __CLASS__ . '/field_data' );
 				}
@@ -2366,6 +2399,16 @@ class PodsField_Pick extends PodsField {
 					$pick_val = pods_v( static::$type . '_table', $options, $pick_val, true );
 				}
 
+				$current_pod = null;
+
+				if ( $pod instanceof Pod ) {
+					$current_pod = $pod;
+				} elseif ( $pod instanceof Pods ) {
+					$current_pod = $pod->pod_data;
+				} elseif ( is_array( $pod ) ) {
+					$current_pod = $pod;
+				}
+
 				$related_pod = null;
 
 				if ( '__current__' === $pick_val ) {
@@ -2374,7 +2417,7 @@ class PodsField_Pick extends PodsField {
 
 						$related_pod = $pod;
 					} elseif ( $pod instanceof Pods ) {
-						$pick_val = $pod->pod;
+						$pick_val = $pod->pod_data->get_name();
 
 						$related_pod = $pod->pod_data;
 					} elseif ( is_array( $pod ) ) {
@@ -2402,13 +2445,57 @@ class PodsField_Pick extends PodsField {
 				$params = array(
 					'select'     => "`t`.`{$search_data->field_id}`, `t`.`{$search_data->field_index}`",
 					'table'      => $search_data->table,
-					'where'      => pods_v( static::$type . '_where', $options, (array) $table_info['where_default'], true ),
+					'where'      => pods_v( static::$type . '_where', $options, null, true ),
 					'orderby'    => pods_v( static::$type . '_orderby', $options, null, true ),
 					'having'     => pods_v( static::$type . '_having', $options, null, true ),
 					'groupby'    => pods_v( static::$type . '_groupby', $options, null, true ),
 					'pagination' => false,
 					'search'     => false,
 				);
+
+				$access_args   = array();
+				$access_params = (object) [
+					'from' => 'pick/get_object_data',
+				];
+
+				if ( ! empty( $pick_object ) && ! empty( $pick_val ) ) {
+					$access_args['object_type'] = $pick_object;
+					$access_args['object_name'] = $pick_val;
+				}
+
+				// Determine whether pick_where fragment is allowed.
+				if ( $params['where'] && ! pods_access_sql_fragment_is_allowed( $params['where'], 'WHERE', $access_args, $access_params ) ) {
+					/*
+					 * Don't default to empty, default to a false check so it doesn't return unexpected data that wasn't intended.
+					 *
+					 * Returning no results is better than more results than intended for security purposes.
+					 */
+					$params['where'] = '0=1';
+				}
+
+				// Determine whether pick_orderby fragment is allowed.
+				if ( $params['orderby'] && ! pods_access_sql_fragment_is_allowed( $params['orderby'], 'ORDER BY', $access_args, $access_params ) ) {
+					$params['orderby'] = null;
+				}
+
+				// Determine whether pick_having fragment is allowed.
+				if ( $params['having'] && ! pods_access_sql_fragment_is_allowed( $params['having'], 'HAVING', $access_args, $access_params ) ) {
+					/*
+					 * Don't default to empty, default to a false check so it doesn't return unexpected data that wasn't intended.
+					 *
+					 * Returning no results is better than more results than intended for security purposes.
+					 */
+					$params['having'] = '0=1';
+				}
+
+				// Determine whether pick_orderby fragment is allowed.
+				if ( $params['groupby'] && ! pods_access_sql_fragment_is_allowed( $params['groupby'], 'GROUP BY', $access_args, $access_params ) ) {
+					$params['groupby'] = null;
+				}
+
+				if ( null === $params['where'] ) {
+					$params['where'] = (array) $table_info['where_default'];
+				}
 
 				if ( in_array( $options[ static::$type . '_object' ], array( 'site', 'network' ), true ) ) {
 					$params['select'] .= ', `t`.`path`';
@@ -2424,12 +2511,36 @@ class PodsField_Pick extends PodsField {
 
 				if ( empty( $params['where'] ) || ( ! is_array( $params['where'] ) && '' === trim( $params['where'] ) ) ) {
 					$params['where'] = array();
-				} elseif ( ! is_array( $params['where'] ) ) {
-					$params['where'] = (array) $params['where'];
 				}
+
+				$params['where'] = (array) $params['where'];
 
 				if ( 'value_to_label' === $context ) {
 					$params['where'][] = "`t`.`{$search_data->field_id}` = " . number_format( $value, 0, '', '' );
+				}
+
+				// Check if we need to limit by the current post author.
+				if (
+					1 === (int) pods_v( static::$type . '_post_author', $options, 0 )
+					&& $current_pod
+					&& 'post_type' === $current_pod['type']
+					&& 'post_type' === $options[ static::$type . '_object' ]
+				) {
+					$post_author_id = 0;
+
+					if ( empty( $id ) ) {
+						if ( is_user_logged_in() ) {
+							$post_author_id = get_current_user_id();
+						}
+					} else {
+						$post = get_post( $id );
+
+						if ( $post ) {
+							$post_author_id = $post->post_author;
+						}
+					}
+
+					$params['where'][] = '`t`.`post_author` = ' . (int) $post_author_id;
 				}
 
 				$display = trim( pods_v( static::$type . '_display', $options ), ' {@}' );
@@ -2477,7 +2588,7 @@ class PodsField_Pick extends PodsField {
 					}//end if
 				}//end if
 
-				if ( false === strpos( $params['select'], $display_field ) ) {
+				if ( false === strpos( (string) $params['select'], $display_field ) ) {
 					$params['select'] .= ', ' . $display_field . ( $display_field_alias ? " AS `{$display_field_name}`" : '' );
 				}
 
@@ -2499,14 +2610,13 @@ class PodsField_Pick extends PodsField {
 							'multiselect',
 							'checkbox',
 						), true
-					)
-					) {
+					) ) {
 						$hierarchy = true;
 					}
 				}
 
 				if ( $hierarchy && $table_info['object_hierarchical'] && ! empty( $table_info['field_parent'] ) ) {
-					if ( false === strpos( $params['select'], $table_info['field_parent_select'] ) ) {
+					if ( false === strpos( (string) $params['select'], $table_info['field_parent_select'] ) ) {
 						$params['select'] .= ', ' . $table_info['field_parent_select'];
 					}
 				}
@@ -2596,7 +2706,7 @@ class PodsField_Pick extends PodsField {
 					$extra = '`t`.`path`';
 				}
 
-				if ( '' !== $extra && false === strpos( $params['select'], $extra ) ) {
+				if ( '' !== $extra && false === strpos( (string) $params['select'], $extra ) ) {
 					$params['select'] .= ', ' . $extra;
 				}
 
@@ -2629,6 +2739,8 @@ class PodsField_Pick extends PodsField {
 				if ( empty( $params['where'] ) ) {
 					$params['where'] = null;
 				}
+
+				$params['from'] = 'pick/get_object_data';
 
 				$results = $search_data->select( $params );
 
@@ -2667,9 +2779,7 @@ class PodsField_Pick extends PodsField {
 				}//end if
 
 				if ( 'data' === $context ) {
-					$static_cache = tribe( Static_Cache::class );
-
-					$static_cache->set( $name . '/' . $options['id'], [
+					pods_static_cache_set( $name . '/' . $options['id'], [
 						'autocomplete' => $autocomplete,
 					], __CLASS__ . '/field_data' );
 				}
@@ -2875,7 +2985,7 @@ class PodsField_Pick extends PodsField {
 		$nonce_check = 'pods_relationship_' . (int) $params->pod . '_' . $uid . '_' . $params->uri . '_' . (int) $params->field;
 
 		if ( ! isset( $params->_wpnonce ) || false === wp_verify_nonce( $params->_wpnonce, $nonce_check ) ) {
-			pods_error( __( 'Unauthorized request', 'pods' ), PodsInit::$admin );
+			return pods_error( __( 'Unauthorized request', 'pods' ), PodsInit::$admin );
 		}
 
 		if ( empty( self::$api ) ) {
@@ -2909,15 +3019,15 @@ class PodsField_Pick extends PodsField {
 		];
 
 		if ( ! isset( $params->query ) || '' === trim( $params->query ) ) {
-			pods_error( __( 'Invalid field request', 'pods' ), PodsInit::$admin );
+			return pods_error( __( 'Invalid field request', 'pods' ), PodsInit::$admin );
 		} elseif ( empty( $pod ) || empty( $field ) || (int) $pod['id'] !== (int) $field['pod_id'] || ! isset( $pod['fields'][ $field['name'] ] ) ) {
-			pods_error( __( 'Invalid field request', 'pods' ), PodsInit::$admin );
+			return pods_error( __( 'Invalid field request', 'pods' ), PodsInit::$admin );
 		} elseif ( 'pick' !== $field['type'] || empty( $field['table_info'] ) ) {
-			pods_error( __( 'Invalid field', 'pods' ), PodsInit::$admin );
+			return pods_error( __( 'Invalid field', 'pods' ), PodsInit::$admin );
 		} elseif ( 'single' === pods_v( static::$type . '_format_type', $field ) && ! in_array( pods_v( static::$type . '_format_single', $field ), $autocomplete_formats, true ) ) {
-			pods_error( __( 'Invalid field', 'pods' ), PodsInit::$admin );
+			return pods_error( __( 'Invalid field', 'pods' ), PodsInit::$admin );
 		} elseif ( 'multi' === pods_v( static::$type . '_format_type', $field ) && ! in_array( pods_v( static::$type . '_format_multi', $field ), $autocomplete_formats, true ) ) {
-			pods_error( __( 'Invalid field', 'pods' ), PodsInit::$admin );
+			return pods_error( __( 'Invalid field', 'pods' ), PodsInit::$admin );
 		}
 
 		$object_params = array(

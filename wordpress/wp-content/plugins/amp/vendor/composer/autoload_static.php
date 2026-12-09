@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6
+class ComposerStaticInit2c79d998e9d0686a4caa916f5e909039
 {
     public static $files = array (
         '356506e5d3d2f49e680971cd925046fa' => __DIR__ . '/..' . '/ampproject/amp-toolbox/include/compatibility-fixes.php',
@@ -58,7 +58,6 @@ class ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6
         'AMP_Base_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-base-sanitizer.php',
         'AMP_Bento_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-bento-sanitizer.php',
         'AMP_Block_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-block-sanitizer.php',
-        'AMP_Block_Uniqid_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-block-uniqid-sanitizer.php',
         'AMP_Comment_Walker' => __DIR__ . '/../..' . '/includes/class-amp-comment-walker.php',
         'AMP_Comments_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-comments-sanitizer.php',
         'AMP_Content' => __DIR__ . '/../..' . '/includes/templates/class-amp-content.php',
@@ -75,9 +74,9 @@ class ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6
         'AMP_Embed_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-embed-sanitizer.php',
         'AMP_Facebook_Embed_Handler' => __DIR__ . '/../..' . '/includes/embeds/class-amp-facebook-embed-handler.php',
         'AMP_Form_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-form-sanitizer.php',
+        'AMP_GTag_Script_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-gtag-script-sanitizer.php',
         'AMP_Gallery_Block_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-gallery-block-sanitizer.php',
         'AMP_Gallery_Embed_Handler' => __DIR__ . '/../..' . '/includes/embeds/class-amp-gallery-embed-handler.php',
-        'AMP_Gfycat_Embed_Handler' => __DIR__ . '/../..' . '/includes/embeds/class-amp-gfycat-embed-handler.php',
         'AMP_HTML_Utils' => __DIR__ . '/../..' . '/includes/utils/class-amp-html-utils.php',
         'AMP_HTTP' => __DIR__ . '/../..' . '/includes/class-amp-http.php',
         'AMP_Iframe_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-iframe-sanitizer.php',
@@ -90,12 +89,14 @@ class ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6
         'AMP_Link_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-link-sanitizer.php',
         'AMP_Meetup_Embed_Handler' => __DIR__ . '/../..' . '/includes/embeds/class-amp-meetup-embed-handler.php',
         'AMP_Meta_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-meta-sanitizer.php',
+        'AMP_Native_Img_Attributes_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-native-img-attributes-sanitizer.php',
         'AMP_Nav_Menu_Dropdown_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-nav-menu-dropdown-sanitizer.php',
         'AMP_Nav_Menu_Toggle_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-nav-menu-toggle-sanitizer.php',
         'AMP_Noscript_Fallback' => __DIR__ . '/../..' . '/includes/sanitizers/trait-amp-noscript-fallback.php',
         'AMP_O2_Player_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-o2-player-sanitizer.php',
         'AMP_Object_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-object-sanitizer.php',
         'AMP_Options_Manager' => __DIR__ . '/../..' . '/includes/options/class-amp-options-manager.php',
+        'AMP_PWA_Script_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-pwa-script-sanitizer.php',
         'AMP_Pinterest_Embed_Handler' => __DIR__ . '/../..' . '/includes/embeds/class-amp-pinterest-embed-handler.php',
         'AMP_Playbuzz_Sanitizer' => __DIR__ . '/../..' . '/includes/sanitizers/class-amp-playbuzz-sanitizer.php',
         'AMP_Playlist_Embed_Handler' => __DIR__ . '/../..' . '/includes/embeds/class-amp-playlist-embed-handler.php',
@@ -148,7 +149,6 @@ class ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6
         'AmpProject\\AmpWP\\Admin\\ReenableCssTransientCachingAjaxAction' => __DIR__ . '/../..' . '/src/Admin/ReenableCssTransientCachingAjaxAction.php',
         'AmpProject\\AmpWP\\Admin\\SiteHealth' => __DIR__ . '/../..' . '/src/Admin/SiteHealth.php',
         'AmpProject\\AmpWP\\Admin\\SupportLink' => __DIR__ . '/../..' . '/src/Admin/SupportLink.php',
-        'AmpProject\\AmpWP\\Admin\\SupportScreen' => __DIR__ . '/../..' . '/src/Admin/SupportScreen.php',
         'AmpProject\\AmpWP\\Admin\\UserRESTEndpointExtension' => __DIR__ . '/../..' . '/src/Admin/UserRESTEndpointExtension.php',
         'AmpProject\\AmpWP\\Admin\\ValidationCounts' => __DIR__ . '/../..' . '/src/Admin/ValidationCounts.php',
         'AmpProject\\AmpWP\\AmpSlugCustomizationWatcher' => __DIR__ . '/../..' . '/src/AmpSlugCustomizationWatcher.php',
@@ -161,10 +161,10 @@ class ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6
         'AmpProject\\AmpWP\\BackgroundTask\\SingleScheduledBackgroundTask' => __DIR__ . '/../..' . '/src/BackgroundTask/SingleScheduledBackgroundTask.php',
         'AmpProject\\AmpWP\\BackgroundTask\\ValidatedUrlStylesheetDataGarbageCollection' => __DIR__ . '/../..' . '/src/BackgroundTask/ValidatedUrlStylesheetDataGarbageCollection.php',
         'AmpProject\\AmpWP\\BackgroundTask\\ValidationDataGarbageCollection' => __DIR__ . '/../..' . '/src/BackgroundTask/ValidationDataGarbageCollection.php',
-        'AmpProject\\AmpWP\\BlockUniqidTransformer' => __DIR__ . '/../..' . '/src/BlockUniqidTransformer.php',
         'AmpProject\\AmpWP\\Cli\\AmpCommandNamespace' => __DIR__ . '/../..' . '/src/Cli/AmpCommandNamespace.php',
         'AmpProject\\AmpWP\\Cli\\CommandNamespaceRegistration' => __DIR__ . '/../..' . '/src/Cli/CommandNamespaceRegistration.php',
         'AmpProject\\AmpWP\\Cli\\OptimizerCommand' => __DIR__ . '/../..' . '/src/Cli/OptimizerCommand.php',
+        'AmpProject\\AmpWP\\Cli\\OptionCommand' => __DIR__ . '/../..' . '/src/Cli/OptionCommand.php',
         'AmpProject\\AmpWP\\Cli\\TransformerCommand' => __DIR__ . '/../..' . '/src/Cli/TransformerCommand.php',
         'AmpProject\\AmpWP\\Cli\\ValidationCommand' => __DIR__ . '/../..' . '/src/Cli/ValidationCommand.php',
         'AmpProject\\AmpWP\\Component\\CaptionedSlide' => __DIR__ . '/../..' . '/src/Component/CaptionedSlide.php',
@@ -240,9 +240,6 @@ class ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6
         'AmpProject\\AmpWP\\RemoteRequest\\WpHttpRemoteGetRequest' => __DIR__ . '/../..' . '/src/RemoteRequest/WpHttpRemoteGetRequest.php',
         'AmpProject\\AmpWP\\Sandboxing' => __DIR__ . '/../..' . '/src/Sandboxing.php',
         'AmpProject\\AmpWP\\Services' => __DIR__ . '/../..' . '/src/Services.php',
-        'AmpProject\\AmpWP\\Support\\SupportCliCommand' => __DIR__ . '/../..' . '/src/Support/SupportCliCommand.php',
-        'AmpProject\\AmpWP\\Support\\SupportData' => __DIR__ . '/../..' . '/src/Support/SupportData.php',
-        'AmpProject\\AmpWP\\Support\\SupportRESTController' => __DIR__ . '/../..' . '/src/Support/SupportRESTController.php',
         'AmpProject\\AmpWP\\ValidationExemption' => __DIR__ . '/../..' . '/src/ValidationExemption.php',
         'AmpProject\\AmpWP\\Validation\\ScannableURLProvider' => __DIR__ . '/../..' . '/src/Validation/ScannableURLProvider.php',
         'AmpProject\\AmpWP\\Validation\\ScannableURLsRestController' => __DIR__ . '/../..' . '/src/Validation/ScannableURLsRestController.php',
@@ -1389,6 +1386,7 @@ class ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6
         'Sabberworm\\CSS\\OutputFormat' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/OutputFormat.php',
         'Sabberworm\\CSS\\OutputFormatter' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/OutputFormatter.php',
         'Sabberworm\\CSS\\Parser' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Parser.php',
+        'Sabberworm\\CSS\\Parsing\\Anchor' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Parsing/Anchor.php',
         'Sabberworm\\CSS\\Parsing\\OutputException' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Parsing/OutputException.php',
         'Sabberworm\\CSS\\Parsing\\ParserState' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Parsing/ParserState.php',
         'Sabberworm\\CSS\\Parsing\\SourceException' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Parsing/SourceException.php',
@@ -1411,6 +1409,7 @@ class ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6
         'Sabberworm\\CSS\\Value\\CalcFunction' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Value/CalcFunction.php',
         'Sabberworm\\CSS\\Value\\CalcRuleValueList' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Value/CalcRuleValueList.php',
         'Sabberworm\\CSS\\Value\\Color' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Value/Color.php',
+        'Sabberworm\\CSS\\Value\\Expression' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Value/Expression.php',
         'Sabberworm\\CSS\\Value\\LineName' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Value/LineName.php',
         'Sabberworm\\CSS\\Value\\PrimitiveValue' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Value/PrimitiveValue.php',
         'Sabberworm\\CSS\\Value\\RuleValueList' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Value/RuleValueList.php',
@@ -1426,9 +1425,9 @@ class ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit7f0b05cab048d5d900f407b218d9ccf6::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit2c79d998e9d0686a4caa916f5e909039::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit2c79d998e9d0686a4caa916f5e909039::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit2c79d998e9d0686a4caa916f5e909039::$classMap;
 
         }, null, ClassLoader::class);
     }

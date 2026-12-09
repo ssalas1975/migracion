@@ -7,6 +7,19 @@
 
 namespace JordanLeven\Plugins\ForceRefresh;
 
+use JordanLeven\Plugins\ForceRefresh\Services\Versions_Storage_Service;
+
+/**
+ * Function to print out an error message to the user
+ *
+ * @param string $message The message to display.
+ *
+ * @return  void
+ */
+function print_error( string $message ): void {
+    printf( '<div class="notice notice-error">%s</div>', esc_html( $message ) );
+}
+
 /**
  * Function for adding scripts for this plugin.
  *
@@ -21,32 +34,33 @@ function add_script( $handle, $path, $register = false ) {
     $file_path = get_force_refresh_plugin_directory() . $path;
     // If the file doesn't exist, throw an error.
     if ( ! file_exists( $file_path ) ) {
-        echo '<div class="notice notice-error">';
-        echo esc_html( "<p>${path} is missing.</p>" );
-        echo '</div>';
-    } else {
-        // Get the file version.
-        $file_version = filemtime( $file_path );
-        // If we want to only register the script.
-        if ( $register ) {
-            wp_register_script(
-                $handle,
-                get_force_refresh_plugin_url( $path ),
-                array(),
-                $file_version,
-                true
-            );
-        } else {
-            // Enqueue the style.
-            wp_enqueue_script(
-                $handle,
-                get_force_refresh_plugin_url( $path ),
-                array(),
-                $file_version,
-                true
-            );
-        }
+        print_error( "{$path} is missing." );
+        return;
     }
+
+    // Get the file version.
+    $file_version = filemtime( $file_path );
+    // If we want to only register the script.
+    if ( $register ) {
+        wp_register_script(
+            $handle,
+            get_force_refresh_plugin_url( $path ),
+            array(),
+            $file_version,
+            true
+        );
+
+        return;
+    }
+
+    // Enqueue the style.
+    wp_enqueue_script(
+        $handle,
+        get_force_refresh_plugin_url( $path ),
+        array(),
+        $file_version,
+        true
+    );
 }
 
 /**
@@ -62,15 +76,14 @@ function add_style( $handle, $path ) {
     $file_path = get_force_refresh_plugin_directory() . $path;
     // If the file doesn't exist, throw an error.
     if ( ! file_exists( $file_path ) ) {
-        echo '<div class="notice notice-error">';
-        echo esc_html( "<p>${path} is missing.</p>" );
-        echo '</div>';
-    } else {
-        // Get the file version.
-        $file_version = filemtime( $file_path );
-        // Enqueue the style.
-        wp_enqueue_style( $handle, get_force_refresh_plugin_url( $path ), array(), $file_version );
+        print_error( "{$path} is missing." );
+        return;
     }
+
+    // Get the file version.
+    $file_version = filemtime( $file_path );
+    // Enqueue the style.
+    wp_enqueue_style( $handle, get_force_refresh_plugin_url( $path ), array(), $file_version );
 }
 
 /**
@@ -108,32 +121,34 @@ function get_force_refresh_plugin_url( $file = null ) {
 }
 
 /**
- * Function to retrieve the current set refresh interval.
+ * Gets the current plugin data from the main plugin file.
  *
- * @return  int     The set refresh interval
+ * @return array The plugin data.
  */
-function get_force_refresh_option_refresh_interval(): int {
-    $refresh_interval = (string) get_option(
-        WP_FORCE_REFRESH_OPTION_REFRESH_INTERVAL_IN_SECONDS,
-        WP_FORCE_REFRESH_OPTION_REFRESH_INTERVAL_IN_SECONDS_DEFAULT
-    );
-
-    return $refresh_interval;
+function get_force_refresh_plugin_data(): array {
+    require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    return get_plugin_data( get_main_plugin_file() );
 }
-
 
 /**
- * Function to retrieve whether or not the refresh button should appear in the
- * admin bar.
+ * Get the current WordPress version.
  *
- * @return  bool     True if we should show the refresh button in the admin bar
+ * @return string
  */
-function get_force_refresh_option_show_in_admin_bar(): bool {
-    $show_in_admin_bar = get_option(
-        WP_FORCE_REFRESH_OPTION_SHOW_IN_WP_ADMIN_BAR,
-        'false'
-    );
-
-    return 'true' === $show_in_admin_bar;
+function get_wordpress_version(): string {
+    return (string) get_bloginfo( 'version' );
 }
 
+/**
+ * Function to conditionally log data if WP_DEBUG is set.
+ *
+ * @param mixed $log The data to log.
+ */
+function logger( $log ): void {
+    if ( defined( 'WP_DEBUG' ) && WP_DEBUG === true ) {
+        // phpcs:disable WordPress.PHP.DevelopmentFunctions
+        $log_formatted = sprintf( 'Force Refresh - %s', print_r( $log, true ) );
+        error_log( $log_formatted );
+        // phpcs:enable
+    }
+}

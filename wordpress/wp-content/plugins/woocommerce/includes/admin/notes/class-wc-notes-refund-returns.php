@@ -9,7 +9,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-use Automattic\Jetpack\Constants;
 use Automattic\WooCommerce\Admin\Notes\Note;
 
 /**
@@ -22,11 +21,36 @@ class WC_Notes_Refund_Returns {
 	const NOTE_NAME = 'wc-refund-returns-page';
 
 	/**
+	 * Attach hooks.
+	 */
+	public static function init() {
+		add_action( 'woocommerce_newly_installed', array( __CLASS__, 'on_newly_installed' ) );
+		add_filter( 'woocommerce_get_note_from_db', array( __CLASS__, 'get_note_from_db' ), 10, 1 );
+	}
+
+	/**
+	 * Add the note when WooCommerce is newly installed.
+	 *
+	 * @since 10.5.0
+	 * @return void
+	 */
+	public static function on_newly_installed() {
+		$page_id = get_option( 'woocommerce_refund_returns_page_id' );
+		if ( $page_id ) {
+			self::possibly_add_note( $page_id );
+		}
+	}
+
+	/**
 	 * Maybe add a note to the inbox.
 	 *
 	 * @param int $page_id The ID of the page.
 	 */
 	public static function possibly_add_note( $page_id ) {
+		if ( ! WC()->is_wc_admin_active() ) {
+			return;
+		}
+
 		$data_store = \WC_Data_Store::load( 'admin-note' );
 
 		// Do we already have this note?
@@ -68,5 +92,33 @@ class WC_Notes_Refund_Returns {
 		);
 
 		return $note;
+	}
+
+	/**
+	 * Get the note.
+	 *
+	 * @param Note $note_from_db The note object from the database.
+	 * @return Note $note The note object.
+	 */
+	public static function get_note_from_db( $note_from_db ) {
+		if ( ! $note_from_db instanceof Note || get_user_locale() === $note_from_db->get_locale() ) {
+			return $note_from_db;
+		}
+
+		if ( self::NOTE_NAME === $note_from_db->get_name() ) {
+			$note = self::get_note( 0 );
+			$note_from_db->set_title( $note->get_title() );
+			$note_from_db->set_content( $note->get_content() );
+
+			$action_from_db    = $note_from_db->get_action( 'notify-refund-returns-page' );
+			$action_from_class = $note->get_action( 'notify-refund-returns-page' );
+
+			if ( $action_from_db && $action_from_class ) {
+				$action_from_db->label = $action_from_class->label;
+				$note_from_db->set_actions( array( $action_from_db ) );
+			}
+		}
+
+		return $note_from_db;
 	}
 }

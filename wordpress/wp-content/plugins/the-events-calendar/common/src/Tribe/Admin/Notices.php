@@ -1,6 +1,9 @@
 <?php
 
 use Tribe__Date_Utils as Dates;
+use TEC\Common\StellarWP\DB\DB;
+
+use function Crontrol\Event\delete;
 
 /**
  * @since 4.3
@@ -58,6 +61,16 @@ class Tribe__Admin__Notices {
 	 */
 	public static $meta_key = 'tribe-dismiss-notice';
 
+
+	/**
+	 * Request param used to pass the nonce for dismissal.
+	 *
+	 * @since 5.2.1
+	 *
+	 * @var string
+	 */
+	public static string $nonce_param = 'tec-dismiss-notice-nonce';
+
 	/**
 	 * User Meta Key prefix that stores when notices have been dismissed.
 	 *
@@ -100,12 +113,15 @@ class Tribe__Admin__Notices {
 		add_action( 'current_screen', [ $this, 'hook' ], 20 );
 
 		// Add our notice dismissal script
-		tribe_asset(
+		tec_asset(
 			Tribe__Main::instance(),
 			'tribe-notice-dismiss',
 			'notice-dismiss.js',
 			[ 'jquery' ],
-			'admin_enqueue_scripts'
+			null,
+			[
+				'groups' => 'tec-admin-notices',
+			]
 		);
 	}
 
@@ -123,7 +139,7 @@ class Tribe__Admin__Notices {
 			if ( $this->transient_notice_expired( $slug ) ) {
 				continue;
 			}
-			list( $html, $args, $expire ) = $transients[ $slug ];
+			[ $html, $args, $expire ] = $transients[ $slug ];
 			$this->register( $slug, $html, $args );
 		}
 
@@ -137,10 +153,10 @@ class Tribe__Admin__Notices {
 	}
 
 	/**
-	 * This will allow the user to Dimiss the Notice using JS.
+	 * This will allow the user to Dismiss the Notice using JS.
 	 *
 	 * We will dismiss the notice without checking to see if the slug was already
-	 * registered (via a call to exists()) for the reason that, during a dismiss
+	 * registered (via a call to exists()) for the reason that, during dismissal
 	 * ajax request, some valid notices may not have been registered yet.
 	 *
 	 * @since 4.3
@@ -148,11 +164,19 @@ class Tribe__Admin__Notices {
 	 * @return void
 	 */
 	public function maybe_dismiss() {
-		if ( empty( $_GET[ self::$meta_key ] ) ) {
+		$slug = tribe_get_request_var( self::$meta_key, false );
+		if ( empty( $slug ) ) {
 			wp_send_json( false );
 		}
 
-		$slug = sanitize_title_with_dashes( $_GET[ self::$meta_key ] );
+		$slug = sanitize_key( $slug );
+
+		$nonce        = tribe_get_request_var( self::$nonce_param, false );
+		$nonce_action = $this->get_nonce_action( $slug );
+
+		if ( ! wp_verify_nonce( $nonce, $nonce_action ) ) {
+			wp_send_json( false );
+		}
 
 		// Send a JSON answer with the status of dismissal
 		wp_send_json( $this->dismiss( $slug ) );
@@ -188,12 +212,38 @@ class Tribe__Admin__Notices {
 			$content = $notice->content;
 			$wrap    = isset( $notice->wrap ) ? $notice->wrap : false;
 
+			if ( is_array( $content ) && isset( $content[0] ) && $content[0] instanceof __PHP_Incomplete_Class ) {
+				// From a class that no longer exists (e.g. the plugin is not active), clean and bail.
+				$this->remove( $slug );
+				$this->remove_transient( $slug );
+
+				return false;
+			}
+
 			if ( is_callable( $content ) ) {
 				$content = call_user_func_array( $content, [ $notice ] );
 			}
 
-			// Return the rendered HTML
-			return $this->render( $slug, $content, false, $wrap );
+			if ( empty( $content ) ) {
+				// There is nothing to render, let's avoid the empty notice frame.
+				return false;
+			}
+
+			tribe_asset_enqueue_group( 'tec-admin-notices' );
+
+			// Return the rendered HTML.
+			$html = $this->render( $slug, $content, false, $wrap );
+
+			// If the notice is dismissible, we need to check if it has been dismissed before removing it.
+			if ( $notice->dismiss ) {
+				return $html;
+			}
+
+			// Remove the notice and the transient (if any) since it's been rendered.
+			$this->remove( $slug );
+			$this->remove_transient( $slug );
+
+			return $html;
 		}
 
 		return false;
@@ -225,7 +275,9 @@ class Tribe__Admin__Notices {
 			return false;
 		}
 
-		$notice                              = $this->get( $slug );
+		$notice = $this->get( $slug );
+
+		// Mark the notice as rendered.
 		$this->notices[ $slug ]->is_rendered = true;
 
 		$classes   = [ 'tribe-dismiss-notice', 'notice' ];
@@ -236,6 +288,12 @@ class Tribe__Admin__Notices {
 			$classes[] = 'is-dismissible';
 		}
 
+		if ( $notice->inline ) {
+			$classes[] = 'inline';
+		}
+
+		$content ??= $notice->content;
+
 		// Prevents Empty Notices
 		if ( empty( $content ) ) {
 			return false;
@@ -245,7 +303,16 @@ class Tribe__Admin__Notices {
 			$content = sprintf( '<%1$s>' . $content . '</%1$s>', $wrap );
 		}
 
-		$html = sprintf( '<div class="%s" data-ref="%s">%s</div>', implode( ' ', $classes ), $notice->slug, $content );
+		$nonce = wp_create_nonce( $this->get_nonce_action( $notice->slug ) );
+
+		$html = sprintf(
+			'<div class="%s" data-ref="%s" data-dismiss-nonce="%s">%s</div>',
+			implode( ' ', $classes ),
+			$notice->slug,
+			$nonce,
+			$content
+		);
+		tribe_asset_enqueue_group( 'tec-admin-notices' );
 
 		if ( ! $return ) {
 			echo $html;
@@ -272,7 +339,7 @@ class Tribe__Admin__Notices {
 	/**
 	 * Checks if a given notice is rendered
 	 *
-	 * @since  4.7.10
+	 * @since 4.7.10
 	 *
 	 * @param string $slug Which notice to check.
 	 *
@@ -291,7 +358,7 @@ class Tribe__Admin__Notices {
 	/**
 	 * Checks if a given string is a notice rendered
 	 *
-	 * @since  4.7.10
+	 * @since 4.7.10
 	 *
 	 * @param string $slug Which notice to check.
 	 * @param string $html Which html string we are check.
@@ -344,21 +411,6 @@ class Tribe__Admin__Notices {
 		}
 
 		return true;
-	}
-
-	/**
-	 * Checks if a given user has dismissed a given notice.
-	 *
-	 * @since      4.3
-	 * @deprecated 4.13.0 Deprecated in favor of correcting the typo.
-	 *
-	 * @param string   $slug    The Name of the Notice
-	 * @param int|null $user_id The user ID
-	 *
-	 * @return boolean
-	 */
-	public function has_user_dimissed( $slug, $user_id = null ) {
-		return $this->has_user_dismissed( $slug, $user_id );
 	}
 
 	/**
@@ -499,22 +551,23 @@ class Tribe__Admin__Notices {
 		return $affected;
 	}
 
+
 	/**
 	 * Register a Notice and attach a callback to the required action to display it correctly
 	 *
 	 * @since 4.3
 	 *
-	 * @param string          $slug             Slug to save the notice
-	 * @param callable|string $callback         A callable Method/Function to actually display the notice
-	 * @param array           $arguments        Arguments to Setup a notice
-	 * @param callable|null   $active_callback  An optional callback that should return bool values
-	 *                                          to indicate whether the notice should display or not.
+	 * @param string              $slug             Slug to save the notice.
+	 * @param callable|string     $callback         A callable Method/Function to actually display the notice.
+	 * @param array|object|string $arguments        Arguments to Setup a notice, must be in a format that wp_parse_args can use.
+	 * @param callable|null       $active_callback  An optional callback that should return bool values.
+	 *                                              to indicate whether the notice should display or not.
 	 *
 	 * @return stdClass
 	 */
 	public function register( $slug, $callback, $arguments = [], $active_callback = null ) {
 		// Prevent weird stuff here
-		$slug = sanitize_title_with_dashes( $slug );
+		$slug = sanitize_key( $slug );
 
 		$defaults = [
 			'callback'           => null,
@@ -523,6 +576,7 @@ class Tribe__Admin__Notices {
 			'priority'           => 10,
 			'expire'             => false,
 			'dismiss'            => false,
+			'inline'             => false,
 			'recurring'          => false,
 			'recurring_interval' => null,
 			'type'               => 'error',
@@ -546,8 +600,14 @@ class Tribe__Admin__Notices {
 		// Clean these
 		$notice->priority  = absint( $notice->priority );
 		$notice->expire    = (bool) $notice->expire;
-		$notice->dismiss   = (bool) $notice->dismiss;
 		$notice->recurring = (bool) $notice->recurring;
+
+		if ( ! is_callable( $notice->dismiss ) ) {
+			$notice->dismiss   = (bool) $notice->dismiss;
+		}
+		if ( ! is_callable( $notice->inline ) ) {
+			$notice->inline   = (bool) $notice->inline;
+		}
 
 		// Set the Notice on the array of notices
 		$this->notices[ $slug ] = $notice;
@@ -562,7 +622,7 @@ class Tribe__Admin__Notices {
 	 * A transient admin notice is a "fire-and-forget" admin notice that will display once registered and
 	 * until dismissed (if dismissible) without need, on the side of the source code, to register it on each request.
 	 *
-	 * @since  4.7.7
+	 * @since 4.7.7
 	 *
 	 * @param string $slug      Slug to save the notice
 	 * @param string $html      The notice output HTML code
@@ -616,18 +676,29 @@ class Tribe__Admin__Notices {
 	 *
 	 * @param string $slug
 	 *
-	 * @return array|null
+	 * @return object|array|null
 	 */
 	public function get( $slug = null ) {
-		// Prevent weird stuff here
-		$slug = sanitize_title_with_dashes( $slug );
-
 		if ( is_null( $slug ) ) {
 			return $this->notices;
 		}
 
+		// Prevent weird stuff here
+		$slug = sanitize_key( $slug );
+
 		if ( ! empty( $this->notices[ $slug ] ) ) {
-			return $this->notices[ $slug ];
+			// I want to avoid modifying the registered value.
+			$notice = $this->notices[ $slug ];
+
+			if ( is_callable( $notice->inline ) ) {
+				$notice->inline = call_user_func( $notice->inline, $notice );
+			}
+
+			if ( is_callable( $notice->dismiss ) ) {
+				$notice->dismiss = call_user_func( $notice->dismiss, $notice );
+			}
+
+			return $notice;
 		}
 
 		return null;
@@ -661,13 +732,39 @@ class Tribe__Admin__Notices {
 		}
 
 		$transient = self::$transient_notices_name;
+
+		// Manually grab the option from the database so unserialize doesn't happen automatically.
+		$transient_value = DB::get_var(
+			DB::table( 'options' )
+				->select( 'option_value' )
+				->where( 'option_name', "_transient_{$transient}" )
+				->getSQL()
+		);
+
+		// Check for serialized classes and if they exist. If any do not, wipe the transient and return an empty array.
+		if (
+			! empty( $transient_value )
+			&& preg_match_all( '/"[^"]*(TEC\\\\[A-Za-z0-9_\\\\]+)/', $transient_value, $matches )
+			&& ! empty( $matches[1] )
+		) {
+			foreach( $matches[1] as $class ) {
+				if ( class_exists( $class, false ) ) {
+					continue;
+				}
+
+				delete_transient( $transient );
+
+				return [];
+			}
+		}
+
 		$notices   = get_transient( $transient );
 		$notices   = is_array( $notices ) ? $notices : [];
 
-		if ( $this->did_prune_transients ) {
+		if ( ! $this->did_prune_transients ) {
 			$this->did_prune_transients = true;
 			foreach ( $notices as $key => $notice ) {
-				list( $html, $args, $expire_at ) = $notice;
+				[ $html, $args, $expire_at ] = $notice;
 
 				if ( $expire_at < time() ) {
 					unset( $notices[ $key ] );
@@ -681,6 +778,19 @@ class Tribe__Admin__Notices {
 	}
 
 	/**
+	 * Returns the nonce action for a given notice slug.
+	 *
+	 * @since 5.2.1
+	 *
+	 * @param string $slug Which notice we are handling.
+	 *
+	 * @return string
+	 */
+	protected function get_nonce_action( string $slug ): string {
+		return 'tec_notice_dismiss_' . $slug;
+	}
+
+	/**
 	 * Updates/sets the transient notices transient.
 	 *
 	 * @since 4.7.7
@@ -690,6 +800,8 @@ class Tribe__Admin__Notices {
 	protected function set_transients( $notices ) {
 		$transient = self::$transient_notices_name;
 		set_transient( $transient, $notices, MONTH_IN_SECONDS );
+		// Manually memoize the value so we don't have to fetch it again.
+		tribe( 'cache' )['transient_admin_notices'] = $notices;
 	}
 
 	/**
@@ -731,7 +843,7 @@ class Tribe__Admin__Notices {
 			return true;
 		}
 
-		list( $html, $args, $expire ) = $transients[ $slug ];
+		[ $html, $args, $expire ] = $transients[ $slug ];
 		if ( $expire < time() ) {
 			return true;
 		}

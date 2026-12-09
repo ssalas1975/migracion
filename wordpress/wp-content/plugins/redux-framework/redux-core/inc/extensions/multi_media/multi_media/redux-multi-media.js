@@ -1,4 +1,5 @@
 /* global redux, redux_multi_media_l10, wp, redux_change */
+// noinspection JSUnresolvedReference
 
 /**
  * Multi Media Selector library
@@ -6,21 +7,20 @@
  * @author Kevin Provance (kprovance)
  */
 
-( function( $ ) {
+( function ( $ ) {
 	'use strict';
 
-	var l10n;
+	let l10n;
 
-	redux.field_objects                    = redux.field_objects || {};
-	redux.field_objects.multi_media        = redux.field_objects.multi_media || {};
-	redux.field_objects.multi_media.mainID = '';
+	redux.field_objects             = redux.field_objects || {};
+	redux.field_objects.multi_media = redux.field_objects.multi_media || {};
 
 	/*******************************************************************************
 	 * Function: init
 	 *
-	 * Runs when library is loaded.
+	 * Runs when the library is loaded.
 	 ******************************************************************************/
-	redux.field_objects.multi_media.init = function( selector ) {
+	redux.field_objects.multi_media.init = function ( selector ) {
 
 		// If no selector is passed, grab one from the HTML.
 		if ( ! selector ) {
@@ -29,9 +29,9 @@
 
 		// Enum instances of our object.
 		$( selector ).each(
-			function() {
-				var el     = $( this );
-				var parent = el;
+			function () {
+				const el   = $( this );
+				let parent = el;
 
 				if ( ! el.hasClass( 'redux-field-container' ) ) {
 					parent = el.parents( '.redux-field-container:first' );
@@ -53,7 +53,7 @@
 				// Handle clicking of the upload icon.
 				el.find( '.redux_upload_button' ).off().on(
 					'click',
-					function( event ) {
+					function ( event ) {
 						redux.field_objects.multi_media.addFile( event, $( this ).parents( 'fieldset.redux-field:first' ), $( this ) );
 					}
 				);
@@ -69,10 +69,10 @@
 	 *
 	 * Force DOM to recognize new delete button instances.
 	 ******************************************************************************/
-	redux.field_objects.multi_media.bindDelete = function( el ) {
+	redux.field_objects.multi_media.bindDelete = function ( el ) {
 		el.find( '.redux_remove_file_button' ).off( 'click' ).on(
 			'click',
-			function( event ) {
+			function ( event ) {
 				redux.field_objects.multi_media.removeFile( event, $( this ).parents( 'fieldset.redux-field:first' ), $( this ) );
 			}
 		);
@@ -83,13 +83,10 @@
 	 *
 	 * Module level init
 	 ******************************************************************************/
-	redux.field_objects.multi_media.modInit = function( el ) {
+	redux.field_objects.multi_media.modInit = function () {
 
 		// Localization variable.
 		l10n = redux_multi_media_l10;
-
-		// MainID into global variable.
-		redux.field_objects.multi_media.mainID = el.attr( 'data-id' );
 	};
 
 	/*******************************************************************************
@@ -100,11 +97,11 @@
 	 ******************************************************************************/
 
 	// Removes error message(s) when clicking the Upload button.
-	redux.field_objects.multi_media.removeErrMsgs = function() {
+	redux.field_objects.multi_media.removeErrMsgs = function ( mainID ) {
 
 		// Enumerate and remove existing 'file exists' messages.
-		$( '#' + redux.field_objects.multi_media.mainID + ' .attach_list li.redux-file-exists' ).each(
-			function( idx, li ) {
+		$( '#' + mainID + ' .attach_list li.redux-file-exists' ).each(
+			function ( idx, li ) {
 				idx = null;
 
 				$( li ).remove();
@@ -112,8 +109,8 @@
 		);
 
 		// Enumerate and remove existing 'max upload' messages.
-		$( '#' + redux.field_objects.multi_media.mainID + ' .attach_list li.redux-max-limit' ).each(
-			function( idx, li ) {
+		$( '#' + mainID + ' .attach_list li.redux-max-limit' ).each(
+			function ( idx, li ) {
 				idx = null;
 
 				$( li ).remove();
@@ -122,14 +119,14 @@
 	};
 
 	// Checks for duplicate after file selection.
-	redux.field_objects.multi_media.selExists = function( item ) {
-		var len;
+	redux.field_objects.multi_media.selExists = function ( mainID, item ) {
+		let len;
 
-		var val = false;
+		let val = false;
 
 		// Enumerate existing files.
-		$( '#' + redux.field_objects.multi_media.mainID + ' .attach_list li' ).each(
-			function( idx, li ) {
+		$( '#' + mainID + ' .attach_list li' ).each(
+			function ( idx, li ) {
 				idx = null;
 
 				// Check for duplicate based on ID.
@@ -152,25 +149,27 @@
 	 *
 	 * Runs when upload button is clicked.
 	 ******************************************************************************/
-	redux.field_objects.multi_media.addFile = function( event, selector, self ) {
+	redux.field_objects.multi_media.addFile = function ( event, selector, self ) {
 
 		// Variables.
-		var frame;
-		var libFilter;
-		var filter;
-		var maxFileUpload;
+		let frame;
+		let libFilter;
+		let filter;
+		let maxFileUpload;
 
-		var isList       = true;
-		var uploadStatus = true;
+		const isList     = true;
+		let uploadStatus = true;
 
 		// Get input ID.
-		var inputID = self.prev( 'input' ).attr( 'id' );
+		const inputID = self.prev( 'input' ).attr( 'id' );
 
 		// Make form field ID.
-		var $formfield = $( '#' + inputID );
+		const $formfield = $( '#' + inputID );
 
 		// Get form name.
-		var formName = $formfield.attr( 'name' );
+		const formName = $formfield.data( 'name' );
+
+		const mainID = selector.attr( 'data-id' );
 
 		// Prevent default action.
 		event.preventDefault();
@@ -182,7 +181,7 @@
 		}
 
 		// Remove existing error messages.
-		redux.field_objects.multi_media.removeErrMsgs();
+		redux.field_objects.multi_media.removeErrMsgs( mainID );
 
 		// Get library filter data.
 		filter = $( selector ).find( '.library-filter' ).data( 'lib-filter' );
@@ -200,7 +199,7 @@
 				// Enum file extensions.
 				$.each(
 					filter,
-					function( index, value ) {
+					function ( index, value ) {
 						index = null;
 
 						libFilter.push( value );
@@ -226,39 +225,39 @@
 		// When an image is selected, run a callback.
 		frame.on(
 			'select',
-			function() {
-				var addCount = 0;
-				var doChange;
+			function () {
+				let addCount = 0;
+				let doChange;
 
 				// Set up our fileGroup array.
-				var fileGroup = [];
-				var fileArr   = [];
-				var imgArr    = [];
-				var msgArr    = [];
+				const fileGroup = [];
+				const fileArr   = [];
+				const imgArr    = [];
+				const msgArr    = [];
 
 				// Grab the selected attachment.
-				var selection = frame.state().get( 'selection' );
+				const selection = frame.state().get( 'selection' );
 
 				// Get all of our selected files.
-				var attachment = selection.toJSON();
+				const attachment = selection.toJSON();
 
 				// Get existing file count.
-				var childCount = $( '#' + redux.field_objects.multi_media.mainID + ' .attach_list' ).children().length;
+				const childCount = $( '#' + mainID + ' .attach_list' ).children().length;
 
 				$formfield.val( attachment.url );
 				$( '#' + inputID + '_id' ).val( attachment.id );
 
 				// Enum through each attachment.
 				$( attachment ).each(
-					function() {
-						var dupMsg;
-						var maxMsg;
+					function () {
+						let dupMsg;
+						let maxMsg;
 
 						// Respect max upload limit.
 						if ( maxFileUpload <= 0 || ( addCount + childCount ) < maxFileUpload ) {
 
 							// Check for duplicates and format duplicate message.
-							if ( redux.field_objects.multi_media.selExists( this.id ) ) {
+							if ( redux.field_objects.multi_media.selExists( mainID, this.id ) ) {
 								dupMsg       = l10n.dup_warn;
 								dupMsg       = dupMsg.replace( '%s', '<strong>' + this.filename + '</strong>' );
 								uploadStatus = '<li class="redux-file-exists">' + dupMsg + '</li>';
@@ -295,7 +294,7 @@
 							}
 
 							// Increment count of added files.
-							addCount += 1;
+							addCount++; // += 1;
 
 							// If max file upload reached, generate error message.
 						} else {
@@ -314,7 +313,7 @@
 				// Push images files onto end of stack.
 				if ( ! $.isEmptyObject( imgArr ) ) {
 					$( imgArr ).each(
-						function( idx, val ) {
+						function ( idx, val ) {
 							idx = null;
 
 							fileGroup.push( val );
@@ -326,7 +325,7 @@
 				// Push none image files onto end of stack.
 				if ( ! $.isEmptyObject( fileArr ) ) {
 					$( fileArr ).each(
-						function( idx, val ) {
+						function ( idx, val ) {
 							idx = null;
 
 							fileGroup.push( val );
@@ -338,7 +337,7 @@
 				// Push errors onto end of stack.
 				if ( ! $.isEmptyObject( msgArr ) ) {
 					$( msgArr ).each(
-						function( idx, val ) {
+						function ( idx, val ) {
 							idx = null;
 
 							fileGroup.push( val );
@@ -348,7 +347,7 @@
 
 				// Append each item from our fileGroup array to .redux_media_status.
 				$( fileGroup ).each(
-					function() {
+					function () {
 						$formfield.siblings( '.redux_media_status' ).slideDown().append( this );
 					}
 				);
@@ -374,11 +373,11 @@
 	 *
 	 * Runs when the delete icon or remove link is clicked.
 	 ******************************************************************************/
-	redux.field_objects.multi_media.removeFile = function( event, selector, self ) {
-		var inputID;
-		var $container;
+	redux.field_objects.multi_media.removeFile = function ( event, selector, self ) {
+		let inputID;
+		let $container;
 
-		var $self = self;
+		const $self = self;
 
 		// Prevent default action.
 		event.preventDefault();

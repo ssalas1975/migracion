@@ -1,1165 +1,1279 @@
-# Copyright (C) 2024 Xylus Themes
+# Copyright (C) 2026 Xylus Themes
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Bulk Delete 1.2.8\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-bulk-delete\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2024-04-30T09:42:41+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.10.0\n"
+"POT-Creation-Date: 2026-12-07T07:47:13+00:00\n"
+"Project-Id-Version: WP Bulk Delete 1.4.6\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-bulk-delete\n"
 "X-Domain: wp-bulk-delete\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: wp-bulk-delete.php
+#: wp-bulk-delete.php:3
 #: includes/admin/admin-pages.php:23
-#: includes/class-wpbd-plugin-deactivation.php:38
+#: includes/class-wpbd-plugin-deactivation.php:107
 msgid "WP Bulk Delete"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: wp-bulk-delete.php
+#: wp-bulk-delete.php:4
 msgid "http://xylusthemes.com/plugins/wp-bulk-delete/"
 msgstr ""
 
 #. Description of the plugin
-#: wp-bulk-delete.php
+#: wp-bulk-delete.php:5
 msgid "Bulk delete and cleanup anything like posts, comments, users, meta fields, taxonomy terms. with powerful filter options."
 msgstr ""
 
 #. Author of the plugin
-#: wp-bulk-delete.php
+#: wp-bulk-delete.php:7
 msgid "Xylus Themes"
 msgstr ""
 
 #. Author URI of the plugin
-#: wp-bulk-delete.php
+#: wp-bulk-delete.php:8
 msgid "http://xylusthemes.com"
 msgstr ""
 
-#: includes/admin/admin-pages.php:26
-#: includes/admin/posts/display-delete-posts.php:26
-msgid "Delete Posts"
-msgstr ""
-
-#: includes/admin/admin-pages.php:28
-#: includes/admin/comments/display-delete-comments.php:34
-#: includes/admin/comments/display-delete-comments.php:63
-msgid "Delete Comments"
-msgstr ""
-
-#: includes/admin/admin-pages.php:30
-#: includes/admin/users/display-delete-users.php:32
-#: includes/admin/users/display-delete-users.php:59
-msgid "Delete Users"
-msgstr ""
-
-#: includes/admin/admin-pages.php:32
-msgid "Delete Meta Fields"
-msgstr ""
-
-#: includes/admin/admin-pages.php:34
-#: includes/admin/terms/display-delete-terms.php:58
-msgid "Delete Terms"
-msgstr ""
-
-#: includes/admin/admin-pages.php:36
-#: includes/admin/cleanup/cleanup-page.php:25
-#: includes/admin/meta/display-delete-meta.php:48
-#: includes/admin/posts/display-delete-posts.php:49
+#: includes/admin/admin-pages.php:25
+#: includes/admin/admin-pages.php:120
+#: includes/admin/posts/display-delete-posts.php:85
 msgid "Cleanup"
 msgstr ""
 
-#: includes/admin/admin-pages.php:38
-#: includes/admin/support-page.php:31
+#: includes/admin/admin-pages.php:26
+#: includes/admin/admin-pages.php:123
+#: includes/admin/posts/display-delete-posts.php:88
+#: includes/admin/posts/wp-bulk-delete-posts.php:69
+msgid "Delete Posts"
+msgstr ""
+
+#: includes/admin/admin-pages.php:27
+#: includes/admin/admin-pages.php:126
+#: includes/admin/comments/display-delete-comments.php:44
+#: includes/admin/posts/display-delete-posts.php:91
+msgid "Delete Comments"
+msgstr ""
+
+#: includes/admin/admin-pages.php:28
+#: includes/admin/admin-pages.php:129
+#: includes/admin/posts/display-delete-posts.php:94
+#: includes/admin/users/display-delete-users.php:141
+msgid "Delete Users"
+msgstr ""
+
+#: includes/admin/admin-pages.php:29
+#: includes/admin/admin-pages.php:132
+#: includes/admin/posts/display-delete-posts.php:97
+msgid "Delete Category"
+msgstr ""
+
+#: includes/admin/admin-pages.php:44
+msgid "Scheduled Delete"
+msgstr ""
+
+#: includes/admin/admin-pages.php:46
+#: includes/admin/posts/display-delete-posts.php:109
+msgid "License"
+msgstr ""
+
+#: includes/admin/admin-pages.php:49
+#: includes/admin/admin-pages.php:139
+#: includes/admin/posts/display-delete-posts.php:116
 msgid "Support & Help"
 msgstr ""
 
-#: includes/admin/admin-pages.php:40
-#: includes/admin/admin-sidebar.php:25
-#: includes/admin/admin-sidebar.php:28
+#: includes/admin/admin-pages.php:52
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: includes/admin/admin-sidebar.php:26
-msgid "Unlock more power to bulk delete operation, Upgrade today!!"
+#: includes/admin/admin-pages.php:89
+#: includes/admin/admin-pages.php:90
+#: includes/admin/admin-pages.php:116
+#: includes/admin/posts/display-delete-posts.php:78
+#: includes/admin/posts/display-delete-posts.php:80
+msgid "WooCommerce"
 msgstr ""
 
-#: includes/admin/admin-sidebar.php:33
-msgid "Custom WordPress Development Services"
+#: includes/admin/admin-pages.php:136
+#: includes/admin/posts/display-delete-posts.php:101
+msgid "Schedule Delete"
 msgstr ""
 
-#: includes/admin/admin-sidebar.php:34
-msgid "From small blogs to complex web apps, we push the limits of what's possible with WordPress."
+#: includes/admin/admin-pages.php:151
+msgid "WooCommerce Users"
 msgstr ""
 
-#: includes/admin/admin-sidebar.php:36
-msgid "Hire Us"
+#: includes/admin/admin-pages.php:154
+msgid "WooCommerce Products"
 msgstr ""
 
-#: includes/admin/admin-sidebar.php:42
-msgid "Would you like to remove these ads?"
+#: includes/admin/admin-pages.php:157
+msgid "WooCommerce Orders"
 msgstr ""
 
-#: includes/admin/admin-sidebar.php:44
-msgid "Get Premium"
+#: includes/admin/admin-pages.php:160
+msgid "WooCommerce General"
 msgstr ""
 
-#: includes/admin/cleanup/cleanup-form.php:27
-#: includes/ajax-functions.php:27
-#: includes/ajax-functions.php:139
-#: includes/ajax-functions.php:192
-#: includes/ajax-functions.php:258
-#: includes/ajax-functions.php:337
-#: includes/delele-comments-form-functions.php:31
-#: includes/delele-meta-form-functions.php:43
-#: includes/delele-posts-form-functions.php:63
-#: includes/delele-terms-form-functions.php:29
-#: includes/delele-users-form-functions.php:34
-msgid "You don't have enough permission for this operation."
-msgstr ""
-
-#: includes/admin/cleanup/cleanup-form.php:38
-#: includes/ajax-functions.php:57
-#: includes/ajax-functions.php:168
-#: includes/ajax-functions.php:233
-#: includes/ajax-functions.php:312
-#: includes/ajax-functions.php:378
-#: includes/delele-comments-form-functions.php:75
-#: includes/delele-meta-form-functions.php:99
-#: includes/delele-posts-form-functions.php:104
-#: includes/delele-terms-form-functions.php:36
-#: includes/delele-users-form-functions.php:77
-msgid "Sorry, Your nonce did not verify."
-msgstr ""
-
-#: includes/admin/cleanup/cleanup-form.php:54
-msgid "Nothing to cleanup!!"
-msgstr ""
-
-#: includes/admin/cleanup/cleanup-form.php:95
-msgid "Run Cleanup"
-msgstr ""
-
-#: includes/admin/cleanup/cleanup-page.php:30
-msgid "WARNING: Before you clean up any data please first take a Backup, any delete operation done is irreversible. Please use it with caution!"
-msgstr ""
-
-#: includes/admin/comments/display-delete-comments.php:39
-msgid "WARNING: Before you delete any comment please first take Backup, any delete operation done is irreversible. Please use it with caution!"
-msgstr ""
-
-#: includes/admin/meta/display-delete-meta.php:26
-msgid "Delete Meta"
-msgstr ""
-
-#: includes/admin/meta/display-delete-meta.php:35
-msgid "WARNING: Before you delete any meta please first take Backup, any delete operation done is irreversible. Please use it with caution!"
-msgstr ""
-
-#: includes/admin/meta/display-delete-meta.php:51
-msgid "Post Meta"
-msgstr ""
-
-#: includes/admin/meta/display-delete-meta.php:54
-#: includes/delele-users-form-functions.php:128
-msgid "User Meta"
-msgstr ""
-
-#: includes/admin/meta/display-delete-meta.php:57
-msgid "Comment Meta"
-msgstr ""
-
-#: includes/admin/posts/display-delete-posts.php:35
-msgid "WARNING: Before you delete any post please first take Backup, any delete operation done is irreversible. Please use it with caution!"
-msgstr ""
-
-#: includes/admin/posts/display-delete-posts.php:52
-msgid "By Posttype"
-msgstr ""
-
-#: includes/admin/posts/display-delete-posts.php:55
-msgid "By Taxonomy"
-msgstr ""
-
-#: includes/admin/posts/display-delete-posts.php:58
-msgid "By Author"
-msgstr ""
-
-#: includes/admin/posts/display-delete-posts.php:61
-msgid "By Title or Content"
-msgstr ""
-
-#: includes/admin/posts/display-delete-posts.php:64
-msgid "By Custom fields"
-msgstr ""
-
-#: includes/admin/posts/display-delete-posts.php:67
-msgid "General (By All)"
-msgstr ""
-
-#: includes/admin/support-page.php:42
-msgid "Getting Support"
-msgstr ""
-
-#: includes/admin/support-page.php:43
-msgid "Thank you for using Import Facebook Events, We sincerely appreciate your support and we’re excited to see you using our plugins."
-msgstr ""
-
-#: includes/admin/support-page.php:44
-msgid "Our support team is always around to help you."
-msgstr ""
-
-#: includes/admin/support-page.php:46
-msgid "Looking for free support?"
-msgstr ""
-
-#: includes/admin/support-page.php:48
-msgid "Open-source forum on WordPress.org"
-msgstr ""
-
-#: includes/admin/support-page.php:51
-msgid "Looking for more immediate support?"
-msgstr ""
-
-#: includes/admin/support-page.php:52
-msgid "We offer premium support on our website with the purchase of our premium plugins."
-msgstr ""
-
-#: includes/admin/support-page.php:56
-msgid "Contact us directly (Premium Support)"
-msgstr ""
-
-#: includes/admin/support-page.php:59
-msgid "Enjoying Import Facebook Events or have feedback?"
-msgstr ""
-
-#: includes/admin/support-page.php:60
-msgid "Leave us a review"
-msgstr ""
-
-#: includes/admin/support-page.php:61
-msgid "Follow us on Twitter"
-msgstr ""
-
-#: includes/admin/support-page.php:62
-msgid "Like us on Facebook"
-msgstr ""
-
-#: includes/admin/support-page.php:75
-msgid "Plugins you should try"
-msgstr ""
-
-#: includes/admin/support-page.php:94
-msgid "Version:"
-msgstr ""
-
-#: includes/admin/support-page.php:98
-msgid "Requires:"
-msgstr ""
-
-#: includes/admin/support-page.php:98
-msgid "WordPress "
-msgstr ""
-
-#: includes/admin/support-page.php:102
-msgid "Active Installs:"
-msgstr ""
-
-#: includes/admin/support-page.php:106
-msgid "Install Now"
-msgstr ""
-
-#: includes/admin/support-page.php:109
-#: includes/common-functions.php:103
-msgid "Buy Now"
-msgstr ""
-
-#: includes/admin/terms/display-delete-terms.php:33
-msgid "Delete Taxonomy Terms"
-msgstr ""
-
-#: includes/admin/terms/display-delete-terms.php:38
-msgid "WARNING: Before you delete any terms please first take Backup, any delete operation done is irreversible. Please use it with caution!"
-msgstr ""
-
-#: includes/admin/users/display-delete-users.php:37
-msgid "WARNING: Before you delete any users please first take Backup, any delete operation done is irreversible. Please use it with caution!"
-msgstr ""
-
-#: includes/ajax-functions.php:45
-#: includes/ajax-functions.php:156
-#: includes/ajax-functions.php:221
-#: includes/ajax-functions.php:300
-#: includes/ajax-functions.php:366
-#: includes/delele-comments-form-functions.php:63
-#: includes/delele-meta-form-functions.php:87
-#: includes/delele-posts-form-functions.php:92
-#: includes/delele-terms-form-functions.php:57
-#: includes/delele-users-form-functions.php:65
-msgid "Nothing to delete!!"
-msgstr ""
-
-#: includes/ajax-functions.php:196
-#: includes/delele-comments-form-functions.php:34
-msgid "Please select Comment status for proceed delete operation."
-msgstr ""
-
-#: includes/ajax-functions.php:209
-#: includes/ajax-functions.php:354
-#: includes/delele-comments-form-functions.php:51
-#: includes/delele-terms-form-functions.php:45
-msgid "Something went wrong please try again!!"
-msgstr ""
-
-#: includes/ajax-functions.php:262
-#: includes/ajax-functions.php:267
-#: includes/ajax-functions.php:273
-msgid "Please select all required fields."
-msgstr ""
-
-#: includes/ajax-functions.php:341
-#: includes/delele-terms-form-functions.php:32
-msgid "Please select required fields for proceed delete operation."
-msgstr ""
-
-#: includes/class-delete-api.php:375
-msgid "%s Revisions Cleaned up"
-msgstr ""
-
-#: includes/class-delete-api.php:385
-msgid "%s Auto Drafts Cleaned up"
-msgstr ""
-
-#: includes/class-delete-api.php:395
-msgid "%s Trashed Posts Cleaned up"
-msgstr ""
-
-#: includes/class-delete-api.php:411
-msgid "%s Orphaned Post Meta Cleaned up"
-msgstr ""
-
-#: includes/class-delete-api.php:426
-msgid "%s Orphaned Comment Meta Cleaned up"
-msgstr ""
-
-#: includes/class-delete-api.php:441
-msgid "%s Orphaned User Meta Cleaned up"
-msgstr ""
-
-#: includes/class-delete-api.php:456
-msgid "%s Orphaned Term Meta Cleaned up"
-msgstr ""
-
-#: includes/class-delete-api.php:469
-msgid "%s Duplicated Post Meta Cleaned up"
-msgstr ""
-
-#: includes/class-delete-api.php:481
-msgid "%s Duplicated Comment Meta Cleaned up"
-msgstr ""
-
-#: includes/class-delete-api.php:493
-msgid "%s Duplicated User Meta Cleaned up"
-msgstr ""
-
-#: includes/class-delete-api.php:505
-msgid "%s Duplicated Term Meta Cleaned up"
-msgstr ""
-
-#: includes/class-delete-api.php:1356
-msgid "WP Event Aggregator"
-msgstr ""
-
-#: includes/class-delete-api.php:1357
-msgid "Import Facebook Events"
-msgstr ""
-
-#: includes/class-delete-api.php:1358
-msgid "Import Eventbrite Events"
-msgstr ""
-
-#: includes/class-delete-api.php:1359
-msgid "Import Meetup Events"
-msgstr ""
-
-#: includes/class-delete-api.php:1360
-msgid "Event Schema / Structured Data"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:49
-msgid "I couldn't understand how to make it work"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:50
-msgid "I found a better plugin"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:51
-msgid "The plugin is great, but I need a specific feature that you don't support"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:52
-msgid "Plugin has bugs and it's not working"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:53
-msgid "It's not what I was looking for"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:54
-msgid "Plugin didn't work as expected"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:55
-msgid "It's temporary deactivation, for debugging an issue"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:56
-msgid "Other reasons"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:169
-msgid "Submit & Deactivate"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:197
-msgid "Skip"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:214
-msgid "Finding it confusing? let us know so that we can improve the interface"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:217
-msgid "Can you let us know the reason for deactivation (Required)"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:221
-msgid "Can you please let us know about the bug/issue in detail?"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:224
-msgid "Can you please let us know which plugin you found helpful"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:227
-msgid "Can you please let us know more about the feature you want"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:230
-msgid "Can you please let us know more about your requirement"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:233
-#: includes/class-wpbd-plugin-deactivation.php:271
-msgid "Write your query here"
-msgstr ""
-
-#: includes/class-wpbd-plugin-deactivation.php:258
-msgid "If you have a moment, please let us know why you are deactivating:"
-msgstr ""
-
-#: includes/common-functions.php:102
+#: includes/admin/admin-pages.php:173
+#: includes/admin/posts/display-delete-posts.php:161
+#: includes/admin/users/display-delete-users.php:102
+#: includes/common-functions.php:101
+#: includes/delele-comments-form-functions.php:201
+#: includes/delele-comments-form-functions.php:250
+#: includes/delele-comments-form-functions.php:398
+#: includes/delele-comments-form-functions.php:447
+#: includes/delele-comments-form-functions.php:516
+#: includes/delele-posts-form-functions.php:1160
+#: includes/delele-posts-form-functions.php:1197
+#: includes/delele-posts-form-functions.php:1235
+#: includes/delele-posts-form-functions.php:1273
+#: includes/delele-posts-form-functions.php:1313
 msgid "Available in Pro version."
 msgstr ""
 
+#: includes/admin/admin-pages.php:173
+#: includes/admin/posts/display-delete-posts.php:161
+#: includes/admin/users/display-delete-users.php:102
+#: includes/common-functions.php:102
+#: includes/delele-comments-form-functions.php:201
+#: includes/delele-comments-form-functions.php:250
+#: includes/delele-comments-form-functions.php:398
+#: includes/delele-comments-form-functions.php:447
+#: includes/delele-comments-form-functions.php:516
+#: includes/delele-posts-form-functions.php:1160
+#: includes/delele-posts-form-functions.php:1197
+#: includes/delele-posts-form-functions.php:1235
+#: includes/delele-posts-form-functions.php:1273
+#: includes/delele-posts-form-functions.php:1313
+msgid "Buy Now"
+msgstr ""
+
+#: includes/admin/cleanup/cleanup-form.php:45
+msgid "Nothing to cleanup!!"
+msgstr ""
+
+#: includes/admin/cleanup/cleanup-form.php:99
+#: includes/ajax-functions.php:27
+#: includes/ajax-functions.php:157
+#: includes/ajax-functions.php:210
+#: includes/ajax-functions.php:268
+#: includes/ajax-functions.php:347
+#: includes/delele-comments-form-functions.php:36
+#: includes/delele-posts-form-functions.php:52
+#: includes/delele-terms-form-functions.php:30
+#: includes/delele-users-form-functions.php:38
+msgid "You don't have enough permission for this operation."
+msgstr ""
+
+#: includes/admin/cleanup/cleanup-form.php:120
+#: includes/ajax-functions.php:57
+#: includes/ajax-functions.php:186
+#: includes/ajax-functions.php:243
+#: includes/ajax-functions.php:322
+#: includes/ajax-functions.php:388
+#: includes/delele-comments-form-functions.php:76
+#: includes/delele-posts-form-functions.php:94
+#: includes/delele-terms-form-functions.php:37
+#: includes/delele-users-form-functions.php:92
+msgid "Sorry, Your nonce did not verify."
+msgstr ""
+
+#: includes/admin/posts/display-delete-posts.php:50
+msgid "WARNING: Before you delete any data, please take a backup; and the deletion operation is irreversible. Please use it with caution!"
+msgstr ""
+
+#: includes/admin/posts/wp-bulk-delete-posts.php:71
+#: includes/admin/posts/wp-bulk-delete-posts.php:75
+#: includes/admin/users/display-delete-users.php:143
+#: includes/admin/users/display-delete-users.php:146
+msgid "Export to CSV"
+msgstr ""
+
+#: includes/admin/posts/wp-bulk-delete-posts.php:72
+#: includes/admin/posts/wp-bulk-delete-posts.php:79
+msgid "Export to XML"
+msgstr ""
+
+#: includes/admin/support-page.php:34
+#: includes/admin/support-page.php:37
+msgid "Looking for Something?"
+msgstr ""
+
+#: includes/admin/support-page.php:38
+msgid "We have documentation of how to delete data in bulk."
+msgstr ""
+
+#: includes/admin/support-page.php:39
+msgid "Plugin Documentation"
+msgstr ""
+
+#: includes/admin/support-page.php:45
+#: includes/admin/support-page.php:48
+msgid "Need Any Assistance?"
+msgstr ""
+
+#: includes/admin/support-page.php:49
+msgid "Our EXPERT Support Team is always ready to help you out."
+msgstr ""
+
+#: includes/admin/support-page.php:50
+msgid "Contact Support"
+msgstr ""
+
+#: includes/admin/support-page.php:56
+#: includes/admin/support-page.php:59
+msgid "Found Any Bugs?"
+msgstr ""
+
+#: includes/admin/support-page.php:60
+msgid "Report any Bug that you Discovered, and get Instant Solutions."
+msgstr ""
+
+#: includes/admin/support-page.php:61
+msgid "Report to GitHub"
+msgstr ""
+
+#: includes/admin/support-page.php:67
+#: includes/admin/support-page.php:70
+msgid "Require Customization?"
+msgstr ""
+
+#: includes/admin/support-page.php:71
+msgid "We would love to hear your Integration and Customization Ideas."
+msgstr ""
+
+#: includes/admin/support-page.php:72
+msgid "Connect Our Service"
+msgstr ""
+
+#: includes/admin/support-page.php:78
+#: includes/admin/support-page.php:81
+msgid "Like The Plugin?"
+msgstr ""
+
+#: includes/admin/support-page.php:82
+msgid "Your Review is very important to us as it helps us to grow more."
+msgstr ""
+
+#: includes/admin/support-page.php:83
+msgid "Review Us on WP.org"
+msgstr ""
+
+#: includes/admin/support-page.php:94
+msgid "Plugins you should try"
+msgstr ""
+
+#. translators: %s: Plugin slug used in image alt text.
+#: includes/admin/support-page.php:136
+#, php-format
+msgid "%s Image"
+msgstr ""
+
+#: includes/admin/support-page.php:148
+msgid "Status : "
+msgstr ""
+
+#: includes/admin/terms/display-delete-terms.php:40
+msgid "Delete Terms"
+msgstr ""
+
+#: includes/admin/users/display-delete-users.php:38
+msgid "Users Filter "
+msgstr ""
+
+#: includes/admin/users/display-delete-users.php:59
+#: includes/delele-comments-form-functions.php:275
+msgid "Date Filter "
+msgstr ""
+
+#: includes/admin/users/display-delete-users.php:80
+msgid "Advance Users Filter "
+msgstr ""
+
+#: includes/admin/users/display-delete-users.php:118
+#: includes/delele-comments-form-functions.php:542
+#: includes/delele-posts-form-functions.php:1352
+msgid "Action "
+msgstr ""
+
+#: includes/ajax-delete-handler.php:33
+#: includes/ajax-delete-handler.php:229
+#: includes/common-functions.php:142
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: includes/ajax-delete-handler.php:53
+msgid "Could not determine delete type."
+msgstr ""
+
+#: includes/ajax-delete-handler.php:176
+msgid "Session expired or no remaining items found. Please refresh and try again."
+msgstr ""
+
+#: includes/ajax-functions.php:45
+#: includes/ajax-functions.php:174
+#: includes/ajax-functions.php:231
+#: includes/ajax-functions.php:310
+#: includes/ajax-functions.php:376
+#: includes/delele-comments-form-functions.php:64
+#: includes/delele-posts-form-functions.php:82
+#: includes/delele-terms-form-functions.php:59
+#: includes/delele-users-form-functions.php:80
+msgid "Nothing to delete!!"
+msgstr ""
+
+#: includes/ajax-functions.php:214
+#: includes/delele-comments-form-functions.php:39
+msgid "Please select Comment status for proceed delete operation."
+msgstr ""
+
+#: includes/ajax-functions.php:272
+#: includes/ajax-functions.php:277
+#: includes/ajax-functions.php:283
+msgid "Please select all required fields."
+msgstr ""
+
+#: includes/ajax-functions.php:351
+#: includes/delele-terms-form-functions.php:33
+msgid "Please select required fields for proceed delete operation."
+msgstr ""
+
+#: includes/ajax-functions.php:364
+#: includes/delele-terms-form-functions.php:46
+msgid "Something went wrong please try again!!"
+msgstr ""
+
+#. translators: %s: Number Of Revisions Cleaned up.
+#: includes/class-delete-api.php:330
+#, php-format
+msgid "%s Revisions Cleaned up"
+msgstr ""
+
+#. translators: %s: Number Of Auto Drafts Cleaned up.
+#: includes/class-delete-api.php:355
+#, php-format
+msgid "%s Auto Drafts Cleaned up"
+msgstr ""
+
+#. translators: %s: Number Of Posts Cleaned up.
+#: includes/class-delete-api.php:380
+#, php-format
+msgid "%s Trashed Posts Cleaned up"
+msgstr ""
+
+#. translators: %s: Number Of Orphan and Duplicate Meta Cleaned up.
+#: includes/class-delete-api.php:514
+#, php-format
+msgid "%s Orphan and Duplicate Meta Cleaned up"
+msgstr ""
+
+#: includes/class-delete-api.php:1528
+msgid "WP Event Aggregator"
+msgstr ""
+
+#: includes/class-delete-api.php:1529
+msgid "Import Social Events"
+msgstr ""
+
+#: includes/class-delete-api.php:1530
+msgid "Import Eventbrite Events"
+msgstr ""
+
+#: includes/class-delete-api.php:1531
+msgid "Import Meetup Events"
+msgstr ""
+
+#: includes/class-delete-api.php:1532
+msgid "Event Schema / Structured Data"
+msgstr ""
+
+#: includes/class-delete-api.php:1533
+msgid "WP Smart Import : Import any XML File to WordPress"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:47
+msgid "I couldn't understand how to make it work"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:48
+msgid "I found a better plugin"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:49
+msgid "The plugin is great, but I need a specific feature that you don't support"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:50
+msgid "Plugin has bugs and it's not working"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:51
+msgid "It's not what I was looking for"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:52
+msgid "Plugin didn't work as expected"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:53
+msgid "It's temporary deactivation, for debugging an issue"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:54
+msgid "Other reasons"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:211
+msgid "Finding it confusing? let us know so that we can improve the interface"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:214
+msgid "Can you let us know the reason for deactivation (Required)"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:218
+msgid "Can you please let us know about the bug/issue in detail?"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:221
+msgid "Can you please let us know which plugin you found helpful"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:224
+msgid "Can you please let us know more about the feature you want"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:227
+msgid "Can you please let us know more about your requirement"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:230
+#: includes/class-wpbd-plugin-deactivation.php:274
+msgid "Write your query here"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:257
+msgid "Quick Feedback"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:261
+msgid "Could you please share why you are deactivating WP Bulk Delete plugin ?"
+msgstr ""
+
+#: includes/class-wpbd-plugin-deactivation.php:278
+msgid "* By submitting this form, you will also be sending us your email address &amp; website URL."
+msgstr ""
+
 #: includes/common-functions.php:122
-msgid "Attention: The server PHP memory limit is set to "
+msgid "Attention: The server PHP memory limit is set to M, which is less than the recommended 512M. This may cause slow deletion progress if deleting large data."
 msgstr ""
 
 #: includes/common-functions.php:129
-msgid "Attention: The server PHP timeout limit is set to "
-msgstr ""
-
-#: includes/common-functions.php:163
-msgid "Scheduled Delete - "
-msgstr ""
-
-#: includes/common-functions.php:176
-#: includes/common-functions.php:193
-msgid "Something went wrong when saving scheduled delete."
+msgid "Attention: The server PHP timeout limit is set to  seconds, which is less than the recommended 300 seconds. This may cause slow deletion progress if deleting large data."
 msgstr ""
 
 #: includes/common-functions.php:203
+msgid "Background Delete - "
+msgstr ""
+
+#: includes/common-functions.php:203
+msgid "Scheduled Delete - "
+msgstr ""
+
+#: includes/common-functions.php:216
+#: includes/common-functions.php:239
+msgid "Something went wrong when saving scheduled delete."
+msgstr ""
+
+#: includes/common-functions.php:247
+msgid "Background delete started successfully."
+msgstr ""
+
+#: includes/common-functions.php:247
 msgid "Delete scheduled successfully."
 msgstr ""
 
-#: includes/common-functions.php:208
+#: includes/common-functions.php:255
 msgid "Error in scheduled delete."
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:58
+#: includes/common-functions.php:291
+msgid "Made with ♥ by the Xylus Themes"
+msgstr ""
+
+#: includes/common-functions.php:293
+msgid "Support"
+msgstr ""
+
+#: includes/common-functions.php:295
+msgid "Docs"
+msgstr ""
+
+#: includes/common-functions.php:297
+msgid "Free Plugins"
+msgstr ""
+
+#: includes/common-functions.php:380
+msgid "Dashboard"
+msgstr ""
+
+#. translators: %d = number of comments deleted
+#: includes/delele-comments-form-functions.php:59
+#, php-format
 msgid "%d comment(s) deleted successfully."
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:87
+#: includes/delele-comments-form-functions.php:89
 msgid "Pending Comments"
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:88
+#: includes/delele-comments-form-functions.php:90
 msgid "Spam Comments"
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:89
+#: includes/delele-comments-form-functions.php:91
 msgid "Trash Comments"
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:90
+#: includes/delele-comments-form-functions.php:92
 msgid "Approved Comments"
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:96
-msgid "Comment Status"
-msgstr ""
-
-#: includes/delele-comments-form-functions.php:106
-msgid "( %s Comment(s) )"
+#: includes/delele-comments-form-functions.php:101
+#: includes/delele-posts-form-functions.php:1048
+msgid "Basic Filter "
 msgstr ""
 
 #: includes/delele-comments-form-functions.php:114
-msgid "Select the comment statuses which you want to delete."
+msgid "Comment Status "
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:132
-msgid "Comment Date :"
-msgstr ""
-
-#: includes/delele-comments-form-functions.php:135
-msgid "Delete Comments which are"
-msgstr ""
-
-#: includes/delele-comments-form-functions.php:137
-#: includes/delele-meta-form-functions.php:299
-#: includes/delele-posts-form-functions.php:374
-#: includes/delele-posts-form-functions.php:420
-#: includes/delele-users-form-functions.php:183
-msgid "older than"
-msgstr ""
-
-#: includes/delele-comments-form-functions.php:138
-msgid "submitted within last"
-msgstr ""
-
-#: includes/delele-comments-form-functions.php:140
-#: includes/delele-meta-form-functions.php:302
-#: includes/delele-posts-form-functions.php:377
-#: includes/delele-users-form-functions.php:186
-msgid "1 Month"
-msgstr ""
-
-#: includes/delele-comments-form-functions.php:141
-#: includes/delele-meta-form-functions.php:303
-#: includes/delele-posts-form-functions.php:378
-#: includes/delele-users-form-functions.php:187
-msgid "6 Months"
-msgstr ""
-
-#: includes/delele-comments-form-functions.php:142
-#: includes/delele-meta-form-functions.php:304
-#: includes/delele-posts-form-functions.php:379
-#: includes/delele-users-form-functions.php:188
-msgid "1 Year"
-msgstr ""
-
-#: includes/delele-comments-form-functions.php:143
-#: includes/delele-meta-form-functions.php:305
-#: includes/delele-posts-form-functions.php:380
-#: includes/delele-users-form-functions.php:189
-msgid "2 Years"
-msgstr ""
-
-#: includes/delele-comments-form-functions.php:145
-msgid "submitted between custom"
+#: includes/delele-comments-form-functions.php:121
+msgid "Select the comment statuses that you want to delete."
 msgstr ""
 
 #: includes/delele-comments-form-functions.php:148
-#: includes/delele-meta-form-functions.php:310
-#: includes/delele-posts-form-functions.php:385
-#: includes/delele-posts-form-functions.php:425
-#: includes/delele-users-form-functions.php:194
+#, php-format
+msgid "( %s Comment(s) )"
+msgstr ""
+
+#: includes/delele-comments-form-functions.php:177
+#: includes/delele-comments-form-functions.php:654
+msgid "Comment Type "
+msgstr ""
+
+#: includes/delele-comments-form-functions.php:226
+#: includes/delele-comments-form-functions.php:630
+msgid "Comment Description "
+msgstr ""
+
+#: includes/delele-comments-form-functions.php:288
+msgid "Comment Date "
+msgstr ""
+
+#: includes/delele-comments-form-functions.php:292
+msgid "Delete Comments which are"
+msgstr ""
+
+#: includes/delele-comments-form-functions.php:294
+#: includes/delele-posts-form-functions.php:365
+#: includes/delele-posts-form-functions.php:448
+#: includes/delele-users-form-functions.php:209
+msgid "older than"
+msgstr ""
+
+#: includes/delele-comments-form-functions.php:295
+msgid "submitted within last"
+msgstr ""
+
+#: includes/delele-comments-form-functions.php:297
+#: includes/delele-posts-form-functions.php:368
+#: includes/delele-users-form-functions.php:212
+msgid "1 Month"
+msgstr ""
+
+#: includes/delele-comments-form-functions.php:298
+#: includes/delele-posts-form-functions.php:369
+#: includes/delele-users-form-functions.php:213
+msgid "6 Months"
+msgstr ""
+
+#: includes/delele-comments-form-functions.php:299
+#: includes/delele-posts-form-functions.php:370
+#: includes/delele-users-form-functions.php:214
+msgid "1 Year"
+msgstr ""
+
+#: includes/delele-comments-form-functions.php:300
+#: includes/delele-posts-form-functions.php:371
+#: includes/delele-users-form-functions.php:215
+msgid "2 Years"
+msgstr ""
+
+#: includes/delele-comments-form-functions.php:302
+msgid "submitted between custom"
+msgstr ""
+
+#: includes/delele-comments-form-functions.php:305
+#: includes/delele-posts-form-functions.php:376
+#: includes/delele-posts-form-functions.php:453
+#: includes/delele-users-form-functions.php:220
 msgid "days"
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:151
-#: includes/delele-meta-form-functions.php:313
-#: includes/delele-posts-form-functions.php:388
-#: includes/delele-posts-form-functions.php:428
-#: includes/delele-users-form-functions.php:197
+#: includes/delele-comments-form-functions.php:308
+#: includes/delele-posts-form-functions.php:379
+#: includes/delele-posts-form-functions.php:456
+#: includes/delele-users-form-functions.php:223
 msgid "Start Date"
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:153
-#: includes/delele-meta-form-functions.php:315
-#: includes/delele-posts-form-functions.php:390
-#: includes/delele-posts-form-functions.php:430
-#: includes/delele-users-form-functions.php:199
+#: includes/delele-comments-form-functions.php:310
+#: includes/delele-posts-form-functions.php:381
+#: includes/delele-posts-form-functions.php:458
+#: includes/delele-users-form-functions.php:225
 msgid "End Date"
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:155
-msgid "Set the date interval for comments to delete ( only delete comments between these dates ) or leave these fields blank to select all comments. The dates must be specified in the following format: <strong>YYYY-MM-DD</strong>"
+#. translators: %s: date format.
+#: includes/delele-comments-form-functions.php:319
+#, php-format
+msgid "Set the date interval for comments to delete ( only delete comments between these dates ) or leave these fields blank to select all comments. The dates must be specified in the following format: %s"
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:160
+#: includes/delele-comments-form-functions.php:340
 msgid "This option will work well with Scheduled Delete, which will help to delete comments of the selected option from the scheduled run date."
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:179
-msgid "Comment Author"
+#: includes/delele-comments-form-functions.php:368
+#: includes/delele-posts-form-functions.php:1093
+msgid "Author Filter "
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:185
-#: includes/delele-comments-form-functions.php:194
-msgid "Select author"
+#: includes/delele-comments-form-functions.php:423
+msgid "Comment Meta Filter "
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:205
-msgid "Select comment author whose comment you want to delete."
+#: includes/delele-comments-form-functions.php:462
+msgid "Comment Meta Key "
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:224
-msgid "Comment Post"
+#: includes/delele-comments-form-functions.php:465
+msgid "Comment Meta Key"
 msgstr ""
 
-#: includes/delele-comments-form-functions.php:230
-#: includes/delele-comments-form-functions.php:239
-#: includes/delele-meta-form-functions.php:379
-msgid "Select post"
-msgstr ""
-
-#: includes/delele-comments-form-functions.php:250
-msgid "Select comment post whose comment you want to delete."
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:82
-msgid "%d Meta deleted successfully."
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:122
-msgid "Cleanup Meta:"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:128
-msgid "Orphaned Post Meta (%d Post Meta)"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:135
-msgid "Duplicated Post Meta (%d Post Meta)"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:142
-msgid "Orphaned Comment Meta (%d Comment Meta)"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:149
-msgid "Duplicated Comment Meta (%d Comment Meta)"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:156
-msgid "Orphaned User Meta (%d User Meta)"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:163
-msgid "Duplicated User Meta (%d User Meta)"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:170
-msgid "Orphaned Term Meta (%d Term Meta)"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:177
-msgid "Duplicated Term Meta (%d Term Meta)"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:208
-msgid "Post type:"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:219
-#: includes/delele-posts-form-functions.php:144
-#: includes/delele-posts-form-functions.php:199
-#: includes/delele-posts-form-functions.php:554
-msgid "%s"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:226
-#: includes/delele-posts-form-functions.php:158
-#: includes/delele-posts-form-functions.php:206
-msgid "No post types are there, WP Bulk Delete will not work."
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:231
-msgid "Select the post type whose post meta fields you want to delete."
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:249
-msgid "Meta fields"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:252
-msgid "Meta key"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:253
-msgid "Meta key (Required)"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:255
-#: includes/delele-posts-form-functions.php:605
-#: includes/delele-users-form-functions.php:134
-#: includes/delele-users-form-functions.php:159
+#: includes/delele-comments-form-functions.php:468
+#: includes/delele-comments-form-functions.php:614
+#: includes/delele-comments-form-functions.php:635
+#: includes/delele-posts-form-functions.php:709
+#: includes/delele-posts-form-functions.php:1408
+#: includes/delele-terms-form-functions.php:136
+#: includes/delele-users-form-functions.php:162
+#: includes/delele-users-form-functions.php:186
+#: includes/delele-users-form-functions.php:351
+#: includes/delele-users-form-functions.php:376
+#: includes/delele-users-form-functions.php:401
 msgid "equal to ( string )"
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:256
-msgid "not equal to ( string )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:257
-msgid "like ( string )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:258
-msgid "not like ( string )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:258
-msgid "equal to ( date )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:259
-msgid "not equal to ( date )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:260
-msgid "less than ( date )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:261
-msgid "less than and equal to ( date )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:262
-msgid "greater than ( date )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:263
-msgid "greater than and equal to ( date )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:264
-msgid "equal to ( number )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:265
-msgid "not equal to ( number )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:266
-msgid "less than ( number )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:267
-msgid "less than and equal to ( number )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:268
-msgid "greater than ( number )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:269
-msgid "greater than and equal to ( number )"
-msgstr ""
-
-#: includes/delele-meta-form-functions.php:271
-#: includes/delele-posts-form-functions.php:607
-#: includes/delele-users-form-functions.php:136
+#: includes/delele-comments-form-functions.php:470
+#: includes/delele-posts-form-functions.php:711
+#: includes/delele-terms-form-functions.php:141
+#: includes/delele-users-form-functions.php:164
 msgid "Value"
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:272
-msgid "Meta value (Optional)"
+#: includes/delele-comments-form-functions.php:492
+msgid "Post Filter "
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:274
-msgid "Enter the meta key for delete meta, please consider following points into meta delete."
+#: includes/delele-comments-form-functions.php:555
+#: includes/delele-posts-form-functions.php:673
+#: includes/delele-users-form-functions.php:276
+msgid "Limit "
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:275
-msgid "1. If you want to delete meta by meta key only enter meta key."
+#: includes/delele-comments-form-functions.php:566
+msgid "Set the limit over comments delete. It will delete only the first limit comments. This option will help you in case you have lots of comments to delete and script timeout."
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:276
-msgid "2. If you want to delete meta by meta key and meta value than enter both values."
+#: includes/delele-comments-form-functions.php:591
+msgid "Comment Author "
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:294
-msgid "Date interval :"
+#: includes/delele-comments-form-functions.php:596
+msgid "Select author"
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:297
-msgid "Delete meta for posts/comments/users which are"
+#: includes/delele-comments-form-functions.php:610
+msgid "Comment Author Email "
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:300
-msgid "created within last"
+#: includes/delele-comments-form-functions.php:636
+#: includes/delele-posts-form-functions.php:1409
+#: includes/delele-terms-form-functions.php:137
+#: includes/delele-users-form-functions.php:352
+#: includes/delele-users-form-functions.php:377
+#: includes/delele-users-form-functions.php:402
+msgid "not equal to ( string )"
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:307
-msgid "created between custom"
+#: includes/delele-comments-form-functions.php:637
+#: includes/delele-terms-form-functions.php:138
+#: includes/delele-users-form-functions.php:353
+#: includes/delele-users-form-functions.php:378
+#: includes/delele-users-form-functions.php:403
+msgid "like ( string )"
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:317
-msgid "Set the date interval for posts/comments/users whose meta fields will be deleted, or leave these fields blank to select all meta. The dates must be specified in the following format: <strong>YYYY-MM-DD</strong>"
+#: includes/delele-comments-form-functions.php:638
+#: includes/delele-terms-form-functions.php:139
+#: includes/delele-users-form-functions.php:354
+#: includes/delele-users-form-functions.php:379
+#: includes/delele-users-form-functions.php:404
+msgid "not like ( string )"
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:322
-msgid "This option will work well with Scheduled Delete, which will help to delete posts/comments/users of the selected option from the scheduled run date."
+#: includes/delele-comments-form-functions.php:659
+msgid "Select Comment Type"
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:341
-#: includes/delele-users-form-functions.php:92
-msgid "User roles"
+#: includes/delele-comments-form-functions.php:674
+msgid "Comment Posts "
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:350
-#: includes/delele-users-form-functions.php:102
-msgid "( %s Users )"
+#: includes/delele-comments-form-functions.php:679
+msgid "Select post"
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:357
-msgid "Select the user roles from which you want to delete user meta."
+#: includes/delele-meta-form-functions.php:28
+msgid "Cleanup Meta "
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:374
-msgid "Post :"
+#: includes/delele-meta-form-functions.php:34
+msgid "Clear All Metadata Cleanup"
 msgstr ""
 
-#: includes/delele-meta-form-functions.php:383
-msgid "Select the post whose post meta fields you want to delete."
+#: includes/delele-meta-form-functions.php:43
+msgid "Check all metadata to delete cleanup including options are given below."
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:87
+#. translators: %s: meta text.
+#: includes/delele-meta-form-functions.php:47
+#, php-format
+msgid " %s"
+msgstr ""
+
+#: includes/delele-meta-form-functions.php:56
+msgid "Choose Post Types for Metadata Cleanup (Applies to Duplicate Post and Comment Meta):"
+msgstr ""
+
+#: includes/delele-meta-form-functions.php:58
+#: includes/delele-posts-form-functions.php:807
+#: includes/delele-posts-form-functions.php:832
+#: includes/delele-posts-form-functions.php:861
+#: includes/delele-posts-form-functions.php:890
+msgid "Select All"
+msgstr ""
+
+#: includes/delele-meta-form-functions.php:59
+#: includes/delele-posts-form-functions.php:833
+#: includes/delele-posts-form-functions.php:862
+#: includes/delele-posts-form-functions.php:891
+msgid "Clear All"
+msgstr ""
+
+#. translators: %d: Number of Record deleted.
+#: includes/delele-posts-form-functions.php:77
+#, php-format
 msgid "%d Record deleted successfully."
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:130
-#: includes/delele-posts-form-functions.php:188
-msgid "Post type of items to delete:"
+#: includes/delele-posts-form-functions.php:120
+msgid "Select post type of items to delete "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:225
-#: includes/delele-terms-form-functions.php:79
-msgid "Post Taxonomy:"
+#. translators: %d: Number of posts.
+#: includes/delele-posts-form-functions.php:137
+#, php-format
+msgid " (%d)"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:267
-msgid "You can enable this option to delete posts that have not been assigned any other categories from the selected category."
+#: includes/delele-posts-form-functions.php:147
+#: includes/delele-posts-form-functions.php:198
+msgid "No post types are there, WP Bulk Delete will not work."
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:350
-msgid "You can delete posts from custom queries by enabling this option. This option will work only in the \"Delete Permanently\" option."
+#: includes/delele-posts-form-functions.php:177
+msgid "Select Post type "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:369
-msgid "Post Date :"
+#. translators: %s: post types.
+#: includes/delele-posts-form-functions.php:190
+#: includes/delele-posts-form-functions.php:650
+#, php-format
+msgid "%s"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:372
-#: includes/delele-posts-form-functions.php:418
-msgid "Delete Posts which are"
+#: includes/delele-posts-form-functions.php:217
+msgid " Taxonomy "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:375
-#: includes/delele-posts-form-functions.php:421
+#: includes/delele-posts-form-functions.php:250
+#, php-format
+msgid "Delete %s From Selected Category Only"
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:266
+#, php-format
+msgid "By selecting this option, only the selected category %1$s will be deleted, but if the %1$s has another category with the selected category, that %1$s will not be deleted (which means %1$s that have multiple categories will not be deleted)"
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:297
+msgid "Post Status "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:324
+msgid "Delete posts from Quick Delete "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:330
+msgid "With Custom Query"
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:338
+msgid "Enable this option to delete posts based on custom queries. Note that this option is only effective when using the \"Delete Permanently\" feature."
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:360
+msgid " Date "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:363
+#: includes/delele-posts-form-functions.php:446
+#, php-format
+msgid "Delete %s which are"
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:366
+#: includes/delele-posts-form-functions.php:449
 msgid "posted within last"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:382
+#: includes/delele-posts-form-functions.php:373
 msgid "posted between custom"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:392
-msgid "Set the date interval for items to delete, or leave these fields blank to select all posts. The dates must be specified in the following format: <strong>YYYY-MM-DD</strong>"
+#: includes/delele-posts-form-functions.php:389
+#, php-format
+msgid "Set the date interval for items to delete, or leave these fields blank to select all %1$s. The dates must be specified in the following format: %2$s"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:397
-msgid "This option will work well with Scheduled Delete, which will help to delete posts of the selected option from the scheduled run date."
+#: includes/delele-posts-form-functions.php:416
+#, php-format
+msgid "This option will work well with Scheduled Delete, which will help to delete %s of the selected option from the scheduled run date."
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:415
-msgid "Post Modified:"
-msgstr ""
-
-#: includes/delele-posts-form-functions.php:422
-msgid "posted between"
-msgstr ""
-
-#: includes/delele-posts-form-functions.php:432
-msgid "Set the modified date interval for items to delete, or leave these fields blank to select all posts. The dates must be specified in the following format: <strong>YYYY-MM-DD</strong>"
+#: includes/delele-posts-form-functions.php:443
+msgid " Modified "
 msgstr ""
 
 #: includes/delele-posts-form-functions.php:450
-msgid "Post Content Count:"
+msgid "posted between"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:453
+#: includes/delele-posts-form-functions.php:466
+#, php-format
+msgid "Set the modified date interval for items to delete, or leave these fields blank to select all %1$s. The dates must be specified in the following format: %2$s"
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:498
+msgid "Post Content Count "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:501
+#: includes/delele-posts-form-functions.php:527
 msgid "Delete Post with Content Count Limit"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:455
+#: includes/delele-posts-form-functions.php:503
+#: includes/delele-posts-form-functions.php:529
 msgid "Less Than."
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:456
+#: includes/delele-posts-form-functions.php:504
+#: includes/delele-posts-form-functions.php:530
 msgid "Greater Then."
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:459
+#: includes/delele-posts-form-functions.php:507
 msgid "Character Limit"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:477
-msgid "If Post Title Contains:"
+#: includes/delele-posts-form-functions.php:524
+msgid "Post Content Word Count "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:481
-#: includes/delele-posts-form-functions.php:496
+#: includes/delele-posts-form-functions.php:533
+msgid "Word Limit"
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:550
+msgid "If Post Title Contains "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:554
+#: includes/delele-posts-form-functions.php:568
+#: includes/delele-posts-form-functions.php:593
 msgid "Then"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:483
-#: includes/delele-posts-form-functions.php:498
+#: includes/delele-posts-form-functions.php:556
+#: includes/delele-posts-form-functions.php:570
+#: includes/delele-posts-form-functions.php:595
 msgid "Delete It."
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:484
-#: includes/delele-posts-form-functions.php:499
+#: includes/delele-posts-form-functions.php:557
+#: includes/delele-posts-form-functions.php:571
+#: includes/delele-posts-form-functions.php:596
 msgid "Don't delete It."
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:492
-msgid "If Post Content Contains:"
+#: includes/delele-posts-form-functions.php:564
+msgid "If Post Content Contains "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:518
-msgid "Post Delete Type:"
+#: includes/delele-posts-form-functions.php:589
+msgid "Post IDs "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:522
+#: includes/delele-posts-form-functions.php:614
+msgid "Post Delete Type "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:618
 msgid "Move to Trash"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:524
+#: includes/delele-posts-form-functions.php:620
 msgid "Delete permanently"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:540
-msgid "Authors :"
+#: includes/delele-posts-form-functions.php:636
+msgid "Authors "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:577
-#: includes/delele-users-form-functions.php:224
-msgid "Limit :"
+#: includes/delele-posts-form-functions.php:683
+msgid "Set a limit on the number of posts to delete. Only the first set of posts up to this limit will be deleted. This option is useful if you have a large number of posts to delete and want to avoid script timeouts."
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:582
-msgid "Set the limit over post delete. It will delete only the first limit posts. This option will help you in case you have lots of posts to delete and script timeout."
+#: includes/delele-posts-form-functions.php:703
+msgid "Custom fields settings "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:599
-msgid "Custom fields settings:"
-msgstr ""
-
-#: includes/delele-posts-form-functions.php:602
+#: includes/delele-posts-form-functions.php:706
 msgid "Custom Fields Key"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:626
-msgid "Cleanup Posts:"
+#: includes/delele-posts-form-functions.php:729
+msgid "Duplicate Posts "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:632
+#: includes/delele-posts-form-functions.php:739
+msgid "It enables removing duplicate posts/pages/custom post types. This option filters out duplicate posts by post titles."
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:784
+msgid "Inactive"
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:801
+msgid "Select all Cleanups "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:819
+msgid "Cleanup Posts "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:825
+#, php-format
 msgid "Revisions (%d Revisions)"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:639
+#: includes/delele-posts-form-functions.php:830
+msgid "Choose Post Types for Revisions:"
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:854
+#, php-format
 msgid "Trash (Deleted Posts) (%d Trash)"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:646
+#: includes/delele-posts-form-functions.php:859
+msgid "Choose Post Types for Trash:"
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:883
+#, php-format
 msgid "Auto Drafts (%d Auto Drafts)"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:664
-msgid "Delete Time:"
+#: includes/delele-posts-form-functions.php:888
+msgid "Choose Post Types for Auto Drafts:"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:668
+#: includes/delele-posts-form-functions.php:927
+msgid "Delete Time"
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:933
 msgid "Delete now"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:670
+#: includes/delele-posts-form-functions.php:940
+msgid "Delete in background"
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:941
+msgid "Recommended for large data — deletes all matching items in safe batches without server timeout"
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:951
 msgid "Schedule delete at"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:673
+#: includes/delele-posts-form-functions.php:962
 msgid "repeat"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:679
+#: includes/delele-posts-form-functions.php:971
+#, php-format
 msgid "Timezone: (%s)"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:680
-msgid "Scheduled delete runs using cron and background process. So, it is useful for deleting a huge number of records and repetitive delete."
+#: includes/delele-posts-form-functions.php:978
+msgid "Scheduled deletions use cron jobs and background processes, making them ideal for handling large volumes of records or performing repetitive deletions"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:698
+#: includes/delele-posts-form-functions.php:1001
 msgid "Don't repeat"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:701
+#: includes/delele-posts-form-functions.php:1004
 msgid "10 Minutes"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:704
+#: includes/delele-posts-form-functions.php:1007
 msgid "30 Minutes"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:707
+#: includes/delele-posts-form-functions.php:1010
 msgid "Once Hourly"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:710
+#: includes/delele-posts-form-functions.php:1013
 msgid "Twice Daily"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:713
+#: includes/delele-posts-form-functions.php:1016
 msgid "Once Daily"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:716
+#: includes/delele-posts-form-functions.php:1019
 msgid "Once Weekly"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:719
+#: includes/delele-posts-form-functions.php:1022
 msgid "Once a Month"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:723
+#: includes/delele-posts-form-functions.php:1026
 msgid "Save it as "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:724
+#: includes/delele-posts-form-functions.php:1027
 msgid "eg: Daily Post Delete"
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:741
-msgid "Filter your posts :"
+#: includes/delele-posts-form-functions.php:1071
+msgid "Advanced Category Filter "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:798
-#: includes/delele-posts-form-functions.php:801
-msgid "Post Links"
+#: includes/delele-posts-form-functions.php:1114
+msgid "Advanced Date Filter "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:822
-msgid "Delete Post Featured image:"
+#: includes/delele-posts-form-functions.php:1136
+msgid "Delete Post Feature Image Filter "
 msgstr ""
 
-#: includes/delele-posts-form-functions.php:828
+#: includes/delele-posts-form-functions.php:1175
+msgid "Custom Field Filter "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:1213
+msgid "Post IDs Filter "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:1251
+msgid "Duplicate Posts Filter "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:1289
+msgid "Advanced Filter "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:1331
+msgid "Quick Delete Filter "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:1404
+msgid "Post Links "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:1426
+msgid "Delete Post Featured image "
+msgstr ""
+
+#: includes/delele-posts-form-functions.php:1437
 msgid "It enables the removal of the featured image of the post, if the image is a featured image of multiple posts, it will not be removed. and If the image is being used in a place other than the featured image, it will be deleted."
 msgstr ""
 
-#: includes/delele-terms-form-functions.php:52
+#. translators: %d: Number of terms deleted.
+#: includes/delele-terms-form-functions.php:54
+#, php-format
 msgid "%d Term(s) deleted successfully."
 msgstr ""
 
-#: includes/delele-terms-form-functions.php:85
+#: includes/delele-terms-form-functions.php:82
+msgid "Post Taxonomy "
+msgstr ""
+
+#: includes/delele-terms-form-functions.php:89
 msgid "Select the post taxonomy whose terms you want to delete."
 msgstr ""
 
-#: includes/delele-users-form-functions.php:37
+#: includes/delele-terms-form-functions.php:105
+msgid "Taxonomy Meta Filter "
+msgstr ""
+
+#: includes/delele-terms-form-functions.php:131
+msgid "Term Meta Key"
+msgstr ""
+
+#: includes/delele-terms-form-functions.php:133
+msgid "Select Term Meta Key"
+msgstr ""
+
+#: includes/delele-terms-form-functions.php:142
+msgid "meta value"
+msgstr ""
+
+#: includes/delele-users-form-functions.php:41
 msgid "Please select user role or add user meta key and value."
 msgstr ""
 
-#: includes/delele-users-form-functions.php:60
+#. translators: %d: Number of Users deleted.
+#: includes/delele-users-form-functions.php:75
+#, php-format
 msgid "%d User(s) deleted successfully."
 msgstr ""
 
-#: includes/delele-users-form-functions.php:110
+#: includes/delele-users-form-functions.php:107
+msgid "User roles "
+msgstr ""
+
+#: includes/delele-users-form-functions.php:114
 msgid "Select the user roles from which you want to delete users."
 msgstr ""
 
+#. translators: %s: Number of Users
 #: includes/delele-users-form-functions.php:131
+#, php-format
+msgid "( %s Users )"
+msgstr ""
+
+#: includes/delele-users-form-functions.php:156
+msgid "User Meta "
+msgstr ""
+
+#: includes/delele-users-form-functions.php:159
 msgid "User Meta Key"
 msgstr ""
 
-#: includes/delele-users-form-functions.php:154
-#: includes/delele-users-form-functions.php:157
-msgid "User Email"
-msgstr ""
-
-#: includes/delele-users-form-functions.php:178
-msgid "User Registration Date:"
-msgstr ""
-
 #: includes/delele-users-form-functions.php:181
-msgid "Delete Users which are"
+msgid "User Email "
 msgstr ""
 
 #: includes/delele-users-form-functions.php:184
+msgid "User Email"
+msgstr ""
+
+#: includes/delele-users-form-functions.php:204
+msgid "User Registration Date "
+msgstr ""
+
+#: includes/delele-users-form-functions.php:207
+msgid "Delete Users which are"
+msgstr ""
+
+#: includes/delele-users-form-functions.php:210
 msgid "registered within last"
 msgstr ""
 
-#: includes/delele-users-form-functions.php:191
+#: includes/delele-users-form-functions.php:217
 msgid "registered between custom"
 msgstr ""
 
-#: includes/delele-users-form-functions.php:201
-msgid "Set the reigration date interval for users to delete ( only delete users registered between these dates ) or leave these fields blank to select all users. The dates must be specified in the following format: <strong>YYYY-MM-DD</strong>"
+#. translators: %s: Date format (e.g., YYYY-MM-DD).
+#: includes/delele-users-form-functions.php:235
+#, php-format
+msgid "Set the reigration date interval for users to delete ( only delete users registered between these dates ) or leave these fields blank to select all users. The dates must be specified in the following format: %s"
 msgstr ""
 
-#: includes/delele-users-form-functions.php:206
+#: includes/delele-users-form-functions.php:255
 msgid "This option will work well with Scheduled Delete, which will help to delete users of the selected option from the scheduled run date."
 msgstr ""
 
-#: includes/delele-users-form-functions.php:229
+#: includes/delele-users-form-functions.php:286
 msgid "Set the limit over user delete. It will delete only the first limited users. This option will help you in case you have lots of users to delete and script timeout."
 msgstr ""
 
-#: includes/delele-users-form-functions.php:246
-msgid "Assign deleted user's data to"
+#: includes/delele-users-form-functions.php:306
+msgid "Assign deleted user's data to "
 msgstr ""
 
-#: includes/delele-users-form-functions.php:251
-#: includes/delele-users-form-functions.php:255
+#: includes/delele-users-form-functions.php:311
+#: includes/delele-users-form-functions.php:315
 msgid "Select User"
 msgstr ""
 
-#: includes/delele-users-form-functions.php:261
-msgid "Select the user to whom you want to assign deleted user's data."
+#: includes/delele-users-form-functions.php:326
+msgid "Select the user to whom you want to assign the deleted user's data."
 msgstr ""
 
-#: includes/delele-users-form-functions.php:279
-msgid "User Who Has No Order"
+#: includes/delele-users-form-functions.php:347
+msgid "User Nicename "
 msgstr ""
 
-#: includes/delele-users-form-functions.php:285
-msgid "Delete WooCommerce Customer Who has no Order"
+#: includes/delele-users-form-functions.php:372
+msgid "User Display Name "
 msgstr ""
 
-#: includes/delele-users-form-functions.php:288
-msgid "Select users who have no order in WooCommerce ( it's only for the customer role )"
+#: includes/delele-users-form-functions.php:397
+msgid "User Login "
 msgstr ""
 
-#: wp-bulk-delete.php:75
-#: wp-bulk-delete.php:82
+#: wp-bulk-delete.php:72
+#: wp-bulk-delete.php:79
 msgid "Cheatin&#8217; huh?"
 msgstr ""

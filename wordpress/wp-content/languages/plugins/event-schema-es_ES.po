@@ -2,198 +2,121 @@
 # This file is distributed under the same license as the Plugins - Event SEO: Event Schema / Structured Data: Google Rich Snippet Schema for Event - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2021-08-18 06:07:34+0000\n"
+"PO-Revision-Date: 2026-03-21 06:23:34+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: GlotPress/3.0.0-alpha.2\n"
+"X-Generator: GlotPress/4.0.3\n"
 "Language: es\n"
 "Project-Id-Version: Plugins - Event SEO: Event Schema / Structured Data: Google Rich Snippet Schema for Event - Stable (latest release)\n"
 
-#. Description of the plugin/theme
+#. Description of the plugin
+#: event-schema.php
 msgid "Event Schema is automatically generates Google Rich Snippet Schema for Events."
 msgstr "Event Schema genera automáticamente un esquema de fragmentos de código enriquecido de Google para eventos."
 
-#. Author URI of the plugin/theme
-msgid "http://xylusthemes.com"
-msgstr "https://xylusthemes.com"
-
-#. Author of the plugin/theme
-msgid "Xylus Themes"
-msgstr "Xylus Themes"
-
-#. Plugin URI of the plugin/theme
-msgid "http://xylusthemes.com/plugins/event-schema/"
-msgstr "https://xylusthemes.com/plugins/event-schema/"
-
-#: templates/event-schema-support.php:95
-msgid "Buy Now"
-msgstr "Comprar ahora"
-
-#: templates/event-schema-support.php:92
-msgid "Install Now"
-msgstr "Instalar ahora"
-
-#: templates/event-schema-support.php:88
-msgid "Active Installs:"
-msgstr "Instalaciones activas:"
-
-#: templates/event-schema-support.php:84
-msgid "WordPress "
-msgstr "WordPress"
-
-#: templates/event-schema-support.php:84
-msgid "Requires:"
-msgstr "Necesita:"
-
-#: templates/event-schema-support.php:80
-msgid "Version:"
-msgstr "Versión:"
-
-#: templates/event-schema-support.php:61
+#: templates/event-schema-support.php:94
 msgid "Plugins you should try"
 msgstr "Plugins que deberías probar"
 
-#: templates/event-schema-support.php:45
-msgid "Enjoying Event Schema or have feedback?"
-msgstr "¿Te gusta Event Schema o tienes alguna opinión?"
-
-#: templates/event-schema-support.php:42
-msgid "Contact us directly (Premium Support)"
-msgstr "Contacta con nosotros directamente (soporte premium)"
-
-#: templates/event-schema-support.php:38
-msgid "We offer premium support on our website with the purchase of our premium plugins."
-msgstr "Ofrecemos soporte premium en nuestra web con la compra de nuestros plugins premium."
-
-#: templates/event-schema-support.php:37
-msgid "Looking for more immediate support?"
-msgstr "¿Buscas soporte más inmediato?"
-
-#: templates/event-schema-support.php:34
-msgid "Open-source forum on WordPress.org"
-msgstr "Foro de código abierto en WordPress.org"
-
-#: templates/event-schema-support.php:32
-msgid "Looking for free support?"
-msgstr "¿Buscas soporte gratuito?"
-
-#: templates/event-schema-support.php:30
-msgid "Our support team is always around to help you."
-msgstr "Nuestro equipo de soporte está siempre disponible para ayudarte."
-
-#: templates/event-schema-support.php:29
-msgid "Thanks you for using Event Schema, We are sincerely appreciate your support and we’re excited to see you using our plugins."
-msgstr "Gracias por utilizar Event Schema. Agradecemos sinceramente tu apoyo y nos complace ver que usas nuestros plugins."
-
-#: templates/event-schema-support.php:28
-msgid "Getting Support"
-msgstr "Obtener soporte"
-
-#: templates/event-schema-settings.php:46
-msgid "Save Settings"
-msgstr "Guardar los ajustes"
-
-#: templates/event-schema-settings.php:29
-msgid "Check to disable event schema(structured data) for %s ."
-msgstr "Márcalo para desactivar Event Schema (datos estructurados) para %s."
-
-#: templates/event-schema-settings.php:21
+#: templates/event-schema-settings.php:28
 msgid "Disable Event Schema for %s"
 msgstr "Desactivar Event Schema para %s"
 
-#: templates/admin-sidebar.php:27
-msgid "Get Premium"
-msgstr "Hazte premium"
-
-#: templates/admin-sidebar.php:25
-msgid "Would you like to remove these ads?"
-msgstr "¿Te gustaría eliminar estos anuncios?"
-
-#: templates/admin-sidebar.php:19
-msgid "Hire Us"
-msgstr "Contrátanos"
-
-#: templates/admin-sidebar.php:17
-msgid "From small blog to complex web apps, we push the limits of what's possible with WordPress."
-msgstr "Desde blogs pequeños hasta aplicaciones web complejas, superamos los límites de lo que es posible con WordPress."
-
-#: templates/admin-sidebar.php:16
-msgid "Custom WordPress Development Services"
-msgstr "Servicios de desarrollo de WordPress personalizados"
-
-#: includes/class-event-schema-common.php:82
-msgid "All in one Event Calendar"
-msgstr "All in one Event Calendar"
-
-#: includes/class-event-schema-common.php:77
+#: includes/class-event-schema-common.php:65
 msgid "EventON"
 msgstr "EventON"
 
-#: includes/class-event-schema-common.php:72
-msgid "Event Organiser"
-msgstr "Event Organiser"
-
-#: includes/class-event-schema-common.php:67
-msgid "Events Manager"
-msgstr "Events Manager"
-
-#: includes/class-event-schema-common.php:48
-msgid "Something went wrong! please try again."
-msgstr "¡Algo ha ido mal! Por favor, inténtalo de nuevo."
-
-#: includes/class-event-schema-common.php:46
+#: includes/class-event-schema-common.php:47
 msgid "Import settings has been saved successfully."
 msgstr "Los ajustes de importación se han guardado correctamente."
 
-#: includes/class-event-schema-admin.php:232
-#: includes/class-event-schema-common.php:97
-msgid "Import Meetup Events"
-msgstr "Import Meetup Events"
-
-#: includes/class-event-schema-admin.php:231
-#: includes/class-event-schema-common.php:92
-msgid "Import Eventbrite Events"
-msgstr "Import Eventbrite Events"
-
-#: includes/class-event-schema-admin.php:230
-#: includes/class-event-schema-common.php:87
-msgid "Import Facebook Events"
-msgstr "Import Facebook Events"
-
-#: includes/class-event-schema-admin.php:229
-#: includes/class-event-schema-common.php:102
+#: includes/class-event-schema-admin.php:282
+#: includes/class-event-schema-common.php:70
+#: includes/class-event-schema-common.php:331
 msgid "WP Event Aggregator"
 msgstr "WP Event Aggregator"
 
-#: includes/class-event-schema-admin.php:228
-msgid "WP Bulk Delete"
-msgstr "WP Bulk Delete"
-
-#: includes/class-event-schema-admin.php:211
+#: includes/class-event-schema-admin.php:264
 msgid " Rate %1$sEvent Schema%2$s %3$s"
 msgstr "Valora %1$sEvent Schema%2$s %3$s"
 
-#: includes/class-event-schema-admin.php:182
+#: includes/class-event-schema-admin.php:235
 msgid "News from Xylus Themes"
 msgstr "Noticias de Xylus Themes"
 
-#: includes/class-event-schema-admin.php:101
+#. Author of the plugin
+#: event-schema.php
+msgid "Xylus Themes"
+msgstr "Xylus Themes"
+
+#: includes/class-event-schema-admin.php:142
 msgid "Support & Help"
 msgstr "Soporte y ayuda"
 
-#: includes/class-event-schema-admin.php:98
+#: includes/class-event-schema-admin.php:60
+#: includes/class-event-schema-admin.php:139
 msgid "Settings"
 msgstr "Ajustes"
 
-#. #-#-#-#-#  event-schema-code.pot (Event Schema 1.1.1)  #-#-#-#-#
-#. Plugin Name of the plugin/theme
-#: includes/class-event-schema-admin.php:55
-#: includes/class-event-schema-admin.php:82
+#. Plugin Name of the plugin
+#: event-schema.php includes/class-event-schema-admin.php:58
 msgid "Event Schema"
 msgstr "Event Schema"
 
-#: event-schema.php:86 event-schema.php:93
+#: event-schema.php:88 event-schema.php:95
 msgid "Cheatin&#8217; huh?"
 msgstr "Haciendo trampas, ¿eh?"
+
+#: includes/class-event-schema-admin.php:281
+#: includes/class-event-schema-common.php:330
+msgid "WP Bulk Delete"
+msgstr "WP Bulk Delete"
+
+#: includes/class-event-schema-admin.php:283
+#: includes/class-event-schema-common.php:67
+msgid "Import Facebook Events"
+msgstr "Import Facebook Events"
+
+#: includes/class-event-schema-admin.php:284
+#: includes/class-event-schema-common.php:68
+#: includes/class-event-schema-common.php:333
+msgid "Import Eventbrite Events"
+msgstr "Import Eventbrite Events"
+
+#: includes/class-event-schema-admin.php:285
+#: includes/class-event-schema-common.php:69
+#: includes/class-event-schema-common.php:334
+msgid "Import Meetup Events"
+msgstr "Import Meetup Events"
+
+#: includes/class-event-schema-common.php:49
+msgid "Something went wrong! please try again."
+msgstr "¡Algo ha ido mal! Por favor, inténtalo de nuevo."
+
+#: includes/class-event-schema-common.php:63
+msgid "Events Manager"
+msgstr "Events Manager"
+
+#: includes/class-event-schema-common.php:64
+msgid "Event Organiser"
+msgstr "Event Organiser"
+
+#: templates/event-schema-settings.php:59
+msgid "Save Settings"
+msgstr "Guardar los ajustes"
+
+#. Plugin URI of the plugin
+#: event-schema.php
+msgid "http://xylusthemes.com/plugins/event-schema/"
+msgstr "https://xylusthemes.com/plugins/event-schema/"
+
+#. Author URI of the plugin
+#: event-schema.php
+msgid "http://xylusthemes.com"
+msgstr "https://xylusthemes.com"
+
+#: includes/class-event-schema-common.php:66
+msgid "All in One Event Calendar"
+msgstr "All in One Event Calendar"

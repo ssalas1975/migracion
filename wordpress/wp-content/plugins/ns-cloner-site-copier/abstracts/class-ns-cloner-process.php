@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+use NS_Cloner\WP_Background_Process;
+
 /**
  * NS_Cloner_Process base class.
  *
@@ -89,7 +91,7 @@ abstract class NS_Cloner_Process extends WP_Background_Process {
 			// Only items without an ignore_progress key will affect the total and completed progress values.
 			$tracked_items = array_filter(
 				$this->data,
-				function( $item ) {
+				function ( $item ) {
 					return ! isset( $item['ignore_progress'] );
 				}
 			);
@@ -252,7 +254,7 @@ abstract class NS_Cloner_Process extends WP_Background_Process {
 		// If we want to have an item whose progress is not tracked, we can add 'ignore_progress' to it.
 		// Only items without an ignore_progress key will affect the total and completed progress values.
 		if ( ! isset( $item['ignore_progress'] ) ) {
-			$this->task_count++;
+			++$this->task_count;
 		}
 		// Update task count only if it's above threshold. Update too often and you lose performance,
 		// update too seldom and you lose responsiveness in the progress UI.
@@ -433,8 +435,10 @@ abstract class NS_Cloner_Process extends WP_Background_Process {
 		// background processes from writing to the same log file forever and making it gigantic.
 		ns_cloner()->log->refresh();
 		// Get batch and store key.
-		$batch           = parent::get_batch();
+		$batch = parent::get_batch();
+
 		$this->batch_key = $batch->key;
+
 		return $batch;
 	}
 
@@ -453,9 +457,11 @@ abstract class NS_Cloner_Process extends WP_Background_Process {
 	 * been completed and deleted yet), but the more often used progress data is the
 	 * the easiest to access (provided right in the returned result).
 	 *
+	 * @param int $limit Number of batches to return, defaults to all.
+	 *
 	 * @return array
 	 */
-	private function get_batches() {
+	public function get_batches( $limit = 0 ) {
 		$batches = array();
 		// Get all progress records for this bg process.
 		$progress_rows = ns_cloner()->db->get_results(
@@ -530,6 +536,4 @@ abstract class NS_Cloner_Process extends WP_Background_Process {
 		}
 		return $progress;
 	}
-
 }
-

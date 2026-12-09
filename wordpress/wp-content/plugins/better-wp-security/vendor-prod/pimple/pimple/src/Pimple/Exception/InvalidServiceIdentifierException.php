@@ -24,9 +24,9 @@
  * THE SOFTWARE.
  */
 
-namespace Pimple\Exception;
+namespace iThemesSecurity\Strauss\Pimple\Exception;
 
-use Psr\Container\NotFoundExceptionInterface;
+use iThemesSecurity\Strauss\Psr\Container\NotFoundExceptionInterface;
 
 /**
  * An attempt to perform an operation that requires a service identifier was made.

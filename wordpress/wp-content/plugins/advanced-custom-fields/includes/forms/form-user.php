@@ -1,4 +1,13 @@
 <?php
+/**
+ * @package ACF
+ * @author  WP Engine
+ *
+ * © 2026 Advanced Custom Fields (ACF®). All rights reserved.
+ * "ACF" is a trademark of WP Engine.
+ * Licensed under the GNU General Public License v2 or later.
+ * https://www.gnu.org/licenses/gpl-2.0.html
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
@@ -12,19 +21,16 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 		var $view = '';
 
 
-		/*
-		*  __construct
-		*
-		*  This function will setup the class functionality
-		*
-		*  @type    function
-		*  @date    5/03/2014
-		*  @since   5.0.0
-		*
-		*  @param   n/a
-		*  @return  n/a
-		*/
-
+		/**
+		 * This function will setup the class functionality
+		 *
+		 * @type    function
+		 * @date    5/03/2014
+		 * @since   5.0.0
+		 *
+		 * @param   n/a
+		 * @return  n/a
+		 */
 		function __construct() {
 
 			// enqueue
@@ -47,21 +53,20 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 
 
 		/**
-		 *  admin_enqueue_scripts
+		 * admin_enqueue_scripts
 		 *
-		 *  Checks current screen and enqueues scripts
+		 * Checks current screen and enqueues scripts
 		 *
-		 *  @date    17/4/18
-		 *  @since   5.6.9
+		 * @date    17/4/18
+		 * @since   5.6.9
 		 *
-		 *  @param   void
-		 *  @return  void
+		 * @param   void
+		 * @return  void
 		 */
-
 		function admin_enqueue_scripts() {
 
 			// bail early if not valid screen
-			if ( ! acf_is_screen( array( 'profile', 'user', 'user-edit' ) ) ) {
+			if ( ! acf_is_screen( array( 'profile', 'user', 'user-edit', 'profile-network', 'user-network', 'user-edit-network' ) ) ) {
 				return;
 			}
 
@@ -71,17 +76,16 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 
 
 		/**
-		 *  login_form_register
+		 * login_form_register
 		 *
-		 *  Customizes and enqueues scripts
+		 * Customizes and enqueues scripts
 		 *
-		 *  @date    17/4/18
-		 *  @since   5.6.9
+		 * @date    17/4/18
+		 * @since   5.6.9
 		 *
-		 *  @param   void
-		 *  @return  void
+		 * @param   void
+		 * @return  void
 		 */
-
 		function login_form_register() {
 
 			// customize action prefix so that "admin_head" = "login_head"
@@ -93,19 +97,16 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 		}
 
 
-		/*
-		*  register_user
-		*
-		*  Called during the user register form
-		*
-		*  @type    function
-		*  @date    8/10/13
-		*  @since   5.0.0
-		*
-		*  @param   void
-		*  @return  void
-		*/
-
+		/**
+		 * Called during the user register form
+		 *
+		 * @type    function
+		 * @date    8/10/13
+		 * @since   5.0.0
+		 *
+		 * @param   void
+		 * @return  void
+		 */
 		function render_register() {
 
 			// render
@@ -119,19 +120,16 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 		}
 
 
-		/*
-		*  render_edit
-		*
-		*  Called during the user edit form
-		*
-		*  @type    function
-		*  @date    8/10/13
-		*  @since   5.0.0
-		*
-		*  @param   void
-		*  @return  void
-		*/
-
+		/**
+		 * Called during the user edit form
+		 *
+		 * @type    function
+		 * @date    8/10/13
+		 * @since   5.0.0
+		 *
+		 * @param   void
+		 * @return  void
+		 */
 		function render_edit( $user ) {
 
 			// add compatibility with front-end user profile edit forms such as bbPress
@@ -150,19 +148,16 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 		}
 
 
-		/*
-		*  user_new_form
-		*
-		*  description
-		*
-		*  @type    function
-		*  @date    8/10/13
-		*  @since   5.0.0
-		*
-		*  @param   $post_id (int)
-		*  @return  $post_id (int)
-		*/
-
+		/**
+		 * description
+		 *
+		 * @type    function
+		 * @date    8/10/13
+		 * @since   5.0.0
+		 *
+		 * @param   $post_id (int)
+		 * @return  $post_id (int)
+		 */
 		function render_new() {
 
 			// Multisite uses a different 'user-new.php' form. Don't render fields here
@@ -181,25 +176,21 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 		}
 
 
-		/*
-		*  render
-		*
-		*  This function will render ACF fields for a given $post_id parameter
-		*
-		*  @type    function
-		*  @date    7/10/13
-		*  @since   5.0.0
-		*
-		*  @param   $user_id (int) this can be set to 0 for a new user
-		*  @param   $user_form (string) used for location rule matching. edit | add | register
-		*  @param   $el (string)
-		*  @return  n/a
-		*/
-
+		/**
+		 * This function will render ACF fields for a given $post_id parameter
+		 *
+		 * @type    function
+		 * @since   5.0.0
+		 *
+		 * @param   $user_id (int) this can be set to 0 for a new user
+		 * @param   $user_form (string) used for location rule matching. edit | add | register
+		 * @param   $el (string)
+		 * @return  n/a
+		 */
 		function render( $args = array() ) {
 
 			// Allow $_POST data to persist across form submission attempts.
-			if ( isset( $_POST['acf'] ) ) {
+			if ( isset( $_POST['acf'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 				add_filter( 'acf/pre_load_value', array( $this, 'filter_pre_load_value' ), 10, 3 );
 			}
 
@@ -215,6 +206,9 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 
 			// vars
 			$post_id = 'user_' . $args['user_id'];
+
+			// New users are rendered for the form they are created with, so a list from one form isn't accepted by the other.
+			$render_id = $args['user_id'] ? $post_id : 'user_0/' . $args['view'];
 
 			// get field groups
 			$field_groups = acf_get_field_groups(
@@ -243,7 +237,7 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 			$after  = '</tbody></table>';
 
 			if ( $args['el'] == 'div' ) {
-				$before = '<div class="acf-user-' . $args['view'] . '-fields acf-fields -clear">';
+				$before = '<div class="acf-user-' . esc_attr( $args['view'] ) . '-fields acf-fields -clear">';
 				$after  = '</div>';
 			}
 
@@ -255,13 +249,13 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 
 				// title
 				if ( $field_group['style'] === 'default' ) {
-					echo '<h2>' . $field_group['title'] . '</h2>';
+					echo '<h2>' . acf_esc_html( acf_get_field_group_title( $field_group ) ) . '</h2>';
 				}
 
 				// render
-				echo $before;
-				acf_render_fields( $fields, $post_id, $args['el'], $field_group['instruction_placement'] );
-				echo $after;
+				echo $before; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- safe HTML string.
+				acf_render_fields( $fields, $post_id, $args['el'], $field_group['instruction_placement'], array( 'render_id' => $render_id ) );
+				echo $after; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- safe HTML string.
 			}
 
 			// actions
@@ -269,19 +263,16 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 		}
 
 
-		/*
-		*  admin_footer
-		*
-		*  description
-		*
-		*  @type    function
-		*  @date    27/03/2015
-		*  @since   5.1.5
-		*
-		*  @param   $post_id (int)
-		*  @return  $post_id (int)
-		*/
-
+		/**
+		 * description
+		 *
+		 * @type    function
+		 * @date    27/03/2015
+		 * @since   5.1.5
+		 *
+		 * @param   $post_id (int)
+		 * @return  $post_id (int)
+		 */
 		function admin_footer() {
 
 			// script
@@ -290,7 +281,7 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 (function($) {
 	
 	// vars
-	var view = '<?php echo $this->view; ?>';
+	var view = '<?php echo esc_attr( $this->view ); ?>';
 	
 	// add missing spinners
 	var $submit = $('input.button-primary');
@@ -301,34 +292,94 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 })(jQuery);	
 </script>
 			<?php
-
 		}
 
-
-		/*
-		*  save_user
-		*
-		*  description
-		*
-		*  @type    function
-		*  @date    8/10/13
-		*  @since   5.0.0
-		*
-		*  @param   $post_id (int)
-		*  @return  $post_id (int)
-		*/
-
-		function save_user( $user_id ) {
-
-			// verify nonce
+		/**
+		 * Saves ACF field values to a user.
+		 *
+		 * @since   5.0.0
+		 *
+		 * @param integer $user_id The ID of the user being saved.
+		 * @return integer|void
+		 */
+		public function save_user( $user_id ) {
 			if ( ! acf_verify_nonce( 'user' ) ) {
 				return $user_id;
+			}
+
+			if ( isset( $_POST['acf'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified above.
+				if ( ! is_array( $_POST['acf'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified above.
+					return $user_id;
+				}
+
+				// Restrict $_POST['acf'] to fields rendered for this user, or belonging to field groups that apply to them.
+				$this->restrict_save_input( $user_id );
+
+				if ( empty( $_POST['acf'] ) ) {
+					return $user_id;
+				}
 			}
 
 			// save
 			if ( acf_validate_save_post( true ) ) {
 				acf_save_post( "user_$user_id" );
 			}
+		}
+
+		/**
+		 * Restricts the submitted values to fields rendered for the user, or belonging to field groups
+		 * that apply to them in the current save context.
+		 *
+		 * On user_register the new user was created with either the public register form or the admin
+		 * Add User form, which are rendered and matched separately. On profile_update the user was
+		 * rendered with the edit form (self-edit or admin-edit-other).
+		 *
+		 * @since 6.8.11
+		 *
+		 * @param integer $user_id The user being saved.
+		 * @return void
+		 */
+		private function restrict_save_input( $user_id ) {
+			if ( current_action() === 'user_register' ) {
+				$view       = $this->is_add_user_request() ? 'add' : 'register';
+				$render_ids = array( 'user_0/' . $view );
+				$screen     = array(
+					'user_id'   => 'new',
+					'user_form' => $view,
+				);
+
+				// Extensions such as ACF Extended render the admin Add User form's fields for the `user_0` post ID.
+				if ( 'add' === $view ) {
+					$render_ids[] = 'user_0';
+				}
+			} else {
+				$render_ids = array( 'user_' . $user_id );
+				$screen     = array(
+					'user_id'   => $user_id,
+					'user_form' => 'edit',
+				);
+			}
+
+			acf_restrict_save_input(
+				array(
+					'context'    => 'user',
+					'post_id'    => 'user_' . $user_id,
+					'render_ids' => $render_ids,
+					'screen'     => $screen,
+					'filter_arg' => $user_id,
+				)
+			);
+		}
+
+		/**
+		 * Returns true if the current request is the admin Add User form, rather than registration.
+		 *
+		 * @since 6.8.11
+		 *
+		 * @return boolean
+		 */
+		private function is_add_user_request() {
+			return is_admin() && 'createuser' === acf_maybe_get_POST( 'action' );
 		}
 
 		/**
@@ -339,9 +390,9 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 		 * @date    12/7/19
 		 * @since   5.8.1
 		 *
-		 * @param   WP_Error $errors A WP_Error object containing any errors encountered during registration.
+		 * @param   WP_Error $errors               A WP_Error object containing any errors encountered during registration.
 		 * @param   string   $sanitized_user_login User's username after it has been sanitized.
-		 * @param   string   $user_email User's email.
+		 * @param   string   $user_email           User's email.
 		 * @return  WP_Error
 		 */
 		function filter_registration_errors( $errors, $sanitized_user_login, $user_email ) {
@@ -365,23 +416,24 @@ if ( ! class_exists( 'ACF_Form_User' ) ) :
 		 * @date    12/7/19
 		 * @since   5.8.2
 		 *
-		 * @param   null         $null A null placeholder.
+		 * @param   null         $null    A null placeholder.
 		 * @param   (int|string) $post_id The post id.
-		 * @param   array        $field The field array.
+		 * @param   array        $field   The field array.
 		 * @return  mixed
 		 */
 		function filter_pre_load_value( $null, $post_id, $field ) {
 			$field_key = $field['key'];
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- Verified in save_user().
 			if ( isset( $_POST['acf'][ $field_key ] ) ) {
-				return $_POST['acf'][ $field_key ];
+				return $_POST['acf'][ $field_key ]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized elsewhere.
 			}
+			// phpcs:enable WordPress.Security.NonceVerification.Missing
 			return $null;
 		}
 	}
 
 	// instantiate
 	acf_new_instance( 'ACF_Form_User' );
-
 endif; // class_exists check
 
 ?>

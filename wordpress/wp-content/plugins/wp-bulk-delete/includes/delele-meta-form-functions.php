@@ -11,95 +11,6 @@
 // Exit if accessed directly
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-/** Actions *************************************************************/
-// postmeta
-add_action( 'render_postmeta_form', 'wpdb_render_meta_form_posttype', 10 );
-add_action( 'render_postmeta_form', 'wpdb_render_meta_form_postdropdown', 10 );
-add_action( 'render_postmeta_form', 'wpbd_render_meta_fields', 10 );
-add_action( 'render_postmeta_form', 'wpbd_render_meta_date_interval', 10 );
-
-// commentmeta
-add_action( 'render_commentmeta_form', 'wpbd_render_meta_fields', 10 );
-add_action( 'render_commentmeta_form', 'wpbd_render_meta_date_interval', 10 );
-
-// usermeta
-add_action( 'render_usermeta_form', 'wpbd_render_meta_userroles', 10 );
-add_action( 'render_usermeta_form', 'wpbd_render_meta_fields', 10 );
-add_action( 'render_usermeta_form', 'wpbd_render_meta_date_interval', 10 );
-
-/**
- * Process Delete meta form
- *
- *
- * @since 1.0
- * @param array $data meta form data.
- * @return array | with status and message.
- */
-function wpbd_delete_meta_form_process( $data ) {
-    $error = $meta_results = array();
-    $meta_count = 0;
-    
-    if ( ! current_user_can( 'manage_options' ) ) {
-        $error[] = esc_html__('You don\'t have enough permission for this operation.', 'wp-bulk-delete' );
-    }
-
-    if ( isset( $data['_delete_meta_wpnonce'] ) && wp_verify_nonce( $data['_delete_meta_wpnonce'], 'delete_meta_nonce' ) ) {
-
-        if( empty( $error ) ){
-            $delete_time = ( $data['delete_time'] ) ? $data['delete_time'] : 'now';
-            $delete_datetime = ( $data['delete_datetime'] ) ? $data['delete_datetime'] : '';
-            if( $delete_time === 'scheduled' && !empty($delete_datetime) && wpbd_is_pro() ) {
-                $data['delete_entity'] = $data['meta_type'];
-                return wpbd_save_scheduled_delete($data);
-            }
-            
-            // Get meta_results for delete based on user input.
-            if( 'postmeta' == $data['meta_type'] ) {
-                $meta_results = wpbulkdelete()->api->get_delete_postmeta_ids( $data );
-
-            } elseif('usermeta' == $data['meta_type'] ) {
-                $meta_results = wpbulkdelete()->api->get_delete_usermeta_ids( $data );  
-
-            } elseif('commentmeta' == $data['meta_type'] ) {
-                $meta_results = wpbulkdelete()->api->get_delete_commentmeta_ids( $data );  
-            }
-
-            if ( ! empty( $meta_results ) && count( $meta_results ) > 0 ) {
-                    
-                if( 'postmeta' == $data['meta_type'] ) {
-                    $meta_count = wpbulkdelete()->api->do_delete_postmetas( $meta_results ); 
-
-                } elseif('usermeta' == $data['meta_type'] ) {
-                    $meta_count = wpbulkdelete()->api->do_delete_usermetas( $meta_results ); 
-
-                } elseif('commentmeta' == $data['meta_type'] ) {
-                    $meta_count = wpbulkdelete()->api->do_delete_commentmetas( $meta_results ); 
-
-                }
-                
-                return  array(
-                    'status' => 1,
-                    'messages' => array( sprintf( esc_html__( '%d Meta deleted successfully.', 'wp-bulk-delete' ), $meta_count)
-                ) );
-            } else {                
-                return  array(
-                    'status' => 1,
-                    'messages' => array( esc_html__( 'Nothing to delete!!', 'wp-bulk-delete' ) ),
-                );
-            }
-
-        } else {
-            return array(
-                'status' => 0,
-                'messages' => $error,
-            );
-        }
-
-    } else {
-        wp_die( esc_html__( 'Sorry, Your nonce did not verify.', 'wp-bulk-delete' ) );
-    }
-}
-
 /**
  * Render meta cleanup options
  *
@@ -107,288 +18,65 @@ function wpbd_delete_meta_form_process( $data ) {
  * @return void
  */
 function wpbd_render_meta_cleanup(){
-    // Counts
-    $orphan_postmeta_count        = wpbulkdelete()->api->get_post_count('orphan_postmeta');
-    $duplicated_postmeta_count    = wpbulkdelete()->api->get_post_count('duplicated_postmeta');
-    $orphan_commentmeta_count     = wpbulkdelete()->api->get_post_count('orphan_commentmeta');
-    $duplicated_commentmeta_count = wpbulkdelete()->api->get_post_count('duplicated_commentmeta');
-    $orphan_usermeta_count        = wpbulkdelete()->api->get_post_count('orphan_usermeta');
-    $duplicated_usermeta_count    = wpbulkdelete()->api->get_post_count('duplicated_usermeta');
-    $orphan_termmeta_count        = wpbulkdelete()->api->get_post_count('orphan_termmeta');
-    $duplicated_termmeta_count    = wpbulkdelete()->api->get_post_count('duplicated_termmeta');
     ?>
-    <tr>
-        <th scope="row">
-            <?php _e('Cleanup Meta:','wp-bulk-delete'); ?>
-        </th>
-        <td>
-            <fieldset>
-                <input name="cleanup_post_type[]" class="cleanup_post_type" id="cleanup_orphan_postmeta" type="checkbox" value="orphan_postmeta" >
-                <label for="cleanup_orphan_postmeta">                    
-                    <?php printf( __( 'Orphaned Post Meta (%d Post Meta)', 'wp-bulk-delete' ), $orphan_postmeta_count ); ?>
-                </label>
-            </fieldset>
-
-            <fieldset>
-                <input name="cleanup_post_type[]" class="cleanup_post_type" id="cleanup_duplicated_postmeta" type="checkbox" value="duplicated_postmeta" >
-                <label for="cleanup_duplicated_postmeta">                    
-                    <?php printf( __( 'Duplicated Post Meta (%d Post Meta)', 'wp-bulk-delete' ), $duplicated_postmeta_count ); ?>
-                </label>
-            </fieldset>
-
-            <fieldset>
-                <input name="cleanup_post_type[]" class="cleanup_post_type" id="cleanup_orphan_commentmeta" type="checkbox" value="orphan_commentmeta" >
-                <label for="cleanup_orphan_commentmeta">                    
-                    <?php printf( __( 'Orphaned Comment Meta (%d Comment Meta)', 'wp-bulk-delete' ), $orphan_commentmeta_count ); ?>
-                </label>
-            </fieldset>
-
-            <fieldset>
-                <input name="cleanup_post_type[]" class="cleanup_post_type" id="cleanup_duplicated_commentmeta" type="checkbox" value="duplicated_commentmeta" >
-                <label for="cleanup_duplicated_commentmeta">                    
-                    <?php printf( __( 'Duplicated Comment Meta (%d Comment Meta)', 'wp-bulk-delete' ), $duplicated_commentmeta_count ); ?>
-                </label>
-            </fieldset>
-
-            <fieldset>
-                <input name="cleanup_post_type[]" class="cleanup_post_type" id="cleanup_orphan_usermeta" type="checkbox" value="orphan_usermeta" >
-                <label for="cleanup_orphan_usermeta">                    
-                    <?php printf( __( 'Orphaned User Meta (%d User Meta)', 'wp-bulk-delete' ), $orphan_usermeta_count ); ?>
-                </label>
-            </fieldset>
-
-            <fieldset>
-                <input name="cleanup_post_type[]" class="cleanup_post_type" id="cleanup_duplicated_usermeta" type="checkbox" value="duplicated_usermeta" >
-                <label for="cleanup_duplicated_usermeta">                    
-                    <?php printf( __( 'Duplicated User Meta (%d User Meta)', 'wp-bulk-delete' ), $duplicated_usermeta_count ); ?>
-                </label>
-            </fieldset>
-
-            <fieldset>
-                <input name="cleanup_post_type[]" class="cleanup_post_type" id="cleanup_orphan_termmeta" type="checkbox" value="orphan_termmeta" >
-                <label for="cleanup_orphan_termmeta">                    
-                    <?php printf( __( 'Orphaned Term Meta (%d Term Meta)', 'wp-bulk-delete' ), $orphan_commentmeta_count ); ?>
-                </label>
-            </fieldset>
-
-            <fieldset>
-                <input name="cleanup_post_type[]" class="cleanup_post_type" id="cleanup_duplicated_termmeta" type="checkbox" value="duplicated_termmeta" >
-                <label for="cleanup_duplicated_termmeta">                    
-                    <?php printf( __( 'Duplicated Term Meta (%d Term Meta)', 'wp-bulk-delete' ), $duplicated_termmeta_count ); ?>
-                </label>
-            </fieldset>
-
-        </td>
-    </tr>
-    <?php
-}
-
-/**
- * Render post meta post options
- *
- * @since 1.1.0
- * @return void
- */
-function wpdb_render_meta_form_posttype(){
-    global $wp_post_types;
-    $ingnore_types = array('attachment','revision','nav_menu_item');
-    $types = array();
-    if( !empty( $wp_post_types ) ){
-        foreach( $wp_post_types as $key_type => $post_type ){
-            if( in_array( $key_type, $ingnore_types ) ){
-                continue;
-            }else{
-                $types[$key_type] = $post_type->labels->name;
-            }
-        }
-    }
-    ?>
-    <tr>
-        <th scope="row">
-            <?php _e('Post type:','wp-bulk-delete'); ?>
-        </th>
-        <td>
-            <select name="meta_post_type" class="meta_post_type" id="meta_post_type" required="required">
-                <?php
-                if( !empty( $types ) ){
-                    foreach( $types as $key_type => $type ){
-                        ?>
-                        <fieldset>
-                            <label for="meta_post_type">
-                                <option value="<?php echo $key_type; ?>">
-                                    <?php printf( __( '%s', 'wp-bulk-delete' ), $type ); ?> 
-                                </option>
-                            </label>
-                        </fieldset>
-                        <?php
-                    }
-                }else{
-                    _e('No post types are there, WP Bulk Delete will not work.','wp-bulk-delete');
-                }
-                ?>
-            </select>
-            <p class="description">
-                <?php esc_html_e('Select the post type whose post meta fields you want to delete.','wp-bulk-delete'); ?>
-            </p>
-        </td>
-    </tr>
-    <?php
-}
 
 
-/**
- * Render meta Fields.
- *
- * @since 1.1.0
- * @return void
- */
-function wpbd_render_meta_fields(){
-    ?>
-    <tr>
-        <th scope="row">
-            <?php _e('Meta fields','wp-bulk-delete'); ?> :
-        </th>
-        <td>
-            <?php esc_html_e( 'Meta key', 'wp-bulk-delete' ); ?> 
-            <input type="text" id="custom_field_key" name="custom_field_key" class="custom_field_key" placeholder="<?php esc_html_e( 'Meta key (Required)', 'wp-bulk-delete' ); ?>" required="required" />
-            <select name="custom_field_compare">
-                <option value="equal_to_str"><?php esc_html_e( 'equal to ( string )', 'wp-bulk-delete' ); ?></option>
-                <option value="notequal_to_str"><?php esc_html_e( 'not equal to ( string )', 'wp-bulk-delete' ); ?></option>
-                <option value="like_str"><?php esc_html_e( 'like ( string )', 'wp-bulk-delete' ); ?></option>
-                <option value="notlike_str"><?php esc_html_e( 'not like ( string )', 'wp-bulk-delete' ); ?></option><option value="equal_to_date"><?php esc_html_e( 'equal to ( date )', 'wp-bulk-delete' ); ?></option>
-                <option value="notequal_to_date"><?php esc_html_e( 'not equal to ( date )', 'wp-bulk-delete' ); ?></option>
-                <option value="lessthen_date"><?php esc_html_e( 'less than ( date )', 'wp-bulk-delete' ); ?></option>
-                <option value="lessthenequal_date"><?php esc_html_e( 'less than and equal to ( date )', 'wp-bulk-delete' ); ?></option>
-                <option value="greaterthen_date"><?php esc_html_e( 'greater than ( date )', 'wp-bulk-delete' ); ?></option>
-                <option value="greaterthenequal_date"><?php esc_html_e( 'greater than and equal to ( date )', 'wp-bulk-delete' ); ?></option>
-                <option value="equal_to_number"><?php esc_html_e( 'equal to ( number )', 'wp-bulk-delete' ); ?></option>
-                <option value="notequal_to_number"><?php esc_html_e( 'not equal to ( number )', 'wp-bulk-delete' ); ?></option>
-                <option value="lessthen_number"><?php esc_html_e( 'less than ( number )', 'wp-bulk-delete' ); ?></option>
-                <option value="lessthenequal_number"><?php esc_html_e( 'less than and equal to ( number )', 'wp-bulk-delete' ); ?></option>
-                <option value="greaterthen_number"><?php esc_html_e( 'greater than ( number )', 'wp-bulk-delete' ); ?></option>
-                <option value="greaterthenequal_number"><?php esc_html_e( 'greater than and equal to ( number )', 'wp-bulk-delete' ); ?></option>
-            </select>
-            <?php esc_html_e( 'Value', 'wp-bulk-delete' ); ?> 
-            <input type="text" id="custom_field_value" name="custom_field_value" class="custom_field_value" placeholder="<?php esc_html_e( 'Meta value (Optional)', 'wp-bulk-delete' ); ?>" />
-            <p class="description">
-                <?php esc_html_e('Enter the meta key for delete meta, please consider following points into meta delete.','wp-bulk-delete'); ?><br>
-                <?php esc_html_e('1. If you want to delete meta by meta key only enter meta key.','wp-bulk-delete'); ?><br>
-                <?php esc_html_e('2. If you want to delete meta by meta key and meta value than enter both values.','wp-bulk-delete'); ?><br>
-            </p>
-        </td>
-    </tr>
-    <?php
-}
-
-
-/**
- * Render Postmeta Date intervals.
- *
- * @since 1.0
- * @return void
- */
-function wpbd_render_meta_date_interval(){
-    ?>
-    <tr>
-        <th scope="row">
-            <?php _e('Date interval :','wp-bulk-delete'); ?>
-        </th>
-        <td>
-        <?php _e('Delete meta for posts/comments/users which are','wp-bulk-delete'); ?> 
-            <select name="date_type" class="date_type">
-                <option value="older_than"><?php _e('older than','wp-bulk-delete'); ?></option>
-                <option value="within_last"><?php _e('created within last','wp-bulk-delete'); ?></option>
-                <?php if( wpbd_is_pro() ) { ?>
-                    <option value="onemonth"><?php _e('1 Month','wp-bulk-delete'); ?></option>
-                    <option value="sixmonths"><?php _e('6 Months','wp-bulk-delete'); ?></option>
-                    <option value="oneyear"><?php _e('1 Year','wp-bulk-delete'); ?></option>
-                    <option value="twoyear"><?php _e('2 Years','wp-bulk-delete'); ?></option>
-                <?php } ?>
-                <option value="custom_date"><?php _e('created between custom','wp-bulk-delete'); ?></option>
-            </select>
-            <div class="wpbd_date_days wpbd_inline">
-                <input type="number" id="input_days" name="input_days" class="wpbd_input_days" placeholder="0" min="0" /> <?php _e('days','wp-bulk-delete'); ?>
+    <div class="wpbd-card" style="margin-top:20px;">
+        <div class="content"  aria-expanded="true" style=" ">
+            <div class="wpbd-inner-main-section">
+                <div class="wpbd-inner-section-1" >
+                    <span class="wpbd-title-text" ><?php esc_html_e('Cleanup Meta ','wp-bulk-delete'); ?></span>
+                </div>
+                <div class="wpbd-inner-section-2">
+                    <div class="cleanups_section" >
+                        <input name="cleanup_post_type[]" class="cleanup_post_type" id="all_orphan_duplicate" type="checkbox" value="all_orphan_duplicate" >
+                        <label for="all_orphan_duplicate">                    
+                            <?php esc_html_e( 'Clear All Metadata Cleanup', 'wp-bulk-delete' ); ?>
+                        </label>
+                        <span class="wpbd-tooltip" >
+                            <div>
+                                <svg viewBox="0 0 20 20" fill="#000" xmlns="http://www.w3.org/2000/svg" class="wpbd-circle-question-mark">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M1.6665 10.0001C1.6665 5.40008 5.39984 1.66675 9.99984 1.66675C14.5998 1.66675 18.3332 5.40008 18.3332 10.0001C18.3332 14.6001 14.5998 18.3334 9.99984 18.3334C5.39984 18.3334 1.6665 14.6001 1.6665 10.0001ZM10.8332 13.3334V15.0001H9.1665V13.3334H10.8332ZM9.99984 16.6667C6.32484 16.6667 3.33317 13.6751 3.33317 10.0001C3.33317 6.32508 6.32484 3.33341 9.99984 3.33341C13.6748 3.33341 16.6665 6.32508 16.6665 10.0001C16.6665 13.6751 13.6748 16.6667 9.99984 16.6667ZM6.6665 8.33341C6.6665 6.49175 8.15817 5.00008 9.99984 5.00008C11.8415 5.00008 13.3332 6.49175 13.3332 8.33341C13.3332 9.40251 12.6748 9.97785 12.0338 10.538C11.4257 11.0695 10.8332 11.5873 10.8332 12.5001H9.1665C9.1665 10.9824 9.9516 10.3806 10.6419 9.85148C11.1834 9.43642 11.6665 9.06609 11.6665 8.33341C11.6665 7.41675 10.9165 6.66675 9.99984 6.66675C9.08317 6.66675 8.33317 7.41675 8.33317 8.33341H6.6665Z" fill="currentColor"></path>
+                                </svg>
+                                <span class="wpbd-popper">
+                                    <?php
+                                        $text         = esc_html__('Check all metadata to delete cleanup including options are given below.', 'wp-bulk-delete');
+                                        $html_part    = '<br><strong>Orphan post meta, <br> Duplicate post meta, <br> Orphan comment meta, <br> Duplicate comment meta, <br> Orphan user meta, <br> Duplicate user meta, <br> Orphan term meta, <br> Duplicate term meta</strong>.';
+                                        $allowed_html = array( 'br' => array(), 'strong' => array(), );
+                                        // translators: %s: meta text.
+                                        echo sprintf( esc_attr__( ' %s', 'wp-bulk-delete' ), $text ). ' ' . wp_kses($html_part, $allowed_html); // phpcs:ignore WordPress.WP.I18n.NoEmptyStrings, WordPress.Security.EscapeOutput.OutputNotEscaped
+                                    ?>
+                                    <div class="wpbd-popper__arrow"></div>
+                                </span>
+                            </div>
+                        </span>
+                    </div>
+                    <?php if ( wpbd_is_pro() ) : ?>
+                    <div class="cleanup-advanced-options" id="all_orphan_duplicate_advanced" style="display: none; margin-left: 25px; margin-top: 10px; margin-bottom: 20px;">
+                        <strong><?php esc_html_e( 'Choose Post Types for Metadata Cleanup (Applies to Duplicate Post and Comment Meta):', 'wp-bulk-delete' ); ?></strong>
+                        <span style="font-size: 11px; margin-left: 10px;">
+                            <a href="#" class="cleanup-select-all-pts" data-target="cleanup_meta_post_types"><?php esc_html_e( 'Select All', 'wp-bulk-delete' ); ?></a> | 
+                            <a href="#" class="cleanup-clear-all-pts" data-target="cleanup_meta_post_types"><?php esc_html_e( 'Clear All', 'wp-bulk-delete' ); ?></a>
+                        </span>
+                        <div class="cleanup-post-types-grid" style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+                            <?php
+                                $types = wpbd_get_cleanup_post_types();
+                                foreach ( $types as $name => $label ) {
+                                    $input_id = 'cleanup_meta_post_type_' . $name;
+                                    ?>
+                                    <label for="<?php echo esc_attr( $input_id ); ?>" style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: normal; margin: 0;">
+                                        <input type="checkbox" id="<?php echo esc_attr( $input_id ); ?>" name="cleanup_meta_post_types[]" class="cleanup_meta_post_types" value="<?php echo esc_attr( $name ); ?>" checked="checked" />
+                                        <?php echo esc_html( $label ); ?>
+                                    </label>
+                                    <?php
+                                }
+                            ?>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+                </div>
             </div>
-            <div class="wpbd_custom_interval wpbd_inline" style="display:none;">
-                <input type="text" id="delete_start_date" name="delete_start_date" class="delete_all_datepicker" placeholder="<?php _e('Start Date','wp-bulk-delete'); ?>" />
-                -
-                <input type="text" id="delete_end_date" name="delete_end_date" class="delete_all_datepicker" placeholder="<?php _e('End Date','wp-bulk-delete'); ?>" />
-                <p class="description">
-                    <?php _e('Set the date interval for posts/comments/users whose meta fields will be deleted, or leave these fields blank to select all meta. The dates must be specified in the following format: <strong>YYYY-MM-DD</strong>','wp-bulk-delete'); ?>
-                </p>
-            </div>
-            <div class="wpbd_date_range wpbd_inline" style="display:none;">
-                <p class="description">
-                    <?php _e('This option will work well with Scheduled Delete, which will help to delete posts/comments/users of the selected option from the scheduled run date.','wp-bulk-delete'); ?>
-                </p>
-            </div>
-        </td>
-    </tr>
-    <?php
-}
-
-/**
- * Render Userroles dropdown.
- *
- * @since 1.0
- * @return void
- */
-function wpbd_render_meta_userroles(){
-    $userroles = count_users();
-    ?>
-    <tr>
-        <th scope="row">
-            <?php _e( 'User roles', 'wp-bulk-delete' ); ?> :
-        </th>
-        <td>
-            <?php
-            if( ! empty( $userroles['avail_roles'] ) ){
-                foreach ($userroles['avail_roles'] as $userrole => $count ) {
-                    ?>
-                    <input name="delete_user_roles[]" class="delete_user_roles" id="user_role_<?php echo $userrole; ?>" type="checkbox" value="<?php echo $userrole; ?>" >
-                    <label for="user_role_<?php echo $userrole; ?>">
-                        <?php echo $userrole . ' ' . sprintf( __( '( %s Users )', 'wp-bulk-delete' ), $count ); ?>
-                    </label><br/>
-                <?php
-                }
-            }
-            ?>
-            <p class="description">
-                <?php _e('Select the user roles from which you want to delete user meta.','wp-bulk-delete'); ?>
-            </p>
-        </td>
-    </tr>
-    <?php
-}
-
-/**
- * Render post dropdown based on posttype selection.
- *
- * @since 1.1
- * @return void
- */
-function wpdb_render_meta_form_postdropdown(){
-    ?>
-    <tr>
-        <th scope="row">
-            <?php _e('Post :','wp-bulk-delete'); ?>
-        </th>
-        <td>
-            <div <?php if(wpbd_is_pro()){ ?>class="postdropdown_space"<?php } ?>>
-                <select name="sample_post_dropdown" disabled="disabled">
-                    <option value=""> <?php esc_html_e( 'Select post', 'wp-bulk-delete' ); ?></option>
-                </select>
-            </div>
-            <p class="description">
-                <?php esc_html_e('Select the post whose post meta fields you want to delete.','wp-bulk-delete'); ?>
-            </p>
-            <?php do_action( 'wpbd_display_available_in_pro'); ?>
-        </td>
-    </tr>
-    <script>
-        jQuery(document).ready(function(){
-            jQuery('#meta_post_type').trigger( 'change' );
-        });
-    </script>
+        </div>
+    </div>
     <?php
 }

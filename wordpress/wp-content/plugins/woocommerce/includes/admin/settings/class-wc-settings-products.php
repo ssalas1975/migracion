@@ -6,6 +6,10 @@
  * @version 2.4.0
  */
 
+use Automattic\WooCommerce\Admin\Settings\SettingsUIPageInterface;
+use Automattic\WooCommerce\Internal\Admin\Settings\SettingsUIPages\ProductsSettingsPageAdapter;
+use Automattic\WooCommerce\Utilities\I18nUtil;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -30,6 +34,23 @@ class WC_Settings_Products extends WC_Settings_Page {
 	}
 
 	/**
+	 * Setting page icon.
+	 *
+	 * @var string
+	 */
+	public $icon = 'box';
+
+	/**
+	 * Get the settings UI page adapter for this settings page.
+	 *
+	 * @since 10.9.0
+	 * @return SettingsUIPageInterface|null
+	 */
+	public function get_settings_ui_page(): ?SettingsUIPageInterface {
+		return new ProductsSettingsPageAdapter( $this );
+	}
+
+	/**
 	 * Get own sections.
 	 *
 	 * @return array
@@ -43,11 +64,15 @@ class WC_Settings_Products extends WC_Settings_Page {
 	}
 
 	/**
-	 * Get settings for the detault section.
+	 * Get settings for the default section.
 	 *
 	 * @return array
 	 */
 	protected function get_settings_for_default_section() {
+		$locale_info            = include WC()->plugin_path() . '/i18n/locale-info.php';
+		$default_weight_unit    = $locale_info['US']['weight_unit'];
+		$default_dimension_unit = $locale_info['US']['dimension_unit'];
+
 		$settings =
 			array(
 				array(
@@ -57,15 +82,19 @@ class WC_Settings_Products extends WC_Settings_Page {
 					'id'    => 'catalog_options',
 				),
 				array(
-					'title'    => __( 'Shop page', 'woocommerce' ),
+					'title'             => __( 'Shop page', 'woocommerce' ),
 					/* translators: %s: URL to settings. */
-					'desc'     => sprintf( __( 'The base page can also be used in your <a href="%s">product permalinks</a>.', 'woocommerce' ), admin_url( 'options-permalink.php' ) ),
-					'id'       => 'woocommerce_shop_page_id',
-					'type'     => 'single_select_page',
-					'default'  => '',
-					'class'    => 'wc-enhanced-select-nostd',
-					'css'      => 'min-width:300px;',
-					'desc_tip' => __( 'This sets the base page of your shop - this is where your product archive will be.', 'woocommerce' ),
+					'desc'              => sprintf( __( 'The base page can also be used in your <a href="%s">product permalinks</a>.', 'woocommerce' ), admin_url( 'options-permalink.php' ) ),
+					'id'                => 'woocommerce_shop_page_id',
+					'type'              => 'single_select_page_with_search',
+					'default'           => '',
+					'class'             => 'wc-page-search',
+					'custom_attributes' => array(
+						'data-limit'                => 20,
+						'data-minimum_input_length' => 0,
+					),
+					'css'               => 'min-width:300px;',
+					'desc_tip'          => __( 'This sets the base page of your shop - this is where your product archive will be.', 'woocommerce' ),
 				),
 				array(
 					'title'         => __( 'Add to cart behaviour', 'woocommerce' ),
@@ -109,13 +138,13 @@ class WC_Settings_Products extends WC_Settings_Page {
 					'id'       => 'woocommerce_weight_unit',
 					'class'    => 'wc-enhanced-select',
 					'css'      => 'min-width:300px;',
-					'default'  => 'kg',
+					'default'  => $default_weight_unit,
 					'type'     => 'select',
 					'options'  => array(
-						'kg'  => __( 'kg', 'woocommerce' ),
-						'g'   => __( 'g', 'woocommerce' ),
-						'lbs' => __( 'lbs', 'woocommerce' ),
-						'oz'  => __( 'oz', 'woocommerce' ),
+						'kg'  => I18nUtil::get_weight_unit_label( 'kg' ),
+						'g'   => I18nUtil::get_weight_unit_label( 'g' ),
+						'lbs' => I18nUtil::get_weight_unit_label( 'lbs' ),
+						'oz'  => I18nUtil::get_weight_unit_label( 'oz' ),
 					),
 					'desc_tip' => true,
 				),
@@ -126,14 +155,14 @@ class WC_Settings_Products extends WC_Settings_Page {
 					'id'       => 'woocommerce_dimension_unit',
 					'class'    => 'wc-enhanced-select',
 					'css'      => 'min-width:300px;',
-					'default'  => 'cm',
+					'default'  => $default_dimension_unit,
 					'type'     => 'select',
 					'options'  => array(
-						'm'  => __( 'm', 'woocommerce' ),
-						'cm' => __( 'cm', 'woocommerce' ),
-						'mm' => __( 'mm', 'woocommerce' ),
-						'in' => __( 'in', 'woocommerce' ),
-						'yd' => __( 'yd', 'woocommerce' ),
+						'm'  => I18nUtil::get_dimensions_unit_label( 'm' ),
+						'cm' => I18nUtil::get_dimensions_unit_label( 'cm' ),
+						'mm' => I18nUtil::get_dimensions_unit_label( 'mm' ),
+						'in' => I18nUtil::get_dimensions_unit_label( 'in' ),
+						'yd' => I18nUtil::get_dimensions_unit_label( 'yd' ),
 					),
 					'desc_tip' => true,
 				),
@@ -264,6 +293,16 @@ class WC_Settings_Products extends WC_Settings_Page {
 					'id'            => 'woocommerce_notify_no_stock',
 					'default'       => 'yes',
 					'type'          => 'checkbox',
+					'checkboxgroup' => '',
+					'autoload'      => false,
+					'class'         => 'manage_stock_field',
+				),
+
+				array(
+					'desc'          => __( 'Enable backorder notifications', 'woocommerce' ),
+					'id'            => 'woocommerce_notify_backorder',
+					'default'       => 'yes',
+					'type'          => 'checkbox',
 					'checkboxgroup' => 'end',
 					'autoload'      => false,
 					'class'         => 'manage_stock_field',
@@ -376,7 +415,7 @@ class WC_Settings_Products extends WC_Settings_Page {
 					'desc'     => sprintf(
 					// translators: Link to WooCommerce Docs.
 						__( "If you are using X-Accel-Redirect download method along with NGINX server, make sure that you have applied settings as described in <a href='%s'>Digital/Downloadable Product Handling</a> guide.", 'woocommerce' ),
-						'https://docs.woocommerce.com/document/digital-downloadable-product-handling#nginx-setting'
+						'https://woocommerce.com/document/digital-downloadable-product-handling#nginx-setting'
 					),
 					'options'  => array(
 						'force'     => __( 'Force downloads', 'woocommerce' ),
@@ -394,7 +433,7 @@ class WC_Settings_Products extends WC_Settings_Page {
 					'desc_tip'      => sprintf(
 						/* translators: %1$s is a link to the WooCommerce documentation. */
 						__( 'If the "Force Downloads" or "X-Accel-Redirect/X-Sendfile" download method is selected but does not work, the system will use the "Redirect" method as a last resort. <a href="%1$s">See this guide</a> for more details.', 'woocommerce' ),
-						'https://docs.woocommerce.com/document/digital-downloadable-product-handling/'
+						'https://woocommerce.com/document/digital-downloadable-product-handling/'
 					),
 					'checkboxgroup' => 'start',
 					'autoload'      => false,
@@ -422,6 +461,16 @@ class WC_Settings_Products extends WC_Settings_Page {
 				),
 
 				array(
+					'title'    => __( 'Open in browser', 'woocommerce' ),
+					'desc'     => __( 'Open downloadable files in the browser, instead of saving them to the device.', 'woocommerce' ),
+					'id'       => 'woocommerce_downloads_deliver_inline',
+					'type'     => 'checkbox',
+					'default'  => false,
+					'desc_tip' => __( 'Customers can still save the file to their device, but by default file will be opened instead of being downloaded (does not work with redirects).', 'woocommerce' ),
+					'autoload' => false,
+				),
+
+				array(
 					'title'    => __( 'Filename', 'woocommerce' ),
 					'desc'     => __( 'Append a unique string to filename for security', 'woocommerce' ),
 					'id'       => 'woocommerce_downloads_add_hash_to_filename',
@@ -430,7 +479,21 @@ class WC_Settings_Products extends WC_Settings_Page {
 					'desc_tip' => sprintf(
 					// translators: Link to WooCommerce Docs.
 						__( "Not required if your download directory is protected. <a href='%s'>See this guide</a> for more details. Files already uploaded will not be affected.", 'woocommerce' ),
-						'https://docs.woocommerce.com/document/digital-downloadable-product-handling#unique-string'
+						'https://woocommerce.com/document/digital-downloadable-product-handling#unique-string'
+					),
+				),
+
+				array(
+					'title'    => __( 'Count partial downloads', 'woocommerce' ),
+					'desc'     => __( 'Count downloads even if only part of a file is fetched.', 'woocommerce' ),
+					'id'       => 'woocommerce_downloads_count_partial',
+					'type'     => 'checkbox',
+					'default'  => 'yes',
+					'desc_tip' => sprintf(
+						/* Translators: 1: opening link tag 2: closing link tag. */
+						__( 'Repeat fetches made within a reasonable window of time (by default, 30 minutes) will not be counted twice. This is a generally reasonably way to enforce download limits in relation to ranged requests. %1$sLearn more.%2$s', 'woocommerce' ),
+						'<a href="https://woocommerce.com/document/digital-downloadable-product-handling/">',
+						'</a>'
 					),
 				),
 
@@ -453,7 +516,7 @@ class WC_Settings_Products extends WC_Settings_Page {
 		 * Product->Inventory has a setting `Out of stock visibility`.
 		 * Because of this, we need to recount the terms to keep them in-sync.
 		 */
-		WC()->call_function( 'wc_recount_all_terms' );
+		WC()->call_function( 'wc_recount_all_terms', false );
 
 		$this->do_update_options_action();
 	}

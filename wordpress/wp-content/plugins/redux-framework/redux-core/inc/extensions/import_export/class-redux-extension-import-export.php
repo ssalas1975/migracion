@@ -1,10 +1,12 @@
 <?php
 /**
- * Redux Import/Export Extention Class
+ * Redux Import/Export Extension Class
  *
  * @class   Redux_Extension_Import_Export
- * @version 4.0.0
+ * @version 4.5.18
  * @package Redux Framework
+ *
+ * @noinspection PhpIgnoredClassAliasDeclaration
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -24,36 +26,35 @@ if ( ! class_exists( 'Redux_Extension_Import_Export', false ) ) {
 		 *
 		 * @var string
 		 */
-		public static $version = '4.0';
+		public static $version = '4.5.18';
 
 		/**
 		 * Is field bit.
 		 *
 		 * @var bool
 		 */
-		public $is_field = false;
+		public bool $is_field = false;
 
 		/**
-		 * Class Constructor. Defines the args for the extions class
+		 * Class Constructor. Defines the args for the extensions class
 		 *
-		 * @param object $parent ReduxFramework object.
+		 * @param object $redux ReduxFramework object.
 		 *
 		 * @return      void
 		 * @since       1.0.0
 		 * @access      public
 		 */
-		public function __construct( $parent ) {
-			parent::__construct( $parent, __FILE__ );
+		public function __construct( $redux ) {
+			parent::__construct( $redux, __FILE__ );
 
 			$this->add_field( 'import_export' );
 
 			add_action( 'wp_ajax_redux_download_options-' . $this->parent->args['opt_name'], array( $this, 'download_options' ) );
-			add_action( 'wp_ajax_nopriv_redux_download_options-' . $this->parent->args['opt_name'], array( $this, 'download_options' ) );
 
 			// phpcs:ignore WordPress.NamingConventions.ValidHookName
 			do_action( 'redux/options/' . $this->parent->args['opt_name'] . '/import', array( $this, 'remove_cookie' ) );
 
-			$this->is_field = Redux_Helpers::is_field_in_use( $parent, 'import_export' );
+			$this->is_field = Redux_Helpers::is_field_in_use( $redux, 'import_export' );
 
 			if ( ! $this->is_field && $this->parent->args['show_import_export'] ) {
 				$this->add_section();
@@ -99,8 +100,16 @@ if ( ! class_exists( 'Redux_Extension_Import_Export', false ) ) {
 		 * Import download options.
 		 */
 		public function download_options() {
+			if ( ! Redux_Helpers::current_user_can( $this->parent->args['page_permissions'] ) ) {
+				wp_die( esc_html__( 'You do not have permission to export options.', 'redux-framework' ) );
+			}
+
 			if ( ! isset( $_GET['secret'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_GET['secret'] ) ), 'redux_io_' . $this->parent->args['opt_name'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-				wp_die( 'Invalid Secret for options use.' );
+				wp_die( 'Invalid secret for options use.' );
+			}
+
+			if ( ! Redux_Rate_Limiter::check( 'download_options' ) ) {
+				wp_die( 'Rate limit exceeded. Please try again later.' );
 			}
 
 			$this->parent->options_class->get();
@@ -117,7 +126,7 @@ if ( ! class_exists( 'Redux_Extension_Import_Export', false ) ) {
 			if ( isset( $_GET['action'] ) && 'redux_download_options-' . $this->parent->args['opt_name'] === $_GET['action'] ) { // phpcs:ignore WordPress.Security.NonceVerification
 				header( 'Content-Description: File Transfer' );
 				header( 'Content-type: application/txt' );
-				header( 'Content-Disposition: attachment; filename="redux_options_"' . $this->parent->args['opt_name'] . '_backup_' . gmdate( 'm-d-Y' ) . '.json' );
+				header( 'Content-Disposition: attachment; filename="redux_options_' . $this->parent->args['opt_name'] . '_backup_' . gmdate( 'm-d-Y-H-i' ) . '.json"' );
 				header( 'Content-Transfer-Encoding: binary' );
 				header( 'Expires: 0' );
 				header( 'Cache-Control: must-revalidate' );
@@ -144,14 +153,14 @@ if ( ! class_exists( 'Redux_Extension_Import_Export', false ) ) {
 		 */
 		public function remove_cookie() {
 			// Remove the import/export tab cookie.
-			if ( isset( $_COOKIE ) && isset( $_COOKIE[ 'redux_current_tab_' . $this->parent->args['opt_name'] ] ) && 'import_export_default' === $_COOKIE[ 'redux_current_tab_' . $this->parent->args['opt_name'] ] ) {
+			if ( isset( $_COOKIE[ 'redux_current_tab_' . $this->parent->args['opt_name'] ] ) && 'import_export_default' === $_COOKIE[ 'redux_current_tab_' . $this->parent->args['opt_name'] ] ) {
 				setcookie( 'redux_current_tab_' . $this->parent->args['opt_name'], '', 1, '/' );
 				$_COOKIE[ 'redux_current_tab_' . $this->parent->args['opt_name'] ] = 1;
 			}
 		}
 	}
+}
 
-	if ( ! class_exists( 'ReduxFramework_extension_import_export' ) ) {
-		class_alias( 'Redux_Extension_Import_Export', 'ReduxFramework_extension_import_export' );
-	}
+if ( ! class_exists( 'ReduxFramework_extension_import_export' ) ) {
+	class_alias( 'Redux_Extension_Import_Export', 'ReduxFramework_extension_import_export' );
 }

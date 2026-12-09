@@ -31,7 +31,7 @@ function ns_set_search_replace_sequence( &$search, &$replace, $case_sensitive = 
 	$search_replace = array_combine( $search, $replace );
 	uksort(
 		$search_replace,
-		function( $a, $b ) {
+		function ( $a, $b ) {
 			return strlen( $b ) - strlen( $a );
 		}
 	);
@@ -73,10 +73,10 @@ function ns_set_search_replace_sequence( &$search, &$replace, $case_sensitive = 
 				$conflicting_search = $replace_func( $search_text, $replace_text, $conflicting_replacement );
 				array_splice( $new_search, $fix_insertion_index, 0, $conflicting_search );
 				array_splice( $new_replace, $fix_insertion_index, 0, $conflicting_replacement );
-				$fix_insertion_index ++;
+				++$fix_insertion_index;
 			}
 		}
-		$fix_insertion_index ++;
+		++$fix_insertion_index;
 	}
 
 	// Update variables by reference - no return needed.
@@ -156,7 +156,7 @@ function ns_recursive_dir_copy_by_process( $src, $dst, $process, $num = 0 ) {
 		}
 	} elseif ( file_exists( $src ) ) {
 		$file = array(
-			'number'      => ++ $num,
+			'number'      => ++$num,
 			'source'      => $src,
 			'destination' => $dst,
 		);
@@ -205,10 +205,21 @@ function ns_wp_validate_site( $site_name, $site_title ) {
 			$errors[] = __( 'Sorry, that site already exists!', 'ns-cloner-site-copier' );
 		}
 		// Validate against WP illegal / reserved names.
-		$illegal_names  = get_site_option( 'illegal_names', array() );
-		$illegal_dirs   = get_subdirectory_reserved_names();
+		$illegal_names = get_site_option( 'illegal_names', array() );
+		$illegal_dirs  = get_subdirectory_reserved_names();
+
+		// This should never happen, but there are times the options is empty and this is not an array.
+		if ( ! is_array( $illegal_names ) ) {
+			$illegal_names = array();
+		}
+
+		// Check if directories is array as this can be overriden by a filter.
+		if ( ! is_array( $illegal_dirs ) ) {
+			$illegal_dirs = array();
+		}
+
 		$illegal_values = is_subdomain_install() ? $illegal_names : array_merge( $illegal_names, $illegal_dirs );
-		if ( in_array( $site_name, $illegal_values, true ) ) {
+		if ( is_array( $illegal_values ) && in_array( $site_name, $illegal_values, true ) ) {
 			$errors[] = __( 'That URL is reserved by WordPress.', 'ns-cloner-site-copier' );
 		}
 	}
@@ -359,6 +370,17 @@ function ns_sql_create_table_query( $source_table, $target_table, $source_prefix
 }
 
 /**
+ * Set the foreign key restraint for cloning process.
+ *
+ * @param integer $status Defaults to 1 Set to 0 to remove constraints.
+ *
+ * @return void
+ */
+function ns_sql_foreign_key_checks( $status = 1 ) {
+	ns_cloner()->db->query( ns_cloner()->db->prepare( 'SET foreign_key_checks = %d', $status ) );
+}
+
+/**
  * Add backquotes to tables and db names in SQL queries from phpMyAdmin.
  *
  * @param mixed $value Data to wrap in backquotes.
@@ -384,12 +406,10 @@ function ns_sql_backquote( $value ) {
 function ns_sql_quote( $value ) {
 	if ( is_array( $value ) ) {
 		return array_map( 'ns_sql_quote', $value );
-	} else {
-		if ( is_null( $value ) ) {
+	} elseif ( is_null( $value ) ) {
 			return 'NULL';
-		} else {
-			return "'" . esc_sql( $value ) . "'";
-		}
+	} else {
+		return "'" . esc_sql( $value ) . "'";
 	}
 }
 
@@ -470,4 +490,151 @@ function ns_reorder_tables( $tables ) {
 		array_unshift( $tables, $value );
 	}
 	return $tables;
+}
+
+/**
+ * Check if site registration is active network wide.
+ * This does a check on network admin options if site registration is allowed.
+ * This function is mainly used to determine loading the plugin functionality for some frontend actions.
+ *
+ * @return bool
+ */
+function ns_is_signup_allowed() {
+	$active_signup = get_site_option( 'registration', 'none' );
+	$active_signup = apply_filters( 'wpmu_active_signup', $active_signup );
+	return ( 'none' !== $active_signup );
+}
+
+/**
+ * Perform a clone.
+ *
+ * @param array $args {
+ *     Required. An array of arguments.
+ *
+ *     @type string $clone_mode           Required. The clone mode. Default 'core'. Accepts 'core', 'clone_over', 'search_replace', 'clone_teleport'.
+ *     @type int    $source_id            Required. The source site id.
+ *     @type int    $user_id              Optional. The user id to assign to the site.
+ *     @type string $target_name          Required. The new site subdomain or sub directory.
+ *     @type string $target_title         Required. The source site title.
+ *     @type array  $tables_to_clone      Optional. The source site tables to clone. These should have the prefix.
+ *     @type int    $do_copy_posts        Optional. Copy posts. Default 1. Accepts 1, 0. Set to 1 to copy and 0 not to copy.
+ *     @type array  $post_types_to_clone  Optional. Post types to clone. Defaults to all
+ *     @type int    $debug                Optional. Default 0. Accepts 1, 0. Set to 1 to debug and 0 not to debug.
+ * }
+ *
+ * @return WP_Error|array Return WP_Error when there is an error with parameters or cloning action.
+ *                        Return an array when successful.
+ */
+function ns_cloner_perform_clone( $args = array() ) {
+	if ( ! function_exists( 'ns_cloner' ) ) {
+		return new \WP_Error( 'broke', __( 'This function must be called with the cloner plugin active', 'ns-cloner-site-copier' ) );
+	}
+
+	// Check if the action was already called. If not, call it again.
+	if ( ! did_action( 'ns_cloner_init' ) ) {
+		ns_cloner()->init();
+	}
+
+	$args = wp_parse_args(
+		$args,
+		array(
+			'clone_mode'          => 'core',
+			'source_id'           => 0, // any blog/site id on network.
+			'user_id'             => 1, // Optional user id to assign to the site.
+			'target_name'         => '',
+			'target_title'        => '',
+			'tables_to_clone'     => array(), // tables to clone.
+			'do_copy_posts'       => 1,
+			'post_types_to_clone' => array(), // can customize post types. This is mainly for clone over.
+			'debug'               => 0,
+		)
+	);
+
+	if ( $args['source_id'] <= 0 ) {
+		return new \WP_Error( 'broke', __( 'Source id is required', 'ns-cloner-site-copier' ) );
+	}
+
+	if ( empty( $args['target_name'] ) ) {
+		return new \WP_Error( 'broke', __( 'Target name is required', 'ns-cloner-site-copier' ) );
+	}
+
+	if ( empty( $args['target_title'] ) ) {
+		return new \WP_Error( 'broke', __( 'Target title is required', 'ns-cloner-site-copier' ) );
+	}
+
+	if ( ! is_array( $args['tables_to_clone'] ) || empty( $args['tables_to_clone'] ) ) {
+		$args['tables_to_clone'] = ns_reorder_tables( ns_cloner()->get_site_tables( $args['source_id'] ) );
+	}
+
+	$args['clone_nonce'] = wp_create_nonce( 'ns_cloner' );
+
+	foreach ( $args as $key => $value ) {
+		ns_cloner_request()->set( $key, $value );
+	}
+
+	ns_cloner_request()->set_up_vars();
+	ns_cloner_request()->save();
+	// Run init to begin. This will run in the background.
+	ns_cloner()->process_manager->init();
+
+	if ( ! empty( ns_cloner()->process_manager->get_errors() ) ) {
+		ns_cloner()->report->clear_all_reports();
+		return new \WP_Error( 'broke', ns_cloner_implode( '', ns_cloner()->process_manager->get_errors() ) );
+	} else {
+		return array( 'message' => __( 'Success', 'ns-cloner-site-copier' ) );
+	}
+}
+
+/**
+ * Implode multidimenional array
+ *
+ * @param string $glue  The separator.
+ * @param array  $array The array.
+ *
+ * @return string
+ */
+function ns_cloner_implode( $glue, $array = null ) {
+	if ( ! is_array( $array ) ) {
+		return $array;
+	}
+
+	$flat = array();
+	array_walk_recursive(
+		$array,
+		function ( $element ) use ( &$flat ) {
+			$flat[] = $element;
+		}
+	);
+	return implode( $glue, $flat );
+}
+
+/**
+ * Set the theme of the target site.
+ *
+ * @param int $source_site_id The source site id.
+ * @param int $target_site_id The target site id.
+ *
+ * @return void
+ */
+function ns_cloner_set_theme( $source_site_id, $target_site_id ) {
+	$source_site_id = (int) $source_site_id;
+	if ( ! $target_site_id ) {
+		ns_cloner()->log->log( 'No target site id  to set theme' );
+		return;
+	}
+
+	$target_site_id    = (int) $target_site_id;
+	$source_stylesheet = get_blog_option( $source_site_id, 'stylesheet' );
+	$source_template   = get_blog_option( $source_site_id, 'template' );
+
+	if ( $source_stylesheet ) {
+		ns_cloner()->log->log( 'SETTING theme for target site id ' . $target_site_id . ' to ' . $source_stylesheet );
+		update_blog_option( $target_site_id, 'stylesheet', $source_stylesheet );
+		update_blog_option( $target_site_id, 'current_theme', $source_template );
+	}
+
+	if ( $source_template ) {
+		ns_cloner()->log->log( 'SETTING template for target site id ' . $target_site_id . ' to ' . $source_template );
+		update_blog_option( $target_site_id, 'template', $source_template );
+	}
 }

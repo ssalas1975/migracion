@@ -28,6 +28,7 @@ class NS_Cloner_Ajax {
 		add_action( 'wp_ajax_ns_cloner_process_exit', array( $this, 'process_exit' ) );
 		add_action( 'wp_ajax_ns_cloner_delete_schedule', array( $this, 'delete_schedule' ) );
 		add_action( 'wp_ajax_ns_cloner_delete_options', array( $this, 'delete_options' ) );
+		add_action( 'wp_ajax_ns_cloner_maybe_submit_review', array( $this, 'maybe_submit_review' ) );
 	}
 
 	/**
@@ -66,6 +67,17 @@ class NS_Cloner_Ajax {
 	 */
 	public function process_init() {
 		$this->check_nonce();
+
+		/**
+		 * Allow calling action beofre processing.
+		 */
+		do_action( 'ns_cloner_ajax_before_process_init' );
+
+		if ( apply_filters( 'ns_cloner_skip_ajax_clone', false ) ) {
+			ns_cloner()->process_manager->exit_processes( apply_filters( 'ns_cloner_skip_clone_message', __( 'Skipping running clone immediately', 'ns-cloner-site-copier' ) ) );
+			wp_send_json_success();
+		}
+
 		ns_cloner()->process_manager->init();
 		$this->send_response();
 	}
@@ -124,6 +136,17 @@ class NS_Cloner_Ajax {
 	}
 
 	/**
+	 * Submit review.
+	 * Action is only valid for an admin.
+	 */
+	public function maybe_submit_review() {
+		$this->check_nonce();
+		NS_Cloner_Reviews::instance()->process_review();
+
+		wp_send_json_success();
+	}
+
+	/**
 	 * Validate nonce AND check user capability
 	 */
 	private function check_nonce() {
@@ -144,5 +167,4 @@ class NS_Cloner_Ajax {
 			wp_send_json_success( $success_data );
 		}
 	}
-
 }

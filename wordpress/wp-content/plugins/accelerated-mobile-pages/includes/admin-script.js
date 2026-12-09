@@ -1,5 +1,7 @@
 jQuery(function($) {
     var reduxOptionSearch = function(){
+
+        if(jQuery('.redux_field_search').length > 0){
             jQuery('.redux_field_search').typeWatch({
                 callback:function( searchString ){
                     searchString = searchString.toLowerCase();
@@ -113,6 +115,7 @@ jQuery(function($) {
                 captureLength:0
             });
         }
+        }
     $('.redux-container').each(function() {
         if (!$(this).hasClass('redux-no-sections')) {
             $(this).find('.display_header').append('<span class="search-wrapper"><input  class="redux_field_search" name="" type="text" placeholder="Search the controls" style="display:none"/><span class="redux-amp-search-icon"><i class="dashicons-before dashicons-search"></i></span></span>');
@@ -223,8 +226,7 @@ jQuery(function($) {
                  },
             success: function(response){
                 clearInterval(first_int);
-                response = response.replace("}0", "}");
-                var resp = JSON.parse(response);
+                var resp = response;
                 resp = parseInt(resp.response);
                 var id = setInterval(frame, 10);
                 var width = current_post;
@@ -463,6 +465,29 @@ jQuery(function($) {
         }
        
     }
+        ampforwp_heading_fonts_select();
+            function ampforwp_heading_fonts_select(){
+                gAPIkey = redux_data.google_font_api_key;
+                fontswitch = redux_data['ampforwp-google-font-switch'];
+                if(fontswitch != 1 || gAPIkey=='' || typeof gAPIkey == 'undefined'){
+                    return;
+                }
+                var all_fonts = localStorage.getItem("googlefontapidata");
+                all_fonts = JSON.parse(all_fonts);
+                if(all_fonts != null ){
+                    all_fonts_values = Object.values(all_fonts.items);
+                    let target_heading_select= jQuery('#amp_font_selector_heading-select');
+                    for (const sfont of all_fonts_values) {
+                        var selected_heading='';
+                        if(redux_data.amp_font_selector_heading==sfont.family){
+                            selected_heading ='selected';
+                        }
+                        target_heading_select.append(jQuery('<option value="'+sfont.family+'" '+selected_heading+'> '+sfont.family+' </option>'));
+                    }
+                    target_heading_select.trigger('change');
+                }
+            }
+
         function ampforwp_fonts_select_data(data){
             if(data && localStorage.getItem("googlefontapidata") != null ){
                 var values = Object.values(data.items);
@@ -484,7 +509,6 @@ jQuery(function($) {
                     selected = 'selected';
                 }
                $('#amp_font_selector-select').append($('<option value="'+ fontDetail +'" data-font-number="'+ i +'" '+ selected +'> '+ fontDetail  +' </option>'));
-               $('#amp_font_selector-select').append($('<option value="'+ fontDetail +'" data-font-number="'+ i +'"> '+ fontDetail  +' </option>'));
                $('#amp_font_selector_content_single-select').append($('<option value="'+ fontDetail +'" data-font-number="'+ i +'"> '+ fontDetail  +' </option>'));
             }
             $('#amp_font_selector-select').append($('<option value="sans-serif" data-font-number="'+ i +'"> sans-serif </option>'));
@@ -493,8 +517,7 @@ jQuery(function($) {
             $('#amp_font_selector_content_single-select').append($('<option value="Segoe UI" data-font-number="'+ i +'"> Segoe UI </option>'));   
             $('#amp_font_selector-select, #amp_font_selector_content_single-select').on('change', function() {
                 var select = $('option:selected', this).attr('data-font-number');
-                var fontVariants = data.items[select].variants ;
-                var fontFile = data.items[select].files ;
+                var fontVariants = data.items[select]?data.items[select].variants:false ;
 
                 if($(this).attr("id")=='amp_font_selector-select'){
                     if ( fontVariants) {
@@ -588,7 +611,7 @@ jQuery(function($) {
                     let fontData  = redux_data.google_current_font_data;
                    // fontData = JSON.parse(fontData);
                    // console.log(fontData);
-                    if (! fontData.variants) {
+                    if (! fontData.hasOwnProperty('variants')) {
                         //$('.select2-search-choice').remove();
                         //$('#amp_font_type-select').html('<option></option>');
 
@@ -864,8 +887,6 @@ function deactivatelicence(){
         $(".dashicons").addClass( 'spin' );
         setTimeout( function() {
             $(".dashicons").removeClass( 'spin' );}, 3000 );   
-        lastcheck = Math.abs(lastcheck.getDate()+1)+'/'+Math.abs(lastcheck.getMonth()+1) +'/'+lastcheck.getFullYear()+' '+lastcheck.getHours()+':'+lastcheck.getMinutes()+':'+lastcheck.getSeconds();
-        alert('Please try after '+ lastcheck);
     }
 });
 
@@ -1009,6 +1030,7 @@ $(".redux-ampforwp-ext-deactivate").on("click", function(){
                     window.location.href = window.location.href;
                 }else{
                     alert(response.message);
+                    currentThis.html("Deactivate");
                 }
             }
         })
@@ -1076,49 +1098,6 @@ var redux_title_modify = function(){
     });
     $('li.active .redux-group-tab-link-a').click();
     }
-
-    $("#meta-checkbox").on("click", function(){ 
-           ampforwp_check_custom_content_status($(this));
-    });
-    ampforwp_check_custom_content_status($("#meta-checkbox")); 
-    function ampforwp_check_custom_content_status(checker){ 
-      if (checker.prop('checked')==true){
-            $('.amp-editor-content').show();
-            var content = $('#ampforwp_custom_content_editor').val();
-            if(content !== ''){
-                $('.amp-editor-content').hide();
-            }               
-       }
-       else{  
-          $('.amp-editor-content').hide();
-       }
-    }
-
-    $("#ampforwp_custom_content_editor").on("keyup change paste",function(){
-        if($(this).val()!=""){
-            $('.amp-editor-content').hide();
-        }else{
-            $('.amp-editor-content').show();
-        }
-        if($("#meta-checkbox").prop('checked')==false){
-            $('.amp-editor-content').show();
-            $("#ampforwp-amp-content-error-msg").html('Please select the "<b>Use This Content as AMP Content</b>" checkbox above before update.');
-            if($(this).val()==""){
-                $('.amp-editor-content').hide();
-                $("#ampforwp-amp-content-error-msg").html("AMP contents is blank, Please enter content");
-            }
-        }else{
-            $("#ampforwp-amp-content-error-msg").html("AMP contents is blank, Please enter content");
-        }
-    });
-
-    if($(".amp-preview-button").length>0){
-        $(".amp-preview-button").on("click", function(){
-            var srcLink = $("#amp-preview-iframe").attr('data-src');
-           $("#amp-preview-iframe").html("<iframe  src='"+srcLink+"'></iframe>");
-        });
-    }
-
 });
 
 function getQueryStringValue (key) {  
@@ -1458,12 +1437,20 @@ jQuery(document).ready(function($) {
             var chartbeat_c = $('#amp-Chartbeat-analytics-code').val();
             var alexa_c = $('#ampforwp-alexa-account').val();
             var alexa_d = $('#ampforwp-alexa-domain').val();
+            var host = $('#ampforwp-adobe-host').val();
+            var adobe_orgid = $('#ampforwp-adobe-orgid').val();
+            var adobe_type = $('#ampforwp-adobe-type').val();
+            var adobe_subdomain = $('#ampforwp-adobe-subdomain').val();
+            var ReportSuiteId = $('#ampforwp-adobe-reportsuiteid').val();
             var afs_c = $('#ampforwp-afs-siteid').val();
             var clicky_side_id = $('#clicky-site-id').val();
             var cr_config_url = $('#ampforwp-callrail-config-url').val();
             var cr_number = $('#ampforwp-callrail-number').val();
             var cr_analytics_url = $('#ampforwp-callrail-analytics-url').val();
             var analytics_txt = "";
+            var ppas_host = $('#ppas-host').val();
+			var ppas_id = $('#ppas-website-id').val();
+			var ppas_hash = $('#ppas-website-hash').val();
             var analytic_arr = [];
              $(".ampforwp-ux-ana-sub").each(function(){
                 var data_href = $(this).attr('data-href');
@@ -1481,9 +1468,11 @@ jQuery(document).ready(function($) {
                 if(yemdex_c!="" && !hasCls && data_href=='ampforwp-Yandex-switch'){analytic_arr.push("Yandex Metrika");}
                 if(chartbeat_c!="" && !hasCls && data_href=='ampforwp-Chartbeat-switch'){analytic_arr.push("Chartbeat Analytics");}
                 if(alexa_c!="" && alexa_d!="" && !hasCls && data_href=='ampforwp-Alexa-switch'){analytic_arr.push("Alexa Metrics");}
+                if(host!="" && ReportSuiteId!="" && !hasCls && (adobe_type=='adobeanalytics_native' && adobe_orgid!="" && adobe_subdomain!="" || adobe_type=='adobeanalytics') && data_href=='ampforwp_adobe_switch'){analytic_arr.push("Adobe Analytics");}
                 if(afs_c!="" && !hasCls && data_href=='ampforwp-afs-analytics-switch'){analytic_arr.push("AFS Analytics");}
                 if(clicky_side_id!="" && !hasCls && data_href=='amp-clicky-switch'){analytic_arr.push("Clicky Analytics");}
                 if(cr_config_url!="" && cr_number!="" && cr_analytics_url!="" && !hasCls && data_href=='ampforwp-callrail-switch'){analytic_arr.push("Call Rail Analytics");}
+                if(ppas_host!="" && ppas_id!="" && ppas_hash!="" && data_href=='ampforwp-Piwik-Pro-switch'){analytic_arr.push("Piwik Pro Analytics");}
             });
             thishtml = analytic_arr.toString().replace(/,/g, ", ");
             button = "CONFIG";
@@ -1773,6 +1762,7 @@ jQuery(document).ready(function($) {
         var chartbeat_c = $('#amp-Chartbeat-analytics-code').val();
         var alexa_c = $('#ampforwp-alexa-account').val();
         var alexa_d = $('#ampforwp-alexa-domain').val();
+        var host = $('#ampforwp-adobe-host').val();
         var afs_c = $('#ampforwp-afs-siteid').val();
         var clicky_side_id = $('#clicky-site-id').val();
         var cr_config_url = $('#ampforwp-callrail-config-url').val();
@@ -1936,6 +1926,18 @@ jQuery(document).ready(function($) {
                     $('input[data-id="'+data_href+'"]').click();
                     $('[name="redux_builder_amp['+data_href+']"]').val(0);
                 }
+            }
+        }else if(data_href=='ampforwp-adobe-switch'){
+            if(host!="" && ReportSuiteId!=""){
+                if(!checked){
+                    $('input[data-id="'+data_href+'"]').click();
+                    $('[name="redux_builder_amp['+data_href+']"]').val(1);
+                }
+            }else if(host=="" && ReportSuiteId ==""){
+                if(checked){
+                    $('input[data-id="'+data_href+'"]').click();
+                    $('[name="redux_builder_amp['+data_href+']"]').val(0);
+                }      
             }
         }else if(data_href=='ampforwp-afs-analytics-switch'){
             if(afs_c!=""){
@@ -2736,7 +2738,7 @@ $("#subscribe-newsletter-form").on('submit',function(e){
         var name = $form.find('input[name="name"]').val();
         var email = $form.find('input[name="email"]').val();
         var website = $form.find('input[name="company"]').val();
-        $.post(ajaxurl, {action:'ampforwp_subscribe_newsletter',name:name, email:email,website:website},
+        $.post(ajaxurl, {action:'ampforwp_subscribe_newsletter',nonce:ampforwp_nonce.security,name:name, email:email,website:website},
           function(data) {}
         );
     });
@@ -2756,17 +2758,98 @@ $("#subscribe-newsletter-form").on('submit',function(e){
     $("#ampforwp-close-notice").on("click", function(){
         var data = {
             action: 'ampforwp_feedback_remove_notice',
+            nonce:ampforwp_nonce.security
         };
         $.post(ajaxurl, data, function(response) {
             $(".ampforwp_remove_notice").remove();
         });
     });
-    $("#ampforwp-close-ad-notice").on("click", function(){
+     $("#ampforwp-close-ad-notice").on("click", function(){
         var data = {
-            action: 'ampforwp_adpushup_remove_notice',
+            action: 'ampforwp_tpd_remove_notice',
+            nonce:ampforwp_nonce.security
         };
         $.post(ajaxurl, data, function(response) {
             $(".ampforwp_remove_notice").remove();
         });
     });
+
+    var $bfcmBanner = $(".ampforwp-bfcm-banner");
+    if ($bfcmBanner.length) {
+        var bfcmEnd = parseInt($bfcmBanner.attr("data-end"), 10) * 1000;
+        var bfcmPad = function(value) {
+            return value < 10 ? "0" + value : String(value);
+        };
+        var bfcmTick = function() {
+            var diff = bfcmEnd - Date.now();
+            if (diff <= 0) {
+                $bfcmBanner.remove();
+                clearInterval(bfcmTimer);
+                return;
+            }
+            $bfcmBanner.find(".ampforwp-bfcm-days").text(bfcmPad(Math.floor(diff / 86400000)));
+            $bfcmBanner.find(".ampforwp-bfcm-hours").text(bfcmPad(Math.floor((diff % 86400000) / 3600000)));
+            $bfcmBanner.find(".ampforwp-bfcm-mins").text(bfcmPad(Math.floor((diff % 3600000) / 60000)));
+            $bfcmBanner.find(".ampforwp-bfcm-secs").text(bfcmPad(Math.floor((diff % 60000) / 1000)));
+        };
+        bfcmTick();
+        var bfcmTimer = setInterval(bfcmTick, 1000);
+
+        $bfcmBanner.on("click", ".ampforwp-bfcm-code", function() {
+            var $btn = $(this);
+            var code = $btn.attr("data-code");
+            var $label = $btn.find(".ampforwp-bfcm-code-label");
+            var original = $label.text();
+            var markCopied = function() {
+                $btn.addClass("is-copied");
+                $label.text($btn.attr("data-copied") || "COPIED");
+                setTimeout(function() {
+                    $btn.removeClass("is-copied");
+                    $label.text(original);
+                }, 1500);
+            };
+            var fallbackCopy = function() {
+                var $tmp = $("<input>");
+                $("body").append($tmp);
+                $tmp.val(code).trigger("select");
+                document.execCommand("copy");
+                $tmp.remove();
+                markCopied();
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(markCopied).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        });
+
+        $bfcmBanner.on("click", ".ampforwp-bfcm-dismiss", function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            $btn.prop("disabled", true);
+            $.post(ajaxurl, {
+                action: "ampforwp_bfcm_2026_dismiss",
+                nonce: (typeof ampforwp_nonce !== "undefined") ? ampforwp_nonce.security : ""
+            }, function(response) {
+                var data = response;
+                if (typeof response === "string") {
+                    try {
+                        data = JSON.parse(response);
+                    } catch (err) {
+                        data = {};
+                    }
+                }
+                if (data && data.status === "t") {
+                    clearInterval(bfcmTimer);
+                    $bfcmBanner.slideUp(160, function() {
+                        $bfcmBanner.remove();
+                    });
+                } else {
+                    $btn.prop("disabled", false);
+                }
+            }).fail(function() {
+                $btn.prop("disabled", false);
+            });
+        });
+    }
 });

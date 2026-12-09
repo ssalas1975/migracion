@@ -85,7 +85,7 @@ namespace ReduxCore\ReduxFramework;
                 //*****************************************************************
                 Redux_CDN::register_style(
                     'select2-css',
-                    '//cdn.jsdelivr.net/select2/3.5.2/select2.css',
+                    ReduxFramework::$_url . 'assets/css/select2.css',
                     array(),
                     $this->timestamp, //'3.5.2'
                     'all'
@@ -223,7 +223,7 @@ namespace ReduxCore\ReduxFramework;
                 
                 Redux_CDN::register_script(
                     'select2-js',
-                    '//cdn.jsdelivr.net/select2/3.5.2/select2' . $this->min . '.js',
+                    ReduxFramework::$_url . 'assets/js/select2.min.js',
                     array( 'jquery', 'redux-select2-sortable-js' ),
                     $this->timestamp, //'3.5.2',
                     true
@@ -288,14 +288,8 @@ namespace ReduxCore\ReduxFramework;
                     $this->timestamp,
                     true
                 );
-
-                wp_enqueue_script(
-                    'webfontloader',
-                    'https://ajax.googleapis.com/ajax/libs/webfont/1.5.0/webfont.js',
-                    array( 'jquery' ),
-                    $this->timestamp, //'1.5.0',
-                    true
-                );
+                //phpcs:ignore PluginCheck.CodeAnalysis.EnqueuedResourceOffloading.OffloadedContent
+                wp_enqueue_script('webfontloader','https://ajax.googleapis.com/ajax/libs/webfont/1.5.0/webfont.js',array( 'jquery' ), $this->timestamp, true);
             }
 
             public function _enqueue_field($field) {

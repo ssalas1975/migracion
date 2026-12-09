@@ -2,11 +2,13 @@
 /**
  * Redux Accordion Extension Class
  *
- * @package Redux Extentions
+ * @package Redux
  * @author Kevin Provance <kevin.provance@gmail.com>
  * @class   Redux_Extension_Accordion
+ * @version 4.3.16
  *
- * @version 1.0.1
+ * @noinspection PhpHierarchyChecksInspection
+ * @noinspection PhpDocFinalChecksInspection
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -33,7 +35,7 @@ if ( ! class_exists( 'Redux_Extension_Accordion' ) ) {
 		 *
 		 * @var string
 		 */
-		public $extension_name = 'Accordion';
+		public string $extension_name = 'Accordion';
 
 		/**
 		 * Class Constructor. Defines the args for the extension class
@@ -41,14 +43,16 @@ if ( ! class_exists( 'Redux_Extension_Accordion' ) ) {
 		 * @since       1.0.0
 		 * @access      public
 		 *
-		 * @param       ReduxFramework $parent Parent settings.
+		 * @param       ReduxFramework $redux Parent settings.
 		 *
 		 * @return      void
 		 */
-		public function __construct( $parent ) {
-			parent::__construct( $parent, __FILE__ );
+		public function __construct( $redux ) {
+			parent::__construct( $redux, __FILE__ );
 
 			$this->add_field( 'accordion' );
 		}
 	}
+
+	class_alias( Redux_Extension_Accordion::class, 'ReduxFramework_Extension_Accordion' );
 }

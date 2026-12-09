@@ -1,676 +1,789 @@
-# Translation of Plugins - XML Sitemaps - Stable (latest release) in Spanish (Spain)
-# This file is distributed under the same license as the Plugins - XML Sitemaps - Stable (latest release) package.
+# Translation of Plugins - XML Sitemap Generator for Google - Stable (latest release) in Spanish (Spain)
+# This file is distributed under the same license as the Plugins - XML Sitemap Generator for Google - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2021-03-11 07:12:18+0000\n"
+"PO-Revision-Date: 2026-12-03 15:39:22+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: GlotPress/3.0.0-alpha.2\n"
+"X-Generator: GlotPress/4.1.0\n"
 "Language: es\n"
-"Project-Id-Version: Plugins - XML Sitemaps - Stable (latest release)\n"
+"Project-Id-Version: Plugins - XML Sitemap Generator for Google - Stable (latest release)\n"
 
-#. Author URI of the plugin/theme
-msgid "http://www.arnebrachhold.de/"
-msgstr "http://www.arnebrachhold.de/"
+#: upgrade-plugin.php:60
+msgid "We could not complete your beta signup. Please try again later."
+msgstr "No hemos podido completar tu registro en la versión beta. Por favor, inténtalo de nuevo más tarde."
 
-#. Author of the plugin/theme
-msgid "Arne Brachhold"
-msgstr "Arne Brachhold"
+#: upgrade-plugin.php:23
+msgid "You do not have permission to do this."
+msgstr "No tienes permisos para hacer esto."
 
-#. Description of the plugin/theme
-msgid "This plugin will generate a special XML sitemap which will help search engines like Google, Yahoo, Bing and Ask.com to better index your blog."
-msgstr "Este plugin generará un sitemap XML especial que ayudará a los motores de búsqueda como Google, Yahoo, Bing y Ask.com a mejorar la idexación de tu blog."
+#: class-googlesitemapgeneratorloader.php:1662
+msgid "Deactivate"
+msgstr "Desactivar"
 
-#. Plugin URI of the plugin/theme
-msgid "http://www.arnebrachhold.de/redir/sitemap-home/"
-msgstr "http://www.arnebrachhold.de/redir/sitemap-home/"
+#: class-googlesitemapgeneratorloader.php:1127
+msgid "Enable Auto-Updates!"
+msgstr "¡Activar las actualizaciones automáticas!"
 
-#. Plugin Name of the plugin/theme
-msgid "Google XML Sitemaps"
-msgstr "Google XML Sitemaps"
+#: class-googlesitemapgeneratorloader.php:1121
+msgid "Auto-updates are not enabled for Sitemap Generator. Would you like to enable auto-updates to always have the best indexation features?"
+msgstr "Las actualizaciones automáticas no están activadas en Sitemap Generator. ¿Quieres activar las actualizaciones automáticas para tener siempre las mejores características de indexación?"
 
-#: sitemap.php:95
-msgid "Unfortunately this release of Google XML Sitemaps requires at least PHP %4$s. You are using PHP %2$s, which is out-dated and insecure. Please ask your web host to update your PHP installation or go to <a href=\"%1$s\">active plugins</a> and deactivate the Google XML Sitemaps plugin to hide this message. You can download an older version of this plugin from the <a href=\"%3$s\">plugin website</a>."
-msgstr "Desafortunadamente esta versión de Google XML Sitemaps necesita, al menos, PHP %4$s. Estás usando PHP %2$s, que es anticuado e inseguro. Por favor, consulta a tu proveedor de alojamiento web para actualizar su instalación de PHP o ve a los <a href=\"%1$s\">plugins activos</a> y desactiva el plugin Google XML Sitemaps para ocultar este mensaje. Puedes descargar una versión anterior de este plugin desde <a href=\"%3$s\">la web del plugin</a>."
+#: class-googlesitemapgeneratorloader.php:1055
+msgid "Would you help us improve our indexation technology by sharing usage data anonymously?"
+msgstr "¿Nos ayudarías a mejorar nuestra tecnología de indexación compartiendo datos de uso de forma anónima?"
 
-#: sitemap.php:95
+#: class-googlesitemapgeneratorloader.php:1037
+msgid "I don't know what I want"
+msgstr "No sé lo que quiero"
+
+#: class-googlesitemapgeneratorloader.php:1036
+msgid "I want the best!"
+msgstr "¡Quiero lo mejor!"
+
+#: class-googlesitemapgeneratorloader.php:1033
+msgid "We respect your privacy!"
+msgstr "¡Respetamos tu privacidad!"
+
+#: class-googlesitemapgeneratorloader.php:1032
+msgid "Understanding feature usage and use cases better means we can provide you with the best indexation and indexing performance."
+msgstr "Entender mejor cómo se usan las caraterísticas y cuáles son los casos de uso nos permite ofrecerte la mejor indexación y el mejor rendimiento en la indexación."
+
+#: class-googlesitemapgeneratorloader.php:1031
+msgid "Would you help us improve Google XML Sitemaps by sharing anonymous usage data?"
+msgstr "¿Nos ayudarías a mejorar Google XML Sitemaps compartiendo datos de uso anónimos?"
+
+#: class-googlesitemapgeneratorloader.php:1030
+#: class-googlesitemapgeneratorloader.php:1051
+msgid "Help Us Improve!"
+msgstr "¡Ayúdanos a mejorar!"
+
+#: class-googlesitemapgeneratorloader.php:1012
+msgid "Yes, I am in"
+msgstr "Si, me apunto"
+
+#: class-googlesitemapgeneratorloader.php:1009
+msgid "Privacy policy"
+msgstr "Política de privacidad"
+
+#: class-googlesitemapgeneratorloader.php:1009
+msgid "If you click \"Yes, I am in\", your site address, your email address, your WordPress username, and your WordPress, PHP and plugin versions are sent to Auctollo to sign you up and add you to our mailing list, which is managed with Mailchimp."
+msgstr "Si haces clic en «Sí, me apunto», se enviarán a Auctollo la dirección de tu sitio, tu dirección de correo electrónico, tu nombre de usuario de WordPress y las versiones de WordPress, PHP y los plugins que utilizas, para registrarte y añadirte a nuestra lista de correo, que se gestiona con Mailchimp."
+
+#: class-googlesitemapgeneratorloader.php:1008
+msgid "Do you want the best SEO indexation technology for your website? Join the Google XML Sitemaps Beta Program now!"
+msgstr "¿Quieres la mejor tecnología de indexación SEO para tu sitio web? ¡Únete ya al programa beta de Google XML Sitemaps!"
+
+#: class-googlesitemapgeneratorui.php:1664
+msgid "Include products"
+msgstr "Incluir productos"
+
+#. translators: %s: IndexNow API key
+#: class-googlesitemapgeneratorui.php:1435
+msgid "Microsoft Bing API Key: %s"
+msgstr "Clave API de Microsoft Bing: %s"
+
+#: class-googlesitemapgeneratorui.php:910
+msgid "More external pages cannot be added: The max_input_vars value in the PHP configuration has been exceeded, please increase the value and try again."
+msgstr "No se pueden añadir más páginas externas: Se ha superado el valor max_input_vars de la configuración de PHP, aumenta el valor e inténtalo de nuevo."
+
+#: class-googlesitemapgeneratorui.php:1250
+msgid "“Search engines have not been notified yet. Publish or update a post to update your sitemap modification dates and notify IndexNow-compatible search engines.”"
+msgstr "«Aún no se ha notificado a los motores de búsqueda. Publica o actualiza una entrada para actualizar las fechas de modificación de tu mapa del sitio y notificarlo a los motores de búsqueda compatibles con IndexNow.»"
+
+#. translators: %s: search term
+#: class-googlesitemapgeneratorui.php:1439
+msgid "No registration required, however, you can join the <a href='%s' target='_blank'>Microsoft Bing Webmaster Tools</a> for more crawling details."
+msgstr "No es necesario registrarse, pero puedes unirte a <a href='%s' target='_blank'>Microsoft Bing Webmaster Tools</a> para obtener más detalles sobre el rastreo."
+
+#: class-googlesitemapgeneratorui.php:1420
+msgid "Use IndexNow Protocol to notify Microsoft Bing, Seznam.cz, Naver, and Yandex search engines about updates to your site"
+msgstr "Utiliza el protocolo IndexNow para notificar a los motores de búsqueda Microsoft Bing, Seznam.cz, Naver y Yandex las actualizaciones de tu sitio."
+
+#: class-googlesitemapgeneratorui.php:1397
+msgid "Search Engine Updates:"
+msgstr "Actualizaciones de los motores de búsqueda:"
+
+#: class-googlesitemapgeneratorui.php:1218
+msgid "IndexNow Protocol"
+msgstr "Protocolo IndexNow"
+
+#. translators: %s: search term
+#: sitemap-core.php:3435
+msgid "Thank you for using Google XML Sitemaps! <a href='%s' target='_blank'>Please help us improve by taking this short survey!</a>"
+msgstr "¡Gracias por utilizar Google XML Sitemaps! <a href='%s' target='_blank'>¡Por favor, ayúdanos a mejorar respondiendo a esta breve encuesta!</a>"
+
+#: class-googlesitemapgeneratorui.php:2080
+msgid "Help improve the software by sharing anonymous usage data with the developers."
+msgstr "Ayuda a mejorar el software compartiendo datos anónimos de uso con los desarrolladores."
+
+#: class-googlesitemapgeneratorui.php:1933
+#: class-googlesitemapgeneratorui.php:2025
+msgid "Product Categories"
+msgstr "Categorías de producto"
+
+#: class-googlesitemapgeneratorui.php:1796
+msgid "Links per page"
+msgstr "Enlaces por página"
+
+#: class-googlesitemapgeneratorui.php:1658
+msgid "Include product tags"
+msgstr "Incluir etiquetas de producto"
+
+#: class-googlesitemapgeneratorui.php:1652
+msgid "Include product categories"
+msgstr "Incluir categorías de producto"
+
+#: class-googlesitemapgeneratorui.php:1486
+msgid "Use this if you want to change the sitemap file name"
+msgstr "Utilízalo si quieres cambiar el nombre del archivo del mapa del sitio"
+
+#: class-googlesitemapgeneratorui.php:1485
+msgid "Override the file name of the sitemap:"
+msgstr "Anular el nombre de archivo del mapa del sitio:"
+
+#: class-googlesitemapgeneratorui.php:1459
+msgid "e.g. '4M', '16M'"
+msgstr "por ejemplo, '4M', '16M"
+
+#. translators: %s: search term
+#: class-googlesitemapgeneratorui.php:1413
+msgid "No registration required, but you can join the <a href='%s' target='_blank'>Google Search Console</a> to check crawling statistics."
+msgstr "No es necesario registrarse, pero puedes unirte a <a href='%s' target='_blank'>Google Search Console</a> para consultar las estadísticas de rastreo."
+
+#. translators: %s: search term
+#: class-googlesitemapgeneratorui.php:1370
+msgid "If you like the plugin, please <a target=\"_blank\" href=\"%s\">rate it 5 stars</a>! :)"
+msgstr "Si te gusta el plugin, por favor <a target=\"_blank\" href=\"%s\">valóralo con 5 estrellas</a>! :)"
+
+#: class-googlesitemapgeneratorui.php:1215
+msgid "Microsoft Bing Blog"
+msgstr "Blog de Microsoft Bing"
+
+#: class-googlesitemapgeneratorui.php:1214
+msgid "Bing Webmaster Tools"
+msgstr "Bing Webmaster Tools"
+
+#: class-googlesitemapgeneratorui.php:1213
+msgid "Google Search Blog"
+msgstr "Blog de Google Search"
+
+#: class-googlesitemapgeneratorui.php:1212
+msgid "Google Search Console"
+msgstr "Google Search Console"
+
+#: class-googlesitemapgeneratorui.php:1203
+msgid "Visit Support Forum"
+msgstr "Visitar el foro de soporte"
+
+#: class-googlesitemapgeneratorui.php:1202
+msgid "Follow the Forum"
+msgstr "Sigue el foro"
+
+#: class-googlesitemapgeneratorui.php:1201
+msgid "View Frequently Asked Questions"
+msgstr "Ver preguntas frecuentes"
+
+#. translators: %s: search term
+#: class-googlesitemapgeneratorui.php:1179
+msgid "Your <a href='%s'>Reading Settings</a> signal to search engines not to index your website. While your sitemap will still be generated, the \"Search engine visibility\" setting should de-selected for optimal indexation."
+msgstr "Tus <a href='%s'>ajustes de lectura</a> le piden a los motores de búsqueda que no indexen tu web. Aunque tu mapa del sitio seguirá generándose, el ajuste «Visibilidad en buscadores» debe deseleccionarse para una indexación óptima."
+
+#: class-googlesitemapgeneratorui.php:898
+msgid "Don't show this me anymore"
+msgstr "No me vuelvas a mostrar esto"
+
+#: class-googlesitemapgeneratorui.php:781
+msgid "Thanks for for supporting the project. We will reach out by email shortly."
+msgstr "Gracias por apoyar el proyecto. En breve nos pondremos en contacto por correo electrónico."
+
+#: class-googlesitemapgeneratorloader.php:1643
+msgid ""
+"<h4>One or more plugins conflict with proper indexation of your website. Use the deactivate button below to disable the extra sitemaps:</h4>\n"
+"\t\t\t\t\t\t\t"
+msgstr ""
+"<h4>Uno o más plugins entran en conflicto con la correcta indexación de tu sitio. Utiliza el botón de desactivación de abajo para desactivar los mapas del sitio adicionales:</h4>\n"
+"\t\t\t\t\t\t\t"
+
+#. Author of the plugin
+#: sitemap.php
+msgid "Auctollo"
+msgstr "Auctollo"
+
+#. Description of the plugin
+#: sitemap.php
+msgid "This plugin improves SEO using sitemaps for best indexation by search engines like Google, Bing, Yahoo and others."
+msgstr "Este plugin mejora el SEO utilizando mapas del sitio para una mejor indexación por parte de buscadores como Google, Bing, Yahoo y otros."
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: sitemap.php
+msgid "https://auctollo.com/"
+msgstr "https://auctollo.com/"
+
+#: sitemap.php:318
+msgid "Unfortunately this release of Google XML Sitemaps requires at least PHP %4$s. You are using PHP %2$s, which is out-dated and insecure. Please ask your web host to update your PHP installation or go to <a href='%1$s'>active plugins</a> and deactivate the Google XML Sitemaps plugin to hide this message. You can download an older version of this plugin from the <a href='%3$s'>plugin website</a>."
+msgstr "Lamentablemente, esta versión de Google XML Sitemaps requiere al menos PHP %4$s. Estás utilizando PHP %2$s, que está obsoleto y es inseguro. Pide a tu proveedor de alojamiento web que actualice tu instalación de PHP o ve a <a href='%1$s'>complementos activos</a> y desactiva el complemento Google XML Sitemaps para ocultar este mensaje. Puedes descargar una versión más antigua de este plugin desde el sitio web del <a href='%3$s'>plugin</a>."
+
+#: sitemap.php:318
 msgid "Your PHP version is too old for XML Sitemaps."
 msgstr "Tu versión de PHP es demasiado antigua para Sitemaps XML."
 
-#: sitemap.php:85
-msgid "Unfortunately this release of Google XML Sitemaps requires at least WordPress %4$s. You are using Wordpress %2$s, which is out-dated and insecure. Please upgrade or go to <a href=\"%1$s\">active plugins</a> and deactivate the Google XML Sitemaps plugin to hide this message. You can download an older version of this plugin from the <a href=\"%3$s\">plugin website</a>."
-msgstr "Desafortunadamente esta versión de Google XML Sitemaps necesita, al menos, la versión %4$s de WordPress. Estás usando WordPress %2$s, que es anticuado e inseguro. Por favor, actualízalo o ve a los <a href=\"%1$s\">plugins activos</a> y desactiva el plugin Google XML Sitemaps para ocultar este mensaje. Puedes descargar una versión anterior de este plugin desde <a href=\"%3$s\">la web del plugin</a>."
+#: sitemap.php:306
+msgid "Unfortunately this release of Google XML Sitemaps requires at least WordPress %4$s. You are using WordPress %2$s, which is out-dated and insecure. Please upgrade or go to <a href='%1$s'>active plugins</a> and deactivate the Google XML Sitemaps plugin to hide this message. You can download an older version of this plugin from the <a href='%3$s'>plugin website</a>."
+msgstr "Lamentablemente, esta versión de Google XML Sitemaps requiere al menos WordPress %4$s. Estás utilizando WordPress %2$s, que está desactualizado y es inseguro. Por favor, actualízalo o ve a <a href='%1$s'>plugins activos</a> y desactiva el plugin Google XML Sitemaps para ocultar este mensaje. Puedes descargar una versión más antigua de este plugin desde el sitio web del <a href='%3$s'>plugin</a>."
 
-#: sitemap.php:85
+#: sitemap.php:306
 msgid "Your WordPress version is too old for XML Sitemaps."
 msgstr "Tu versión de WordPress es demasiado antigua para usar mapas del sitio XML."
 
-#: sitemap-ui.php:1269
+#: class-googlesitemapgeneratorui.php:2091
 msgid "Reset options"
 msgstr "Restablecer opciones"
 
-#: sitemap-ui.php:1268
+#: class-googlesitemapgeneratorui.php:2090
 msgid "Update options"
 msgstr "Actualizar opciones"
 
-#: sitemap-ui.php:1243
+#: class-googlesitemapgeneratorui.php:2051
 msgid "Archives"
 msgstr "Archivos"
 
-#: sitemap-ui.php:1225
+#: class-googlesitemapgeneratorui.php:2006
 msgid "Minimum post priority (Even if auto calculation is enabled)"
 msgstr "Prioridad mínima para artículos (incluso si el cálculo automático está activado)"
 
-#: sitemap-ui.php:1219
+#: class-googlesitemapgeneratorui.php:1999
 msgid "Posts (If auto calculation is disabled)"
 msgstr "Entradas (si el cálculo automático está desactivado)"
 
-#: sitemap-ui.php:1208
+#: class-googlesitemapgeneratorui.php:1987
 msgid "Priorities"
 msgstr "Prioridades"
 
-#: sitemap-ui.php:1200 sitemap-ui.php:1257
+#: class-googlesitemapgeneratorui.php:1979
+#: class-googlesitemapgeneratorui.php:2066
 msgid "Author pages"
 msgstr "Páginas de autor"
 
-#: sitemap-ui.php:1193 sitemap-ui.php:1250
+#: class-googlesitemapgeneratorui.php:1972
+#: class-googlesitemapgeneratorui.php:2058
 msgid "Tag pages"
 msgstr "Páginas de etiquetas"
 
-#: sitemap-ui.php:1186
+#: class-googlesitemapgeneratorui.php:1965
 msgid "Older archives (Changes only if you edit an old post)"
 msgstr "Archivos obsoletos (solo cambia si editas una entrada antigua)"
 
-#: sitemap-ui.php:1180
+#: class-googlesitemapgeneratorui.php:1959
 msgid "The current archive of this month (Should be the same like your homepage)"
 msgstr "El archivo actual de este mes (debería ser el mismo que el de tu página de inicio)"
 
-#: sitemap-ui.php:1174 sitemap-ui.php:1237
+#: class-googlesitemapgeneratorui.php:1927
+#: class-googlesitemapgeneratorui.php:2019
 msgid "Categories"
 msgstr "Categorías"
 
-#: sitemap-ui.php:1168 sitemap-ui.php:1231
+#: class-googlesitemapgeneratorui.php:1921
+#: class-googlesitemapgeneratorui.php:2013
 msgid "Static pages"
 msgstr "Páginas estáticas"
 
-#: sitemap-ui.php:1162
+#: class-googlesitemapgeneratorui.php:1915
 msgid "Posts"
 msgstr "Entradas"
 
-#: sitemap-ui.php:1156 sitemap-ui.php:1213
+#: class-googlesitemapgeneratorui.php:1909
+#: class-googlesitemapgeneratorui.php:1992
 msgid "Homepage"
 msgstr "Página de inicio"
 
-#: sitemap-ui.php:1150
-msgid "Please note that the value of this tag is considered a hint and not a command. Even though search engine crawlers consider this information when making decisions, they may crawl pages marked \"hourly\" less frequently than that, and they may crawl pages marked \"yearly\" more frequently than that. It is also likely that crawlers will periodically crawl pages marked \"never\" so that they can handle unexpected changes to those pages."
-msgstr "Por favor, ten en cuenta que el valor de esta etiqueta es considerado como un consejo, no una orden. Incluso aunque los rastreadores tengan en cuenta esto a la hora de decidir, puede que rastreen páginas marcadas como «cada hora» con menos frecuencia que la indicada, y puede que rastreen páginas marcadas como «anualmente» con más frecuencia que esta. También podría ocurrir que los rastreadores revisen periódicamente páginas marcadas como «nunca» por si ha habido cambios inesperados en dichas páginas."
+#: class-googlesitemapgeneratorui.php:1903
+msgid "Please note that the value of this tag is considered a hint and not a command. Even though search engine crawlers consider this information when making decisions, they may crawl pages marked 'hourly' less frequently than that, and they may crawl pages marked 'yearly' more frequently than that. It is also likely that crawlers will periodically crawl pages marked 'never' so that they can handle unexpected changes to those pages."
+msgstr "Ten en cuenta que el valor de esta etiqueta se considera una sugerencia y no una orden. Aunque los rastreadores de los motores de búsqueda tienen en cuenta esta información a la hora de tomar decisiones, es posible que rastreen las páginas marcadas con \"cada hora\" con una frecuencia menor, y que rastreen las páginas marcadas con \"cada año\" con una frecuencia mayor. También es probable que los rastreadores rastreen periódicamente las páginas marcadas con \"nunca\" para poder gestionar los cambios inesperados que se produzcan en ellas."
 
-#: sitemap-ui.php:1146
-msgid "Change frequencies"
+#: class-googlesitemapgeneratorui.php:1899
+msgid "Change Frequencies"
 msgstr "Frecuencias de cambio"
 
-#: sitemap-ui.php:1140
+#: class-googlesitemapgeneratorui.php:1893
 msgid "Child posts won't be excluded automatically!"
 msgstr "¡Los artículos anidados no se excluirán automáticamente!"
 
-#: sitemap-ui.php:1138
+#: class-googlesitemapgeneratorui.php:1891
 msgid "List of IDs, separated by comma"
 msgstr "Lista de IDs, separados por coma"
 
-#: sitemap-ui.php:1138
+#: class-googlesitemapgeneratorui.php:1891
 msgid "Exclude the following posts or pages:"
 msgstr "Excluir las siguientes entradas o páginas:"
 
-#: sitemap-ui.php:1136
+#: class-googlesitemapgeneratorui.php:1889
 msgid "Exclude posts"
 msgstr "Entradas excluidas"
 
-#: sitemap-ui.php:1128
+#: class-googlesitemapgeneratorui.php:1818
 msgid "Excluded categories"
 msgstr "Categorías excluidas"
 
-#: sitemap-ui.php:1126
-msgid "Excluded items"
+#: class-googlesitemapgeneratorui.php:1816
+msgid "Excluded Items"
 msgstr "Elementos excluidos"
 
-#: sitemap-ui.php:1119
+#: class-googlesitemapgeneratorui.php:1788
 msgid "This is highly recommended and helps the search engines to know when your content has changed. This option affects <i>all</i> sitemap entries."
 msgstr "Altamente recomendado, ya que ayuda a los buscadores a saber cuando ha cambiado el contenido. Esta opción afecta a <i>todas</i> las entradas del mapa del sitio."
 
-#: sitemap-ui.php:1117
+#: class-googlesitemapgeneratorui.php:1781
 msgid "Include the last modification time."
 msgstr "Incluir la fecha de última modificación"
 
-#: sitemap-ui.php:1112
+#: class-googlesitemapgeneratorui.php:1776
 msgid "Further options"
 msgstr "Más opciones"
 
-#: sitemap-ui.php:1100
+#. translators: %s: search term
+#: class-googlesitemapgeneratorui.php:1762
 msgid "Include custom post type %s"
 msgstr "Incluir tipo de entrada personalizada %s"
 
-#: sitemap-ui.php:1089
+#: class-googlesitemapgeneratorui.php:1747
 msgid "Custom post types"
 msgstr "Tipos de contenido personalizado"
 
-#: sitemap-ui.php:1071
+#. translators: %s: search term
+#: class-googlesitemapgeneratorui.php:1727
 msgid "Include taxonomy pages for %s"
 msgstr "Incluir páginas de taxonomía para %s"
 
-#: sitemap-ui.php:1060
+#: class-googlesitemapgeneratorui.php:1712
 msgid "Custom taxonomies"
 msgstr "Taxonomías personalizadas"
 
-#: sitemap-ui.php:1046
+#: class-googlesitemapgeneratorui.php:1695
 msgid "Include tag pages"
 msgstr "Incluir páginas de etiquetas"
 
-#: sitemap-ui.php:1039
+#: class-googlesitemapgeneratorui.php:1688
 msgid "Include author pages"
 msgstr "Incluir páginas de autor"
 
-#: sitemap-ui.php:1033
+#: class-googlesitemapgeneratorui.php:1682
 msgid "Include archives"
 msgstr "Incluir archivos"
 
-#: sitemap-ui.php:1027
+#: class-googlesitemapgeneratorui.php:1676
 msgid "Include categories"
 msgstr "Incluir categorías"
 
-#: sitemap-ui.php:1021
+#: class-googlesitemapgeneratorui.php:1670
 msgid "Include static pages"
 msgstr "Incluir páginas estáticas"
 
-#: sitemap-ui.php:1015
+#: class-googlesitemapgeneratorui.php:1646
 msgid "Include posts"
 msgstr "Incluir entradas"
 
-#: sitemap-ui.php:1009
+#: class-googlesitemapgeneratorui.php:1640
 msgid "Include homepage"
 msgstr "Incluir página de inicio"
 
-#: sitemap-ui.php:1004
+#: class-googlesitemapgeneratorui.php:1635
 msgid "WordPress standard content"
 msgstr "Contenido estándar de WordPress"
 
-#: sitemap-ui.php:1003
+#: class-googlesitemapgeneratorui.php:1634
 msgid "Sitemap Content"
 msgstr "Contenido del mapa del sitio"
 
-#: sitemap-ui.php:992
+#: class-googlesitemapgeneratorui.php:1624
 msgid "All posts will have the same priority which is defined in &quot;Priorities&quot;"
 msgstr "Todas las entradas tendrán la misma prioridad según se haya definido en «Prioridades»"
 
-#: sitemap-ui.php:992
+#: class-googlesitemapgeneratorui.php:1624
 msgid "Do not use automatic priority calculation"
 msgstr "No utilizar el cálculo de prioridad automático"
 
-#: sitemap-ui.php:990
+#: class-googlesitemapgeneratorui.php:1616
 msgid "Please select how the priority of each post should be calculated:"
 msgstr "Por favor, selecciona cómo se calculará la prioridad de cada entrada:"
 
-#: sitemap-ui.php:988
+#: class-googlesitemapgeneratorui.php:1614
 msgid "Post Priority"
 msgstr "Prioridad de la entrada"
 
-#: sitemap-ui.php:982
+#: class-googlesitemapgeneratorui.php:1608
 msgid "Add new page"
 msgstr "Añadir una nueva página"
 
-#: sitemap-ui.php:977
+#: class-googlesitemapgeneratorui.php:1602
 msgid "No pages defined."
 msgstr "Ninguna página definida"
 
-#: sitemap-ui.php:972
+#: class-googlesitemapgeneratorui.php:1596
 msgid "#"
 msgstr "#"
 
-#: sitemap-ui.php:970
+#: class-googlesitemapgeneratorui.php:1594
 msgid "Change Frequency"
 msgstr "Frecuencia de cambios"
 
-#: sitemap-ui.php:936
+#: class-googlesitemapgeneratorui.php:1532
 msgid "Enter the date of the last change as YYYY-MM-DD (2005-12-31 for example) (optional)."
 msgstr "Introduce la fecha del último cambio como AAAA-MM-DD (por ejemplo 2005-12-31) (opcional)."
 
-#: sitemap-ui.php:935 sitemap-ui.php:971
+#: class-googlesitemapgeneratorui.php:1531
+#: class-googlesitemapgeneratorui.php:1595
 msgid "Last Changed"
 msgstr "Últimos cambios"
 
-#: sitemap-ui.php:933
+#: class-googlesitemapgeneratorui.php:1529
 msgid "Choose the priority of the page relative to the other pages. For example, your homepage might have a higher priority than your imprint."
 msgstr "Elige la prioridad de la página en relación con las demás páginas. Por ejemplo, tu página de inicio puede tener mayor prioridad que tu página de impresión."
 
-#: sitemap-ui.php:932 sitemap-ui.php:969
+#: class-googlesitemapgeneratorui.php:1528
+#: class-googlesitemapgeneratorui.php:1593
 msgid "Priority"
 msgstr "Prioridad"
 
-#: sitemap-ui.php:930
+#: class-googlesitemapgeneratorui.php:1526
 msgid "Enter the URL to the page. Examples: http://www.foo.com/index.html or www.foo.com/home "
 msgstr "Introduce la URL de la página. Ejemplos: http://www.foo.com/index.html o www.foo.com/home"
 
-#: sitemap-ui.php:929 sitemap-ui.php:968
+#: class-googlesitemapgeneratorui.php:1525
+#: class-googlesitemapgeneratorui.php:1592
 msgid "URL to the page"
 msgstr "URL de la página"
 
-#: sitemap-ui.php:927
-msgid "If your blog is in a subdirectory and you want to add pages which are NOT in the blog directory or beneath, you MUST place your sitemap file in the root directory (Look at the &quot;Location of your sitemap file&quot; section on this page)!"
-msgstr "¡Si tu blog está en un subdirectorio y quieres añadir páginas que NO están en el directorio de tu blog o por debajo del mismo, DEBES colocar tu archivo del mapa del sitio en el directorio raíz (mira la sección «Localización de tu archivo del mapa del sitio» en esta página)!"
+#: class-googlesitemapgeneratorui.php:1523
+msgid "If your site is in a subdirectory and you want to add pages which are NOT in the site directory or beneath, you MUST place your sitemap file in the root directory (Look at the &quot;Location of your sitemap file&quot; section on this page)!"
+msgstr "Si tu sitio está en un subdirectorio y quieres añadir páginas que NO están en el directorio del sitio o debajo de él, DEBES colocar tu archivo de mapa del sitio en el directorio raíz (¡Mira la sección &quot;Ubicación de tu archivo de mapa del sitio&quot; de esta página!)"
 
-#: sitemap-ui.php:926 sitemap-ui.php:1140 sitemap-ui.php:1149
+#: class-googlesitemapgeneratorui.php:1522
+#: class-googlesitemapgeneratorui.php:1893
+#: class-googlesitemapgeneratorui.php:1902
 msgid "Note"
 msgstr "Nota"
 
-#: sitemap-ui.php:924
-msgid "Here you can specify files or URLs which should be included in the sitemap, but do not belong to your Blog/WordPress.<br />For example, if your domain is www.foo.com and your blog is located on www.foo.com/blog you might want to include your homepage at www.foo.com"
-msgstr "Aquí puedes especificar los archivos o URLs que deben incluirse en el mapa del sitio, pero que no pertenecen a tu blog/WordPress.<br />Por ejemplo, si tu dominio es www.foo.com y tu blog está en www.foo.com/blog, quizás quieras incluir tu página de inicio en www.foo.com"
-
-#: sitemap-ui.php:921
-msgid "Additional pages"
+#: class-googlesitemapgeneratorui.php:1511
+msgid "Additional Pages"
 msgstr "Páginas adicionales"
 
-#: sitemap-ui.php:912
-msgid "Allow anonymous statistics (no personal information)"
-msgstr "Permitir estadísticas anónimas (sin datos personales)"
-
-#: sitemap-ui.php:906
+#: class-googlesitemapgeneratorui.php:1500
 msgid "(The required PHP XSL Module is not installed)"
 msgstr "(El módulo requerido PHP XSL no está instalado)"
 
-#: sitemap-ui.php:906
+#: class-googlesitemapgeneratorui.php:1497
 msgid "Include sitemap in HTML format"
 msgstr "Incluye el mapa del sitio en formato HTML"
 
-#: sitemap-ui.php:901
-msgid "Use this if your blog is in a sub-directory, but you want the sitemap be located in the root. Requires .htaccess modification."
-msgstr "Usa esto si tu blog está en un subdirectorio pero quieres que el mapa del sitio esté en la raíz. Requiere modificar el archivo .htaccess."
+#: class-googlesitemapgeneratorui.php:1482
+msgid "Use this if your site is in a sub-directory, but you want the sitemap be located in the root. Requires .htaccess modification."
+msgstr "Utilízalo si tu sitio está en un subdirectorio, pero quieres que el mapa del sitio se encuentre en la raíz. Requiere modificar el .htaccess."
 
-#: sitemap-ui.php:900
+#: class-googlesitemapgeneratorui.php:1481
 msgid "Override the base URL of the sitemap:"
 msgstr "Omitir la URL base del mapa del sitio:"
 
-#: sitemap-ui.php:897
+#: class-googlesitemapgeneratorui.php:1478
 msgid "Use default"
 msgstr "Usar por defecto"
 
-#: sitemap-ui.php:897
+#: class-googlesitemapgeneratorui.php:1474
 msgid "Full or relative URL to your .xsl file"
 msgstr "URL completa o relativa hacia tu archivo .xsl"
 
-#: sitemap-ui.php:896
+#: class-googlesitemapgeneratorui.php:1473
 msgid "Include a XSLT stylesheet:"
 msgstr "Incluir una hoja de estilos XSLT"
 
-#: sitemap-ui.php:892
+#: class-googlesitemapgeneratorui.php:1469
 msgid "Disable this option if you get garbled content or encoding errors in your sitemap."
 msgstr "Desactiva esta opción si obtienes errores de contenido o de codificación ilegibles en tu mapa del sitio."
 
-#: sitemap-ui.php:890
+#: class-googlesitemapgeneratorui.php:1467
 msgid "Try to automatically compress the sitemap if the requesting client supports it."
 msgstr "Intentar comprimir automáticamente el mapa del sitio si el cliente que lo solicita es compatible."
 
-#: sitemap-ui.php:885
-msgid "in seconds, e.g. \"60\" or \"0\" for unlimited"
-msgstr "en segundos, p. ej. «60» o «0» para ilimitado"
+#: class-googlesitemapgeneratorui.php:1462
+msgid "in seconds, e.g. '60' or '0' for unlimited"
+msgstr "en segundos, por ejemplo \"60\" o \"0\" para ilimitado"
 
-#: sitemap-ui.php:885
+#: class-googlesitemapgeneratorui.php:1462
 msgid "Try to increase the execution time limit to:"
 msgstr "Tratar de incrementar el límite de tiempo de ejecución a:"
 
-#: sitemap-ui.php:882
-msgid "e.g. \"4M\", \"16M\""
-msgstr "p.ej. «4M», «16M»"
-
-#: sitemap-ui.php:882
+#: class-googlesitemapgeneratorui.php:1459
 msgid "Try to increase the memory limit to:"
 msgstr "Tratar de incrementar el límite de memoria a:"
 
-#: sitemap-ui.php:879
+#: class-googlesitemapgeneratorui.php:1456
 msgid "Advanced options:"
 msgstr "Opciones avanzadas:"
 
-#: sitemap-ui.php:875
-msgid "The virtual robots.txt generated by WordPress is used. A real robots.txt file must NOT exist in the blog directory!"
-msgstr "Se utiliza el archivo robots.txt virtual generado por WordPress. ¡NO debe existir un fichero real robots.txt dentro del directorio del blog!"
+#: class-googlesitemapgeneratorui.php:1450
+msgid "The virtual robots.txt generated by WordPress is used. A real robots.txt file must NOT exist in the site directory!"
+msgstr "Se utiliza el robots.txt virtual generado por WordPress. ¡NO debe existir un archivo robots.txt real en el directorio del sitio!"
 
-#: sitemap-ui.php:871
+#: class-googlesitemapgeneratorui.php:1446
 msgid "Add sitemap URL to the virtual robots.txt file."
 msgstr "Añadir la URL del mapa del sitio al archivo robots.txt virtual."
 
-#: sitemap-ui.php:866
-msgid "No registration required, but you can join the <a href=\"%s\">Bing Webmaster Tools</a> to check crawling statistics."
-msgstr "No es obligatorio registrarse, pero puedes unirte a las <a href=\"%s\">herramientas de Bing para webmasters</a> para revisar tus estadísticas."
+#: class-googlesitemapgeneratorui.php:1401
+msgid "Notify Google about updates of your site"
+msgstr "Avisa a Google las actualizaciones de tu sitio"
 
-#: sitemap-ui.php:865
-msgid "Notify Bing (formerly MSN Live Search) about updates of your Blog"
-msgstr "Avisar a Bing (anteriormente MSN Live Search) de las actualizaciones de tu blog"
-
-#: sitemap-ui.php:861
-msgid "No registration required, but you can join the <a href=\"%s\">Google Webmaster Tools</a> to check crawling statistics."
-msgstr "No es obligatorio registrarse, pero puedes unirte a las <a href=\"%s\">herramientas de Google para webmasters</a> para revisar tus estadísticas."
-
-#: sitemap-ui.php:860
-msgid "Notify Google about updates of your Blog"
-msgstr "Avisar a Google acerca de las actualizaciones de tu blog"
-
-#: sitemap-ui.php:856 sitemap-ui.php:879 sitemap-ui.php:901 sitemap-ui.php:913
+#: class-googlesitemapgeneratorui.php:1397
+#: class-googlesitemapgeneratorui.php:1456
+#: class-googlesitemapgeneratorui.php:1482
+#: class-googlesitemapgeneratorui.php:1486
 msgid "Learn more"
 msgstr "Más información"
 
-#: sitemap-ui.php:856
-msgid "Update notification:"
-msgstr "Aviso de actualización"
-
-#: sitemap-ui.php:854
+#: class-googlesitemapgeneratorui.php:1395
 msgid "Basic Options"
 msgstr "Opciones básicas"
 
-#: sitemap-ui.php:838
+#: class-googlesitemapgeneratorui.php:1379
 msgid "Since you are using Nginx as your web-server, please configure the following rewrite rules in case you get 404 Not Found errors for your sitemap:"
 msgstr "Ya que estás utilizando Nginx como tu servidor web, por favor, configura las siguientes reglas de reescritura en el caso de que recibas un error «404 No Encontrado» para tu mapa del sitio:"
 
-#: sitemap-ui.php:837
+#: class-googlesitemapgeneratorui.php:1378
 msgid "Webserver Configuration"
 msgstr "Configuración del servidor web"
 
-#: sitemap-ui.php:829
-msgid "If you like the plugin, please <a target=\"_blank\" href=\"%s\">rate it 5 stars</a> or <a href=\"%s\">donate</a> via PayPal! I'm supporting this plugin since over 9 years! Thanks a lot! :)"
-msgstr "¡Si te gusta el plugin, por favor <a target=\"_blank\" href=\"%s\">valóralo con 5 estrellas</a> o <a href=\"%s\">dona</a> a través de PayPal! ¡Ya llevo trabajando en este plugin más de 9 años! ¡Muchas gracias! :)"
-
-#: sitemap-ui.php:825
+#. translators: %s: search term
+#: class-googlesitemapgeneratorui.php:1354
 msgid "If you encounter any problems with your sitemap you can use the <a href=\"%d\">debug function</a> to get more information."
 msgstr "Si tienes algún problema con tu mapa del sitio puedes utilizar la <a href=\"%d\">función de depuración</a> para obtener más información."
 
-#: sitemap-ui.php:813
-msgid "There was a problem while notifying %name%. <a href=\"%s\" target=\"_blank\">View result</a>"
-msgstr "Se ha producido un error al notificar %name%. <a href=\"%s\" target=\"_blank\">Ver los resultados</a>"
-
-#: sitemap-ui.php:810
+#: class-googlesitemapgeneratorui.php:1328
 msgid "It took %time% seconds to notify %name%, maybe you want to disable this feature to reduce the building time."
 msgstr "Se tardó %time% segundos en notificar %name%, quizás querías desactivar esta función para reducir el tiempo de construcción."
 
-#: sitemap-ui.php:807
+#: class-googlesitemapgeneratorui.php:1325
 msgid "%s was <b>successfully notified</b> about changes."
 msgstr "%s ha sido <b>notificado correctamente</b> acerca de los cambios."
 
-#: sitemap-ui.php:798
-msgid "Search engines haven't been notified yet. Write a post to let them know about your sitemap."
-msgstr "Los motores de búsqueda aún no han sido notificados. Escribe una entrada para indicarles tu mapa del sitio."
+#. translators: %s: search term
+#: class-googlesitemapgeneratorui.php:1306
+msgid "The URL to your sitemap index file is: <a href='%1$s'>%2$s</a>."
+msgstr "La URL de tu archivo índice del mapa del sitio es <a href='%1$s'>%2$s</a>."
 
-#: sitemap-ui.php:795
-msgid "The URL to your sitemap index file is: <a href=\"%s\">%s</a>."
-msgstr "La URL para tu sitemap es: <a href=\"%s\">%s</a>."
+#. translators: %s: search term
+#: class-googlesitemapgeneratorui.php:1295
+msgid "There is still a sitemap.xml or sitemap.xml.gz file in your site directory. Please delete them as no static files are used anymore or <a href='%s'>try to delete them automatically</a>."
+msgstr "Todavía hay un archivo sitemap.xml o sitemap.xml.gz en el directorio de tu sitio. Por favor, elimínalos porque ya no se utilizan archivos estáticos o <a href='%s'>intenta eliminarlos automáticamente</a>."
 
-#: sitemap-ui.php:792
-msgid "There is still a sitemap.xml or sitemap.xml.gz file in your blog directory. Please delete them as no static files are used anymore or <a href=\"%s\">try to delete them automatically</a>."
-msgstr "Todavía hay un archivo sitemap.xml o sitemap.xml.gz en el directorio de tu blog. Por favor, elimínalos ya que ya no se usan archivos estáticos o <a href=\"%s\">intenta eliminarlos automáticamente</a>."
-
-#: sitemap-ui.php:781
+#: class-googlesitemapgeneratorui.php:1283
 msgid "Enable"
 msgstr "Activar"
 
-#: sitemap-ui.php:781
+#: class-googlesitemapgeneratorui.php:1283
 msgid "Support Topics have been disabled. Enable them to see useful information regarding this plugin. No Ads or Spam!"
 msgstr "Los temas de soporte han sido desactivados. Actívalos para ver información útil sobre este plugin. ¡Sin publicidad o spam!"
 
-#: sitemap-ui.php:778
+#: class-googlesitemapgeneratorui.php:1280
 msgid "No support topics available or an error occurred while fetching them."
 msgstr "No hay temas de soporte disponibles o se ha producido un error al recuperarlos"
 
-#: sitemap-ui.php:760
+#: class-googlesitemapgeneratorui.php:1261
 msgid "Disable"
 msgstr "Desactivar"
 
-#: sitemap-ui.php:756
+#: class-googlesitemapgeneratorui.php:1257
 msgid "Recent Support Topics / News"
 msgstr "Últimos temas de soporte / noticias"
 
-#: sitemap-ui.php:749
+#. translators: %s: search term
+#: class-googlesitemapgeneratorui.php:1248
 msgid "Result of the last ping, started on %date%."
 msgstr "Resultado del último ping, comenzó en la fecha %date%."
 
-#: sitemap-ui.php:745
+#: class-googlesitemapgeneratorui.php:1242
 msgid "Search engines haven't been notified yet"
 msgstr "Los motores de búsqueda aún no han sido avisados"
 
-#: sitemap-ui.php:725
-msgid "Thanks for your support!"
-msgstr "¡Gracias por tu ayuda!"
-
-#: sitemap-ui.php:722
-msgid "Hide this list"
-msgstr "Ocultar esta lista"
-
-#: sitemap-ui.php:720
-msgid "List of the donors"
-msgstr "Listado de donantes"
-
-#: sitemap-ui.php:717
-msgid "Recent Donations:"
-msgstr "Donaciones recientes:"
-
-#: sitemap-ui.php:714
-msgid "My Sitemaps FAQ"
-msgstr "Mi FAQ de Sitemaps"
-
-#: sitemap-ui.php:713
+#: class-googlesitemapgeneratorui.php:1219
 msgid "Official Sitemaps FAQ"
 msgstr "FAQ oficial de Sitemaps"
 
-#: sitemap-ui.php:712
+#: class-googlesitemapgeneratorui.php:1217
 msgid "Sitemaps Protocol"
 msgstr "Protocolo del mapa del sitio"
 
-#: sitemap-ui.php:710
-msgid "Webmaster Center Blog"
-msgstr "Central del blog del webmaster"
-
-#: sitemap-ui.php:707
-msgid "Search Blog"
-msgstr "Buscador del blog"
-
-#: sitemap-ui.php:705
-msgid "Webmaster Blog"
-msgstr "Blog del webmaster"
-
-#: sitemap-ui.php:704 sitemap-ui.php:709
-msgid "Webmaster Tools"
-msgstr "Herramientas del webmaster"
-
-#: sitemap-ui.php:703
+#: class-googlesitemapgeneratorui.php:1211
 msgid "Sitemap Resources:"
 msgstr "Recursos del mapa del sitio:"
 
-#: sitemap-ui.php:700
+#: class-googlesitemapgeneratorui.php:1208
 msgid "translator_url"
 msgstr "translator_url"
 
-#: sitemap-ui.php:700
+#: class-googlesitemapgeneratorui.php:1206
+#: class-googlesitemapgeneratorui.php:1208
 msgid "translator_name"
 msgstr "translator_name"
 
-#: sitemap-ui.php:699
-msgid "My Amazon Wish List"
-msgstr "Mi lista de deseos en Amazon"
-
-#: sitemap-ui.php:698
-msgid "Donate with PayPal"
-msgstr "Donar mediante PayPal"
-
-#: sitemap-ui.php:696
+#: class-googlesitemapgeneratorui.php:1204
 msgid "Report a Bug"
 msgstr "Informar de un fallo"
 
-#: sitemap-ui.php:695
-msgid "Support Forum"
-msgstr "Foro de soporte"
-
-#: sitemap-ui.php:694
-msgid "Notify List"
-msgstr "Lista de notificaciones"
-
-#: sitemap-ui.php:693
-msgid "Help / FAQ"
-msgstr "Ayuda / FAQ"
-
-#: sitemap-ui.php:692
+#: class-googlesitemapgeneratorui.php:1200
 msgid "Suggest a Feature"
 msgstr "Solicitar nuevas características"
 
-#: sitemap-ui.php:691
+#: class-googlesitemapgeneratorui.php:1199
 msgid "Plugin Homepage"
 msgstr "Página de inicio del plugin"
 
-#: sitemap-ui.php:690
+#: class-googlesitemapgeneratorui.php:1198
 msgid "About this Plugin:"
 msgstr "Acerca de este plugin:"
 
-#: sitemap-ui.php:675
-msgid "Your blog is currently blocking search engines! Visit the <a href=\"%s\">Reading Settings</a> to change this."
-msgstr "¡Tu blog está bloqueado en los motores de búsqueda! Visita los <a href=\"%s\">ajustes de lectura</a> para cambiarlo."
-
-#: sitemap-ui.php:526
+#: sitemap-core.php:3439
 msgid "Don't show this anymore"
 msgstr "No mostrar esto más"
 
-#: sitemap-ui.php:526
-msgid "Thanks for using this plugin! You've installed this plugin some time ago. If it works and your are satisfied, why not <a href=\"%s\">rate it</a> and <a href=\"%s\">recommend it</a> to others? :-)"
-msgstr "¡Gracias por utilizar este plugin! Has instalado este plugin hace un tiempo. Si funciona y estás satisfecho, ¿por qué no <a href=\"%s\">lo valoras</a> y <a href=\"%s\">lo recomiendas</a> a otros? :-)"
+#. translators: %s: search term
+#: class-googlesitemapgeneratorui.php:894
+msgid "Thanks for using this plugin! You've installed this plugin some time ago. If it works and your are satisfied, why not <a href='%1$s'>rate it</a>. and <a href='%2$s'>recommend it</a> to others? :-)"
+msgstr "¡Gracias por utilizar este plugin! Has instalado este plugin hace algún tiempo. Si funciona y estás satisfecho, ¿por qué no <a href='%1$s'>valorarlo</a> y <a href='%2$s'>recomendarlo</a> a otras personas? :-)"
 
-#: sitemap-ui.php:519
+#: class-googlesitemapgeneratorui.php:872
 msgid "No thanks, please don't bug me anymore!"
 msgstr "¡No, gracias, por favor, no me molestes más!"
 
-#: sitemap-ui.php:519
+#: class-googlesitemapgeneratorui.php:872
 msgid "Sure, but I already did!"
 msgstr "Claro, ¡pero ya lo hice!"
 
-#: sitemap-ui.php:519
-msgid "Thanks for using this plugin! You've installed this plugin over a month ago. If it works and you are satisfied with the results, isn't it worth at least a few dollar? <a href=\"%s\">Donations</a> help me to continue support and development of this <i>free</i> software! <a href=\"%s\">Sure, no problem!</a>"
-msgstr "¡Gracias por utilizar este plugin! Has instalado este plugin hace más de un mes. Si funciona y estás satisfecho con los resultados, ¿no vale al menos unos pocos dólares? ¡Las <a href=\"%s\">donaciones</a> me ayudan a continuar apoyando y desarrollando este software <i>gratuito</i>! <a href=\"%s\">Claro, ¡sin problema!</a>"
+#. translators: %1$s: URL of the Auctollo website
+#: class-googlesitemapgeneratorui.php:863
+msgid "Thanks for using this plugin! You've installed this plugin over a month ago. If it works and you are satisfied with the results, isn't it worth at least a few dollar? <a href=\"%1$s\">Donations</a> help me to continue support and development of this <i>free</i> software! <a href=\"%1$s\">Sure, no problem!</a>"
+msgstr "¡Gracias por usar este plugin! Lo instalaste hace más de un mes. Si te funciona y estás contento con los resultados, ¿no crees que se merece al menos unos cuantos dólares? <a href=\"%1$s\">Las donaciones</a> me ayudan a seguir dando soporte y desarrollando este <i>software gratuito</i>! <a href=\"%1$s\">¡Claro, no hay problema!</a>"
 
-#: sitemap-ui.php:513
+#: class-googlesitemapgeneratorui.php:839
 msgid "Hide this notice"
 msgstr "Ocultar esta notificación"
 
-#: sitemap-ui.php:513
+#: class-googlesitemapgeneratorui.php:839
 msgid "Thank you very much for your donation. You help me to continue support and development of this plugin and other free software!"
 msgstr "Muchas gracias por tu donación. Tu ayuda me permite seguir ofreciendo soporte y desarrollo para este plugin y para ¡otros programas gratuitos!"
 
-#: sitemap-ui.php:470
+#: class-googlesitemapgeneratorui.php:767
+#: class-googlesitemapgeneratorui.php:778
 msgid "Ping was executed, please see below for the result."
 msgstr "El ping fue ejecutado, por favor, mira más abajo el resultado."
 
-#: sitemap-ui.php:453
+#: class-googlesitemapgeneratorui.php:751
 msgid "All done!"
 msgstr "¡Hecho!"
 
-#: sitemap-ui.php:431
+#: class-googlesitemapgeneratorui.php:729
 msgid "The plugin is notifying the selected search engines about your main sitemap and all sub-sitemaps. This might take a minute or two."
 msgstr "El plugin está notificando a los motores de búsqueda seleccionados sobre tu mapa del sitio principal y todos los submapas del sitio. Esto puede tardar un minuto o dos."
 
-#: sitemap-ui.php:430
+#: class-googlesitemapgeneratorui.php:728
 msgid "Notify Search Engines about all sitemaps"
 msgstr "Notificar a los motores de búsqueda todos los sitemaps"
 
-#: sitemap-ui.php:393
+#: class-googlesitemapgeneratorui.php:689
 msgid "The old files were successfully deleted."
 msgstr "Los viejos archivos fueron borrados con éxito."
 
-#: sitemap-ui.php:391
+#: class-googlesitemapgeneratorui.php:687
 msgid "The old files could NOT be deleted. Please use an FTP program and delete them by yourself."
 msgstr "Los archivos antiguos NO se han podido borrar. Utiliza un programa de FTP y elimínalos tú mismo."
 
-#: sitemap-ui.php:381
+#: class-googlesitemapgeneratorui.php:677
 msgid "The default configuration was restored."
 msgstr "Se restauró la configuración por defecto."
 
-#: sitemap-ui.php:373
+#: class-googlesitemapgeneratorui.php:647
 msgid "Error while saving pages"
 msgstr "Error mientras se guardaban las páginas"
 
-#: sitemap-ui.php:372
+#: class-googlesitemapgeneratorui.php:645
 msgid "Pages saved"
 msgstr "Páginas guardadas"
 
-#: sitemap-ui.php:369
+#: class-googlesitemapgeneratorui.php:640
 msgid "Error while saving options"
 msgstr "Error mientras se guardaban las opciones"
 
-#: sitemap-ui.php:368
+#: class-googlesitemapgeneratorui.php:638
 msgid "Configuration updated"
 msgstr "Configuración actualizada"
 
-#: sitemap-ui.php:181 sitemap-ui.php:671
-msgid "XML Sitemap Generator for WordPress"
-msgstr "Generador de mapas de sitios XML para WordPress"
+#. Plugin Name of the plugin
+#: sitemap.php class-googlesitemapgeneratorui.php:360
+#: class-googlesitemapgeneratorui.php:1159
+msgid "XML Sitemap Generator for Google"
+msgstr "XML Sitemap Generator for Google"
 
-#: sitemap-loader.php:236
-msgid "Donate"
-msgstr "Donar"
-
-#: sitemap-loader.php:235
+#: class-googlesitemapgeneratorloader.php:1166
 msgid "Support"
 msgstr "Soporte"
 
-#: sitemap-loader.php:234
+#: class-googlesitemapgeneratorloader.php:1165
 msgid "FAQ"
 msgstr "FAQ"
 
-#: sitemap-loader.php:233
+#: class-googlesitemapgeneratorloader.php:1164
 msgid "Settings"
 msgstr "Ajustes"
 
-#: sitemap-loader.php:206
+#: class-googlesitemapgeneratorloader.php:705
 msgid "XML-Sitemap"
 msgstr "Mapa del sitio XML"
 
-#: sitemap-loader.php:206
+#: class-googlesitemapgeneratorloader.php:705
 msgid "XML-Sitemap Generator"
 msgstr "Generador del mapa del sitio XML"
 
-#: sitemap-core.php:784
+#: sitemap-core.php:1091
 msgid "Never"
 msgstr "Nunca"
 
-#: sitemap-core.php:783
+#: sitemap-core.php:1090
 msgid "Yearly"
 msgstr "Anualmente"
 
-#: sitemap-core.php:782
+#: sitemap-core.php:1089
 msgid "Monthly"
 msgstr "Mensualmente"
 
-#: sitemap-core.php:781
+#: sitemap-core.php:1088
 msgid "Weekly"
 msgstr "Semanalmente"
 
-#: sitemap-core.php:780
+#: sitemap-core.php:1087
 msgid "Daily"
 msgstr "Diariamente"
 
-#: sitemap-core.php:779
+#: sitemap-core.php:1086
 msgid "Hourly"
 msgstr "Cada hora"
 
-#: sitemap-core.php:778
+#: sitemap-core.php:1085
 msgid "Always"
 msgstr "Siempre"
 
-#: sitemap-core.php:618
+#: sitemap-core.php:897
 msgid "Uses the average comment count to calculate the priority"
 msgstr "Utiliza el promedio de comentarios para calcular la prioridad"
 
-#: sitemap-core.php:608
+#: sitemap-core.php:887
 msgid "Comment Average"
 msgstr "Promedio de comentarios"
 
-#: sitemap-core.php:557
+#: sitemap-core.php:829
 msgid "Uses the number of comments of the post to calculate the priority"
 msgstr "Utiliza la cantidad de comentarios en un artículo para calcular su prioridad"
 
-#: sitemap-core.php:547
+#: sitemap-core.php:819
 msgid "Comment Count"
 msgstr "Contador de comentarios"

@@ -33,16 +33,17 @@ class Admin_UI
 	 * You must change to correct plugin name that you are working
 	 */
 
-	public $framework_version      = '2.5.0';
+	public $framework_version      = '2.7.0';
 	public $plugin_name            = A3_PVC_KEY;
 	public $plugin_path            = A3_PVC_PLUGIN_NAME;
 	public $google_api_key_option  = '';
 	public $google_map_api_key_option = '';
+	public $google_map_api_key       = '';
 	public $toggle_box_open_option = '';
 	public $version_transient      = '';
 	public $is_free_plugin         = true;
 	public $is_load_google_fonts   = true;
-	
+
 	public $support_url            = '';
 
 
@@ -83,14 +84,13 @@ class Admin_UI
 		$this->version_transient         = A3_PVC_KEY . '_licinfo';
 
 		if ( defined( 'A3_PVC_G_FONTS' ) ) {
-			$this->is_load_google_fonts = (boolean) A3_PVC_G_FONTS;
+			$this->is_load_google_fonts = (bool) A3_PVC_G_FONTS;
 		}
 
 		$this->support_url = 'https://wordpress.org/support/plugin/page-views-count/';
-		$this->update_google_map_api_key();
 	}
-	
-	
+
+
 	/*-----------------------------------------------------------------------------------*/
 	/* admin_plugin_url() */
 	/*-----------------------------------------------------------------------------------*/
@@ -148,7 +148,6 @@ class Admin_UI
 		if ( ! empty( $g_key ) ) {
 			$respone_api = wp_remote_get( "https://maps.googleapis.com/maps/api/geocode/json?address=Australia&key=" . $g_key,
 				array(
-					'sslverify' => false,
 					'timeout'   => 45
 				)
 			);
@@ -158,7 +157,7 @@ class Admin_UI
 			// Check it is a valid request
 			if ( ! is_wp_error( $respone_api ) ) {
 
-				$json_string = version_compare( PHP_VERSION, '7.4', '>=' ) || get_magic_quotes_gpc() ? stripslashes( $respone_api['body'] ) : $respone_api['body']; // @codingStandardsIgnoreLine // phpcs:ignore
+				$json_string = stripslashes( $respone_api['body'] );
 				$response_map = json_decode( $json_string, true );
 
 				// Make sure that the valid response from google is not an error message
@@ -181,13 +180,20 @@ class Admin_UI
 	}
 
 	public function update_google_map_api_key() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return false;
+		}
+
+		check_admin_referer( 'save_settings_' . $this->plugin_name );
+
 		// Enable Google Map API Key
 		if ( isset( $_POST[ $this->google_map_api_key_option . '_enable' ] ) ) {
+
 			$old_google_map_api_key_enable = get_option( $this->google_map_api_key_option . '_enable', 0 );
 
 			update_option( $this->google_map_api_key_option . '_enable', 1 );
 
-			$option_value = trim( sanitize_text_field( $_POST[ $this->google_map_api_key_option ] ) );
+			$option_value = trim( sanitize_text_field( wp_unslash( $_POST[ $this->google_map_api_key_option ] ) ) );
 			update_option( $this->google_map_api_key_option, $option_value );
 
 			if ( 1 != $old_google_map_api_key_enable ) {
@@ -202,7 +208,7 @@ class Admin_UI
 
 			update_option( $this->google_map_api_key_option . '_enable', 0 );
 
-			$option_value = trim( sanitize_text_field( $_POST[ $this->google_map_api_key_option ] ) );
+			$option_value = trim( sanitize_text_field( wp_unslash( $_POST[ $this->google_map_api_key_option ] ) ) );
 			update_option( $this->google_map_api_key_option, $option_value );
 
 			if ( 0 != $old_google_map_api_key_enable ) {
@@ -210,7 +216,7 @@ class Admin_UI
 				delete_transient( $this->google_map_api_key_option . '_status' );
 			}
 		}
-	} 
+	}
 
 	/**
 	 * get_premium_video_data()
@@ -253,7 +259,7 @@ class Admin_UI
 		$output = apply_filters( $this->plugin_name . '_plugin_premium_video', $output );
 
 		if ( $echo )
-			echo $output;
+			echo wp_kses_post( $output );
 		else
 			return $output;
 	}
@@ -274,7 +280,7 @@ class Admin_UI
 		$output .= '</div>';
 
 		if ( $echo )
-			echo $output;
+			echo wp_kses_post( $output );
 		else
 			return $output;
 	}
@@ -292,7 +298,7 @@ class Admin_UI
 		}
 
 		if ( $echo )
-			echo $output;
+			echo wp_kses_post( $output );
 		else
 			return $output;
 	}
@@ -326,7 +332,7 @@ class Admin_UI
 		}
 
 		if ( $echo )
-			echo $output;
+			echo wp_kses_post( $output );
 		else
 			return $output;
 	}
@@ -347,7 +353,7 @@ class Admin_UI
 		$output = apply_filters( $this->plugin_name . '_plugin_extension_start', $output );
 
 		if ( $echo )
-			echo $output;
+			echo wp_kses_post( $output );
 		else
 			return $output;
 	}
@@ -363,7 +369,7 @@ class Admin_UI
 		$output = apply_filters( $this->plugin_name . '_plugin_extension_end', $output );
 
 		if ( $echo )
-			echo $output;
+			echo wp_kses_post( $output );
 		else
 			return $output;
 
@@ -383,7 +389,7 @@ class Admin_UI
 
 		$upgrade_top_message = apply_filters( $this->plugin_name . '_upgrade_top_message', $upgrade_top_message, $setting_id );
 
-		if ( $echo ) echo $upgrade_top_message;
+		if ( $echo ) echo wp_kses_post( $upgrade_top_message );
 		else return $upgrade_top_message;
 
 	}

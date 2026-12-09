@@ -29,17 +29,25 @@
 	 * practising this, we should strive to set a better example in our own work.
 	 */
 	jQuery(document).ready(function(){
-		jQuery('.delete_all_datepicker').datepicker({
-			changeMonth: true,
-			changeYear: true,
-			dateFormat: 'yy-mm-dd'
-		});
+		if ( typeof jQuery.fn.datepicker === 'function' ) {
+			jQuery('.delete_all_datepicker').datepicker({
+				changeMonth: true,
+				changeYear: true,
+				dateFormat: 'yy-mm-dd',
+				yearRange: '2000:c+10'
+			});
+		}
 	});
 
 	// Delete posts form handle.
 	jQuery(document).ready(function() {
 	    jQuery('#delete_posts_submit').on( 'click', function() {
-			if(jQuery('input[name="delete_time"]:checked').val() === "scheduled"){
+
+			let proceed = validateSchedule("delete_posts_form");
+			if(!proceed) return;
+
+			if(jQuery('input[name="delete_time"]:checked').val() === "scheduled" || jQuery('input[name="delete_time"]:checked').val() === "background_now"){
+				jQuery("#delete_posts_form").attr('action', wpBulkDeleteData.siteUrl + '/wp-admin/admin-post.php');
 				jQuery("#delete_posts_form").submit();
 				return;
 			}
@@ -53,9 +61,9 @@
 	            if( response != '' ){
 	                var response = jQuery.parseJSON( response );
 	                if( response.status == 0 ){
-	                    jQuery(".delete_notice").html('<div class="notice notice-error"><p><strong>' + response.messages + '</strong></p></div>');
+	                    jQuery(".delete_notice").html('<div class="notice wpbd-notice notice-error is-dismissible"><p><strong>' + response.messages + '</strong></p></div>');
 	                } else if( response.status == 2 ){
-	                    jQuery(".delete_notice").html('<div class="notice notice-success"><p><strong>' + response.messages + '</strong></p></div>');
+	                    jQuery(".delete_notice").html('<div class="notice wpbd-notice notice-success is-dismissible"><p><strong>' + response.messages + '</strong></p></div>');
 	                    jQuery("html, body").animate({ scrollTop: 0 }, "slow");
 	                } else if( response.status == 1 ){
 	                    if ( confirm(  response.post_count + ' posts will be delete. Would you like to proceed further?'  ) ){
@@ -114,15 +122,61 @@
 	            }else{
 	            	terms_space.html( '' );
 	            }	            
-	        });    
-	    });                    
+	        });
+
+	        // Load term meta filter section
+	        wpbd_load_term_meta_filter( post_taxomony );
+	    });
+		
+		jQuery(document).on( 'change', '.taxonomy_terms_select', function() {
+			if (jQuery(this).val().length > 0) {
+				jQuery("#delete_selected_category_section").show();
+			} else {
+				jQuery("#delete_selected_category_section").hide();
+			}
+		});
 	});
+
+	/**
+	 * Load Term Meta Filter section based on selected taxonomy
+	 */
+	function wpbd_load_term_meta_filter( taxonomy ) {
+		var term_meta_space = jQuery('.term_meta_filter_section');
+		var term_meta_dropdown = jQuery('#term_meta_key');
+		
+		if ( taxonomy !== '' ) {
+			var data = {
+				'action': 'render_termmeta_keys_by_taxonomy',
+				'taxonomy': taxonomy
+			};
+			
+			// Show spinner in the dropdown
+			term_meta_dropdown.html('<option value="">Loading...</option>');
+			term_meta_space.show();
+			
+			jQuery.post(ajaxurl, data, function(response) {
+				if( response != '' ) {
+					term_meta_dropdown.html( '<option value="">Select Term Meta Key</option>' + response );
+				} else {
+					term_meta_dropdown.html( '<option value="">No meta keys found</option>' );
+				}
+				term_meta_dropdown.trigger('chosen:updated');
+			});
+		} else {
+			term_meta_space.hide();
+		}
+	}
 
 
 	// Delete users form handle.
 	jQuery(document).ready(function() {
 	    jQuery('#delete_users_submit').on( 'click', function() {
-			if(jQuery('input[name="delete_time"]:checked').val() === "scheduled"){
+
+			let uproceed = validateSchedule("delete_users_form");
+			if(!uproceed) return;
+
+			if(jQuery('input[name="delete_time"]:checked').val() === "scheduled" || jQuery('input[name="delete_time"]:checked').val() === "background_now"){
+				jQuery("#delete_users_form").attr('action', wpBulkDeleteData.siteUrl + '/wp-admin/admin-post.php');
 				jQuery("#delete_users_form").submit();
 				return;
 			}
@@ -136,9 +190,9 @@
 	            if( response != '' ){
 	                var response = jQuery.parseJSON( response );
 	                if( response.status == 0 ){
-	                    jQuery(".delete_notice").html('<div class="notice notice-error"><p><strong>' + response.messages + '</strong></p></div>');
+	                    jQuery(".delete_notice").html('<div class="notice wpbd-notice notice-error is-dismissible"><p><strong>' + response.messages + '</strong></p></div>');
 	                } else if( response.status == 2 ){
-	                    jQuery(".delete_notice").html('<div class="notice notice-success"><p><strong>' + response.messages + '</strong></p></div>');
+	                    jQuery(".delete_notice").html('<div class="notice wpbd-notice notice-success is-dismissible"><p><strong>' + response.messages + '</strong></p></div>');
 	                    jQuery("html, body").animate({ scrollTop: 0 }, "slow");
 	                } else if( response.status == 1 ){
 	                    if ( confirm(  response.post_count + ' users will be delete. Would you like to proceed further?'  ) ){
@@ -154,7 +208,12 @@
 	// Delete comments form handle.
 	jQuery(document).ready(function() {
 	    jQuery('#delete_comments_submit').on( 'click', function() {
-			if(jQuery('input[name="delete_time"]:checked').val() === "scheduled"){
+
+			let cproceed = validateSchedule("delete_comments_form");
+			if(!cproceed) return;
+
+			if(jQuery('input[name="delete_time"]:checked').val() === "scheduled" || jQuery('input[name="delete_time"]:checked').val() === "background_now"){
+				jQuery("#delete_comments_form").attr('action', wpBulkDeleteData.siteUrl + '/wp-admin/admin-post.php');
 				jQuery("#delete_comments_form").submit();
 				return;
 			}
@@ -168,9 +227,9 @@
 	            if( response != '' ){
 	                var response = jQuery.parseJSON( response );
 	                if( response.status == 0 ){
-	                    jQuery(".delete_notice").html('<div class="notice notice-error"><p><strong>' + response.messages + '</strong></p></div>');
+	                    jQuery(".delete_notice").html('<div class="notice wpbd-notice notice-error is-dismissible"><p><strong>' + response.messages + '</strong></p></div>');
 	                } else if( response.status == 2 ){
-	                    jQuery(".delete_notice").html('<div class="notice notice-success"><p><strong>' + response.messages + '</strong></p></div>');
+	                    jQuery(".delete_notice").html('<div class="notice wpbd-notice notice-success is-dismissible"><p><strong>' + response.messages + '</strong></p></div>');
 	                    jQuery("html, body").animate({ scrollTop: 0 }, "slow");
 	                } else if( response.status == 1 ){
 	                    if ( confirm(  response.post_count + ' comments will be delete. Would you like to proceed further?'  ) ){
@@ -212,9 +271,9 @@
 	            if( response != '' ){
 	                var response = jQuery.parseJSON( response );
 	                if( response.status == 0 ){
-	                    jQuery(".delete_notice").html('<div class="notice notice-error"><p><strong>' + response.messages + '</strong></p></div>');
+	                    jQuery(".delete_notice").html('<div class="notice wpbd-notice wpbd-notice notice-error is-dismissible"><p><strong>' + response.messages + '</strong></p></div>');
 	                } else if( response.status == 2 ){
-	                    jQuery(".delete_notice").html('<div class="notice notice-success"><p><strong>' + response.messages + '</strong></p></div>');
+	                    jQuery(".delete_notice").html('<div class="notice wpbd-notice wpbd-notice notice-success is-dismissible"><p><strong>' + response.messages + '</strong></p></div>');
 	                    jQuery("html, body").animate({ scrollTop: 0 }, "slow");
 	                } else if( response.status == 1 ){
 	                    if ( confirm(  response.post_count + ' meta will be delete. Would you like to proceed further?'  ) ){
@@ -241,9 +300,9 @@
 	            if( response != '' ){
 	                var response = jQuery.parseJSON( response );
 	                if( response.status == 0 ){
-	                    jQuery(".delete_notice").html('<div class="notice notice-error"><p><strong>' + response.messages + '</strong></p></div>');
+	                    jQuery(".delete_notice").html('<div class="notice wpbd-notice notice-error is-dismissible"><p><strong>' + response.messages + '</strong></p></div>');
 	                } else if( response.status == 2 ){
-	                    jQuery(".delete_notice").html('<div class="notice notice-success"><p><strong>' + response.messages + '</strong></p></div>');
+	                    jQuery(".delete_notice").html('<div class="notice wpbd-notice notice-success is-dismissible"><p><strong>' + response.messages + '</strong></p></div>');
 	                    jQuery("html, body").animate({ scrollTop: 0 }, "slow");
 	                } else if( response.status == 1 ){
 	                    if ( confirm(  response.post_count + ' Terms will be delete. Would you like to proceed further?'  ) ){
@@ -258,8 +317,14 @@
 
 	// 
 	jQuery(document).ready(function(){
-		jQuery("#reassign_user").chosen({max_selected_options: 1});
-		jQuery(".chosen_select").chosen({max_selected_options: 1});
+		if ( typeof jQuery.fn.chosen === 'function' ) {
+			jQuery(".wpbd_global_multiple_select").chosen({ 
+				max_selected_options: 100, 
+				placeholder_text_multiple: "Select Multiple options...", 
+				width : '100%', 
+				clearAll: true 
+			});
+		}
 	});	
 
 	// Render Dynamic post dropdown.
@@ -316,44 +381,294 @@
 	});
 
 	jQuery(document).ready(function(){
-		jQuery('.delete_all_datetimepicker').datetimepicker({
-			dateFormat: 'yy-mm-dd', 
-			timeFormat: 'HH:mm:ss'
-		});
+		if ( typeof jQuery.fn.datetimepicker === 'function' ) {
+			jQuery('.delete_all_datetimepicker').datetimepicker({
+				dateFormat: 'yy-mm-dd', 
+				timeFormat: 'HH:mm:ss',
+				changeMonth: true,
+				changeYear: true,
+				yearRange: '2000:c+10'
+			});
+		}
 	});
 
 	jQuery(document).ready(function(){
 		jQuery("#user_who_has_no_order").change(function() {
-			if( jQuery( "#user_who_has_no_order" ).is( ":checked" ) ) {
-				var selectedRoles = [];
-				jQuery( "input[name='delete_user_roles[]']:checked" ).each(function(){
-					selectedRoles.push( jQuery(this).val() );
-				});
-				if( selectedRoles.length > 1 || ( selectedRoles.length === 1 && selectedRoles[0] !== "customer" ) ) {
-					alert('The "User Who Has No Order" option only works with the Customer role.');
-				}
-				jQuery( "input[name='delete_user_roles[]']" ).each(function() {
-					if( jQuery(this).val() !== "customer" ) {
-						jQuery(this).prop( "checked", false );
-					}
-				});
+			if (jQuery(this).is(":checked")) {
+				jQuery("#delete_user_roles_multiple").val(['customer']).trigger("chosen:updated");
+			} else {
+				jQuery("#delete_user_roles_multiple").trigger("chosen:updated");
 			}
 		});
-		jQuery( "input[name='delete_user_roles[]']" ).change(function() {
-			var userWhoHasNoOrderChecked = jQuery( "#user_who_has_no_order" ).is( ":checked" );
-			if( userWhoHasNoOrderChecked ){
-				if (jQuery(this).val() === "customer") {
-					jQuery("input[name='delete_user_roles[]']").each(function() {
-						if (jQuery(this).val() !== "customer") {
-							jQuery(this).prop("checked", false);
-						}
-					});
-				} else {
-					alert('The "User Who Has No Order" option only works with the Customer role.');
-					jQuery('#user_who_has_no_order').prop( 'checked', false ); 
+
+		jQuery( "#delete_user_roles_multiple" ).change(function() {
+			//here get chosent it's value
+			if( jQuery('#user_who_has_no_order').is(":checked") ){
+				var selectedRoles = jQuery(this).val();
+				console.log( selectedRoles );
+				if (selectedRoles && selectedRoles.length > 0) {
+					var hasOtherRoles = selectedRoles.some(role => role !== "customer");
+		
+					if (hasOtherRoles) {
+						alert('The "User Who Has No Order" option only works with the Customer role.');
+						jQuery(this).val(['customer']).trigger("chosen:updated");
+					}
 				}
-			}			
+			}
+		});
+
+		jQuery('.wpbd-collapsible').on('click', function() {
+			jQuery(this).toggleClass('wpbd-active');
+			jQuery(this).next('.wpbd-collapse-content').slideToggle();
+		});
+
+		jQuery('.header.toggles').on('click', function() {
+			var content = jQuery(this).next('.content');
+			var svgIcon = jQuery(this).find('.wpbd-caret');
+			var isExpanded = content.attr('aria-expanded') === 'true';
+	
+			// Toggle the content visibility
+			content.slideToggle();
+	
+			// Update the aria-expanded attribute
+			content.attr('aria-expanded', !isExpanded);
+	
+			// Toggle the rotated class on the SVG
+			svgIcon.toggleClass('rotated');
+		});
+
+		function updateSelectAllState() {
+			var total = jQuery('.cleanup_post_type').length;
+			if (total > 0) {
+				var checked = jQuery('.cleanup_post_type:checked').length;
+				jQuery('#select_all').prop('checked', total === checked);
+			}
+		}
+
+		jQuery('#select_all').change(function() {
+            var isChecked = jQuery(this).is(':checked');
+            jQuery('.cleanup_post_type').each(function() {
+                if (jQuery(this).prop('checked') !== isChecked) {
+                    jQuery(this).prop('checked', isChecked).trigger('change');
+                }
+            });
+            jQuery('.cleanup_revision_post_types, .cleanup_trash_post_types, .cleanup_auto_drafts_post_types, .cleanup_meta_post_types').prop('checked', isChecked);
+        });
+
+        jQuery(document).on('click', '.cleanup-select-all-pts', function(e) {
+            e.preventDefault();
+            var targetClass = jQuery(this).data('target');
+            jQuery('.' + targetClass).prop('checked', true);
+        });
+
+        jQuery(document).on('click', '.cleanup-clear-all-pts', function(e) {
+            e.preventDefault();
+            var targetClass = jQuery(this).data('target');
+            jQuery('.' + targetClass).prop('checked', false);
+        });
+
+		jQuery('.cleanup_post_type').change(function() {
+			var isChecked = jQuery(this).is(':checked');
+			var val = jQuery(this).val();
+			var targetId;
+			if (val === 'all_orphan_duplicate') {
+				targetId = '#all_orphan_duplicate_advanced';
+			} else {
+				targetId = '#cleanup_' + val + '_advanced';
+			}
+			if (isChecked) {
+				jQuery(targetId).slideDown();
+			} else {
+				jQuery(targetId).slideUp();
+			}
+			updateSelectAllState();
+		});
+
+		// Run initially on load to set correct state
+		updateSelectAllState();
+
+		// Fetch post type counts for cleanup advanced options on page load
+		if ( jQuery('.cleanup-advanced-options').length ) {
+			jQuery.ajax({
+				url: ajaxurl,
+				type: 'POST',
+				data: {
+					action: 'wpbd_get_cleanup_post_type_counts'
+				},
+				success: function(response) {
+					if ( response.success ) {
+						var counts = response.data;
+
+						// 1. Revisions
+						jQuery('.cleanup_revision_post_types').each(function() {
+							var $input = jQuery(this);
+							var postType = $input.val();
+							var count = counts.revision[postType] || 0;
+							if ( count === 0 ) {
+								$input.closest('label').hide();
+							} else {
+								$input.parent().append(' <span class="cleanup-pt-count" style="color: #666; font-size: 11px;">(' + count + ')</span>');
+							}
+						});
+
+						// 2. Trash
+						jQuery('.cleanup_trash_post_types').each(function() {
+							var $input = jQuery(this);
+							var postType = $input.val();
+							var count = counts.trash[postType] || 0;
+							if ( count === 0 ) {
+								$input.closest('label').hide();
+							} else {
+								$input.parent().append(' <span class="cleanup-pt-count" style="color: #666; font-size: 11px;">(' + count + ')</span>');
+							}
+						});
+
+						// 3. Auto drafts
+						jQuery('.cleanup_auto_drafts_post_types').each(function() {
+							var $input = jQuery(this);
+							var postType = $input.val();
+							var count = counts.auto_drafts[postType] || 0;
+							if ( count === 0 ) {
+								$input.closest('label').hide();
+							} else {
+								$input.parent().append(' <span class="cleanup-pt-count" style="color: #666; font-size: 11px;">(' + count + ')</span>');
+							}
+						});
+
+						// 4. Metadata cleanup
+						jQuery('.cleanup_meta_post_types').each(function() {
+							var $input = jQuery(this);
+							var postType = $input.val();
+							var count = counts.meta[postType] || 0;
+							if ( count === 0 ) {
+								$input.closest('label').hide();
+							} else {
+								$input.parent().append(' <span class="cleanup-pt-count" style="color: #666; font-size: 11px;">(' + count + ')</span>');
+							}
+						});
+					}
+				}
+			});
+		}
+
+		jQuery('#run_post_cleanup_submit').on('click', function() {
+			// Validate that at least one cleanup type is selected
+			var checkedTypes = jQuery('.cleanup_post_type:checked');
+			if (checkedTypes.length === 0) {
+				jQuery('.cleanup_delete_notice').html('<div class="notice wpbd-notice notice-error is-dismissible"><p><strong>Please select at least one cleanup type to proceed.</strong></p></div>');
+				jQuery('html, body').animate({ scrollTop: jQuery('.cleanup_delete_notice').offset().top - 80 }, 500);
+				return;
+			}
+			// Trigger form submit — wpbd-progress.js will intercept this
+			// and handle via AJAX batched deletion with progress bar
+			jQuery("#cleanup").submit();
 		});
 	});
 
+	function validateSchedule(formId) {
+		let selected = jQuery('input[name="delete_time"]:checked').val();
+
+		if(selected === "background_now"){
+			jQuery("#" + formId).attr('action', wpBulkDeleteData.siteUrl + '/wp-admin/admin-post.php');
+			jQuery("#" + formId).submit();
+			return false;
+		}
+
+		if(selected === "scheduled"){
+			let datetime = jQuery("#delete_datetime").val().trim();
+			let schedulename = jQuery("input[name='schedule_name']").val().trim();
+
+			if(datetime === ""){
+				alert("Please select a scheduled date & time.");
+				return false;
+			}
+
+			if(schedulename === ""){
+				alert("Please enter a schedule name.");
+				return false;
+			}
+
+			jQuery("#" + formId).attr('action', wpBulkDeleteData.siteUrl + '/wp-admin/admin-post.php');
+			jQuery("#" + formId).submit();
+			return false;
+		}
+
+		return true;
+	}
+
+	function toggleScheduleFields() {
+		var $target = jQuery(this);
+		var selected = '';
+
+		if ( $target && $target.is && $target.is('input[name="delete_time"]') ) {
+			selected = $target.val();
+		} else {
+			selected = jQuery('input[name="delete_time"]:checked').val();
+		}
+
+		var $wrap = jQuery('#wpbd_schedule_fields_wrap');
+		if ( $target && $target.length && $target.closest ) {
+			var $localWrap = $target.closest('.wpbd-delete-time-options, form, .wpbd-inner-main-section').find('#wpbd_schedule_fields_wrap');
+			if ( $localWrap.length ) {
+				$wrap = $localWrap;
+			}
+		}
+
+		if ( selected === 'scheduled' ) {
+			$wrap.stop(true, true).slideDown(200);
+		} else {
+			$wrap.stop(true, true).slideUp(200);
+		}
+
+		var $form = ( $target && $target.length && $target.closest ) ? $target.closest('form') : jQuery();
+		if ( ! $form.length ) {
+			$form = jQuery('form.wpbd-delete-form, #delete_posts_form, #delete_users_form, #delete_comments_form, #delete_terms_form, #delete_meta_form');
+		}
+		var $limitInputs = $form.find('input[name="limit_post"], input[name="limit_user"], input[name="limit_comment"]');
+		if ( $limitInputs.length ) {
+			if ( selected === 'background_now' ) {
+				$limitInputs.prop('disabled', true).css('opacity', '0.6');
+				$limitInputs.each(function() {
+					var $inp = jQuery(this);
+					if ( ! $inp.next('.wpbd-bg-limit-note').length ) {
+						$inp.after('<span class="wpbd-bg-limit-note" style="display:inline-block;margin-left:8px;color:#646970;font-style:italic;font-size:12px;">All matching records will be deleted in background.</span>');
+					}
+				});
+			} else {
+				$limitInputs.prop('disabled', false).css('opacity', '');
+				$form.find('.wpbd-bg-limit-note').remove();
+			}
+		}
+	}
+
+	jQuery(document).ready(function() {
+		jQuery(document).on('change click', 'input[name="delete_time"]', toggleScheduleFields);
+		jQuery(document).on('click', 'label[for="delete_time_later"], label[for="delete_time_now"], label[for="delete_time_background"]', function() {
+			setTimeout(function() {
+				toggleScheduleFields();
+			}, 10);
+		});
+		toggleScheduleFields();
+	});
+
+	function toggleInputs() {
+		var userMetaVal    = $('select[name="user_meta_compare"]').val();
+		var customFieldVal = $('select[name="custom_field_compare"]').val();
+		var termMetaVal    = $('select[name="term_meta_compare"]').val();
+		var disable        = ['not_exist', 'is_null', 'is_not_null'];
+
+		if (disable.includes(userMetaVal) || disable.includes(customFieldVal) || disable.includes(termMetaVal)) {
+			$('.user_meta_value, .custom_field_value, .term_meta_value').prop('disabled', true);
+		} else {
+			$('.user_meta_value, .custom_field_value, .term_meta_value').prop('disabled', false);
+		}
+	}
+
+	jQuery(document).ready(function() {
+		$('select[name="user_meta_compare"], select[name="custom_field_compare"], select[name="term_meta_compare"]').on('change', toggleInputs);
+		toggleInputs();
+	});
+
 })( jQuery );
+
+

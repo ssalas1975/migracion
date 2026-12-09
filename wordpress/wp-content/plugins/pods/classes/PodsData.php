@@ -50,6 +50,11 @@ class PodsData {
 	public static $display_errors = true;
 
 	/**
+	 * @var bool
+	 */
+	public $fetch_full = true;
+
+	/**
 	 * @var PodsAPI
 	 */
 	public $api = null;
@@ -389,7 +394,7 @@ class PodsData {
 		}
 
 		// Check for pod object.
-		if ( $table['pod'] instanceof Pod ) {
+		if ( ! empty( $table['pod'] ) && $table['pod'] instanceof Pod ) {
 			$this->pod_data = $table['pod'];
 		} else {
 			$this->table_info = $table;
@@ -644,6 +649,8 @@ class PodsData {
 		$cache_key = false;
 		$results   = false;
 
+		$instance = $this;
+
 		/**
 		 * Filter select parameters before the query
 		 *
@@ -652,11 +659,71 @@ class PodsData {
 		 *
 		 * @since unknown
 		 */
-		$params = apply_filters( 'pods_data_pre_select_params', $params, $this );
+		$params = (object) apply_filters( 'pods_data_pre_select_params', $params, $instance );
 
 		// Debug purposes.
 		if ( 1 === (int) pods_v( 'pods_debug_params', 'get', 0 ) && pods_is_admin( array( 'pods' ) ) ) {
 			pods_debug( $params );
+		}
+
+		$is_search = pods_v( $this->search_var );
+
+		if ( empty( $params->bypass_fragment_checks ) ) {
+			$fragments_to_check = [
+				'select'  => 'SELECT',
+				'join'    => 'JOIN',
+				'where'   => 'WHERE',
+				'groupby' => 'GROUP BY',
+				'having'  => 'HAVING',
+				'orderby' => 'ORDER BY',
+				'sql'     => 'FULL SQL',
+			];
+
+			$fragment_info = ! empty( $params->fragment_info ) ? $params->fragment_info : [];
+
+			foreach ( $fragments_to_check as $fragment => $fragment_context ) {
+				if ( ! empty( $params->{$fragment} ) ) {
+					$sql_fragment = (array) $params->{$fragment};
+
+					if ( ! isset( $sql_fragment[0] ) ) {
+						continue;
+					}
+
+					foreach ( $sql_fragment as $sql_fragment_to_check ) {
+						if (
+							! is_string( $sql_fragment_to_check )
+							|| empty( $params->from )
+							|| 'dynamic-embed' !== $params->from
+							|| pods_access_sql_fragment_is_allowed( $sql_fragment_to_check, $fragment_context, $fragment_info, $params )
+						) {
+							continue;
+						}
+
+						if ( pods_is_admin() ) {
+							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice HTML is escaped within pods_get_access_admin_notice().
+							echo pods_get_access_admin_notice(
+								$fragment_info,
+								true,
+								esc_html( sprintf(
+									/* translators: %s is the fragment SQL clause that was not allowed */
+									__( 'This query contains disallowed SQL fragments. It has been disabled for security purposes. The disallowed fragment was for %1$s: %2$s', 'pods' ),
+									$fragment,
+									$sql_fragment_to_check
+								) )
+							) ?: '';
+						}
+
+						// Stop processing the query.
+						return [];
+					}
+				}
+			}
+		}
+
+		// Disable caching for searches.
+		if ( null !== $is_search ) {
+			$params->expires = 0;
+			$params->cache_mode = null;
 		}
 
 		// Get from cache if enabled.
@@ -706,6 +773,25 @@ class PodsData {
 		 * @since unknown
 		 */
 		$results = apply_filters( 'pods_data_select', $results, $params, $this );
+
+		// Clean up data we don't want to work with.
+		if (
+			(
+				$this->pod_data
+				&& 'user' === $this->pod_data->get_type()
+			)
+			|| $wpdb->users === $this->table
+		) {
+			$results = pods_access_bleep_items( $results );
+		} elseif (
+			(
+				$this->pod_data
+				&& 'post_type' === $this->pod_data->get_type()
+			)
+			|| $wpdb->posts === $this->table
+		) {
+			$results = pods_access_bleep_items( $results );
+		}
 
 		$this->rows = $results;
 
@@ -766,7 +852,7 @@ class PodsData {
 	/**
 	 * Build/Rewrite dynamic SQL and handle search/filter/sort
 	 *
-	 * @param array $params
+	 * @param array|object $params
 	 *
 	 * @return bool|mixed|string
 	 * @since 2.0.0
@@ -1471,6 +1557,39 @@ class PodsData {
 
 			$joins = array();
 
+			$pre_traverse_args = [
+				'find'     => $find,
+				'replace'  => $replace,
+				'traverse' => $traverse,
+				'params'   => $params,
+			];
+
+			/**
+			 * Allow filtering the pre-traverse arguments that will be used to build the query.
+			 *
+			 * @since 2.8.14
+			 *
+			 * @param array    $pre_traverse_args The pre-traverse arguments.
+			 * @param PodsData $pods_data         The PodsData object.
+			 */
+			$pre_traverse_args = (array) apply_filters( 'pods_data_build_pre_traverse_args', $pre_traverse_args, $this );
+
+			if ( isset( $pre_traverse_args['find'] ) ) {
+				$find = $pre_traverse_args['find'];
+			}
+
+			if ( isset( $pre_traverse_args['replace'] ) ) {
+				$replace = $pre_traverse_args['replace'];
+			}
+
+			if ( isset( $pre_traverse_args['traverse'] ) ) {
+				$traverse = $pre_traverse_args['traverse'];
+			}
+
+			if ( isset( $pre_traverse_args['params'] ) ) {
+				$params = $pre_traverse_args['params'];
+			}
+
 			if ( ! empty( $find ) ) {
 				// See: "#3294 OrderBy Failing on PHP7"  Non-zero array keys.
 				// here in PHP 7 cause odd behavior so just strip the keys.
@@ -1992,7 +2111,7 @@ class PodsData {
 		 * @param bool     $fetch_full Whether to fetch the full row.
 		 * @param PodsData $pods_data  The PodsData object.
 		 */
-		$fetch_full = (bool) apply_filters( 'pods_data_fetch_full', true, $this );
+		$fetch_full = (bool) apply_filters( 'pods_data_fetch_full', $this->fetch_full, $this );
 
 		if ( $fetch_full && ( null !== $row || ( $this->pod_data && 'settings' === $this->pod_data['type'] ) ) ) {
 			if ( $explicit_set ) {
@@ -2074,6 +2193,8 @@ class PodsData {
 					$this->row = false;
 				} else {
 					$current_row_id = $this->row['ID'];
+
+					$this->row = pods_access_bleep_data( $this->row );
 				}
 
 				$get_table_data = true;
@@ -2150,7 +2271,7 @@ class PodsData {
 					$this->row['caps']    = $caps;
 					$this->row['allcaps'] = $allcaps;
 
-					unset( $this->row['user_pass'] );
+					$this->row = pods_access_bleep_data( $this->row );
 
 					$current_row_id = $this->row['ID'];
 				}
@@ -2254,6 +2375,8 @@ class PodsData {
 			}
 		}//end if
 
+		$this->row = pods_access_bleep_data( $this->row );
+
 		$this->row = apply_filters( 'pods_data_fetch', $this->row, $id, $this->row_number, $this );
 
 		// Set the ID if the row was found.
@@ -2348,16 +2471,21 @@ class PodsData {
 		// Handle Preparations of Values (sprintf format).
 		if ( is_array( $sql ) ) {
 			if ( isset( $sql[0] ) && 1 < count( $sql ) ) {
+				$sql = array_values( $sql );
+
 				if ( 2 === count( $sql ) ) {
 					if ( ! is_array( $sql[1] ) ) {
-						$sql[1] = array( $sql[1] );
+						$sql[1] = [
+							$sql[1],
+						];
 					}
 
 					$params->sql = self::prepare( $sql[0], $sql[1] );
-				} elseif ( 3 === count( $sql ) ) {
-					$params->sql = self::prepare( $sql[0], array( $sql[1], $sql[2] ) );
 				} else {
-					$params->sql = self::prepare( $sql[0], array( $sql[1], $sql[2], $sql[3] ) );
+					$sql_query = array_shift( $sql );
+					$prepare   = $sql;
+
+					$params->sql = self::prepare( $sql_query, $prepare );
 				}
 			} else {
 				$params = (object) array_merge( get_object_vars( $params ), $sql );
@@ -2374,7 +2502,21 @@ class PodsData {
 		// Run Query.
 		$params->sql = apply_filters( 'pods_data_query', $params->sql, $params );
 
+		$wpdb_show_errors = null;
+
+		// Maybe disable wpdb errors.
+		if ( false === $params->error && ! empty( $wpdb->show_errors ) ) {
+			$wpdb_show_errors = false;
+
+			$wpdb->show_errors( false );
+		}
+
 		$result = $wpdb->query( $params->sql );
+
+		// Maybe show wpdb errors.
+		if ( $wpdb_show_errors ) {
+			$wpdb->show_errors( true );
+		}
 
 		$result = apply_filters( 'pods_data_query_result', $result, $params );
 
@@ -2753,7 +2895,7 @@ class PodsData {
 					$tableless_field_types = PodsForm::tableless_field_types();
 
 					if ( $the_field ) {
-						$field_name = $the_field->get_name();
+						$field_name = sanitize_key( $the_field->get_name() );
 
 						// @todo Implement get_db_field here in the future.
 
@@ -2773,10 +2915,10 @@ class PodsData {
 
 								if ( ! empty( $table ) ) {
 									if ( is_int( $field_value ) ) {
-										$field_cast = "`{$field_name}`.`" . $table['field_id'] . '`';
+										$field_cast = "`{$field_name}`.`" . sanitize_key( $table['field_id'] ) . '`';
 									} else {
 										// Prior to 2.8 this was the default query, retain backwards compatibility
-										$field_cast = "`{$field_name}`.`" . $table['field_index'] . '`';
+										$field_cast = "`{$field_name}`.`" . sanitize_key( $table['field_index'] ) . '`';
 									}
 								}
 							}
@@ -2810,9 +2952,37 @@ class PodsData {
 
 			// Cast field if needed.
 			if ( 'CHAR' !== $field_type ) {
-				$field_cast = 'CAST( ' . $field_cast . ' AS ' . $field_type . ' )';
+				$field_cast = 'CAST( ' . $field_cast . ' AS ' . strtoupper( sanitize_key( $field_type ) ) . ' )';
 			}
 		}//end if
+
+		// Validate this expression before it is used, to help prevent security issues.
+		if (
+			! empty( $params->from )
+			&& 'dynamic-embed' === $params->from
+			&& ! pods_access_sql_fragment_is_allowed( (string) $field_cast, 'FIELD', ! empty( $params->fragment_info ) ? $params->fragment_info : array(
+				'pod' => $pod,
+			), $params )
+		) {
+			if ( pods_is_admin() ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice HTML is escaped within pods_get_access_admin_notice().
+				echo pods_get_access_admin_notice(
+					! empty( $params->fragment_info ) ? $params->fragment_info : [
+						'pod' => $pod,
+					],
+					true,
+					esc_html( sprintf(
+						/* translators: %s is the fragment SQL clause that was not allowed */
+						__( 'This query contains disallowed SQL fragments. It has been disabled for security purposes. The disallowed fragment was for %1$s: %2$s', 'pods' ),
+						'query_field',
+						(string) $field_cast
+					) )
+				) ?: '';
+			}
+
+			// Fragment not allowed.
+			return null;
+		}
 
 		// Setup string sanitizing for $wpdb->prepare().
 		if ( empty( $field_sanitize_format ) ) {
@@ -2986,7 +3156,7 @@ class PodsData {
 							&& ! in_array( "t.{$pod['field_id']}", $params->groupby, true )
 						)
 					) {
-						$params->groupby[] = "`t`.`{$pod['field_id']}`";
+						$params->groupby[] = '`t`.`' . sanitize_key( $pod['field_id'] ) . '`';
 					}
 				}
 			}
@@ -3466,7 +3636,7 @@ class PodsData {
 					LEFT JOIN `{$table_info['pod_table']}` AS `{$field_joined}` ON
 						`{$field_joined}`.`{$table_info['pod_field_id']}` = `{$traverse_recurse['rel_alias']}`.`{$joined_id}`
 				";
-			} elseif ( pods_podsrel_enabled() ) {
+			} elseif ( pods_podsrel_enabled( $the_field, 'lookup' ) ) {
 				if ( ( $traverse_recurse['depth'] + 2 ) === count( $traverse_recurse['fields'] ) && ( ! $is_pickable || ! in_array( $pick_object, $simple_tableless_objects, true ) ) && 'post_author' === $traverse_recurse['fields'][ $traverse_recurse['depth'] + 1 ] ) {
 					$table_info['recurse'] = false;
 				}
@@ -3485,6 +3655,39 @@ class PodsData {
 						LEFT JOIN `{$table_info[ 'table' ]}` AS `{$field_joined}` ON
 							`{$field_joined}`.`{$table_info[ 'field_id' ]}` = `{$rel_alias}`.`related_item_id`
 					";
+				}
+			} else {
+				$handle_join = [
+					'recurse'  => $table_info['recurse'],
+					'the_join' => null,
+				];
+
+				/**
+				 * Allow filtering the join parameters to be used for custom traversal logic.
+				 *
+				 * @since 2.8.14
+				 *
+				 * @param array    $handle_join The join parameters to set.
+				 * @param array    $args        The additional traverse recurse arguments.
+				 * @param PodsData $pods_data   The PodsData object.
+				 */
+				$handle_join = apply_filters( 'pods_data_traverse_recurse_handle_join', $handle_join, [
+					'traverse'         => $traverse,
+					'traverse_recurse' => $traverse_recurse,
+					'the_field'        => $the_field,
+					'table_info'       => $table_info,
+					'field_joined'     => $field_joined,
+					'rel_alias'        => $rel_alias,
+					'is_pickable'      => $is_pickable,
+					'pick_object'      => $pick_object,
+				], $this );
+
+				if ( null !== $handle_join['recurse'] ) {
+					$table_info['recurse'] = $handle_join['recurse'];
+				}
+
+				if ( null !== $handle_join['the_join'] ) {
+					$the_join = $handle_join['the_join'];
 				}
 			}//end if
 		} elseif ( 'meta' === $pod_data['storage'] ) {
@@ -3613,6 +3816,8 @@ class PodsData {
 	 * Get the complete sql
 	 *
 	 * @since 2.0.5
+	 *
+	 * @param string|array $sql The SQL query, optionally an array with the query first and the variables to prepare after that.
 	 */
 	public function get_sql( $sql = '' ) {
 
@@ -3632,7 +3837,31 @@ class PodsData {
 		 */
 		$sql = apply_filters( 'pods_data_get_sql', $sql, $this );
 
-		$sql = str_replace( array( '@wp_users', '@wp_' ), array( $wpdb->users, $wpdb->prefix ), $sql );
+		$sql = str_replace(
+			array(
+				'@wp_blogs',
+				'@wp_blogmeta',
+				'@wp_registration_log',
+				'@wp_signups',
+				'@wp_site',
+				'@wp_sitemeta',
+				'@wp_users',
+				'@wp_usermeta',
+				'@wp_',
+			),
+			array(
+				$wpdb->blogs,
+				$wpdb->blogmeta,
+				$wpdb->registration_log,
+				$wpdb->signups,
+				$wpdb->site,
+				$wpdb->sitemeta,
+				$wpdb->users,
+				$wpdb->usermeta,
+				$wpdb->prefix,
+			),
+			$sql
+		);
 
 		$sql = str_replace( '{prefix}', '@wp_', $sql );
 		$sql = str_replace( '{/prefix/}', '{prefix}', $sql );

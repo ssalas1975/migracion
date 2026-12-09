@@ -8,14 +8,6 @@ class A3_PVC
 
 	public static $eye_icon = '<svg xmlns="http://www.w3.org/2000/svg" version="1.0" viewBox="0 0 502 315" preserveAspectRatio="xMidYMid meet"><g transform="translate(0,332) scale(0.1,-0.1)" fill="" stroke="none"><path d="M2394 3279 l-29 -30 -3 -207 c-2 -182 0 -211 15 -242 39 -76 157 -76 196 0 15 31 17 60 15 243 l-3 209 -33 29 c-26 23 -41 29 -80 29 -41 0 -53 -5 -78 -31z"/><path d="M3085 3251 c-45 -19 -58 -50 -96 -229 -47 -217 -49 -260 -13 -295 52 -53 146 -42 177 20 16 31 87 366 87 410 0 70 -86 122 -155 94z"/><path d="M1751 3234 c-13 -9 -29 -31 -37 -50 -12 -29 -10 -49 21 -204 19 -94 39 -189 45 -210 14 -50 54 -80 110 -80 34 0 48 6 76 34 21 21 34 44 34 59 0 14 -18 113 -40 219 -37 178 -43 195 -70 221 -36 32 -101 37 -139 11z"/><path d="M1163 3073 c-36 -7 -73 -59 -73 -102 0 -56 133 -378 171 -413 34 -32 83 -37 129 -13 70 36 67 87 -16 290 -86 209 -89 214 -129 231 -35 14 -42 15 -82 7z"/><path d="M3689 3066 c-15 -9 -33 -30 -42 -48 -48 -103 -147 -355 -147 -375 0 -98 131 -148 192 -74 13 15 57 108 97 206 80 196 84 226 37 273 -30 30 -99 39 -137 18z"/><path d="M583 2784 c-38 -19 -67 -74 -58 -113 9 -42 211 -354 242 -373 16 -10 45 -18 66 -18 51 0 107 52 107 100 0 39 -1 41 -124 234 -80 126 -108 162 -133 173 -41 17 -61 16 -100 -3z"/><path d="M4250 2784 c-14 -9 -74 -91 -133 -183 -95 -150 -107 -173 -107 -213 0 -55 33 -94 87 -104 67 -13 90 8 211 198 130 202 137 225 78 284 -27 27 -42 34 -72 34 -22 0 -50 -8 -64 -16z"/><path d="M2275 2693 c-553 -48 -1095 -270 -1585 -649 -135 -104 -459 -423 -483 -476 -23 -49 -22 -139 2 -186 73 -142 361 -457 571 -626 285 -228 642 -407 990 -497 242 -63 336 -73 660 -74 310 0 370 5 595 52 535 111 1045 392 1455 803 122 121 250 273 275 326 19 41 19 137 0 174 -41 79 -309 363 -465 492 -447 370 -946 591 -1479 653 -113 14 -422 18 -536 8z m395 -428 c171 -34 330 -124 456 -258 112 -119 167 -219 211 -378 27 -96 24 -300 -5 -401 -72 -255 -236 -447 -474 -557 -132 -62 -201 -76 -368 -76 -167 0 -236 14 -368 76 -213 98 -373 271 -451 485 -162 444 86 934 547 1084 153 49 292 57 452 25z m909 -232 c222 -123 408 -262 593 -441 76 -74 138 -139 138 -144 0 -16 -233 -242 -330 -319 -155 -123 -309 -223 -461 -299 l-81 -41 32 46 c18 26 49 83 70 128 143 306 141 649 -6 957 -25 52 -61 116 -79 142 l-34 47 45 -20 c26 -10 76 -36 113 -56z m-2057 25 c-40 -58 -105 -190 -130 -263 -110 -324 -59 -707 132 -981 25 -35 42 -64 37 -64 -19 0 -241 119 -326 174 -188 122 -406 314 -532 468 l-58 71 108 103 c185 178 428 349 672 473 66 33 121 60 123 61 2 0 -10 -19 -26 -42z"/><path d="M2375 1950 c-198 -44 -350 -190 -395 -379 -18 -76 -8 -221 19 -290 114 -284 457 -406 731 -260 98 52 188 154 231 260 27 69 37 214 19 290 -38 163 -166 304 -326 360 -67 23 -215 33 -279 19z"/></g></svg>';
 
-	public static function upgrade_version_1_2(){
-		global $wpdb;
-		$sql = "ALTER TABLE ". $wpdb->prefix . "pvc_total CHANGE `postnum` `postnum` VARCHAR( 255 ) NOT NULL";
-		$wpdb->query($sql);
-
-		$sql = "ALTER TABLE ". $wpdb->prefix . "pvc_daily CHANGE `postnum` `postnum` VARCHAR( 255 ) NOT NULL";
-		$wpdb->query($sql);
-	}
 	public static function install_database(){
 		global $wpdb;
 		$collate = '';
@@ -45,17 +37,25 @@ class A3_PVC
 
 	public static function pvc_fetch_posts_stats( $post_ids ) {
 		global $wpdb;
-		$nowisnow = date('Y-m-d');
+		$nowisnow = wp_date('Y-m-d');
 
 		if ( !is_array( $post_ids ) ) $post_ids = array( $post_ids );
-		$post_ids = array_map( function( $value ) {
-			global $wpdb;
-			return $wpdb->prepare( '%s', $value );
-		}, $post_ids );
 
-		$sql = $wpdb->prepare( "SELECT t.postnum AS post_id, t.postcount AS total, d.postcount AS today FROM ". $wpdb->prefix . "pvc_total AS t
-			LEFT JOIN ". $wpdb->prefix . "pvc_daily AS d ON t.postnum = d.postnum
-			WHERE t.postnum IN ( ".implode( ',', $post_ids )." ) AND d.time = %s", $nowisnow );
+		// Create placeholders for each ID.
+		$placeholders = implode(',', array_fill(0, count($post_ids), '%s'));
+
+		// Add $nowisnow to the end of post_ids array for the final prepare statement.
+		$prepare_values   = $post_ids;
+		$prepare_values[] = $nowisnow;
+
+		$sql = $wpdb->prepare(
+			"SELECT t.postnum AS post_id, t.postcount AS total, d.postcount AS today
+			FROM {$wpdb->prefix}pvc_total AS t
+			LEFT JOIN {$wpdb->prefix}pvc_daily AS d ON t.postnum = d.postnum
+			WHERE t.postnum IN ($placeholders) AND d.time = %s
+			ORDER BY t.postcount ASC",
+			...$prepare_values
+		);
 
 		return $wpdb->get_results($sql);
 	}
@@ -83,13 +83,13 @@ class A3_PVC
 		global $wpdb;
 
 		$sql = $wpdb->prepare( "SELECT postcount AS total FROM ". $wpdb->prefix . "pvc_total
-			WHERE postnum = %s", $post_id );
+			WHERE postnum = %s ORDER BY postcount DESC", $post_id );
 		return $wpdb->get_var($sql);
 	}
 
 	public static function pvc_fetch_post_today( $post_id ) {
 		global $wpdb;
-		$nowisnow = date('Y-m-d');
+		$nowisnow = wp_date('Y-m-d');
 
 		$sql = $wpdb->prepare( "SELECT postcount AS today FROM ". $wpdb->prefix . "pvc_daily
 			WHERE postnum = %s AND time = %s", $post_id, $nowisnow );
@@ -100,24 +100,24 @@ class A3_PVC
 		global $wpdb;
 
 		// get the local time based off WordPress setting
-		$nowisnow = date('Y-m-d');
+		$nowisnow = wp_date('Y-m-d');
 
 		// first try and update the existing total post counter
-		$results = $wpdb->query( $wpdb->prepare( "UPDATE ". $wpdb->prefix . "pvc_total SET postcount = postcount+1 WHERE postnum = '%s' LIMIT 1", $post_id ) );
+		$results = $wpdb->query( $wpdb->prepare( "UPDATE ". $wpdb->prefix . "pvc_total SET postcount = postcount+1 WHERE postnum = %s LIMIT 1", $post_id ) );
 
 		// error_log( json_encode( $results ) );
 
 		// if it doesn't exist, then insert two new records
 		// one in the total views, another in today's views
 		if ($results == 0) {
-			$wpdb->query( $wpdb->prepare( "INSERT INTO ". $wpdb->prefix . "pvc_total (postnum, postcount) VALUES ('%s', 1)", $post_id ) );
-			$wpdb->query( $wpdb->prepare ( "INSERT INTO ". $wpdb->prefix . "pvc_daily (time, postnum, postcount) VALUES ('%s', '%s', 1)", $nowisnow, $post_id ) );
+			$wpdb->query( $wpdb->prepare( "INSERT INTO ". $wpdb->prefix . "pvc_total (postnum, postcount) VALUES ( %s, 1)", $post_id ) );
+			$wpdb->query( $wpdb->prepare ( "INSERT INTO ". $wpdb->prefix . "pvc_daily (time, postnum, postcount) VALUES (%s, %s, 1)", $nowisnow, $post_id ) );
 		// post exists so let's just update the counter
 		} else {
-			$results2 = $wpdb->query( $wpdb->prepare ( "UPDATE ". $wpdb->prefix . "pvc_daily SET postcount = postcount+1 WHERE time = '%s' AND postnum = '%s' LIMIT 1", $nowisnow, $post_id ) );
+			$results2 = $wpdb->query( $wpdb->prepare ( "UPDATE ". $wpdb->prefix . "pvc_daily SET postcount = postcount+1 WHERE time = %s AND postnum = %s LIMIT 1", $nowisnow, $post_id ) );
 			// insert a new record since one hasn't been created for current day
 			if ($results2 == 0)
-				$wpdb->query( $wpdb->prepare( "INSERT INTO ". $wpdb->prefix . "pvc_daily (time, postnum, postcount) VALUES ('%s', '%s', 1)", $nowisnow, $post_id ) );
+				$wpdb->query( $wpdb->prepare( "INSERT INTO ". $wpdb->prefix . "pvc_daily (time, postnum, postcount) VALUES (%s, %s, 1)", $nowisnow, $post_id ) );
 		}
 
 	}
@@ -126,7 +126,7 @@ class A3_PVC
 		global $wpdb;
 
 		// get the local time based off WordPress setting
-		$nowisnow = date('Y-m-d');
+		$nowisnow = wp_date('Y-m-d');
 
 		// if it doesn't exist, then insert new record
 		// one in the total views
@@ -177,6 +177,7 @@ class A3_PVC
 	public static function pvc_stats_counter( $post_id, $increase_views = false, $attributes = array() ) {
 		global $wpdb;
 		global $pvc_settings;
+		global $pvc_enable_ajax_load;
 
 		$load_by_ajax_update_class = '';
 		if ( $increase_views ) $load_by_ajax_update_class = 'pvc_load_by_ajax_update';
@@ -206,15 +207,15 @@ class A3_PVC
 
 		$views_type = '';
 		if ( ! empty( $attributes['views_type'] ) ) {
-			$views_type = esc_attr( $attributes['views_type'] );
+			$views_type = $attributes['views_type'];
 		} else {
 			$views_type = $pvc_settings['views_type'];
 		}
 
-		if ( $pvc_settings['enable_ajax_load'] == 'yes' && empty( $attributes['in_editor'] ) ) {
-			$stats_html = '<p id="pvc_stats_'.$post_id.'" class="pvc_stats '. $views_type .' '. $custom_class .' '.$load_by_ajax_update_class.'" data-element-id="'.$post_id.'" style="'. $custom_style .'"><i class="pvc-stats-icon '.$pvc_settings['icon_size'].'" aria-hidden="true">'. ( 'eye' == $pvc_settings['icon'] ? self::$eye_icon : self::$chart_icon ) .'</i> <img src="'.A3_PVC_URL.'/ajax-loader.gif" border=0 /></p>';
+		if ( $pvc_enable_ajax_load && empty( $attributes['in_editor'] ) ) {
+			$stats_html = '<p id="pvc_stats_'. esc_attr( $post_id ).'" class="pvc_stats '. esc_attr( $views_type ) .' '. esc_attr( $custom_class ) .' '.$load_by_ajax_update_class.'" data-element-id="'. esc_attr( $post_id ).'" style="'. esc_attr( $custom_style ) .'"><i class="pvc-stats-icon '. esc_attr( $pvc_settings['icon_size'] ).'" aria-hidden="true">'. ( 'eye' == $pvc_settings['icon'] ? self::$eye_icon : self::$chart_icon ) .'</i> <img width="16" height="16" alt="'. esc_attr( __( 'Loading' ) ) .'" src="'.A3_PVC_URL.'/ajax-loader-2x.gif" border=0 /></p>';
 		} else {
-			$stats_html = '<p class="pvc_stats '. $views_type .' '. $custom_class .'" data-element-id="'.$post_id.'" style="'. $custom_style .'"><i class="pvc-stats-icon '.$pvc_settings['icon_size'].'" aria-hidden="true">'. ( 'eye' == $pvc_settings['icon'] ? self::$eye_icon : self::$chart_icon ) .'</i> ' . self::pvc_get_stats( $post_id, $views_type ) . '</p>';
+			$stats_html = '<p class="pvc_stats '. esc_attr( $views_type ) .' '. esc_attr( $custom_class ) .'" data-element-id="'.esc_attr( $post_id ).'" style="'. esc_attr( $custom_style ) .'"><i class="pvc-stats-icon '.esc_attr( $pvc_settings['icon_size'] ).'" aria-hidden="true">'. ( 'eye' == $pvc_settings['icon'] ? self::$eye_icon : self::$chart_icon ) .'</i> ' . self::pvc_get_stats( $post_id, $views_type ) . '</p>';
 		}
 
 		$html .= apply_filters( 'pvc_filter_stats', $stats_html, $post_id );
@@ -225,19 +226,20 @@ class A3_PVC
 	public static function register_plugin_scripts() {
 		global $pvc_settings;
 		global $pvc_api;
+		global $pvc_enable_ajax_load;
 
 		$suffix = defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ? '' : '.min';
 
 		wp_enqueue_style( 'a3-pvc-style', A3_PVC_CSS_URL . '/style'.$suffix.'.css', array(), A3_PVC_VERSION );
 
-		if ( $pvc_settings['enable_ajax_load'] != 'yes' ) return;
+		if ( ! $pvc_enable_ajax_load ) return;
 
 	?>
 	<?php // @codingStandardsIgnoreStart ?>
 	<?php // phpcs:disable ?>
     <!-- PVC Template -->
     <script type="text/template" id="pvc-stats-view-template">
-    <i class="pvc-stats-icon <?php echo esc_attr( $pvc_settings['icon_size'] ); ?>" aria-hidden="true"><?php echo ( 'eye' == $pvc_settings['icon'] ? self::$eye_icon : self::$chart_icon ); ?></i> 
+    <i class="pvc-stats-icon <?php echo esc_attr( $pvc_settings['icon_size'] ); ?>" aria-hidden="true"><?php echo ( 'eye' == $pvc_settings['icon'] ? self::$eye_icon : self::$chart_icon ); ?></i>
 	<?php echo esc_html( $pvc_settings['total_text_before'] ); ?> <%= total_view %> <?php echo esc_html( $pvc_settings['total_text_after'] ); ?>
 	<% if ( today_view > 0 ) { %>
 		<span class="views_today">, <?php echo esc_html( $pvc_settings['today_text_before'] ); ?> <%= today_view %> <?php echo esc_html( $pvc_settings['today_text_after'] ); ?></span>
@@ -248,7 +250,12 @@ class A3_PVC
 	<?php // @codingStandardsIgnoreEnd ?>
     <?php
 		wp_enqueue_script( 'a3-pvc-backbone', A3_PVC_JS_URL . '/pvc.backbone'.$suffix.'.js', array( 'jquery', 'backbone', 'underscore' ), A3_PVC_VERSION );
-		wp_localize_script( 'a3-pvc-backbone', 'vars', array( 'rest_api_url' => rest_url( '/' . $pvc_api->namespace ) ) );
+		wp_localize_script( 'a3-pvc-backbone', 'pvc_vars', array(
+			'rest_api_url' => rest_url( '/' . $pvc_api->namespace ),
+			'ajax_url' => admin_url( 'admin-ajax.php' ),
+			'security' => wp_create_nonce( 'pvc_stats_counter' ),
+			'ajax_load_type' => isset( $pvc_settings['ajax_load_type'] ) ? $pvc_settings['ajax_load_type'] : 'rest_api',
+		) );
 	}
 
 	public static function pvc_remove_stats($content) {
@@ -261,7 +268,8 @@ class A3_PVC
 		remove_action('genesis_before_post_content', array( __CLASS__, 'genesis_pvc_stats_echo'));
 		remove_action('genesis_after_post_content', array( __CLASS__, 'genesis_pvc_stats_echo'));
 		global $post;
-		if ( ! $post ) return;
+		global $pvc_enable_ajax_load;
+		if ( ! $post ) return $content;
 
 		$args=array(
 			  'public'   => true,
@@ -278,7 +286,7 @@ class A3_PVC
 
 		if ( self::pvc_is_activated( $post->ID ) ) {
 			if ( is_singular() || is_singular( $post_types ) ) {
-				if ( ! isset( $pvc_settings['enable_ajax_load'] ) || $pvc_settings['enable_ajax_load'] != 'yes' ) {
+				if ( ! $pvc_enable_ajax_load ) {
 					self::pvc_stats_update($post->ID);
 				}
 				$pvc_stats_html = self::pvc_stats_counter($post->ID, true );
@@ -300,7 +308,7 @@ class A3_PVC
 		remove_action('genesis_before_post_content', array( __CLASS__, 'genesis_pvc_stats_echo'));
 		remove_action('genesis_after_post_content', array( __CLASS__, 'genesis_pvc_stats_echo'));
 		global $post;
-		if ( ! $post ) return;
+		if ( ! $post ) return $excerpt;
 		global $pvc_settings;
 		if ( empty( $pvc_settings ) ) {
 			$pvc_settings = get_option('pvc_settings', array() );
@@ -323,7 +331,7 @@ class A3_PVC
 			$pvc_settings = get_option('pvc_settings', array() );
 		}
 		if ( self::pvc_is_activated( $post->ID ) && 'no' != $pvc_settings['show_on_excerpt_content'] ) {
-			echo self::pvc_stats_counter($post->ID);
+			echo wp_kses_post( self::pvc_stats_counter($post->ID) );
 		}
 	}
 
@@ -335,13 +343,13 @@ class A3_PVC
 			$pvc_settings = get_option('pvc_settings', array() );
 		}
 		if ( self::pvc_is_activated( $post->ID ) && 'no' != $pvc_settings['show_on_excerpt_content'] ) {
-			echo self::pvc_stats_counter($post->ID);
+			echo wp_kses_post( self::pvc_stats_counter($post->ID) );
 		}
 	}
 
 	public static function custom_stats_echo($postid=0, $have_echo = 1, $attributes = array() ){
 		if($have_echo == 1)
-			echo self::pvc_stats_counter($postid, false, $attributes );
+			echo wp_kses_post( self::pvc_stats_counter($postid, false, $attributes ) );
 		else
 			return self::pvc_stats_counter($postid, false, $attributes );
 	}
@@ -349,17 +357,18 @@ class A3_PVC
 	public static function custom_stats_update_echo($postid=0, $have_echo=1, $attributes = array() ){
 		$output = '';
 		global $pvc_settings;
+		global $pvc_enable_ajax_load;
 		if ( empty( $pvc_settings ) ) {
 			$pvc_settings = get_option('pvc_settings', array() );
 		}
-		if ( ! isset( $pvc_settings['enable_ajax_load'] ) || $pvc_settings['enable_ajax_load'] != 'yes' ) {
+		if ( ! $pvc_enable_ajax_load ) {
 			self::pvc_stats_update($postid);
 		}
 
 		$output .= self::pvc_stats_counter($postid, true, $attributes );
 
 		if ( $have_echo == 1 )
-			echo $output;
+			echo wp_kses_post( $output );
 		else
 			return $output;
 	}
@@ -428,6 +437,90 @@ class A3_PVC
 
 	public static function a3_wp_admin() {
 		wp_enqueue_style( 'a3rev-wp-admin-style', A3_PVC_CSS_URL . '/a3_wp_admin.css' );
+	}
+
+	public static function yellow_message_dontshow() {
+		check_ajax_referer( 'pvc_yellow_message_dontshow', 'security' );
+
+		// Check if user has manage_options capability.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( -1, 403 );
+		}
+
+		$option_name = sanitize_text_field( $_REQUEST['option_name'] );
+
+		// Only allow specific option names.
+		$allowed_options = array(
+			'pvc_endpoint_rest_api_disabled_dismiss',
+		);
+
+		if ( in_array( $option_name, $allowed_options, true ) ) {
+			update_option( $option_name, 1 );
+		}
+
+		die();
+	}
+
+	public static function validate_pvc_endpoint_rest_api_enable() {
+		global $pvc_api;
+		$rest_api_enabled = true;
+		$pvc_endpoint_response = wp_remote_get( rest_url( '/' . $pvc_api->namespace ) );
+		if ( is_wp_error( $pvc_endpoint_response ) || wp_remote_retrieve_response_code( $pvc_endpoint_response ) !== 200 ) {
+			$rest_api_enabled = false;
+		}
+
+		if ( ! $rest_api_enabled ) {
+			$pvc_settings = get_option( 'pvc_settings', array() );
+			$pvc_settings['ajax_load_type'] = 'admin_ajax';
+			update_option( 'pvc_settings', $pvc_settings );
+			if ( isset( $_POST['pvc_settings'] ) && is_array( $_POST['pvc_settings'] ) && isset( $_POST['pvc_settings']['ajax_load_type'] ) ) {
+				unset( $_POST['pvc_settings']['ajax_load_type'] );
+			}
+		}
+
+		delete_option( 'pvc_endpoint_rest_api_disabled_dismiss' );
+		update_option( 'pvc_current_rest_api_enabled', $rest_api_enabled ? 1 : 0 );
+
+		return $rest_api_enabled;
+	}
+
+	public static function pvc_endpoint_rest_api_disabled_warning() {
+		// Check if user has manage_options capability.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$had_dismiss = get_option( 'pvc_endpoint_rest_api_disabled_dismiss' );
+		$current_rest_api_enabled = get_option( 'pvc_current_rest_api_enabled', 1 );
+		if ( ! empty( $had_dismiss ) || 1 == $current_rest_api_enabled ) {
+			return;
+		}
+?>
+		<div class="below-h2 a3-notification warning upgrade dismissible pvc_endpoint_rest_api_disabled" style="display:block !important;">
+			<div style="float: left;">
+    			<?php echo __( '"Warning: WP REST API is not active. Page View Count will use Admin-Ajax to load the frontend count."' , 'page-views-count' ); ?>
+    		</div>
+			<div class="a3-notification-dismiss">
+				<a href="javascript:void(0);" class="pvc_endpoint_rest_api_disabled_bt" aria-label="Close"><?php echo __( 'Dismiss', 'page-views-count' ); ?></a>
+			</div>
+			<script>
+			(function($) {
+			$(document).ready(function() {
+
+				$(document).on( "click", ".pvc_endpoint_rest_api_disabled_bt", function(){
+					$(".pvc_endpoint_rest_api_disabled").slideUp();
+					var data = {
+							action: 		"pvc_yellow_message_dontshow",
+							option_name: 	"pvc_endpoint_rest_api_disabled_dismiss",
+							security: 		"<?php echo wp_create_nonce("pvc_yellow_message_dontshow"); ?>"
+						};
+					$.post( "<?php echo admin_url( 'admin-ajax.php', 'relative' ); ?>", data);
+				});
+			});
+			})(jQuery);
+			</script>
+		</div>
+<?php
 	}
 
 	public static function plugin_extension_box( $boxes = array() ) {

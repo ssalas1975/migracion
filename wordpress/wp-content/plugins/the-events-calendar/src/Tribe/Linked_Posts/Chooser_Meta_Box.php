@@ -3,7 +3,7 @@
 /**
  * Class Tribe__Events__Linked_Posts__Chooser_Meta_Box
  *
- * Handles the Organizer section inside the Events meta box
+ * Handles the Venue and Organizer sections inside the Events meta box
  */
 class Tribe__Events__Linked_Posts__Chooser_Meta_Box {
 	/**
@@ -31,6 +31,11 @@ class Tribe__Events__Linked_Posts__Chooser_Meta_Box {
 	 */
 	protected $singular_name;
 
+	/**
+	 * @var string
+	 */
+	protected string $singular_name_lowercase;
+
 	public function __construct( $event = null, $post_type = null ) {
 		$this->tribe                   = Tribe__Events__Main::instance();
 		$this->linked_posts            = Tribe__Events__Linked_Posts::instance();
@@ -43,7 +48,7 @@ class Tribe__Events__Linked_Posts__Chooser_Meta_Box {
 	}
 
 	/**
-	 * Work with the specifed event object or else use a placeholder if in the middle of creating a new event.
+	 * Work with the specified event object or else use a placeholder if in the middle of creating a new event.
 	 *
 	 * @param mixed $event
 	 */
@@ -68,11 +73,12 @@ class Tribe__Events__Linked_Posts__Chooser_Meta_Box {
 	}
 
 	/**
-	 * Render the organizer chooser section for the events meta box
+	 * Render the chooser section for the events meta box
 	 */
 	public function render() {
+
 		$this->render_dropdowns();
-		$this->render_add_post_button();
+		$this->render_footer();
 
 		/**
 		 * Make this Template filterable, used for Community Facing templates.
@@ -128,9 +134,8 @@ class Tribe__Events__Linked_Posts__Chooser_Meta_Box {
 		 */
 		$current_linked_posts = (array) apply_filters( 'tribe_display_event_linked_post_dropdown_id', $current_linked_posts, $this->post_type );
 
-		/* if the user can't create organizers, then remove any empty values
-		   from the $current_organizers array. This prevents the automatic
-		   selection of an organizer every time the event is edited. */
+		/* if the user can't create posts of the linked type, then remove any empty values from the $current_linked_posts
+		   array. This prevents the automatic selection of a post every time the event is edited. */
 		$linked_post_pto = get_post_type_object( $this->post_type );
 
 		if ( ! current_user_can( $linked_post_pto->cap->create_posts ) ) {
@@ -187,22 +192,28 @@ class Tribe__Events__Linked_Posts__Chooser_Meta_Box {
 	/**
 	 * Render a link to edit the linked post
 	 *
+	 * @since 6.0.1 Reversed check for editing posts. Added check if the $edit_link is empty.
 	 * @since 3.0
 	 *
 	 * @param int $linked_post_id
 	 */
 	protected function edit_post_link( $linked_post_id ) {
 		$linked_post_pto = get_post_type_object( $this->post_type );
-		$cannot_edit_others_posts = (
+
+		// Bail if the user is unable to edit the type of post.
+		if (
 			empty( $linked_post_pto->cap->edit_others_posts )
 			|| ! current_user_can( $linked_post_pto->cap->edit_others_posts )
-		);
-
-		if ( is_admin() && $cannot_edit_others_posts ) {
+		) {
 			return;
 		}
 
 		$edit_link = get_edit_post_link( $linked_post_id );
+
+		// Bail if $edit_link is empty.
+		if ( empty( $edit_link ) ) {
+			return;
+		}
 
 		printf(
 			'<div class="edit-linked-post-link"><a style="%1$s"  href="%2$s" target="_blank">%3$s</a></div>',
@@ -220,23 +231,41 @@ class Tribe__Events__Linked_Posts__Chooser_Meta_Box {
 	 */
 	protected function use_default_post( $current_posts ) {
 		if ( ! empty( $current_posts ) ) {
-			return false; // the event already has organizers
+			return false; // the event already has linked post(s)
 		}
+
 		if ( ! empty( $this->event->ID ) && get_post_status( $this->event->ID ) != 'auto-draft' ) {
 			return false; // the event has already been saved
 		}
+
 		if ( is_admin() ) {
 			return Tribe__Admin__Helpers::instance()->is_action( 'add' );
-		} else {
-			return true; // a front-end submission form (e.g., community)
 		}
+
+		return true; // a front-end submission form (e.g., community)
+	}
+
+	/**
+	 * Renders the footer for the linked post area.
+	 *
+	 * @since 6.2.0
+	 */
+	protected function render_footer() {
+		?>
+		<tfoot>
+		<?php
+		$this->render_add_post_button();
+		$this->render_map_fields();
+		?>
+		</tfoot>
+		<?php
 	}
 
 	/**
 	 * Renders the "Add Another Organizer" button
 	 */
 	protected function render_add_post_button() {
-		if ( empty( $this->linked_posts->linked_post_types[ $this->post_type ]['allow_multiple'] ) ) {
+		if ( ! $this->linked_posts->allow_multiple( $this->post_type ) ) {
 			return;
 		}
 
@@ -250,13 +279,24 @@ class Tribe__Events__Linked_Posts__Chooser_Meta_Box {
 		}
 
 		?>
-		<tfoot>
-			<tr>
-				<td></td>
-				<td><a class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" href="#"><?php echo esc_html( sprintf( __( 'Add another %s', 'the-events-calendar' ), $this->singular_name_lowercase ) ); ?></a></td>
-			</tr>
-		</tfoot>
+		<tr>
+			<td></td>
+			<td><a class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" href="#"><?php echo esc_html( sprintf( __( 'Add another %s', 'the-events-calendar' ), $this->singular_name_lowercase ) ); ?></a></td>
+		</tr>
 		<?php
+	}
+
+	/**
+	 * Renders the map fields if necessary.
+	 *
+	 * @since 6.2.0
+	 */
+	protected function render_map_fields() {
+		if ( $this->post_type !== Tribe__Events__Venue::POSTTYPE ) {
+			return;
+		}
+
+		require_once $this->tribe->pluginPath . 'src/admin-views/venue-map-fields.php';
 	}
 
 	/**

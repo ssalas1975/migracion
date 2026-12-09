@@ -2,282 +2,312 @@
 # This file is distributed under the same license as the Plugins - Conditional Fields for Contact Form 7 - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2021-07-21 04:40:14+0000\n"
+"PO-Revision-Date: 2026-08-21 10:32:48+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: GlotPress/3.0.0-alpha.2\n"
+"X-Generator: GlotPress/4.1.0\n"
 "Language: es\n"
 "Project-Id-Version: Plugins - Conditional Fields for Contact Form 7 - Stable (latest release)\n"
 
-#: wpcf7cf-options.php:92
+#: tg_pane_group.php:100
+msgid "Group name"
+msgstr "Nombre del grupo"
+
+#. translators: 1: opening link tag, 2: Contact Form 7 version number, 3:
+#. closing link tag
+#: admin.php:269
+msgid "Compatibility with other versions of CF7 is not guaranteed, so please install %1$sCF7 version %2$s%3$s."
+msgstr "No se garantiza la compatibilidad con otras versiones de CF7, así que instala %1$sCF7 versión %2$s%3$s."
+
+#. translators: 1: plugin name, 2: Contact Form 7 version number
+#: admin.php:266
+msgid "%1$s is fully compatible and tested with Contact Form 7 version %2$s."
+msgstr "%1$s es totalmente compatible y ha sido probado con Contact Form 7 versión %2$s."
+
+#. translators: 1: opening link tag, 2: closing link tag
+#: admin.php:252
+msgid "For a quick and safe rollback, we recommend %1$sWP Rollback%2$s."
+msgstr "Para una reversión rápida y segura, recomendamos %1$sWP Rollback%2$s."
+
+#. translators: 1: opening bold tag, 2: Contact Form 7 version number, 3:
+#. closing bold tag
+#: admin.php:249
+msgid "If you notice any problems with your forms, please roll back to Contact Form 7 %1$sversion %2$s%3$s."
+msgstr "Si observas algún problema con tus formularios, vuelve a Contact Form 7 %1$sversión %2$s%3$s."
+
+#. translators: %s: plugin name
+#: admin.php:246
+msgid "%s is not yet tested with your current version of Contact Form 7."
+msgstr "%s aún no ha sido probado con tu versión actual de Contact Form 7."
+
+#. translators: 1: plugin name, 2: opening link tag, 3: closing link tag
+#: admin.php:226
+msgid "%1$s depends on Contact Form 7. Please install %2$sContact Form 7%3$s."
+msgstr "%1$s depende de Contact Form 7. Instala %2$sContact Form 7%3$s."
+
+#: wpcf7cf-options.php:175
+msgid "One button per entry"
+msgstr "Un botón por entrada"
+
+#: wpcf7cf-options.php:174
+msgid "Single button at the bottom"
+msgstr "Un solo botón en la parte inferior"
+
+#: wpcf7cf-options.php:172
+msgid "Override per repeater with <code>remove_button:bottom</code> or <code>remove_button:per_entry</code>."
+msgstr "Anula por repetidor con <code>remove_button:bottom</code> o <code>remove_button:per_entry</code>."
+
+#: wpcf7cf-options.php:171
+msgid "Remove button placement"
+msgstr "Ubicación del botón de eliminación"
+
+#: wpcf7cf-options.php:167
+msgid "Default Repeater Settings"
+msgstr "Ajustes por defecto del repetidor"
+
+#: wpcf7cf-options.php:158
+msgid "Calculated fields"
+msgstr "Campos calculados"
+
+#: wpcf7cf-options.php:157
+msgid "Multiple file upload"
+msgstr "Subida múltiple de archivos"
+
+#: wpcf7cf-options.php:156
+msgid "Define conditions with custom javascript functions"
+msgstr "Define condiciones con funciones JavaScript personalizadas"
+
+#: wpcf7cf-options.php:155
+msgid "Define conditions with regular expression"
+msgstr "Define condiciones con expresiones regulares"
+
+#: wpcf7cf-options.php:154
+msgid "Multistep forms (with Summary)"
+msgstr "Formularios multipaso (con resumen)"
+
+#: wpcf7cf-options.php:153
+msgid "Repeatable fields"
+msgstr "Campos repetibles"
+
+#: tg_pane_group.php:122
+msgid "disable inner fields when this group is hidden"
+msgstr "desactiva los campos interiores cuando este grupo está oculto"
+
+#: tg_pane_group.php:116
+msgid "use <span> instead of <div>"
+msgstr "usa <span> en vez de <div>"
+
+#: tg_pane_group.php:111
+msgid "clear inner fields when this group is hidden"
+msgstr "vacía los campos interiores cuando este grupo está oculto"
+
+#: tg_pane_group.php:107
+msgid "Options"
+msgstr "Opciones"
+
+#: tg_pane_group.php:84
+msgid "Field type"
+msgstr "Tipo de campo"
+
+#: tg_pane_group.php:55
+msgid "Generates the opening and closing form-tag for a Conditional group."
+msgstr "Genera las etiquetas de formulario de apertura y cierre para un grupo condicional."
+
+#: tg_pane_group.php:54
+msgid "Conditional group form-tag generator"
+msgstr "Generador de etiqueta de formulario de grupo condicional"
+
+#: tg_pane_group.php:44 tg_pane_group.php:53
+msgid "Conditional group"
+msgstr "Grupo condicional"
+
+#: wpcf7cf-options.php:327
+msgid "Nonce verification failed"
+msgstr "Ha fallado la verificación del nonce"
+
+#: wpcf7cf-options.php:106
 msgid "<strong>Notice</strong>: These are global settings for Conditional Fields for Contact Form 7."
 msgstr "<strong>Aviso</strong>: Estos son los ajustes globales para Conditional Fields for Contact Form 7."
 
-#: wpcf7cf-options.php:88
+#: wpcf7cf-options.php:102
 msgid "Conditional Fields for Contact Form 7 Settings"
 msgstr "Ajustes de Conditional Fields for Contact Form 7"
 
 #. translators: 1. <a>, 2. </a>
-#: contact-form-7-conditional-fields.php:40
-msgid "<strong>Conditional Fields for Contact Form 7</strong> needs to %1$sdeactivate the free plugin%1$s"
-msgstr "<strong>Conditional Fields for Contact Form 7</strong> necesita %1$sdesactivar el plugin gratuito%1$s"
+#: conditional-fields.php:43
+msgid "<strong>Conditional Fields for Contact Form 7</strong> needs to %1$sdeactivate the free plugin%2$s"
+msgstr "<strong>Conditional Fields for Contact Form 7</strong> necesita %1$sdesactivar el plugin gratuito%2$s"
 
 #. Plugin Name of the plugin
+#: conditional-fields.php
 msgid "Conditional Fields for Contact Form 7"
 msgstr "Conditional Fields for Contact Form 7"
 
-#: cf7cf.php:143
-msgid "Generate a group tag to group form elements that can be shown conditionally."
-msgstr "Genera una etiqueta de grupo para agrupar elementos de formulario que se puedan mostrar de forma condicional."
-
-#: cf7cf.php:131
-msgid "Conditional Fields Group"
-msgstr "Grupo de campos condicionales"
-
-#: tg_pane_group.php:39
-msgid "Insert Tag"
-msgstr "Inserta una etiqueta"
-
-#: tg_pane_group.php:26
-msgid "Inline"
-msgstr "Integrado"
-
-#: tg_pane_group.php:20
-msgid "Disable on hide"
-msgstr "Desactivar al ocultar"
-
-#: tg_pane_group.php:14
-msgid "Clear on hide"
-msgstr "Borrar al ocultar"
-
-#: tg_pane_group.php:9
-msgid "Name"
-msgstr "Nombre"
-
-#: admin.php:273
-msgid "remove"
-msgstr "Eliminar"
-
-#: admin.php:273
-msgid "delete rule"
-msgstr "Borrar regla"
-
-#: admin.php:272
-msgid "And"
-msgstr "Y"
-
-#: admin.php:271
-msgid "value"
-msgstr "valor"
-
-#: admin.php:268
-msgid "if"
-msgstr "si"
-
-#: admin.php:257
-msgid "Show"
-msgstr "Mostrar"
-
 #. translators: 1,2: strong tags, 3. max recommended conditions
-#: admin.php:130
+#: admin.php:124
 msgid "Please switch to %1$sText mode%2$s if you want to add more than %3$d conditions."
 msgstr "Por favor, cambia al %1$smodo texto%2$s si quieres añadir mas que %3$d condiciones"
 
 #. translators: 1. max recommended conditions
-#: admin.php:128
+#: admin.php:122
 msgid "You can only add up to %d conditions using this interface."
 msgstr "Solo puedes añadir %d condiciones usando esta interfaz."
 
-#: admin.php:125
+#: admin.php:119
 msgid "Wow, That's a lot of conditions!"
 msgstr "¡Vaya, son muchas condiciones!"
 
-#: admin.php:121
+#: admin.php:115
 msgid "+ add new conditional rule"
 msgstr "+ añadir nueva regla condicional"
 
-#: admin.php:121
+#: admin.php:115
 msgid "add new rule"
 msgstr "añadir nueva regla"
 
-#: admin.php:88
-msgid "You need to save your form, before you can start adding conditions."
-msgstr "Necesitas guardar tu formulario, antes de que puedas empezar a añadir condiciones."
-
-#: admin.php:48
+#: admin.php:55
 msgid "-- Select group --"
 msgstr "-- Selecciona un grupo --"
 
-#: admin.php:34
+#: admin.php:41
 msgid "-- Select field --"
 msgstr "-- Selecciona un campo --"
 
-#: admin.php:24 admin.php:87 admin.php:109
+#: admin.php:31 admin.php:109
 msgid "Conditional fields"
 msgstr "Campos condicionales"
 
-#: wpcf7cf-options.php:230 wpcf7cf-options.php:268
+#: wpcf7cf-options.php:263 wpcf7cf-options.php:301
 msgid "Default:"
 msgstr "Por defecto:"
 
-#: wpcf7cf-options.php:173
+#: wpcf7cf-options.php:205
 msgid "Restore defaults"
 msgstr "Restablecer los valores por defecto"
 
-#: wpcf7cf-options.php:170
+#: wpcf7cf-options.php:202
 msgid "Restore Default Settings"
 msgstr "Restaurar los ajustes por defecto"
 
-#. translators: max recommended conditions
-#: admin.php:102 wpcf7cf-options.php:159
+#: admin.php:102 wpcf7cf-options.php:191
 msgid "Text mode"
 msgstr "Modo texto"
 
-#. translators: max recommended conditions
-#: wpcf7cf-options.php:159
+#: wpcf7cf-options.php:191
 msgid "Normal"
 msgstr "Normal"
 
 #. translators: max recommended conditions
-#: wpcf7cf-options.php:158
+#: wpcf7cf-options.php:190
 msgid "If you want to add more than %s conditions, it's recommended to switch to <strong>Text mode</strong> mode for better performance."
 msgstr "Si quieres añadir más que %s condiciones, se recomienda cambiar al <strong>modo de texto</strong> para un mejor rendimiento."
 
-#: wpcf7cf-options.php:155
+#: wpcf7cf-options.php:187
 msgid "Conditional Fields UI"
 msgstr "Interfaz de campos condicionales"
 
-#: wpcf7cf-options.php:151
+#: wpcf7cf-options.php:183
 msgid "Advanced Settings"
 msgstr "Ajustes avanzados"
 
-#: wpcf7cf-options.php:146
+#: wpcf7cf-options.php:160
 msgid "Get PRO"
 msgstr "Obtén la versión Pro"
 
-#: wpcf7cf-options.php:144
-msgid "More comming soon (Calculated Fields, ...)"
-msgstr "Pronto habrá más (campos calculados, ...)"
-
-#: wpcf7cf-options.php:143
-msgid "Multistep (with Summary)"
-msgstr "Multifase (con resumen)"
-
-#: wpcf7cf-options.php:142
-msgid "is empty"
-msgstr "está vacío"
-
-#: wpcf7cf-options.php:142
-msgid "Additional operators"
-msgstr "Operadores adicionales"
-
-#: wpcf7cf-options.php:141
-msgid "Toggle buttons"
-msgstr "Botón de cambiar"
-
-#: wpcf7cf-options.php:140
-msgid "Regular expressions"
-msgstr "Expresiones regulares"
-
-#: wpcf7cf-options.php:139
-msgid "Repeaters"
-msgstr "Repetidores"
-
-#: wpcf7cf-options.php:137
+#: wpcf7cf-options.php:151
 msgid "Get Conditional Fields  PRO to unlock the full potential of CF7"
 msgstr "Obtén Conditional Fields PRO para desbloquear todo el potencial de CF7"
 
-#: wpcf7cf-options.php:136
+#: wpcf7cf-options.php:150
 msgid "Conditional Fields  PRO"
 msgstr "Conditional Fields PRO"
 
-#: wpcf7cf-options.php:128
+#: wpcf7cf-options.php:142
 msgid "A positive integer value indicating the time, in milliseconds, it will take for each group to hide."
 msgstr "Un número entero positivo que indique el tiempo, en milisegundos, que tardará cada grupo en ocultarse."
 
-#: wpcf7cf-options.php:127
+#: wpcf7cf-options.php:141
 msgid "Animation Out Time"
 msgstr " Tiempo de salida de la animación"
 
-#: wpcf7cf-options.php:123
+#: wpcf7cf-options.php:137
 msgid "A positive integer value indicating the time, in milliseconds, it will take for each group to show."
 msgstr "Un número entero positivo que indique el tiempo, en milisegundos, que tardará cada grupo en mostrarse."
 
-#: wpcf7cf-options.php:122
+#: wpcf7cf-options.php:136
 msgid "Animation In time"
 msgstr "Tiempo de entrada de la animación"
 
-#: wpcf7cf-options.php:118
+#: wpcf7cf-options.php:132
 msgid "Disabled"
 msgstr "Desactivado"
 
-#: wpcf7cf-options.php:118
+#: wpcf7cf-options.php:132
 msgid "Enabled"
 msgstr "Activado"
 
-#: wpcf7cf-options.php:117
+#: wpcf7cf-options.php:131
 msgid "Use animations while showing/hiding groups"
 msgstr "Utilizar animaciones al mostrar/ocultar grupos"
 
-#: wpcf7cf-options.php:116
+#: wpcf7cf-options.php:130
 msgid "Animation"
 msgstr "Animación"
 
-#: wpcf7cf-options.php:112
+#: wpcf7cf-options.php:126
 msgid "Default animation Settings"
 msgstr "Ajustes por defecto de la animación"
 
-#: wpcf7cf-options.php:101
-msgid "Dismiss notice"
-msgstr "Descartar el aviso"
-
-#: wpcf7cf-options.php:101
+#: wpcf7cf-options.php:115
 msgid "Show me an example"
 msgstr "Muéstrame un ejemplo"
 
-#: wpcf7cf-options.php:99
+#: wpcf7cf-options.php:113
 msgid "Go to the <strong><em>Conditional Fields</em></strong> Tab"
 msgstr "Ir a la pestaña de <strong><em>campos condicionales</em></strong>"
 
-#: wpcf7cf-options.php:98
+#: wpcf7cf-options.php:112
 msgid "Save the Contact Form"
 msgstr "Guardar el formulario de contacto"
 
-#: wpcf7cf-options.php:97
+#: wpcf7cf-options.php:111
 msgid "Create at least one [group] inside the form"
 msgstr "Crear al menos un [group] dentro del formulario"
 
-#: wpcf7cf-options.php:96
+#: wpcf7cf-options.php:110
 msgid "Create a new Contact Form or edit an existing one"
 msgstr "Crear un nuevo formulario de contacto o editar uno existente"
 
-#: wpcf7cf-options.php:94
+#: wpcf7cf-options.php:108
 msgid "How to create/edit conditional fields?"
 msgstr "¿Cómo crear/editar campos condicionales?"
 
-#: wpcf7cf-options.php:82
+#: wpcf7cf-options.php:96
 msgid "Settings updated"
 msgstr "Ajustes actualizados"
 
-#: wpcf7cf-options.php:80
+#: wpcf7cf-options.php:94
 msgid "Settings restored to defaults"
 msgstr "Ajustes restaurados a los valores por defecto"
 
-#: wpcf7cf-options.php:73
+#: wpcf7cf-options.php:87
 msgid "Conditional Fields"
 msgstr "Campos condicionales"
 
 #. Author of the plugin
+#: conditional-fields.php
 msgid "Jules Colle"
 msgstr "Jules Colle"
 
 #. Description of the plugin
+#: conditional-fields.php
 msgid "Adds support for conditional fields to Contact Form 7. This plugin depends on Contact Form 7."
 msgstr "Añade compatibilidad para campos condicionales a Contact Form 7. Este plugin depende de Contact Form 7."
 
 #. Plugin URI of the plugin
 #. Author URI of the plugin
-msgid "http://bdwm.be/"
+#: conditional-fields.php
+msgid "https://bdwm.be/"
 msgstr "https://bdwm.be/"

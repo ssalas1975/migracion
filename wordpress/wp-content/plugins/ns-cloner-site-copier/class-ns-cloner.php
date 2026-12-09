@@ -19,7 +19,7 @@ final class NS_Cloner {
 	 *
 	 * @var string
 	 */
-	public $version = '4.2.1';
+	public $version = '4.4.9.2';
 
 	/**
 	 * Menu Slug
@@ -174,8 +174,10 @@ final class NS_Cloner {
 		// Install custom tables after cloner init.
 		add_action( 'ns_cloner_init', array( $this, 'install_tables' ) );
 
+		add_action( 'init', array( $this, 'load_text_domain' ) );
+
 		// Only load rest of plugin if it could be needed (not on frontend).
-		$should_load = is_admin() || ( wp_doing_ajax() && is_user_logged_in() ) || ( defined( 'WP_CLI' ) && WP_CLI );
+		$should_load = is_admin() || ( wp_doing_ajax() && is_user_logged_in() ) || ( defined( 'WP_CLI' ) && WP_CLI ) || ns_is_signup_allowed() || wp_doing_cron();
 		if ( apply_filters( 'ns_cloner_should_load', $should_load ) ) {
 			// Bootstrap full cloner and addons once translation/localization is ready.
 			add_action( 'plugins_loaded', array( $this, 'init' ) );
@@ -188,11 +190,6 @@ final class NS_Cloner {
 	 * The difference between this and the constructor is that anything that needs to use localization has to go here.
 	 */
 	public function init() {
-		load_plugin_textdomain(
-			'ns-cloner-site-copier',
-			false,
-			NS_CLONER_V4_PLUGIN_DIR . 'languages/'
-		);
 
 		// Setup class instances.
 		$this->process_manager = new NS_Cloner_Process_Manager();
@@ -224,7 +221,7 @@ final class NS_Cloner {
 						array( $this->process_manager, 'copy_tables' ),
 						array( $this->process_manager, 'copy_files' ),
 					),
-					'report'      => function() {
+					'report'      => function () {
 						// Success message.
 						ns_cloner()->report->add_report( '_message', __( 'Site cloned successfully!', 'ns-cloner-site-copier' ) );
 						// Source site.
@@ -272,7 +269,29 @@ final class NS_Cloner {
 		 * This action automatically triggers the init() function for each registered addon.
 		 */
 		do_action( 'ns_cloner_init' );
+	}
 
+	/**
+	 * Load the plugin text domain.
+	 *
+	 * @return void
+	 */
+	public function load_text_domain() {
+		$locale = determine_locale();
+
+		/**
+		 * Filter to adjust the NS Cloner locale to use for translations.
+		 */
+		$locale = apply_filters( 'plugin_locale', $locale, 'ns-cloner-site-copier' );
+
+		unload_textdomain( 'ns-cloner-site-copier' );
+		load_textdomain( 'ns-cloner-site-copier', WP_LANG_DIR . '/ns-cloner-site-copier/ns-cloner-' . $locale . '.mo' );
+
+		load_plugin_textdomain(
+			'ns-cloner-site-copier',
+			false,
+			NS_CLONER_V4_PLUGIN_DIR . 'languages/'
+		);
 	}
 
 	/*
@@ -291,24 +310,41 @@ final class NS_Cloner {
 		// Only load cloner assets when on the main cloner page or a subpage of it.
 		if ( false !== strpos( get_current_screen()->id, 'ns-cloner' ) ) {
 			// Add libs / dependent assets.
-			wp_register_script( 'chosen', NS_CLONER_V4_PLUGIN_URL . 'vendor/harvesthq/chosen/chosen.jquery.min.js', array( 'jquery' ), '1.8.7', true );
-			wp_register_style( 'chosen', NS_CLONER_V4_PLUGIN_URL . 'vendor/harvesthq/chosen/chosen.min.css', array(), '1.8.7' );
+			// Slider.
+			wp_register_script( 'js-slider', NS_CLONER_V4_PLUGIN_URL . 'js/jsslider.min.js', array( 'jquery' ), '1.0.0', true );
+
+			wp_register_script( 'chosen', NS_CLONER_V4_PLUGIN_URL . 'lib/vendor/harvesthq/chosen/chosen.jquery.min.js', array( 'jquery' ), '1.8.7', true );
+			wp_register_style( 'chosen', NS_CLONER_V4_PLUGIN_URL . 'lib/vendor/harvesthq/chosen/chosen.min.css', array(), '1.8.7' );
 			// Add cloner assets.
 			wp_enqueue_style( 'ns-cloner', NS_CLONER_V4_PLUGIN_URL . 'css/ns-cloner.css', array( 'chosen' ), $this->version );
-			wp_enqueue_script( 'ns-cloner', NS_CLONER_V4_PLUGIN_URL . 'js/ns-cloner.js', array( 'chosen' ), $this->version, true );
+			wp_enqueue_script( 'ns-cloner', NS_CLONER_V4_PLUGIN_URL . 'js/ns-cloner.js', array( 'chosen', 'js-slider' ), $this->version, true );
 			wp_localize_script(
 				'ns-cloner',
 				'ns_cloner',
 				array(
 					'nonce'       => wp_create_nonce( 'ns_cloner' ),
-					'ajaxurl'     => admin_url( '/admin-ajax.php' ),
+					'ajaxurl'     => admin_url( 'admin-ajax.php' ),
 					'loading_img' => NS_CLONER_V4_PLUGIN_URL . 'images/spinner.gif',
 					'in_progress' => $this->process_manager->is_in_progress( true ),
 				)
 			);
 			// Run action so addons can easily enqueue scripts only on cloner pages without having to use conditionals.
 			do_action( 'ns_cloner_enqueue_scripts' );
+
+			add_filter( 'admin_body_class', array( $this, 'add_body_class' ) );
 		}
+	}
+
+
+	/**
+	 * Add body class
+	 *
+	 * @param string $classes String of classes.
+	 *
+	 * @return string $classes
+	 */
+	public function add_body_class( $classes ) {
+		return "$classes ns-cloner";
 	}
 
 	/**
@@ -322,7 +358,7 @@ final class NS_Cloner {
 			__( 'NS Cloner', 'ns-cloner-site-copier' ),
 			$this->capability,
 			$this->menu_slug,
-			function() {
+			function () {
 				ns_cloner()->render( 'main' );
 			},
 			plugin_dir_url( __FILE__ ) . 'images/cloner-admin-icon.png',
@@ -337,7 +373,7 @@ final class NS_Cloner {
 			__( 'Logs / Status', 'ns-cloner-site-copier' ),
 			$this->capability,
 			'ns-cloner-logs',
-			function() {
+			function () {
 				ns_cloner()->render( 'logs' );
 			},
 		);
@@ -400,8 +436,14 @@ final class NS_Cloner {
 	public static function render( $template, $plugin_dir = NS_CLONER_V4_PLUGIN_DIR ) {
 		$template_file = apply_filters( 'ns_cloner_template_file', 'ns-template-' . $template . '.php', $template );
 		$template_dir  = apply_filters( 'ns_cloner_template_dir', $plugin_dir . '/templates/', $template );
+
 		do_action( "ns_cloner_before_render_{$template}", $plugin_dir );
-		include_once $template_dir . $template_file;
+
+		$full_path = $template_dir . $template_file;
+		if ( file_exists( $full_path ) ) {
+			include_once $full_path;
+		}
+
 		do_action( "ns_cloner_after_render_{$template}", $plugin_dir );
 	}
 
@@ -434,7 +476,7 @@ final class NS_Cloner {
 			if ( $has_base_prefix ) {
 				$tables = array_filter(
 					$tables,
-					function( $table ) use ( $global_pattern, $subsite_pattern, $temp_pattern ) {
+					function ( $table ) use ( $global_pattern, $subsite_pattern, $temp_pattern ) {
 						return ! preg_match( $global_pattern, $table )
 							&& ! preg_match( $subsite_pattern, $table )
 							&& ! preg_match( $temp_pattern, $table );
@@ -447,7 +489,7 @@ final class NS_Cloner {
 			$all_tables = $this->db->get_col( "SHOW TABLES LIKE '{$prefix}%'" );
 			$tables     = array_filter(
 				$all_tables,
-				function( $table ) use ( $global_pattern, $subsite_pattern, $temp_pattern, $site_id, $exclude_global ) {
+				function ( $table ) use ( $global_pattern, $subsite_pattern, $temp_pattern, $site_id, $exclude_global ) {
 					if ( $this->db->base_prefix !== $this->db->get_blog_prefix( $site_id ) ) {
 						// For sites where main ID != 1 (example: base = wp_, main site prefix = wp_2_),
 						// anything that matches the prefix (example: wp_2_) counts as a site table.
@@ -471,15 +513,15 @@ final class NS_Cloner {
 	/**
 	 * Check whether the current user can run a clone operation and whether nonce is valid, then optionally die or return false.
 	 *
-	 * @param bool $die Whether to die on failure.
+	 * @param bool $fail Whether to die on failure.
 	 * @return bool
 	 */
-	public function check_permissions( $die = true ) {
+	public function check_permissions( $fail = true ) {
 		$current_action      = ns_cloner_request()->get( 'action', 'default' );
 		$required_capability = apply_filters( "ns_cloner_capability_{$current_action}", $this->capability );
 		// Check that current user has sufficient permissions.
 		if ( ! current_user_can( $required_capability ) ) {
-			if ( $die ) {
+			if ( $fail ) {
 				if ( wp_doing_ajax() ) {
 					wp_die( -1, 403 );
 				} else {
@@ -490,7 +532,7 @@ final class NS_Cloner {
 			}
 		}
 		// Check that there is a valid nonce present.
-		$valid_nonce = check_ajax_referer( 'ns_cloner', 'clone_nonce', $die );
+		$valid_nonce = check_ajax_referer( 'ns_cloner', 'clone_nonce', $fail );
 		if ( ! $valid_nonce ) {
 			return false;
 		}
@@ -520,6 +562,10 @@ final class NS_Cloner {
 		$path      = apply_filters( 'ns_cloner_addon_path', untrailingslashit( $dir ) . "/addons/{$filename}", $id );
 		$suffix    = str_replace( ' ', '_', ucwords( str_replace( '-', ' ', $id ) ) );
 		$classname = "NS_Cloner_Addon_{$suffix}";
+		if ( ! file_exists( $path ) ) {
+			return false;
+		}
+
 		include_once $path;
 		if ( class_exists( $classname ) ) {
 			$this->addons[ $id ] = new $classname();
@@ -570,6 +616,10 @@ final class NS_Cloner {
 			)
 		);
 		$classname = "NS_Cloner_{$suffix}_Process";
+		if ( ! file_exists( $path ) ) {
+			return false;
+		}
+
 		include_once $path;
 		if ( class_exists( $classname ) ) {
 			$this->processes[ $id ] = new $classname();
@@ -612,6 +662,11 @@ final class NS_Cloner {
 		$path      = apply_filters( 'ns_cloner_section_path', trailingslashit( $dir ) . "sections/{$filename}", $id );
 		$suffix    = str_replace( ' ', '_', ucwords( str_replace( '-', ' ', $id ) ) );
 		$classname = "NS_Cloner_Section_{$suffix}";
+
+		if ( ! file_exists( $path ) ) {
+			return false;
+		}
+
 		include_once $path;
 		if ( class_exists( $classname ) ) {
 			$this->sections[ $id ] = new $classname();
@@ -663,7 +718,8 @@ final class NS_Cloner {
 			'description'    => '',
 			'multisite_only' => true,
 			'steps'          => array(),
-			'report'         => function(){},
+			'report'         => function () {
+			},
 		);
 		// Register by adding to the clone_modes array.
 		$this->clone_modes[ $id ] = (object) wp_parse_args( $details, $defaults );
@@ -734,7 +790,7 @@ final class NS_Cloner {
 		foreach ( $clone_modes as $clone_mode_id ) {
 			add_action(
 				"ns_cloner_process_{$clone_mode_id}",
-				function() use ( $callback ) {
+				function () use ( $callback ) {
 					// Get the function name to refer to and log it.
 					$callback_name = is_array( $callback ) ? $callback[1] : $callback;
 					$callback_ref  = is_array( $callback ) ? get_class( $callback[0] ) . '::' . $callback[1] : $callback;

@@ -41,26 +41,28 @@
 	 * Process the current export step.
 	 */
 	productExportForm.prototype.processStep = function( step, data, columns, filename ) {
-		var $this         = this,
-			selected_columns = $( '.woocommerce-exporter-columns' ).val(),
-			export_meta      = $( '#woocommerce-exporter-meta:checked' ).length ? 1: 0,
-			export_types     = $( '.woocommerce-exporter-types' ).val(),
-			export_category  = $( '.woocommerce-exporter-category' ).val();
+		var $this              = this,
+			selected_columns   = $( '.woocommerce-exporter-columns' ).val(),
+			export_meta        = $( '#woocommerce-exporter-meta:checked' ).length ? 1: 0,
+			export_types       = $( '.woocommerce-exporter-types' ).val(),
+			export_category    = $( '.woocommerce-exporter-category' ).val(),
+			export_product_ids = $this.$form.find('input[name="product_ids"]').val() || '';
 
 		$.ajax( {
 			type: 'POST',
 			url: ajaxurl,
 			data: {
-				form             : data,
-				action           : 'woocommerce_do_ajax_product_export',
-				step             : step,
-				columns          : columns,
-				selected_columns : selected_columns,
-				export_meta      : export_meta,
-				export_types     : export_types,
-				export_category  : export_category,
-				filename         : filename,
-				security         : wc_product_export_params.export_nonce
+				form               : data,
+				action             : 'woocommerce_do_ajax_product_export',
+				step               : step,
+				columns            : columns,
+				selected_columns   : selected_columns,
+				export_meta        : export_meta,
+				export_types       : export_types,
+				export_category    : export_category,
+				export_product_ids : export_product_ids,
+				filename           : filename,
+				security           : wc_product_export_params.export_nonce
 			},
 			dataType: 'json',
 			success: function( response ) {
@@ -89,9 +91,11 @@
 	 * Handle fields per export type.
 	 */
 	productExportForm.prototype.exportTypeFields = function() {
-		var exportCategory = $( '.woocommerce-exporter-category' );
+		var exportCategory          = $( '.woocommerce-exporter-category' );
+		var exportTypes             = $( this ).val() || [];
+		var exportingVariationsOnly = -1 !== $.inArray( 'variation', exportTypes ) && -1 === $.inArray( 'variable', exportTypes );
 
-		if ( -1 !== $.inArray( 'variation', $( this ).val() ) ) {
+		if ( exportingVariationsOnly ) {
 			exportCategory.closest( 'tr' ).hide();
 			exportCategory.val( '' ).trigger( 'change' ); // Reset WooSelect selected value.
 		} else {

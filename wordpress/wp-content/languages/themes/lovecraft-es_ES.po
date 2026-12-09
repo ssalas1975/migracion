@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Themes - Lovecraft package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2020-05-22 09:31:13+0000\n"
+"PO-Revision-Date: 2022-02-18 07:39:30+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -113,7 +113,7 @@ msgstr "on"
 #: index.php:26
 msgctxt "Translators: %s = search query text"
 msgid "Search results: \"%s\""
-msgstr "Resultados de buscar: \"%s\""
+msgstr "Resultados de la búsqueda: «%s»"
 
 #: inc/classes/class-lovecraft-customize.php:31
 msgid "Check to display the sidebar on mobile. It is hidden on mobile by default."
@@ -121,7 +121,7 @@ msgstr "Márcalo para mostrar la barra lateral en móviles. Por defecto está oc
 
 #: inc/classes/class-lovecraft-customize.php:30
 msgid "Show Sidebar on Mobile"
-msgstr "Mostrar barra lateral en móvil"
+msgstr "Mostrar la barra lateral en móvil"
 
 #. Translators: %1$s = current page, %2$s = max number of pages
 #: pagination.php:15 index.php:20
@@ -134,8 +134,8 @@ msgstr "Página %1$s de %2$s"
 msgctxt "Translators: %s = number of pingbacks"
 msgid "%s Pingback"
 msgid_plural "%s Pingbacks"
-msgstr[0] "%s Pingback"
-msgstr[1] "%s Pingbacks"
+msgstr[0] "%s pingback"
+msgstr[1] "%s pingbacks"
 
 #. Translators: %s = number of comments
 #: comments.php:22
@@ -151,11 +151,11 @@ msgstr "Plantilla de página de ancho completo"
 
 #: inc/widgets/recent-posts.php:156
 msgid "Number of posts to display"
-msgstr "Número de entradas que deseas mostrar"
+msgstr "Número de entradas a mostrar"
 
 #: inc/widgets/recent-posts.php:9
 msgid "Displays recent blog entries."
-msgstr "Muestra las entradas de blog recientes."
+msgstr "Muestra las entradas recientes del blog."
 
 #: inc/widgets/recent-comments.php:113 inc/widgets/recent-posts.php:158
 msgid "Defaults to 5 if empty"
@@ -167,7 +167,7 @@ msgstr "Número de comentarios a mostrar"
 
 #: inc/widgets/recent-comments.php:9
 msgid "Displays recent comments with user avatars."
-msgstr "Muestra comentarios recientes con los avatares de los usuarios."
+msgstr "Muestra los comentarios recientes con el avatar de los usuarios."
 
 #: inc/widgets/recent-comments.php:7
 msgid "Recent Comments"
@@ -183,7 +183,7 @@ msgstr "Páginas:"
 
 #: inc/widgets/recent-posts.php:7 sidebar.php:25
 msgid "Recent Posts"
-msgstr "Mensajes recientes"
+msgstr "Entradas recientes"
 
 #: searchform.php:7
 msgid "Search form"
@@ -191,7 +191,7 @@ msgstr "Formulario de búsqueda"
 
 #: index.php:81
 msgid "No results. Try again, would you kindly?"
-msgstr "No hay resultados. Puedes intentarlo de nuevo."
+msgstr "No hay resultados. ¿Puedes intentarlo de nuevo?"
 
 #: image.php:36
 msgid "Resolution:"
@@ -203,7 +203,7 @@ msgstr "Color de énfasis"
 
 #: inc/classes/class-lovecraft-customize.php:57
 msgid "Upload a logo to replace the default site title in the header."
-msgstr "Subir un logo para reemplazar el título del sitio por defecto en la cabecera."
+msgstr "Sube un logotipo para reemplazar en la cabecera el título por defecto del sitio."
 
 #: inc/classes/class-lovecraft-customize.php:55
 #: inc/classes/class-lovecraft-customize.php:66
@@ -212,11 +212,11 @@ msgstr "Logotipo"
 
 #: inc/classes/class-lovecraft-customize.php:18
 msgid "Allows you to customize theme settings for Lovecraft."
-msgstr "Te permite personalizar los ajustes del tema de Lovecraft."
+msgstr "Te permite personalizar los ajustes del tema Lovecraft."
 
 #: inc/classes/class-lovecraft-customize.php:15
 msgid "Options for Lovecraft"
-msgstr "Opciones de Lovecraft"
+msgstr "Opciones para Lovecraft"
 
 #: functions.php:402
 msgid "Reply"
@@ -224,7 +224,7 @@ msgstr "Respuesta"
 
 #: functions.php:395
 msgid "Your comment is awaiting moderation."
-msgstr "Tu comentario está esperando ser moderado."
+msgstr "Tu comentario está pendiente de moderación."
 
 #: functions.php:330 functions.php:350 functions.php:389
 msgid "Edit"
@@ -240,7 +240,7 @@ msgstr "Leer más"
 
 #: functions.php:198
 msgid "Widgets in this area will be shown in the right footer column."
-msgstr "Widgets en este área serán mostrados en la columna derecha del pie de página."
+msgstr "Los widgets de esta área se mostrarán en la columna derecha del pie de página."
 
 #: functions.php:196
 msgid "Footer Three"
@@ -248,7 +248,7 @@ msgstr "Pie de página tres"
 
 #: functions.php:188
 msgid "Widgets in this area will be shown in the middle footer column."
-msgstr "Widgets en este área serán mostrados en la columna del medio del pie de página."
+msgstr "Los widgets de esta área se mostrarán en la columna central del pie de página."
 
 #: functions.php:186
 msgid "Footer Two"
@@ -256,7 +256,7 @@ msgstr "Pie de página dos"
 
 #: functions.php:178
 msgid "Widgets in this area will be shown in the left footer column."
-msgstr "Widgets en este área serán mostrados en la columna izquierda del pie de página."
+msgstr "Los widgets de esta área se mostrarán en la columna izquierda del pie de página."
 
 #: functions.php:176
 msgid "Footer One"
@@ -264,7 +264,7 @@ msgstr "Pie de página uno"
 
 #: functions.php:168
 msgid "Widgets in this area will be shown in the sidebar."
-msgstr "Los widgets en esta zona aparecerán en la barra lateral."
+msgstr "Los widgets de esta área serán mostrados en la barra lateral."
 
 #: functions.php:166
 msgid "Sidebar"
@@ -272,7 +272,7 @@ msgstr "Barra lateral"
 
 #: functions.php:58
 msgid "Primary Menu"
-msgstr "Menú Primario"
+msgstr "Menú principal"
 
 #: footer.php:29
 msgid "Theme by"
@@ -292,7 +292,7 @@ msgstr "en"
 
 #: functions.php:324 image.php:29
 msgid "On"
-msgstr "en"
+msgstr "el"
 
 #: functions.php:322 image.php:27
 msgid "By"
@@ -312,7 +312,7 @@ msgstr "Añadir comentario"
 
 #: 404.php:21
 msgid "It seems like you have tried to open a page that doesn't exist. It could have been deleted, moved, or it never existed at all. You are welcome to search for what you are looking for with the form below."
-msgstr "Parece que has intentado abrir una página que no existe, o tal vez,  haya sido borrada o movida. Puede que encuentres lo que buscas usando el formulario de abajo."
+msgstr "Parece que has intentado abrir una página que no existe. Podría haber sido borrada, movida o nunca ha existido. Te invitamos a buscar lo que necesitas a través del siguiente formulario."
 
 #: 404.php:15
 msgid "Error 404"

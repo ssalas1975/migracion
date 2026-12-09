@@ -1,11 +1,12 @@
 <?php
 /**
  * Redux Framework media config.
- * For full documentation, please visit: http://devs.redux.io/
+ * For full documentation, please visit: https://devs.redux.io/
  *
  * @package Redux Framework
  */
 
+// phpcs:disable
 defined( 'ABSPATH' ) || exit;
 
 Redux::set_section(
@@ -44,7 +45,7 @@ Redux::set_section(
 				'subtitle' => esc_html__( 'Upload any media using the WordPress native uploader', 'your-textdomain-here' ),
 				'hint'     => array(
 					'title'   => esc_html__( 'Test Hint', 'your-textdomain-here' ),
-					'content' => wp_kses_post( 'This is a <b>hint</b> tool-tip for the webFonts field.<br/><br/>Add any HTML based text you like here.' ),
+					'content' => wp_kses_post( 'This is a <b>hint</b> tool-tip for the webFonts field.<br/><br/>Add any HTML-based text you like here.' ),
 				),
 			),
 			array(
@@ -77,7 +78,6 @@ Redux::set_section(
 						),
 					),
 				),
-				'preview_size' => 'full',
 				'filter'       => array(
 					'grayscale'  => true,
 					'blur'       => true,
@@ -108,3 +108,4 @@ Redux::set_section(
 		),
 	)
 );
+// phpcs:enable

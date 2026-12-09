@@ -5,23 +5,9 @@ class CF7CF {
     private $visible_groups = array();
     private $hidden_groups = array();
     private $repeaters = array();
+    private $steps = array();
 
     function __construct() {
-
-	    // can't use wpcf7_enqueue_scripts hook, because it's possible that people
-	    // want to disable the CF7 scripts. but in this case Conditional fields should still work.
-        // add_action('wpcf7_enqueue_scripts', array(__CLASS__, 'enqueue_js')); // <-- don't use this
-
-	    // Enqueue_scripts moved to function outside class.
-
-//	    add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue_js'), 20);
-//	    add_action('wpcf7_enqueue_styles', array(__CLASS__, 'enqueue_css'));
-
-        // Register shortcodes
-        add_action('wpcf7_init', array(__CLASS__, 'add_shortcodes'));
-
-        // Tag generator
-        add_action('admin_init', array(__CLASS__, 'tag_generator'), 590);
 
         // compatibility with CF7 multi-step forms by Webhead LLC.
         add_filter( 'wpcf7_posted_data', array($this,'cf7msm_merge_post_with_cookie'), 8, 1 );
@@ -35,9 +21,14 @@ class CF7CF {
         add_filter( 'wpcf7_validate_file*', array($this, 'skip_validation_for_hidden_file_field'), 30, 3);
         add_filter( 'wpcf7_validate_multifile*', array($this, 'skip_validation_for_hidden_file_field'), 30, 3);
 
+        // If acceptance_as_validation is on, then Acceptance fields inside hidden groups should not trigger an error
+        add_filter( 'wpcf7_acceptance', function($accepted, $submission) {
+            $acceptance_as_validation = $submission->get_contact_form()->additional_setting('acceptance_as_validation');
+            return $accepted || (is_array($acceptance_as_validation) && in_array('on', $acceptance_as_validation));
+        }, 20, 2 );
+
 	    // validation messages
 	    add_action('wpcf7_config_validator_validate', array($this,'wpcf7cf_config_validator_validate'));
-
 
 	    add_action("wpcf7_before_send_mail", [$this, 'hide_hidden_mail_fields'], 10, 3);
 
@@ -51,105 +42,83 @@ class CF7CF {
 
 
 	/**
-	 * Suppress invalid mailbox syntax errors on fields that contain existing conditional
+	 * Suppress invalid mailbox syntax errors on fields that contain existing conditional groups.
+     * Fields to check:
+     *  - mail.recipient, mail.sender, mail.additional_headers
+     *  - mail2.recipient, mail2.sender, mail2.additional_headers
 	 */
     function wpcf7cf_config_validator_validate(WPCF7_ConfigValidator $wpcf7_config_validator) {
 
-    	// TODO: For now we kill every syntax error once a [groupname] tag is detected.
-	    //       Ideally, this function should check each string inside the group for invalid syntax.
-	    // TODO 2: ajax validation not working yet, because $cf->scan_form_tags() does not seem to contain group tags if it's an ajax request. Need to investigate.
+        $errors = $wpcf7_config_validator->collect_error_messages();
+        
+        if (empty($errors)) {
+            return; // no errors, nothing to do
+        }
+        
+        $cf = $wpcf7_config_validator->contact_form();
+        
+        // find all group names from the form tags
+        $all_group_tags = array_filter($cf->scan_form_tags(), function($tag) { return $tag['type'] == 'group'; });
+        $all_group_names = array_map(function($tag) { return $tag['name']; }, $all_group_tags);
 
-	    $cf = $wpcf7_config_validator->contact_form();
-	    $all_group_tags = $cf->scan_form_tags();
+        $available_error_codes = (array) apply_filters(
+            'wpcf7_config_validator_available_error_codes',
+            WPCF7_ConfigValidator::error_codes,
+            $cf
+        );
 
-    	foreach ($wpcf7_config_validator->collect_error_messages() as $err_type => $err) {
-
-//    	    print_r($err_type);
+    	foreach ($errors as $err_type => $err) {
 
 		    $parts = explode('.',$err_type);
 
 		    $property = $parts[0];
+            $sub_prop = $parts[1];
 
-		    if ($property == 'form') continue; // the 'form' field can be safely validated by CF7. No need to suppress it.
+            $is_emailadress_property = in_array($property, ['mail', 'mail_2']) && in_array($sub_prop, ['recipient', 'sender', 'additional_headers']);
 
-		    $sub_prop = $parts[1];
+		    if ( !$is_emailadress_property ) {
+                continue; // only check email address properties
+            }
+
+            if (!isset($cf->prop($property)[$sub_prop]) || empty($cf->prop($property)[$sub_prop])) {
+                continue; // skip if the property is not set
+            }
+
+            // get the value of the property
 		    $prop_val = $cf->prop($property)[$sub_prop];
 
+            // strip all [group_name] and [/group_name] tags from the prop_value
+            foreach ($all_group_names as $group_name) {
+                $prop_val = str_replace("[$group_name]", '', $prop_val);
+                $prop_val = str_replace("[/$group_name]", '', $prop_val);
+            }
 
-		    // TODO 2: Dirty hack. Because of TODO 2 we are just going to kill the error message if we detect the string '[/'
-		    //         Start removing here.
-		    if (strpos($prop_val, '[/') !== false) {
-			    $wpcf7_config_validator->remove_error($err_type, WPCF7_ConfigValidator::error_invalid_mailbox_syntax);
-				continue;
-		    }
-		    // TODO 2: Stop removing here. and uncomment code below.
-
-//		    foreach ($all_group_tags as $form_tag) {
-//				if (strpos($prop_val, '['.$form_tag->name.']') !== false) {
-//					$wpcf7_config_validator->remove_error($err_type, WPCF7_ConfigValidator::error_invalid_mailbox_syntax);
-//				}
-//		    }
+            // remove all current errors on the property, and then run the validation function again with the group tags stripped from the prop_value
+            if (in_array($sub_prop, ['recipient', 'sender', 'additional_headers'])) {
+                foreach ($available_error_codes as $error_code) {
+                    $wpcf7_config_validator->remove_error($err_type, $error_code);
+                }
+                $validation_function = 'validate_mail_' . $sub_prop;
+                $wpcf7_config_validator->$validation_function($property, $prop_val);
+            }
 
 	    }
-
-    	return new WPCF7_ConfigValidator($wpcf7_config_validator->contact_form());
     }
 
     function activate() {
         //add options with add_option and stuff
     }
 
-    public static function add_shortcodes() {
-        if (function_exists('wpcf7_add_form_tag'))
-            wpcf7_add_form_tag('group', array(__CLASS__, 'shortcode_handler'), true);
-        else if (function_exists('wpcf7_add_shortcode')) {
-            wpcf7_add_shortcode('group', array(__CLASS__, 'shortcode_handler'), true);
-        } else {
-            throw new Exception('functions wpcf7_add_form_tag and wpcf7_add_shortcode not found.');
-        }
-    }
-
-    function group_shortcode_handler( $atts, $content = "" ) {
-        return $content;
-    }
-
-    public static function shortcode_handler($tag) {
-        //$tag = new WPCF7_Shortcode($tag);
-        $tag = new WPCF7_FormTag($tag);
-        //ob_start();
-        //print_r($tag);
-        //return print_r($tag, true);
-        return $tag->content;
-    }
-
-
-    public static function tag_generator() {
-        if (! function_exists( 'wpcf7_add_tag_generator'))
-            return;
-
-        wpcf7_add_tag_generator('group',
-            __('Conditional Fields Group', 'cf7-conditional-fields'),
-            'wpcf7-tg-pane-group',
-            array(__CLASS__, 'tg_pane')
-        );
-
-        do_action('wpcf7cf_tag_generator');
-    }
-
-    static function tg_pane( $contact_form, $args = '' ) {
-        $args = wp_parse_args( $args, array() );
-        $type = 'group';
-
-        $description = __( "Generate a group tag to group form elements that can be shown conditionally.", 'cf7-conditional-fields' );
-
-        include 'tg_pane_group.php';
-    }
-
     /**
      * Remove validation requirements for fields that are hidden at the time of form submission.
      * Required/invalid fields should never trigger validation errors if they are inside a hidden group during submission.
-     * Called using add_filter( 'wpcf7_validate_[tag_type]', array($this, 'skip_validation_for_hidden_fields'), 2, 2 );
+     * Called using add_filter( 'wpcf7_validate', array($this, 'skip_validation_for_hidden_fields'), 2, 2 );
      * where the priority of 2 causes this to kill any validations with a priority higher than 2
+     * 
+     * NOTE: CF7 is weirdly designed when it comes to validating a form with files.
+     *       Only the non-file fields are considered during the wpcf7_validate filter.
+     *       When validation passes for all fields (except the file fields), the files fields are validated individually.
+     *       ( see skip_validation_for_hidden_file_field )
      *
      * @param $result
      * @param $tag
@@ -170,7 +139,17 @@ class CF7CF {
         } else {
             foreach ($invalid_fields as $invalid_field_key => $invalid_field_data) {
                 if (!in_array($invalid_field_key, $this->hidden_fields)) {
-                    $return_result->invalidate($invalid_field_key, $invalid_field_data['reason']);
+                    $matched = false;
+                    foreach ($tags as $tag) {
+                        if ($tag['name'] === $invalid_field_key) {
+                           $return_result->invalidate($tag, $invalid_field_data['reason']);
+                           $matched = true;
+                        }
+                    }
+                    // CF7 6.2+ validates file fields here too, but $tags excludes them
+                    if (!$matched) {
+                        $return_result->invalidate(['name' => $invalid_field_key], $invalid_field_data['reason']);
+                    }
                 }
             }
         }
@@ -185,7 +164,29 @@ class CF7CF {
      * so we need to skip validation a second time for individual file fields
      */
     function skip_validation_for_hidden_file_field($result, $tag, $args=[]) {
-        return $this->skip_validation_for_hidden_fields( $result, [ $tag ] );
+
+        if (!count($result->get_invalid_fields())) {
+            return $result;
+        }
+        if(isset($_POST)) {
+            $this->set_hidden_fields_arrays($_POST);
+        }
+
+        $invalid_fields = $result->get_invalid_fields();
+
+        // if the current file is not hidden (or not invalid), keep the result as is
+        if (!is_array($this->hidden_fields) || !in_array($tag->name, $this->hidden_fields) || !isset($invalid_fields[$tag->name])) {
+            return $result;
+        }
+
+        // drop only the hidden file's own error; errors of other fields in the shared result must survive
+        $return_result = new WPCF7_Validation();
+        foreach ($invalid_fields as $name => $data) {
+            if ($name !== $tag->name) {
+                $return_result->invalidate(['name' => $name], $data['reason']);
+            }
+        }
+        return $return_result;
     }
 
     function cf7msm_merge_post_with_cookie($posted_data) {
@@ -225,7 +226,7 @@ class CF7CF {
     }
 
     /**
-     * Finds the currently submitted form and set the hidden_fields variables accoringly
+     * Finds the currently submitted form and set the hidden_fields variables accordingly
      *
      * @param bool|array $posted_data
      */
@@ -233,7 +234,8 @@ class CF7CF {
 
         if (!$posted_data) $posted_data = $_POST;
 
-        $hidden_fields = json_decode(stripslashes($posted_data['_wpcf7cf_hidden_group_fields']));
+        // keys may be absent on REST API submissions, fall back to defaults to avoid PHP 8 undefined-key warnings
+        $hidden_fields = json_decode(stripslashes($posted_data['_wpcf7cf_hidden_group_fields'] ?? '[]'));
         if (is_array($hidden_fields) && count($hidden_fields) > 0) {
             foreach ($hidden_fields as $field) {
                 $this->hidden_fields[] = $field;
@@ -242,10 +244,10 @@ class CF7CF {
                 }
             }
         }
-        $this->hidden_groups = json_decode(stripslashes($posted_data['_wpcf7cf_hidden_groups']));
-        $this->visible_groups = json_decode(stripslashes($posted_data['_wpcf7cf_visible_groups']));
-        $this->repeaters = json_decode(stripslashes($posted_data['_wpcf7cf_repeaters']));
-        $this->steps = json_decode(stripslashes($posted_data['_wpcf7cf_steps']));
+        $this->hidden_groups = json_decode(stripslashes($posted_data['_wpcf7cf_hidden_groups'] ?? '[]'));
+        $this->visible_groups = json_decode(stripslashes($posted_data['_wpcf7cf_visible_groups'] ?? '[]'));
+        $this->repeaters = json_decode(stripslashes($posted_data['_wpcf7cf_repeaters'] ?? '[]'));
+        $this->steps = json_decode(stripslashes($posted_data['_wpcf7cf_steps'] ?? '{}'));
     }
 
 	function hide_hidden_mail_fields($form,$abort,$submission) {
@@ -255,13 +257,16 @@ class CF7CF {
             if (!is_array($props[$mail])) { continue; }
 			foreach ($props[$mail] as $key=>$val) {
 
-                $parser = new Wpcf7cfMailParser($val, $this->visible_groups, $this->hidden_groups, $this->repeaters, $_POST);
+                // remove unwanted whitespace between closing and opening groups from email
+                $count = 1;
+                while ($count) {
+                    $val = preg_replace(WPCF7CF_REGEX_MAIL_UNWANTED_WHITESPACE, '$1$2', $val, -1, $count);
+                }
 
-				// $props[$mail][$key] = preg_replace_callback(WPCF7CF_REGEX_MAIL_GROUP, array($this, 'hide_hidden_mail_fields_regex_callback'), $val );
+                // remove hidden groups from email
+                $parser = new Wpcf7cfMailParser($val, $this->visible_groups, $this->hidden_groups, $this->repeaters, $_POST);
 				$props[$mail][$key] = $parser->getParsedMail();
             }
-
-
         }
 
 
@@ -336,7 +341,25 @@ class CF7CF {
     public static function getConditions($form_id) {
         // make sure conditions are an array.
         $options = get_post_meta($form_id,'wpcf7cf_options',true);
-        return is_array($options) ? $options : array(); // the meta key 'wpcf7cf_options' is a bit misleading at this point, because it only holds the form's conditions, no other options/settings
+        if (!is_array($options)) {
+            return array();
+        }
+        if (isset($options[0]['if_field'])) {
+            // this is a legacy condition format, so we need to convert it to the new format
+            foreach ($options as $i => $option) {
+                $options[$i]['and_rules'] = [
+                    [
+                        'if_field' => $option['if_field'],
+                        'operator' => $option['operator'],
+                        'if_value' => $option['if_value'],
+                    ]
+                ];
+                unset($options[$i]['if_field']);
+                unset($options[$i]['operator']);
+                unset($options[$i]['if_value']);
+            }
+        }
+        return $options; // the meta key 'wpcf7cf_options' is a bit misleading at this point, because it only holds the form's conditions, no other options/settings
     }
 
     /**
@@ -363,9 +386,9 @@ class CF7CF {
                 $if_value = $rule['if_value'];
 
                 if ($i == 0) {
-                    $lines[] = "show [${then_field}] if [${if_field}] ${operator} \"${if_value}\"";
+                    $lines[] = "show [$then_field] if [$if_field] $operator \"$if_value\"";
                 } else {
-                    $lines[] = str_repeat(' ',$indent)."and if [${if_field}] ${operator} \"${if_value}\"";
+                    $lines[] = str_repeat(' ',$indent)."and if [$if_field] $operator \"$if_value\"";
                 }
             }
         }
@@ -408,17 +431,27 @@ function wpcf7cf_properties($properties, $wpcf7form) {
 	    		$tag_id = $tag_parts[0];
 	    		$tag_html_type = 'div';
 	    		$tag_html_data = array();
+                $tag_classes = array();
 
 	    		foreach ($tag_parts as $i => $tag_part) {
-	    			if ($i==0) continue;
-					else if ($tag_part == 'inline') $tag_html_type = 'span';
-					else if ($tag_part == 'clear_on_hide') $tag_html_data[] = 'data-clear_on_hide';
-					else if ($tag_part == 'disable_on_hide' && WPCF7CF_IS_PRO) $tag_html_data[] = 'data-disable_on_hide';
+                    if ($i==0) continue;
+                    $tag_part = explode(':',$tag_part);
+					if ($tag_part[0] == 'inline') {
+                        $tag_html_type = 'span';
+                    } else if ($tag_part[0] == 'clear_on_hide') {
+                        $tag_html_data[] = 'data-clear_on_hide';
+                    } else if ($tag_part[0] == 'disable_on_hide' && WPCF7CF_IS_PRO) {
+                        $tag_html_data[] = 'data-disable_on_hide';
+                    } else if ($tag_part[0] == 'class') {
+                        $tag_classes[] = $tag_part[1] ?? '';
+                    }
 			    }
+
+                $class_html = 'class="' . implode(' ', array_filter($tag_classes)) . '"';
 
 			    array_push($stack,$tag_html_type);
 
-			    echo '<'.$tag_html_type.' data-id="'.$tag_id.'" data-orig_data_id="'.$tag_id.'" '.implode(' ',$tag_html_data).' data-class="wpcf7cf_group">';
+			    echo '<'.$tag_html_type.' data-id="'.$tag_id.'" data-orig_data_id="'.$tag_id.'" '.implode(' ',$tag_html_data).' '.$class_html.' data-class="wpcf7cf_group">';
 		    } else if ($form_part == '[/group]') {
 	    		echo '</'.array_pop($stack).'>';
 		    } else {
@@ -431,7 +464,7 @@ function wpcf7cf_properties($properties, $wpcf7form) {
     return $properties;
 }
 
-add_action('wpcf7_form_hidden_fields', 'wpcf7cf_form_hidden_fields',10,1);
+add_filter('wpcf7_form_hidden_fields', 'wpcf7cf_form_hidden_fields',10,1);
 
 function wpcf7cf_form_hidden_fields($hidden_fields) {
 
@@ -447,9 +480,9 @@ function wpcf7cf_form_hidden_fields($hidden_fields) {
     unset($options['settings']['license_key']); // don't show license key in the source code duh.
 
 	return array_merge($hidden_fields, array(
-        '_wpcf7cf_hidden_group_fields' => '',
-        '_wpcf7cf_hidden_groups' => '',
-        '_wpcf7cf_visible_groups' => '',
+        '_wpcf7cf_hidden_group_fields' => '[]',
+        '_wpcf7cf_hidden_groups' => '[]',
+        '_wpcf7cf_visible_groups' => '[]',
         '_wpcf7cf_repeaters' => '[]',
         '_wpcf7cf_steps' => '{}',
         '_wpcf7cf_options' => ''.json_encode($options),
@@ -457,8 +490,8 @@ function wpcf7cf_form_hidden_fields($hidden_fields) {
 }
 
 function wpcf7cf_endswith($string, $test) {
-    $strlen = strlen($string);
-    $testlen = strlen($test);
+    $strlen = strlen($string ?? '');
+    $testlen = strlen($test ?? '');
     if ($testlen > $strlen) return false;
     return substr_compare($string, $test, $strlen - $testlen, $testlen) === 0;
 }
@@ -494,7 +527,7 @@ function wpcf7cf_do_enqueue_scripts() {
 
 function wpcf7cf_enqueue_scripts() {
 	if (is_admin()) return;
-	wp_enqueue_script('wpcf7cf-scripts', plugins_url('js/scripts.js', __FILE__), array('jquery'), WPCF7CF_VERSION, true);
+	wp_enqueue_script('wpcf7cf-scripts', plugins_url('js/scripts.js', __FILE__), array('jquery', 'contact-form-7'), WPCF7CF_VERSION, true);
 	wp_localize_script('wpcf7cf-scripts', 'wpcf7cf_global_settings',
 		array(
 			'ajaxurl' => admin_url('admin-ajax.php'),
@@ -507,3 +540,14 @@ function wpcf7cf_enqueue_styles() {
 	if (is_admin()) return;
 	wp_enqueue_style('cf7cf-style', plugins_url('style.css', __FILE__), array(), WPCF7CF_VERSION);
 }
+
+// Make sure CF7 doesn't target any disabled fields for validation
+// (HTML standard: "disabled fields don't get submitted", so no need to validate them)
+add_filter( 'wpcf7_feedback_response', function($response, $result) {
+    foreach ($response['invalid_fields'] as $i => $inv) {
+        if (isset($response['invalid_fields'][$i]['into'])) {
+            $response['invalid_fields'][$i]['into'] .= ':not(.wpcf7cf-disabled)';
+        }
+    }
+    return $response;
+}, 10, 2 );

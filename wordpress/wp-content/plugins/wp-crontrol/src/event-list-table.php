@@ -1,13 +1,13 @@
 <?php
 /**
  * List table for cron events.
- *
- * @package wp-crontrol
  */
 
 namespace Crontrol\Event;
 
-use stdClass;
+use Crontrol\Context\UserContext;
+use Crontrol\Context\FeatureContext;
+use Crontrol\Exception\UnknownScheduleException;
 
 require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 
@@ -15,39 +15,47 @@ require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
  * Cron event list table class.
  */
 class Table extends \WP_List_Table {
+	/**
+	 * Array of Event instances for the current page.
+	 *
+	 * @var list<Event>
+	 */
+	public $items;
 
 	/**
-	 * Array of cron event hooks that are persistently added by WordPress core.
-	 *
-	 * @var string[] Array of hook names.
+	 * The user capability context.
 	 */
-	protected static $persistent_core_hooks;
+	private UserContext $user_context;
 
 	/**
-	 * Whether the current user has the capability to edit files.
-	 *
-	 * @var bool Whether the user can edit files.
+	 * The feature flag context.
 	 */
-	protected static $can_edit_files;
+	private FeatureContext $feature_context;
 
 	/**
 	 * Array of the count of each hook.
 	 *
-	 * @var int[] Array of count of each hooked, keyed by hook name.
+	 * @var array<string,int> Array of count of each hooked, keyed by hook name.
 	 */
-	protected static $count_by_hook;
+	protected $count_by_hook = array();
 
 	/**
 	 * Array of all cron events.
 	 *
-	 * @var stdClass[] Array of event objects.
+	 * @var array<string,Event> Array of event objects.
 	 */
 	protected $all_events = array();
 
 	/**
 	 * Constructor.
+	 *
+	 * @param UserContext $user_context The user capability context.
+	 * @param FeatureContext $feature_context The feature flag context.
 	 */
-	public function __construct() {
+	public function __construct( UserContext $user_context, FeatureContext $feature_context ) {
+		$this->user_context = $user_context;
+		$this->feature_context = $feature_context;
+
 		parent::__construct( array(
 			'singular' => 'crontrol-event',
 			'plural'   => 'crontrol-events',
@@ -61,82 +69,152 @@ class Table extends \WP_List_Table {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function prepare_items() {
-		self::$persistent_core_hooks = \Crontrol\get_persistent_core_hooks();
-		self::$can_edit_files        = current_user_can( 'edit_files' );
-		self::$count_by_hook         = count_by_hook();
+		$this->count_by_hook = count_by_hook();
 
 		$events = get();
 		$this->all_events = $events;
 
-		if ( ! empty( $_GET['s'] ) ) {
-			$s = sanitize_text_field( wp_unslash( $_GET['s'] ) );
-
-			$events = array_filter( $events, function( $event ) use ( $s ) {
-				return ( false !== strpos( $event->hook, $s ) );
-			} );
+		// Apply search filter
+		if ( ! empty( $_GET['s'] ) && is_string( $_GET['s'] ) ) {
+			$search = sanitize_text_field( wp_unslash( $_GET['s'] ) );
+			$events = self::filter_events_by_search( $events, $search );
 		}
 
-		if ( ! empty( $_GET['crontrol_hooks_type'] ) ) {
-			$hooks_type = sanitize_text_field( $_GET['crontrol_hooks_type'] );
-			$filtered = self::get_filtered_events( $events );
-
-			if ( isset( $filtered[ $hooks_type ] ) ) {
-				$events = $filtered[ $hooks_type ];
-			}
+		// Apply hooks type filter
+		if ( ! empty( $_GET['crontrol_hooks_type'] ) && is_string( $_GET['crontrol_hooks_type'] ) ) {
+			$hooks_type = sanitize_text_field( wp_unslash( $_GET['crontrol_hooks_type'] ) );
+			$events = self::filter_events_by_type( $events, $hooks_type );
 		}
 
 		$count    = count( $events );
 		$per_page = 50;
-		$offset   = ( $this->get_pagenum() - 1 ) * $per_page;
+		$page_num = $this->get_pagenum();
 
-		$this->items = array_slice( $events, $offset, $per_page );
+		$this->items = self::paginate_events( $events, $page_num, $per_page );
 
-		$has_late = (bool) array_filter( array_map( __NAMESPACE__ . '\\is_late', $this->items ) );
+		$has_integrity_failures = self::has_integrity_failures( $this->items );
 
-		if ( $has_late ) {
-			add_action( 'admin_notices', function() {
-				printf(
-					'<div id="crontrol-late-message" class="notice notice-warning"><p>%1$s</p><p><a href="%2$s">%3$s</a></p></div>',
-					/* translators: %s: Help page URL. */
-					esc_html__( 'One or more cron events have missed their schedule.', 'wp-crontrol' ),
-					'https://github.com/johnbillion/wp-crontrol/wiki/Cron-events-that-have-missed-their-schedule',
-					esc_html__( 'More information', 'wp-crontrol' )
-				);
-			} );
+		if ( $has_integrity_failures && empty( $_GET['crontrol_action'] ) ) {
+			add_action(
+				'admin_notices',
+				function () {
+					wp_admin_notice(
+						sprintf(
+							'%1$s<br><br><a href="%2$s">%3$s</a>',
+							esc_html__( 'One or more of your cron events needs to be checked for integrity. These events will not run until you check and re-save them.', 'wp-crontrol' ),
+							'https://wp-crontrol.com/help/check-cron-events/',
+							esc_html__( 'Read what to do', 'wp-crontrol' )
+						),
+						array(
+							'id'   => 'crontrol-integrity-failures-message',
+							'type' => 'error',
+						)
+					);
+				}
+			);
 		}
 
 		$this->set_pagination_args( array(
 			'total_items' => $count,
 			'per_page'    => $per_page,
-			'total_pages' => ceil( $count / $per_page ),
+			'total_pages' => (int) ceil( $count / $per_page ),
 		) );
+	}
+
+	/**
+	 * Paginates events for display.
+	 *
+	 * @param array<Event> $events   Array of events to paginate.
+	 * @param int          $page_num Current page number (1-indexed).
+	 * @param int          $per_page Number of events per page.
+	 * @return list<Event> Paginated array of events.
+	 */
+	public static function paginate_events( array $events, int $page_num, int $per_page ): array {
+		return paginate( $events, $page_num, $per_page );
+	}
+
+	/**
+	 * Filters events by search term.
+	 *
+	 * @param array<Event> $events Array of events to filter.
+	 * @param string       $search Search term to filter by.
+	 * @return array<Event> Filtered array of events.
+	 */
+	public static function filter_events_by_search( array $events, string $search ): array {
+		return filter_by_search( $events, $search );
+	}
+
+	/**
+	 * Filters events by hooks type.
+	 *
+	 * @param array<Event> $events     Array of events to filter.
+	 * @param string       $hooks_type The hooks type to filter by.
+	 * @return array<Event> Filtered array of events.
+	 */
+	public static function filter_events_by_type( array $events, string $hooks_type ): array {
+		$filtered = self::get_filtered_events( $events );
+
+		if ( isset( $filtered[ $hooks_type ] ) ) {
+			return $filtered[ $hooks_type ];
+		}
+
+		return $events;
+	}
+
+	/**
+	 * Checks if any events have integrity failures.
+	 *
+	 * @param array<Event> $events Array of events to check.
+	 */
+	public static function has_integrity_failures( array $events ): bool {
+		return \Crontrol\Event\has_integrity_failures( $events );
 	}
 
 	/**
 	 * Returns events filtered by various parameters
 	 *
-	 * @param stdClass[] $events The list of all events.
-	 * @return stdClass[][] Array of filtered events keyed by filter name.
+	 * @param array<string,\Crontrol\Event\Event> $events The list of all events.
+	 * @return array<string,array<string,\Crontrol\Event\Event>> Array of filtered events keyed by filter name.
 	 */
 	public static function get_filtered_events( array $events ) {
-		$all_core_hooks = \Crontrol\get_all_core_hooks();
 		$filtered = array(
 			'all' => $events,
 		);
 
-		$filtered['noaction'] = array_filter( $events, function( $event ) {
-			$hook_callbacks = \Crontrol\get_hook_callbacks( $event->hook );
-			return empty( $hook_callbacks );
-		} );
+		$filtered['noaction'] = array_filter(
+			$events,
+			fn( $event ) => empty( $event->get_callbacks() )
+		);
 
-		$filtered['core'] = array_filter( $events, function( $event ) use ( $all_core_hooks ) {
-			return ( in_array( $event->hook, $all_core_hooks, true ) );
-		} );
+		$filtered['core'] = array_filter(
+			$events,
+			fn( $event ) => $event instanceof CoreCronEvent
+		);
 
-		$filtered['custom'] = array_filter( $events, function( $event ) use ( $all_core_hooks ) {
-			return ( ! in_array( $event->hook, $all_core_hooks, true ) );
-		} );
+		$filtered['custom'] = array_filter(
+			$events,
+			fn( $event ) => ! ( $event instanceof CoreCronEvent )
+		);
+
+		$filtered['php'] = array_filter(
+			$events,
+			fn( $event ) => $event instanceof PHPCronEvent
+		);
+
+		$filtered['url'] = array_filter(
+			$events,
+			fn( $event ) => $event instanceof URLCronEvent
+		);
+
+		$filtered['paused'] = array_filter(
+			$events,
+			fn( $event ) => $event->is_paused()
+		);
+
+		$filtered['duplicated'] = filter_duplicated( $events );
+		$filtered['woocommerce'] = filter_woocommerce( $events );
 
 		/**
 		 * Filters the available filtered events on the cron event listing screen.
@@ -146,7 +224,7 @@ class Table extends \WP_List_Table {
 		 * @since 1.11.0
 		 *
 		 * @param array[]    $filtered Array of filtered event arrays keyed by filter name.
-		 * @param stdClass[] $events   Array of all events.
+		 * @param \Crontrol\Event\Event[] $events   Array of all events.
 		 */
 		$filtered = apply_filters( 'crontrol/filtered-events', $filtered, $events );
 
@@ -156,32 +234,41 @@ class Table extends \WP_List_Table {
 	/**
 	 * Returns an array of column names for the table.
 	 *
-	 * @return string[] Array of column names keyed by their ID.
+	 * @return array<string,string> Array of column names keyed by their ID.
 	 */
+	#[\Override]
 	public function get_columns() {
-		return array(
+		$cols = array(
 			'cb'                  => '<input type="checkbox" />',
-			'crontrol_hook'       => __( 'Hook', 'wp-crontrol' ),
-			'crontrol_args'       => __( 'Arguments', 'wp-crontrol' ),
-			'crontrol_next'       => sprintf(
-				/* translators: %s: UTC offset */
-				__( 'Next Run (%s)', 'wp-crontrol' ),
-				\Crontrol\get_utc_offset()
-			),
-			'crontrol_actions'    => __( 'Action', 'wp-crontrol' ),
-			'crontrol_recurrence' => __( 'Recurrence', 'wp-crontrol' ),
+			'crontrol_hook'       => esc_html__( 'Hook', 'wp-crontrol' ),
+			'crontrol_next'       => esc_html__( 'Next Run', 'wp-crontrol' ),
+			'crontrol_schedule'   => esc_html_x( 'Schedule', 'noun', 'wp-crontrol' ),
+			'crontrol_actions'    => esc_html__( 'Action', 'wp-crontrol' ),
 		);
+
+		$cols = apply_filters( 'crontrol/event_table_columns', $cols );
+
+		return $cols;
 	}
 
 	/**
 	 * Columns to make sortable.
 	 *
-	 * @return array<string,array<int,(string|bool)>>
+	 * @return array<string,array<int,mixed>>
+	 * @phpstan-return array<string,array{
+	 *   0: string,
+	 *   1: bool,
+	 *   2?: ?string,
+	 *   3?: ?string,
+	 *   4?: 'asc'|'desc',
+	 * }>
 	 */
+	#[\Override]
 	public function get_sortable_columns() {
 		return array(
-			'crontrol_hook' => array( 'crontrol_hook', true ),
-			'crontrol_next' => array( 'crontrol_next', false ),
+			'crontrol_hook' => array( 'crontrol_hook', false ),
+			'crontrol_next' => array( 'crontrol_next', false, null, null, 'asc' ),
+			'crontrol_schedule' => array( 'crontrol_schedule', false ),
 		);
 	}
 
@@ -190,18 +277,18 @@ class Table extends \WP_List_Table {
 	 *
 	 * @return array<int,string> Array of class names.
 	 */
+	#[\Override]
 	protected function get_table_classes() {
-		return array( 'widefat', 'striped', $this->_args['plural'] );
+		return array( 'widefat', 'striped', 'table-view-list', $this->_args['plural'] );
 	}
 
 	/**
 	 * Get an associative array ( option_name => option_title ) with the list
 	 * of bulk actions available on this table.
 	 *
-	 * @since 3.1.0
-	 *
 	 * @return array<string,string>
 	 */
+	#[\Override]
 	protected function get_bulk_actions() {
 		return array(
 			'crontrol_delete_crons' => esc_html__( 'Delete', 'wp-crontrol' ),
@@ -213,6 +300,7 @@ class Table extends \WP_List_Table {
 	 *
 	 * @return array<string,string>
 	 */
+	#[\Override]
 	public function get_views() {
 		$filtered = self::get_filtered_events( $this->all_events );
 
@@ -220,10 +308,15 @@ class Table extends \WP_List_Table {
 		$hooks_type = ( ! empty( $_GET['crontrol_hooks_type'] ) ? $_GET['crontrol_hooks_type'] : 'all' );
 
 		$types = array(
-			'all'      => __( 'All events', 'wp-crontrol' ),
-			'noaction' => __( 'Events with no action', 'wp-crontrol' ),
-			'core'     => __( 'WordPress core events', 'wp-crontrol' ),
-			'custom'   => __( 'Custom events', 'wp-crontrol' ),
+			'all'         => __( 'All events', 'wp-crontrol' ),
+			'noaction'    => __( 'Events with no action', 'wp-crontrol' ),
+			'woocommerce' => __( 'WooCommerce events', 'wp-crontrol' ),
+			'core'        => __( 'WordPress core events', 'wp-crontrol' ),
+			'custom'      => __( 'Custom events', 'wp-crontrol' ),
+			'php'         => __( 'PHP events', 'wp-crontrol' ),
+			'url'         => __( 'URL events', 'wp-crontrol' ),
+			'paused'      => __( 'Paused events', 'wp-crontrol' ),
+			'duplicated'  => __( 'Duplicated events', 'wp-crontrol' ),
 		);
 
 		/**
@@ -238,13 +331,19 @@ class Table extends \WP_List_Table {
 		 */
 		$types = apply_filters( 'crontrol/filter-types', $types, $hooks_type );
 
-		$url = admin_url( 'tools.php?page=crontrol_admin_manage_page' );
+		$url = admin_url( 'tools.php?page=wp-crontrol' );
 
 		/**
 		 * @var array<string,string> $types
 		 */
 		foreach ( $types as $key => $type ) {
 			if ( ! isset( $filtered[ $key ] ) ) {
+				continue;
+			}
+
+			$count = count( $filtered[ $key ] );
+
+			if ( ! $count ) {
 				continue;
 			}
 
@@ -255,7 +354,7 @@ class Table extends \WP_List_Table {
 				esc_url( $link ),
 				$hooks_type === $key ? ' class="current"' : '',
 				esc_html( $type ),
-				number_format_i18n( count( $filtered[ $key ] ) )
+				esc_html( number_format_i18n( $count ) )
 			);
 		}
 
@@ -266,9 +365,9 @@ class Table extends \WP_List_Table {
 	 * Extra controls to be displayed between bulk actions and pagination.
 	 *
 	 * @param string $which One of 'top' or 'bottom' to indicate the position on the screen.
-	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function extra_tablenav( $which ) {
 		wp_nonce_field( 'crontrol-export-event-csv', 'crontrol_nonce' );
 		printf(
@@ -288,26 +387,27 @@ class Table extends \WP_List_Table {
 	/**
 	 * Generates content for a single row of the table.
 	 *
-	 * @param stdClass $event The current event.
+	 * @param Event $event The current event.
 	 * @return void
 	 */
+	#[\Override]
 	public function single_row( $event ) {
 		$classes = array();
 
-		if ( ( 'crontrol_cron_job' === $event->hook ) && ! empty( $event->args['syntax_error_message'] ) ) {
+		if ( $event->has_error() ) {
 			$classes[] = 'crontrol-error';
 		}
 
-		$schedule_name = ( $event->interval ? get_schedule_name( $event ) : false );
-
-		if ( is_wp_error( $schedule_name ) ) {
+		try {
+			$schedule_name = $event->get_schedule_name();
+		} catch ( UnknownScheduleException $e ) {
 			$classes[] = 'crontrol-error';
 		}
 
-		$callbacks = \Crontrol\get_hook_callbacks( $event->hook );
+		$callbacks = $event->get_callbacks();
 
 		if ( ! $callbacks ) {
-			$classes[] = 'crontrol-warning';
+			$classes[] = 'crontrol-no-action';
 		} else {
 			foreach ( $callbacks as $callback ) {
 				if ( ! empty( $callback['callback']['error'] ) ) {
@@ -317,8 +417,16 @@ class Table extends \WP_List_Table {
 			}
 		}
 
-		if ( is_late( $event ) || is_too_frequent( $event ) ) {
+		if ( $event->is_late() || $event->is_too_frequent() ) {
 			$classes[] = 'crontrol-warning';
+		}
+
+		if ( $event->is_paused() ) {
+			$classes[] = 'crontrol-paused';
+		}
+
+		if ( ! $event->is_enabled( $this->feature_context ) ) {
+			$classes[] = 'crontrol-disabled';
 		}
 
 		printf(
@@ -333,205 +441,333 @@ class Table extends \WP_List_Table {
 	/**
 	 * Generates and displays row action links for the table.
 	 *
-	 * @param stdClass $event       The cron event for the current row.
+	 * @param Event $event       The cron event for the current row.
 	 * @param string   $column_name Current column name.
 	 * @param string   $primary     Primary column name.
 	 * @return string The row actions HTML.
 	 */
+	#[\Override]
 	protected function handle_row_actions( $event, $column_name, $primary ) {
 		if ( $primary !== $column_name ) {
 			return '';
 		}
 
-		$links = array();
-
-		if ( ( 'crontrol_cron_job' !== $event->hook ) || self::$can_edit_files ) {
-			$link = array(
-				'page'                  => 'crontrol_admin_manage_page',
-				'crontrol_action'       => 'edit-cron',
-				'crontrol_id'           => rawurlencode( $event->hook ),
-				'crontrol_sig'          => rawurlencode( $event->sig ),
-				'crontrol_next_run_utc' => rawurlencode( $event->time ),
-			);
-			$link = add_query_arg( $link, admin_url( 'tools.php' ) );
-
-			$links[] = "<a href='" . esc_url( $link ) . "'>" . esc_html__( 'Edit', 'wp-crontrol' ) . '</a>';
-		}
-
-		$link = array(
-			'page'                  => 'crontrol_admin_manage_page',
-			'crontrol_action'       => 'run-cron',
-			'crontrol_id'           => rawurlencode( $event->hook ),
-			'crontrol_sig'          => rawurlencode( $event->sig ),
-			'crontrol_next_run_utc' => rawurlencode( $event->time ),
-		);
-		$link = add_query_arg( $link, admin_url( 'tools.php' ) );
-		$link = wp_nonce_url( $link, "crontrol-run-cron_{$event->hook}_{$event->sig}" );
-
-		$links[] = "<a href='" . esc_url( $link ) . "'>" . esc_html__( 'Run Now', 'wp-crontrol' ) . '</a>';
-
-		if ( ! in_array( $event->hook, self::$persistent_core_hooks, true ) && ( ( 'crontrol_cron_job' !== $event->hook ) || self::$can_edit_files ) ) {
-			$link = array(
-				'page'                  => 'crontrol_admin_manage_page',
-				'crontrol_action'       => 'delete-cron',
-				'crontrol_id'           => rawurlencode( $event->hook ),
-				'crontrol_sig'          => rawurlencode( $event->sig ),
-				'crontrol_next_run_utc' => rawurlencode( $event->time ),
-			);
-			$link = add_query_arg( $link, admin_url( 'tools.php' ) );
-			$link = wp_nonce_url( $link, "crontrol-delete-cron_{$event->hook}_{$event->sig}_{$event->time}" );
-
-			$links[] = "<span class='delete'><a href='" . esc_url( $link ) . "'>" . esc_html__( 'Delete', 'wp-crontrol' ) . '</a></span>';
-		}
-
-		if ( function_exists( 'wp_unschedule_hook' ) && ! in_array( $event->hook, self::$persistent_core_hooks, true ) && ( 'crontrol_cron_job' !== $event->hook ) ) {
-			if ( self::$count_by_hook[ $event->hook ] > 1 ) {
-				$link = array(
-					'page'            => 'crontrol_admin_manage_page',
-					'crontrol_action' => 'delete-hook',
-					'crontrol_id'     => rawurlencode( $event->hook ),
-				);
-				$link = add_query_arg( $link, admin_url( 'tools.php' ) );
-				$link = wp_nonce_url( $link, "crontrol-delete-hook_{$event->hook}" );
-
-				$text = sprintf(
-					/* translators: %s: Number of events with a given name */
-					_n( 'Delete All %s', 'Delete All %s', self::$count_by_hook[ $event->hook ], 'wp-crontrol' ),
-					number_format_i18n( self::$count_by_hook[ $event->hook ] )
-				);
-				$links[] = "<span class='delete'><a href='" . esc_url( $link ) . "'>" . esc_html( $text ) . '</a></span>';
-			}
-		}
+		$links = $this->get_row_action_links( $event );
 
 		return $this->row_actions( $links );
 	}
 
 	/**
+	 * Gets the array of row action links for an event.
+	 *
+	 * @param Event $event The cron event for the current row.
+	 * @return array<string,string> Array of action link HTML strings, keyed by action name.
+	 */
+	public function get_row_action_links( Event $event ): array {
+		$links = array();
+
+		if ( $event->is_immediate() ) {
+			// This is an event that is scheduled to run immediately. These only appear when there's a problem with
+			// the event runner, so the only link we need to show is the "Delete" link.
+			$link = array(
+				'page'                  => 'wp-crontrol',
+				'crontrol_action'       => 'delete-cron',
+				'crontrol_id'           => rawurlencode( $event->hook ),
+				'crontrol_sig'          => rawurlencode( $event->sig ),
+				'crontrol_next_run_utc' => '1',
+			);
+			$link = add_query_arg( $link, admin_url( 'tools.php' ) );
+			$link = wp_nonce_url( $link, "crontrol-delete-cron_{$event->hook}_{$event->sig}_{$event->timestamp}" );
+
+			$links['delete'] = "<span class='delete'><a href='" . esc_url( $link ) . "'>" . esc_html__( 'Delete', 'wp-crontrol' ) . '</a></span>';
+
+			return $links;
+		}
+
+		if ( $event->editable( $this->user_context, $this->feature_context ) ) {
+			$link = array(
+				'page'                  => 'wp-crontrol',
+				'crontrol_action'       => 'edit-cron',
+				'crontrol_id'           => rawurlencode( $event->hook ),
+				'crontrol_sig'          => rawurlencode( $event->sig ),
+				'crontrol_next_run_utc' => $event->timestamp,
+			);
+			$link = add_query_arg( $link, admin_url( 'tools.php' ) );
+
+			if ( $event->integrity_failed() ) {
+				$label = __( 'Check and edit', 'wp-crontrol' );
+			} else {
+				$label = __( 'Edit', 'wp-crontrol' );
+			}
+
+			$links['edit'] = sprintf(
+				'<a href="%1$s">%2$s</a>',
+				esc_url( $link ),
+				esc_html( $label )
+			);
+		}
+
+		if ( $event->runnable( $this->user_context, $this->feature_context ) ) {
+			$link = array(
+				'page'                  => 'wp-crontrol',
+				'crontrol_action'       => 'run-cron',
+				'crontrol_id'           => rawurlencode( $event->hook ),
+				'crontrol_sig'          => rawurlencode( $event->sig ),
+				'crontrol_next_run_utc' => $event->timestamp,
+			);
+			$link = add_query_arg( $link, admin_url( 'tools.php' ) );
+			$link = wp_nonce_url( $link, "crontrol-run-cron_{$event->hook}_{$event->sig}" );
+
+			$links['run'] = "<a href='" . esc_url( $link ) . "'>" . esc_html__( 'Run now', 'wp-crontrol' ) . '</a>';
+		}
+
+		if ( $event->is_paused() ) {
+			$link = array(
+				'page'            => 'wp-crontrol',
+				'crontrol_action' => 'resume-hook',
+				'crontrol_id'     => rawurlencode( $event->hook ),
+			);
+			$link = add_query_arg( $link, admin_url( 'tools.php' ) );
+			$link = wp_nonce_url( $link, "crontrol-resume-hook_{$event->hook}" );
+
+			/* translators: Resume is a verb */
+			$links['resume'] = "<a href='" . esc_url( $link ) . "'>" . esc_html__( 'Resume this hook', 'wp-crontrol' ) . '</a>';
+		} elseif ( $event->pausable() ) {
+			$link = array(
+				'page'            => 'wp-crontrol',
+				'crontrol_action' => 'pause-hook',
+				'crontrol_id'     => rawurlencode( $event->hook ),
+			);
+			$link = add_query_arg( $link, admin_url( 'tools.php' ) );
+			$link = wp_nonce_url( $link, "crontrol-pause-hook_{$event->hook}" );
+
+			/* translators: Pause is a verb */
+			$links['pause'] = "<a href='" . esc_url( $link ) . "'>" . esc_html__( 'Pause this hook', 'wp-crontrol' ) . '</a>';
+		}
+
+		$links = apply_filters( 'crontrol/event-actions', $links, $event );
+
+		if ( $event->deletable( $this->user_context, $this->feature_context ) ) {
+			$link = array(
+				'page'                  => 'wp-crontrol',
+				'crontrol_action'       => 'delete-cron',
+				'crontrol_id'           => rawurlencode( $event->hook ),
+				'crontrol_sig'          => rawurlencode( $event->sig ),
+				'crontrol_next_run_utc' => $event->timestamp,
+			);
+			$link = add_query_arg( $link, admin_url( 'tools.php' ) );
+			$link = wp_nonce_url( $link, "crontrol-delete-cron_{$event->hook}_{$event->sig}_{$event->timestamp}" );
+
+			$links['delete'] = "<span class='delete'><a href='" . esc_url( $link ) . "' data-crontrol-delete-event>" . esc_html__( 'Delete', 'wp-crontrol' ) . '</a></span>';
+		}
+
+		if ( ! ( $event instanceof CrontrolEvent ) ) {
+			if ( isset( $this->count_by_hook[ $event->hook ] ) && $this->count_by_hook[ $event->hook ] > 1 ) {
+				$link = array(
+					'page'            => 'wp-crontrol',
+					'crontrol_action' => 'delete-hook',
+					'crontrol_id'     => rawurlencode( $event->hook ),
+				);
+				$link = add_query_arg( $link, admin_url( 'tools.php' ) );
+				$link = wp_nonce_url(
+					$link,
+					sprintf(
+						'crontrol-delete-hook_%1$s',
+						$event->hook
+					)
+				);
+				$text = sprintf(
+					/* translators: %s: The number of events with this hook */
+					__( 'Delete all events with this hook (%s)', 'wp-crontrol' ),
+					number_format_i18n( $this->count_by_hook[ $event->hook ] )
+				);
+
+				$links['delete-hook'] = sprintf(
+					'<span class="delete"><a href="%1$s" data-crontrol-delete-hook>%2$s</a></span>',
+					esc_url( $link ),
+					esc_html( $text )
+				);
+			}
+		}
+
+		return $links;
+	}
+
+	/**
 	 * Outputs the checkbox cell of a table row.
 	 *
-	 * @param stdClass $event The cron event for the current row.
+	 * @param Event $event The cron event for the current row.
 	 * @return string The cell output.
 	 */
+	#[\Override]
 	protected function column_cb( $event ) {
 		$id = sprintf(
-			'crontrol-delete-%1$s-%2$s-%3$s',
-			$event->time,
+			'crontrol-delete-%1$d-%2$s-%3$s',
+			$event->timestamp,
 			rawurlencode( $event->hook ),
 			$event->sig
 		);
 
-		if ( in_array( $event->hook, self::$persistent_core_hooks, true ) ) {
-			return sprintf(
-				'<span class="dashicons dashicons-wordpress" aria-hidden="true"></span>
-				<span class="screen-reader-text">%s</span>',
-				esc_html__( 'This is a WordPress core event and cannot be deleted', 'wp-crontrol' )
-			);
-		} elseif ( ( 'crontrol_cron_job' !== $event->hook ) || self::$can_edit_files ) {
-			return sprintf(
-				'<label class="screen-reader-text" for="%1$s">%2$s</label>
-				<input type="checkbox" name="crontrol_delete[%3$s][%4$s]" value="%5$s" id="%1$s">',
-				esc_attr( $id ),
-				esc_html__( 'Select this row', 'wp-crontrol' ),
-				esc_attr( $event->time ),
-				esc_attr( rawurlencode( $event->hook ) ),
-				esc_attr( $event->sig )
-			);
+		if ( $event->persistent() ) {
+			if ( $event instanceof CoreCronEvent ) {
+				return sprintf(
+					'<span class="dashicons dashicons-wordpress" aria-hidden="true"></span>
+					<span class="screen-reader-text">%s</span>',
+					esc_html( $event->get_persistent_message() )
+				);
+			}
+			// Other persistent events don't show checkbox or logo
+			return '';
 		}
 
-		return '';
+		if ( ! $event->deletable( $this->user_context, $this->feature_context ) ) {
+			return '';
+		}
+
+		return sprintf(
+			'<label for="%1$s"><span class="screen-reader-text">%2$s</span></label>
+			<input type="checkbox" name="crontrol_bulk[%3$d][%4$s]" value="%5$s" id="%1$s">',
+			esc_attr( $id ),
+			esc_html__( 'Select this row', 'wp-crontrol' ),
+			intval( $event->timestamp ),
+			esc_attr( rawurlencode( $event->hook ) ),
+			esc_attr( $event->sig )
+		);
+	}
+
+	/**
+	 * Returns the output for a custom column added via the `crontrol/event_table_columns` filter.
+	 *
+	 * @param Event  $event       The cron event for the current row.
+	 * @param string $column_name The name of the column being rendered.
+	 * @return string The cell output.
+	 */
+	#[\Override]
+	protected function column_default( $event, $column_name ) {
+		/**
+		 * Filters the output for a custom column on the cron event list table.
+		 *
+		 * This allows the content of columns added via the `crontrol/event_table_columns`
+		 * filter to be populated. The dynamic portion of the hook name, `$column_name`,
+		 * refers to the name of the column being rendered.
+		 *
+		 * @param string $output The column output. Default empty string.
+		 * @param Event  $event  The cron event for the current row.
+		 */
+		return (string) apply_filters( "crontrol/event_table_column_output_{$column_name}", '', $event );
 	}
 
 	/**
 	 * Returns the output for the hook name cell of a table row.
 	 *
-	 * @param stdClass $event The cron event for the current row.
-	 * @return string The cell output.
+	 * @param Event $event The cron event for the current row.
 	 */
-	protected function column_crontrol_hook( $event ) {
-		if ( 'crontrol_cron_job' === $event->hook ) {
-			if ( ! empty( $event->args['name'] ) ) {
-				/* translators: 1: The name of the PHP cron event. */
-				return '<em>' . esc_html( sprintf( __( 'PHP Cron (%s)', 'wp-crontrol' ), $event->args['name'] ) ) . '</em>';
-			} else {
-				return '<em>' . esc_html__( 'PHP Cron', 'wp-crontrol' ) . '</em>';
+	protected function column_crontrol_hook( Event $event ): string {
+		$output = $event->get_hook_name_label();
+
+		if ( ( $event instanceof PHPCronEvent ) || ( $event instanceof URLCronEvent ) ) {
+			if ( ! $event->is_enabled( $this->feature_context ) ) {
+				$output .= sprintf(
+					' &mdash; <strong class="status-crontrol-disabled post-state"><span class="dashicons dashicons-controls-pause" aria-hidden="true"></span> %s</strong>',
+					/* translators: State of a cron event, adjective */
+					esc_html__( 'Disabled', 'wp-crontrol' )
+				);
+			} elseif ( $event->integrity_failed() ) {
+				$output .= sprintf(
+					' &mdash; <strong class="status-crontrol-disabled post-state"><span class="dashicons dashicons-warning" aria-hidden="true"></span> %s</strong>',
+					esc_html__( 'Needs checking', 'wp-crontrol' )
+				);
+			} elseif ( $event->has_error() ) {
+				$output .= $event->get_error_status_html();
 			}
+
+			return $output;
 		}
 
-		return esc_html( $event->hook );
-	}
-
-	/**
-	 * Returns the output for the arguments cell of a table row.
-	 *
-	 * @param stdClass $event The cron event for the current row.
-	 * @return string The cell output.
-	 */
-	protected function column_crontrol_args( $event ) {
-		if ( 'crontrol_cron_job' === $event->hook ) {
-			$return = '<em>' . esc_html__( 'PHP Code', 'wp-crontrol' ) . '</em>';
-
-			if ( ! empty( $event->args['syntax_error_message'] ) ) {
-				$return .= '<br><span class="status-crontrol-error"><span class="dashicons dashicons-warning" aria-hidden="true"></span> ';
-				$return .= sprintf(
-					/* translators: 1: Line number, 2: Error message text */
-					esc_html__( 'Line %1$s: %2$s', 'wp-crontrol' ),
-					esc_html( number_format_i18n( $event->args['syntax_error_line'] ) ),
-					esc_html( $event->args['syntax_error_message'] )
-				);
-				$return .= '</span>';
-			}
-
-			if ( ! empty( $event->args['code'] ) ) {
-				$lines = explode( "\n", trim( $event->args['code'] ) );
-				$code  = reset( $lines );
-				$code  = substr( $code, 0, 50 );
-
-				$return .= '<br>';
-				$return .= sprintf(
-					'<code>%s</code>&hellip;',
-					esc_html( $code )
-				);
-			}
-
-			return $return;
-		} else {
-			if ( empty( $event->args ) ) {
-				return sprintf(
-					'<em>%s</em>',
-					esc_html__( 'None', 'wp-crontrol' )
-				);
-			} else {
-				return sprintf(
-					'<pre>%s</pre>',
-					esc_html( \Crontrol\json_output( $event->args ) )
-				);
-			}
+		if ( $event->is_paused() ) {
+			$output .= sprintf(
+				' &mdash; <strong class="status-crontrol-disabled post-state"><span class="dashicons dashicons-controls-pause" aria-hidden="true"></span> %s</strong>',
+				/* translators: State of a cron event, adjective */
+				esc_html__( 'Paused', 'wp-crontrol' )
+			);
 		}
+
+		if ( $event->has_invalid_args() ) {
+			$output .= sprintf(
+				'<br><span class="status-crontrol-error"><span class="dashicons dashicons-warning" aria-hidden="true"></span> %s</span>',
+				esc_html__( 'This event has invalid arguments and will not run correctly.', 'wp-crontrol' )
+			);
+		}
+
+		if ( $event->args !== [] ) {
+			$output .= sprintf(
+				'<br><details><summary>%s</summary><pre>%s</pre></details>',
+				esc_html__( 'View arguments', 'wp-crontrol' ),
+				esc_html( \Crontrol\json_output( $event->args ) )
+			);
+		}
+
+		return $output;
 	}
 
 	/**
 	 * Returns the output for the actions cell of a table row.
 	 *
-	 * @param stdClass $event The cron event for the current row.
-	 * @return string The cell output.
+	 * @param Event $event The cron event for the current row.
 	 */
-	protected function column_crontrol_actions( $event ) {
-		$hook_callbacks = \Crontrol\get_hook_callbacks( $event->hook );
+	protected function column_crontrol_actions( Event $event ): string {
+		if ( $event instanceof PHPCronEvent && ! $this->feature_context->php_crons_enabled() ) {
+			$help = sprintf(
+				'<a href="%s">%s</a>',
+				'https://wp-crontrol.com/docs/php-cron-events/',
+				esc_html__( 'Help', 'wp-crontrol' )
+			);
+			return sprintf(
+				'<span class="status-crontrol-warning"><span class="dashicons dashicons-warning" aria-hidden="true"></span> %1$s</span> (%2$s)',
+				esc_html__( 'PHP cron events are disabled', 'wp-crontrol' ),
+				$help
+			);
+		}
 
-		if ( 'crontrol_cron_job' === $event->hook ) {
-			return '<em>' . esc_html__( 'WP Crontrol', 'wp-crontrol' ) . '</em>';
+		if ( $event instanceof URLCronEvent && ! $this->feature_context->url_crons_enabled() ) {
+			$help = sprintf(
+				'<a href="%s">%s</a>',
+				'https://wp-crontrol.com/docs/url-cron-events/',
+				esc_html__( 'Help', 'wp-crontrol' )
+			);
+			return sprintf(
+				'<span class="status-crontrol-warning"><span class="dashicons dashicons-warning" aria-hidden="true"></span> %1$s</span> (%2$s)',
+				esc_html__( 'URL cron events are disabled', 'wp-crontrol' ),
+				$help
+			);
+		}
+
+		$hook_callbacks = $event->get_callbacks();
+
+		if ( $event instanceof CrontrolEvent ) {
+			return 'WP Crontrol';
 		} elseif ( ! empty( $hook_callbacks ) ) {
+			if ( count( $hook_callbacks ) === 1 ) {
+				return \Crontrol\output_callback( $hook_callbacks[0] );
+			}
+
 			$callbacks = array();
 
 			foreach ( $hook_callbacks as $callback ) {
 				$callbacks[] = \Crontrol\output_callback( $callback );
 			}
 
-			return implode( '<br>', $callbacks ); // WPCS:: XSS ok.
+			return '<ol><li>' . implode( '</li><li>', $callbacks ) . '</li>'; // WPCS:: XSS ok.
 		} else {
+			$help = sprintf(
+				'<a href="%s">%s</a>',
+				'https://wp-crontrol.com/help/no-action-cron-events/',
+				esc_html__( 'Help', 'wp-crontrol' )
+			);
 			return sprintf(
-				'<span class="status-crontrol-warning"><span class="dashicons dashicons-warning" aria-hidden="true"></span> %s</span>',
-				esc_html__( 'None', 'wp-crontrol' )
+				'<span class="status-crontrol-warning"><span class="dashicons dashicons-warning" aria-hidden="true"></span> %1$s</span> (%2$s)',
+				esc_html__( 'None', 'wp-crontrol' ),
+				$help,
 			);
 		}
 	}
@@ -539,29 +775,20 @@ class Table extends \WP_List_Table {
 	/**
 	 * Returns the output for the next run cell of a table row.
 	 *
-	 * @param stdClass $event The cron event for the current row.
-	 * @return string The cell output.
+	 * @param Event $event The cron event for the current row.
 	 */
-	protected function column_crontrol_next( $event ) {
-		$date_local_format = 'Y-m-d H:i:s';
-		$offset_site = get_date_from_gmt( 'now', 'P' );
-		$offset_event = get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $event->time ), 'P' );
-
-		if ( $offset_site !== $offset_event ) {
-			$date_local_format .= ' P';
+	protected function column_crontrol_next( Event $event ): string {
+		if ( $event->is_immediate() ) {
+			return sprintf(
+				'<span class="status-crontrol-warning"><span class="dashicons dashicons-warning" aria-hidden="true"></span> %s</span>',
+				esc_html__( 'Immediately', 'wp-crontrol' ),
+			);
 		}
 
-		$date_utc   = gmdate( 'c', $event->time );
-		$date_local = get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $event->time ), $date_local_format );
+		$time = \Crontrol\time_element( $event->timestamp );
 
-		$time = sprintf(
-			'<time datetime="%1$s">%2$s</time>',
-			esc_attr( $date_utc ),
-			esc_html( $date_local )
-		);
-
-		$until = $event->time - time();
-		$late  = is_late( $event );
+		$until = $event->timestamp - time();
+		$late  = $event->is_late();
 
 		if ( $late ) {
 			// Show a warning for events that are late.
@@ -570,50 +797,65 @@ class Table extends \WP_List_Table {
 				__( '%s ago', 'wp-crontrol' ),
 				\Crontrol\interval( abs( $until ) )
 			);
+			$help = sprintf(
+				'<a href="%s">%s</a>',
+				'https://wp-crontrol.com/help/missed-cron-events/',
+				esc_html__( 'Help', 'wp-crontrol' )
+			);
 			return sprintf(
-				'%s<br><span class="status-crontrol-warning"><span class="dashicons dashicons-warning" aria-hidden="true"></span> %s</span>',
+				'<span class="status-crontrol-warning"><span class="dashicons dashicons-warning" aria-hidden="true"></span> %s</span> (%s)<br>%s',
+				esc_html( $ago ),
+				$help,
 				$time,
-				esc_html( $ago )
+			);
+		}
+
+		if ( $until <= 0 ) {
+			$in = __( 'Now', 'wp-crontrol' );
+		} else {
+			$in = sprintf(
+				/* translators: %s: Time period, for example "8 minutes" */
+				__( 'In %s', 'wp-crontrol' ),
+				\Crontrol\interval( $until ),
 			);
 		}
 
 		return sprintf(
 			'%s<br>%s',
+			esc_html( $in ),
 			$time,
-			esc_html( \Crontrol\interval( $until ) )
 		);
 	}
 
 	/**
-	 * Returns the output for the recurrence cell of a table row.
+	 * Returns the output for the schedule cell of a table row.
 	 *
-	 * @param stdClass $event The cron event for the current row.
+	 * @param Event $event The cron event for the current row.
 	 * @return string The cell output.
 	 */
-	protected function column_crontrol_recurrence( $event ) {
-		if ( $event->schedule ) {
-			$schedule_name = get_schedule_name( $event );
-			if ( is_wp_error( $schedule_name ) ) {
-				return sprintf(
-					'<span class="status-crontrol-error"><span class="dashicons dashicons-warning" aria-hidden="true"></span> %s</span>',
-					esc_html( $schedule_name->get_error_message() )
-				);
-			} elseif ( is_too_frequent( $event ) ) {
-				return sprintf(
-					'%1$s<span class="status-crontrol-warning"><br><span class="dashicons dashicons-warning" aria-hidden="true"></span> %2$s</span>',
-					esc_html( $schedule_name ),
-					sprintf(
-						/* translators: 1: The name of the configuration constant, 2: The value of the configuration constant */
-						esc_html__( 'This interval is less than the %1$s constant which is set to %2$s seconds. Events that use it may not run on time.', 'wp-crontrol' ),
-						'<code>WP_CRON_LOCK_TIMEOUT</code>',
-						intval( WP_CRON_LOCK_TIMEOUT )
-					)
-				);
-			} else {
-				return esc_html( $schedule_name );
-			}
+	protected function column_crontrol_schedule( Event $event ): string {
+		try {
+			$schedule_name = $event->get_schedule_name();
+		} catch ( UnknownScheduleException $e ) {
+			return sprintf(
+				'<span class="status-crontrol-error"><span class="dashicons dashicons-warning" aria-hidden="true"></span> %s</span>',
+				esc_html( $e->getMessage() )
+			);
+		}
+
+		if ( $event->is_too_frequent() ) {
+			return sprintf(
+				'%1$s<span class="status-crontrol-warning"><br><span class="dashicons dashicons-warning" aria-hidden="true"></span> %2$s</span>',
+				esc_html( $schedule_name ),
+				sprintf(
+					/* translators: 1: The name of the configuration constant, 2: The value of the configuration constant */
+					esc_html__( 'This interval is less than the %1$s constant which is set to %2$s seconds. Events that use it may not run on time.', 'wp-crontrol' ),
+					'<code>WP_CRON_LOCK_TIMEOUT</code>',
+					intval( WP_CRON_LOCK_TIMEOUT )
+				)
+			);
 		} else {
-			return esc_html__( 'Non-repeating', 'wp-crontrol' );
+			return esc_html( $schedule_name );
 		}
 	}
 
@@ -622,6 +864,7 @@ class Table extends \WP_List_Table {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function no_items() {
 		if ( empty( $_GET['s'] ) && empty( $_GET['crontrol_hooks_type'] ) ) {
 			esc_html_e( 'There are currently no scheduled cron events.', 'wp-crontrol' );
@@ -629,5 +872,4 @@ class Table extends \WP_List_Table {
 			esc_html_e( 'No matching cron events.', 'wp-crontrol' );
 		}
 	}
-
 }

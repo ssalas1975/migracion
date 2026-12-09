@@ -1,12 +1,13 @@
 <?php
 
+use iThemesSecurity\Lib\Result;
 use iThemesSecurity\Site_Scanner\Factory;
 use iThemesSecurity\Site_Scanner\Scan;
 
 class ITSEC_Site_Scanner_API {
 
 	const HOST = 'https://itsec-site-scanner.ithemes.com/';
-	const ACCEPT = 'application/vnd.site-scanner.ithemes;v=1.0';
+	const ACCEPT = 'application/vnd.site-scanner.ithemes;v=1.1';
 	const VERIFY_TOKEN = 'site-scanner-verify';
 
 	/**
@@ -91,6 +92,8 @@ class ITSEC_Site_Scanner_API {
 	/**
 	 * Scan the main site.
 	 *
+	 * @since 9.0.12 Re-registers when the stored registration does not match the current site URL.
+	 *
 	 * @param array $pid
 	 *
 	 * @return array
@@ -100,8 +103,8 @@ class ITSEC_Site_Scanner_API {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 
-		if ( ! ITSEC_Core::is_licensed() && ! self::has_registered_site_key() ) {
-			$registered = self::register_site();
+		if ( ! ITSEC_Core::is_licensed() ) {
+			$registered = self::maybe_register_site( get_main_site_id(), $pid );
 
 			if ( is_wp_error( $registered ) ) {
 				return [ 'cached' => false, 'response' => $registered ];
@@ -129,11 +132,13 @@ class ITSEC_Site_Scanner_API {
 			'mutedIssues' => wp_list_pluck( ITSEC_Site_Scanner_Util::get_muted_issues(), 'id' ),
 		];
 
-		return self::make_request( get_main_site_id(), 'api/scan', 'POST', $body, $pid );
+		return self::make_request( get_main_site_id(), 'api/scan', 'POST', [], $body, $pid );
 	}
 
 	/**
 	 * Scan a sub site.
+	 *
+	 * @since 9.0.12 Re-registers when the stored registration does not match the current site URL.
 	 *
 	 * @param array $pid     The process id for logging.
 	 * @param int   $site_id The site ID to scan.
@@ -141,15 +146,13 @@ class ITSEC_Site_Scanner_API {
 	 * @return array
 	 */
 	private static function scan_sub_site( array $pid, int $site_id ) {
-		if ( ! self::has_registered_site_key( $site_id ) ) {
-			$registered = self::register_site( $site_id );
+		$registered = self::maybe_register_site( $site_id, $pid );
 
-			if ( is_wp_error( $registered ) ) {
-				return [ 'cached' => false, 'response' => $registered ];
-			}
+		if ( is_wp_error( $registered ) ) {
+			return [ 'cached' => false, 'response' => $registered ];
 		}
 
-		return self::make_request( $site_id, 'api/scan', 'POST', [
+		return self::make_request( $site_id, 'api/scan', 'POST', [], [
 			'scan' => [
 				'url' => self::clean_url( get_home_url( $site_id ) ),
 			]
@@ -157,9 +160,51 @@ class ITSEC_Site_Scanner_API {
 	}
 
 	/**
+	 * Registers the site with the Site Scanner API if it has no registration for its current URL.
+	 *
+	 * The registration key returned by the API has the site URL sealed inside it, so a site whose
+	 * URL changed must re-register to be scanned under the new URL. If re-registering fails and an
+	 * older key exists, the older key keeps being used so scans keep working as before.
+	 *
+	 * The fallback is recorded as an update of the scan's own process. A standalone site-scanner
+	 * log entry would be picked up as the latest scan when the scan itself is served from cache.
+	 *
+	 * @since 9.0.12
+	 *
+	 * @param int   $site_id The site ID to register.
+	 * @param array $pid     The scan's process id for logging.
+	 *
+	 * @return true|WP_Error True if the site has a key to scan with, a WP_Error otherwise.
+	 */
+	private static function maybe_register_site( int $site_id, array $pid ) {
+		if ( self::has_registered_site_key( $site_id ) ) {
+			return true;
+		}
+
+		$registered = self::register_site( $site_id );
+
+		if ( ! is_wp_error( $registered ) ) {
+			return true;
+		}
+
+		if ( ! self::get_registered_site_key( $site_id ) ) {
+			return $registered;
+		}
+
+		ITSEC_Log::add_process_update( $pid, [
+			'register-site-failed' => 'using-existing-key',
+			'site_id'              => $site_id,
+			'url'                  => self::clean_url( get_home_url( $site_id ) ),
+			'error'                => $registered,
+		] );
+
+		return true;
+	}
+
+	/**
 	 * Registers a site with the Site Scanner API.
 	 *
-	 * This is not meant to be used by licensed iThemes Security users.
+	 * This is not meant to be used by licensed Kadence Security users.
 	 *
 	 * @param int $site_id The site ID to register.
 	 *
@@ -177,7 +222,7 @@ class ITSEC_Site_Scanner_API {
 		}
 
 		$url      = self::clean_url( get_home_url( $site_id ) );
-		$response = self::make_request( $site_id, 'api/register-site', 'POST', [
+		$response = self::make_request( $site_id, 'api/register-site', 'POST', [], [
 			'url'          => $url,
 			'keyPair'      => $key_pair,
 			'verifyTarget' => get_rest_url( $site_id, 'ithemes-security/v1/site-scanner/verify-scan' ),
@@ -198,42 +243,87 @@ class ITSEC_Site_Scanner_API {
 	}
 
 	/**
+	 * Gets the list of vulnerabilities that have a firewall rule available.
+	 *
+	 * @param array $vulnerabilities
+	 *
+	 * @return Result<int[]>
+	 */
+	public static function get_available_firewall_rules( array $vulnerabilities ): Result {
+		[ 'response' => $response ] = self::make_request(
+			get_main_site_id(),
+			'available-firewall-rules',
+			'GET',
+			[
+				'ids' => array_map( function ( $id ) {
+					return str_replace( 'ps-', '', $id );
+				}, $vulnerabilities ),
+			]
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return Result::error( $response );
+		}
+
+		return Result::success( array_map( function ( $id ) {
+			return 'ps-' . $id;
+		}, $response ) );
+	}
+
+	/**
 	 * Make a request to the site scanner API.
 	 *
-	 * @param int    $site_id The site ID being operated on.
-	 * @param string $route   Route to call.
-	 * @param string $method  HTTP method to use.
-	 * @param array  $body    Data to be encoded as json.
-	 * @param array  $pid     Process ID to continue making log updates.
+	 * @param int        $site_id The site ID being operated on.
+	 * @param string     $route   Route to call.
+	 * @param string     $method  HTTP method to use.
+	 * @param array      $query   Query vars to pass.
+	 * @param array|null $body    Data to be encoded as json.
+	 * @param array|null $pid     Process ID to continue making log updates.
 	 *
 	 * @return array Array of response and cache status.
 	 */
-	private static function make_request( int $site_id, string $route, string $method, array $body, array $pid = null ) {
-		$json          = wp_json_encode( $body );
-		$headers       = [
-			'Content-Type' => 'application/json',
-			'Accept'       => self::ACCEPT,
+	private static function make_request(
+		int $site_id,
+		string $route,
+		string $method,
+		array $query = [],
+		array $body = null,
+		array $pid = null
+	) {
+		$headers = [
+			'Accept' => self::ACCEPT,
 		];
-		$authorization = self::get_authorization_header( $site_id, $json );
 
-		if ( is_wp_error( $authorization ) ) {
-			return [ 'cached' => false, 'response' => $authorization ];
-		}
+		$json          = '';
+		$authorization = null;
 
-		if ( is_string( $authorization ) ) {
-			$headers['Authorization'] = $authorization;
+		if ( $body ) {
+			$json          = wp_json_encode( $body );
+			$headers       = [
+				'Content-Type' => 'application/json',
+				'Accept'       => self::ACCEPT,
+			];
+			$authorization = self::get_authorization_header( $site_id, $json );
+
+			if ( is_wp_error( $authorization ) ) {
+				return [ 'cached' => false, 'response' => $authorization ];
+			}
+
+			if ( is_string( $authorization ) ) {
+				$headers['Authorization'] = $authorization;
+			}
 		}
 
 		if ( $pid ) {
 			ITSEC_Log::add_process_update( $pid, compact( 'route', 'method', 'body', 'headers' ) );
 		}
 
-		$cache_key = self::build_cache_key( $site_id, $route, $method, $body );
+		$cache_key = self::build_cache_key( $site_id, $route, $method, $query, $body, $authorization );
 		$cached    = true;
 
 		if ( ( $parsed = get_site_transient( $cache_key ) ) === false ) {
 			$cached   = false;
-			$response = self::call_api( $route, [], [
+			$response = self::call_api( $route, $query, [
 				'body'    => $json,
 				'method'  => $method,
 				'timeout' => 300,
@@ -290,11 +380,11 @@ class ITSEC_Site_Scanner_API {
 	 */
 	private static function generate_signature( $json ) {
 		if ( ! ITSEC_Core::is_pro() ) {
-			return new WP_Error( 'non_active_license', __( 'Not an iThemes Security Pro install.', 'better-wp-security' ) );
+			return new WP_Error( 'non_active_license', __( 'Not a Kadence Security Pro install.', 'better-wp-security' ) );
 		}
 
 		if ( ! isset( $GLOBALS['ithemes_updater_path'] ) ) {
-			return new WP_Error( 'updater_not_available', __( 'Could not find the iThemes updater.', 'better-wp-security' ) );
+			return new WP_Error( 'updater_not_available', __( 'Could not find the Kadence updater.', 'better-wp-security' ) );
 		}
 
 		require_once( $GLOBALS['ithemes_updater_path'] . '/keys.php' );
@@ -303,7 +393,22 @@ class ITSEC_Site_Scanner_API {
 		$keys = Ithemes_Updater_Keys::get( [ 'ithemes-security-pro' ] );
 
 		if ( empty( $keys['ithemes-security-pro'] ) ) {
-			return new WP_Error( 'non_active_license', __( 'iThemes Security Pro is not activated.', 'better-wp-security' ) );
+			return new WP_Error( 'non_active_license', __( 'Kadence Security Pro is not activated.', 'better-wp-security' ) );
+		}
+
+		if ( file_exists( $GLOBALS['ithemes_updater_path'] . '/harbor.php' ) ) {
+			include_once( $GLOBALS['ithemes_updater_path'] . '/harbor.php' );
+		}
+
+		if ( class_exists( 'Ithemes_Updater_Harbor' )
+		     && Ithemes_Updater_Harbor::is_product_managed( 'ithemes-security-pro' )
+		) {
+			return sprintf(
+				'X-LiquidWebKey key="%s" site="%s://%s"',
+				Ithemes_Updater_Harbor::get_unified_key(),
+				is_ssl() ? 'https' : 'http',
+				Ithemes_Updater_Harbor::get_domain()
+			);
 		}
 
 		$signature = hash_hmac( 'sha1', $json, $keys['ithemes-security-pro'] );
@@ -315,7 +420,7 @@ class ITSEC_Site_Scanner_API {
 		$package_details = Ithemes_Updater_Packages::get_full_details();
 
 		if ( empty( $package_details['packages']['ithemes-security-pro/ithemes-security-pro.php']['user'] ) ) {
-			return new WP_Error( 'non_active_license', __( 'iThemes Security Pro is not activated.', 'better-wp-security' ) );
+			return new WP_Error( 'non_active_license', __( 'Kadence Security Pro is not activated.', 'better-wp-security' ) );
 		}
 
 		$user = $package_details['packages']['ithemes-security-pro/ithemes-security-pro.php']['user'];
@@ -401,15 +506,26 @@ class ITSEC_Site_Scanner_API {
 	/**
 	 * Builds the cache key based on the selected route.
 	 *
-	 * @param int    $site_id
-	 * @param string $route
-	 * @param string $method
-	 * @param array  $body
+	 * Requests authenticated with a registration key include that key, because the API scans the
+	 * URL sealed inside it. A new registration then misses responses cached for the old one.
+	 *
+	 * @since 9.0.12 Includes the registration key.
+	 *
+	 * @param int        $site_id
+	 * @param string     $route
+	 * @param string     $method
+	 * @param array      $query
+	 * @param array|null $body
+	 * @param mixed      $authorization The Authorization header sent with the request, if any.
 	 *
 	 * @return string
 	 */
-	private static function build_cache_key( int $site_id, string $route, string $method, array $body ) {
-		return 'itsec-site-scanner-' . md5( $site_id . $route . $method . wp_json_encode( $body ) );
+	private static function build_cache_key( int $site_id, string $route, string $method, array $query, ?array $body, $authorization = null ) {
+		$body         = $body ? wp_json_encode( $body ) : '';
+		$query        = self::build_query_string( $query );
+		$registration = is_string( $authorization ) && str_starts_with( $authorization, 'X-SiteRegistration ' ) ? $authorization : '';
+
+		return 'itsec-site-scanner-' . md5( $site_id . $route . $method . $query . $body . $registration );
 	}
 
 	/**
@@ -443,6 +559,10 @@ class ITSEC_Site_Scanner_API {
 		if ( isset( $mapped['max-age'] ) ) {
 			$cached = set_site_transient( $cache_key, $cache, (int) $mapped['max-age'] );
 
+			if ( ! $pid ) {
+				return;
+			}
+
 			if ( $cached ) {
 				ITSEC_Log::add_process_update( $pid, [ 'action' => 'caching-response', 'mapped' => $mapped, 'cache_key' => $cache_key ] );
 			} else {
@@ -464,7 +584,7 @@ class ITSEC_Site_Scanner_API {
 		$url = self::HOST . $route;
 
 		if ( $query ) {
-			$url = add_query_arg( $query, $url );
+			$url .= '?' . self::build_query_string( $query );
 		}
 
 		$url  = apply_filters( 'itsec_site_scanner_api_request_url', $url, $route, $query, $args );
@@ -522,7 +642,14 @@ class ITSEC_Site_Scanner_API {
 	}
 
 	/**
-	 * Checks if the site has a registered site key.
+	 * Checks if the site has a registered site key for its current URL.
+	 *
+	 * Both the stored URL and the stored URL hash must match the current URL. Migration tools
+	 * rewrite the stored URL with a database search-replace, but cannot rewrite the hash, so a
+	 * migrated site is detected and re-registers. Registrations stored before the hash existed
+	 * count as not registered, so they re-register once.
+	 *
+	 * @since 9.0.12 Also compares the stored URL hash.
 	 *
 	 * @param int $site_id
 	 *
@@ -536,7 +663,28 @@ class ITSEC_Site_Scanner_API {
 			return false;
 		}
 
-		return $site_keys[ $site_id ]['url'] === self::clean_url( get_home_url( $site_id ) );
+		$url = self::clean_url( get_home_url( $site_id ) );
+
+		$url_hash = $site_keys[ $site_id ]['url_hash'] ?? null;
+
+		if ( ! is_string( $url_hash ) || '' === $url_hash || ! hash_equals( $url_hash, self::hash_url( $url ) ) ) {
+			return false;
+		}
+
+		return $site_keys[ $site_id ]['url'] === $url;
+	}
+
+	/**
+	 * Hashes a site URL for storing alongside its registration.
+	 *
+	 * @since 9.0.12
+	 *
+	 * @param string $url The cleaned site URL.
+	 *
+	 * @return string
+	 */
+	private static function hash_url( string $url ): string {
+		return md5( $url );
 	}
 
 	/**
@@ -556,15 +704,19 @@ class ITSEC_Site_Scanner_API {
 	/**
 	 * Sets the registered site key for a site.
 	 *
+	 * @since 9.0.12 Also stores a hash of the site URL.
+	 *
 	 * @param int    $site_id
 	 * @param string $key
 	 */
 	public static function set_registered_site_key( int $site_id, string $key ) {
 		$registered_sites = ITSEC_Modules::get_setting( 'site-scanner', 'registered_sites' );
+		$url              = self::clean_url( get_home_url( $site_id ) );
 
 		$registered_sites[ $site_id ] = [
-			'url' => self::clean_url( get_home_url( $site_id ) ),
-			'key' => $key,
+			'url'      => $url,
+			'key'      => $key,
+			'url_hash' => self::hash_url( $url ),
 		];
 		ITSEC_Modules::set_setting( 'site-scanner', 'registered_sites', $registered_sites );
 	}
@@ -595,5 +747,59 @@ class ITSEC_Site_Scanner_API {
 		];
 
 		return in_array( $code, $codes, true );
+	}
+
+	/**
+	 * Build a query string from an array of key value pairs.
+	 *
+	 * This function can use the return value of `parse()` to build a query
+	 * string. This function does not modify the provided keys when an array is
+	 * encountered (like `http_build_query()` would).
+	 *
+	 * @param array     $params   Query string parameters.
+	 * @param int|false $encoding Set to false to not encode, PHP_QUERY_RFC3986
+	 *                            to encode using RFC3986, or PHP_QUERY_RFC1738
+	 *                            to encode using RFC1738.
+	 */
+	private static function build_query_string( array $params, $encoding = PHP_QUERY_RFC3986 ): string {
+		if ( ! $params ) {
+			return '';
+		}
+
+		if ( $encoding === false ) {
+			$encoder = function ( string $str ): string {
+				return $str;
+			};
+		} elseif ( $encoding === PHP_QUERY_RFC3986 ) {
+			$encoder = 'rawurlencode';
+		} elseif ( $encoding === PHP_QUERY_RFC1738 ) {
+			$encoder = 'urlencode';
+		} else {
+			throw new \InvalidArgumentException( 'Invalid type' );
+		}
+
+		$qs = '';
+		foreach ( $params as $k => $v ) {
+			$k = $encoder( (string) $k );
+			if ( ! is_array( $v ) ) {
+				$qs .= $k;
+				$v  = is_bool( $v ) ? (int) $v : $v;
+				if ( $v !== null ) {
+					$qs .= '=' . $encoder( (string) $v );
+				}
+				$qs .= '&';
+			} else {
+				foreach ( $v as $vv ) {
+					$qs .= $k;
+					$vv = is_bool( $vv ) ? (int) $vv : $vv;
+					if ( $vv !== null ) {
+						$qs .= '=' . $encoder( (string) $vv );
+					}
+					$qs .= '&';
+				}
+			}
+		}
+
+		return $qs ? (string) substr( $qs, 0, - 1 ) : '';
 	}
 }

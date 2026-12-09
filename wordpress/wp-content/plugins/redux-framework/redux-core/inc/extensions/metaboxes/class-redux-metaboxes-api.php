@@ -27,56 +27,58 @@ if ( ! class_exists( 'Redux_Metaboxes' ) ) {
 		 *
 		 * @var array
 		 */
-		public static $boxes = array();
+		public static array $boxes = array();
 
 		/**
 		 * Sections array.
 		 *
 		 * @var array
 		 */
-		public static $sections = array();
+		public static array $sections = array();
 
 		/**
 		 * Fields array.
 		 *
 		 * @var array
 		 */
-		public static $fields = array();
+		public static array $fields = array();
 
 		/**
 		 * Priority array.
 		 *
 		 * @var array
 		 */
-		public static $priority = array();
+		public static array $priority = array();
 
 		/**
 		 * Errors array.
 		 *
 		 * @var array
 		 */
-		public static $errors = array();
+		public static array $errors = array();
 
 		/**
 		 * Init array.
 		 *
 		 * @var array
 		 */
-		public static $init = array();
+		public static array $init = array();
 
 		/**
 		 * Args array.
 		 *
 		 * @var array
 		 */
-		public static $args = array();
+		public static array $args = array();
 
 		/**
 		 * Code has run flag.
 		 *
 		 * @var bool
+		 *
+		 * @deprecated 4.5.17
 		 */
-		public static $has_run = false;
+		public static bool $has_run = false;
 
 		/**
 		 * Class load.
@@ -104,14 +106,14 @@ if ( ! class_exists( 'Redux_Metaboxes' ) ) {
 
 				foreach ( self::$fields as $opt_name => $fields ) {
 					if ( ! isset( $instances[ $opt_name ] ) ) {
-						Redux::setArgs(
+						Redux::set_args(
 							$opt_name,
 							array(
 								'menu_type' => 'hidden',
 							)
 						);
 
-						Redux::setSections(
+						Redux::set_sections(
 							$opt_name,
 							array(
 								array(
@@ -135,41 +137,14 @@ if ( ! class_exists( 'Redux_Metaboxes' ) ) {
 		/**
 		 * Filter Metaboxes function.
 		 *
-		 * @deprecated 4.0.0 No more camelCase.
-		 */
-		public static function filterMetaboxes() { // phpcs:ignore: WordPress.NamingConventions.ValidFunctionName
-			_deprecated_function( __CLASS__ . '::' . __FUNCTION__, 'Redux 4.3', __CLASS__ . '::filter_metaboxes()' );
-
-			self::filter_metaboxes();
-		}
-
-		/**
-		 * Filter Metaboxes function.
+		 * @deprecated 4.5.17
 		 */
 		public static function filter_metaboxes() {
-			if ( true === self::$has_run ) {
-				return;
-			}
-
-			if ( ! class_exists( 'ReduxFramework' ) ) {
-				echo '<div id="message" class="error"><p>Redux Framework is <strong>not installed</strong>. Please install it.</p></div>';
-
-				return;
-			}
-
-			foreach ( self::$boxes as $opt_name => $the_boxes ) {
-				if ( ! self::$init[ $opt_name ] ) {
-
-					// phpcs:ignore WordPress.NamingConventions.ValidHookName
-					add_action( 'redux/metaboxes/' . $opt_name . '/boxes', array( 'Redux_Metaboxes', 'addMetaboxes' ), 2 );
-				}
-			}
-
-			self::$has_run = true;
+			_deprecated_function( __METHOD__, 'Redux 4.5.17' );
 		}
 
 		/**
-		 * Construct global args array.
+		 * Construct the global args array.
 		 *
 		 * @param string $opt_name Panel opt_name.
 		 *
@@ -183,7 +158,7 @@ if ( ! class_exists( 'Redux_Metaboxes' ) ) {
 		}
 
 		/**
-		 * Construct global args array.
+		 * Construct the global args array.
 		 *
 		 * @param string $opt_name Panel opt_name.
 		 *
@@ -288,7 +263,7 @@ if ( ! class_exists( 'Redux_Metaboxes' ) ) {
 					$p = $section['priority'];
 
 					while ( isset( $sections[ $p ] ) ) {
-						echo esc_html( $p ++ );
+						echo esc_html( $p++ );
 					}
 
 					$section['fields'] = self::construct_fields( $opt_name, $section_id );
@@ -338,7 +313,7 @@ if ( ! class_exists( 'Redux_Metaboxes' ) ) {
 					$p = $field['priority'];
 
 					while ( isset( $fields[ $p ] ) ) {
-						echo esc_html( $p ++ );
+						echo esc_html( $p++ );
 					}
 
 					$fields[ $p ] = $field;
@@ -351,7 +326,7 @@ if ( ! class_exists( 'Redux_Metaboxes' ) ) {
 		}
 
 		/**
-		 * Retrieve section array.
+		 * Retrieve the section array.
 		 *
 		 * @param string     $opt_name Panel opt_name.
 		 * @param string|int $id Section ID.
@@ -427,7 +402,7 @@ if ( ! class_exists( 'Redux_Metaboxes' ) ) {
 
 						while ( isset( self::$sections[ $opt_name ][ $section['id'] ] ) ) {
 							$section['id'] = $orig . '_' . $i;
-							$i++;
+							++$i;
 						}
 					}
 				}
@@ -512,7 +487,7 @@ if ( ! class_exists( 'Redux_Metaboxes' ) ) {
 		}
 
 		/**
-		 * Retrieves field array.
+		 * Retrieves the field array.
 		 *
 		 * @param string     $opt_name Panel opt_name.
 		 * @param string|int $id Field ID.
@@ -528,7 +503,7 @@ if ( ! class_exists( 'Redux_Metaboxes' ) ) {
 		}
 
 		/**
-		 * Retrieves field array.
+		 * Retrieves the field array.
 		 *
 		 * @param string     $opt_name Panel opt_name.
 		 * @param string|int $id Field ID.
@@ -618,7 +593,7 @@ if ( ! class_exists( 'Redux_Metaboxes' ) ) {
 
 						while ( isset( self::$boxes[ $opt_name ][ $box['id'] ] ) ) {
 							$box['id'] = $orig . '_' . $i;
-							$i++;
+							++$i;
 						}
 					}
 				}

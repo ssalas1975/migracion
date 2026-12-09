@@ -5,6 +5,8 @@
  * @package WooCommerce\Admin\Importers
  */
 
+use Automattic\WooCommerce\Internal\CostOfGoodsSold\CostOfGoodsSoldController;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -32,7 +34,7 @@ function wc_importer_current_locale() {
  * @return array
  */
 function wc_importer_default_english_mappings( $mappings ) {
-	if ( 'en_US' === wc_importer_current_locale() ) {
+	if ( 'en_US' === wc_importer_current_locale() && is_array( $mappings ) && count( $mappings ) > 0 ) {
 		return $mappings;
 	}
 
@@ -78,7 +80,14 @@ function wc_importer_default_english_mappings( $mappings ) {
 		'External URL'                            => 'product_url',
 		'Button text'                             => 'button_text',
 		'Position'                                => 'menu_order',
+		'Commodity code (HS code)'                => 'customs_commodity_code',
+		'Country of origin'                       => 'customs_country_of_origin',
+		'Customs description'                     => 'customs_description',
 	);
+
+	if ( wc_get_container()->get( CostOfGoodsSoldController::class )->feature_is_enabled() ) {
+		$new_mappings['Cost of goods'] = 'cogs_value';
+	}
 
 	return array_merge( $mappings, $new_mappings );
 }
@@ -92,7 +101,7 @@ add_filter( 'woocommerce_csv_product_import_mapping_default_columns', 'wc_import
  * @return array
  */
 function wc_importer_default_special_english_mappings( $mappings ) {
-	if ( 'en_US' === wc_importer_current_locale() ) {
+	if ( 'en_US' === wc_importer_current_locale() && is_array( $mappings ) && count( $mappings ) > 0 ) {
 		return $mappings;
 	}
 

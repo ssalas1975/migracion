@@ -30,6 +30,16 @@ class WC_Privacy_Erasers {
 
 		$user = get_user_by( 'email', $email_address ); // Check if user has an ID in the DB to load stored personal data.
 
+		$coupon_data_store = WC_Data_Store::load( 'coupon' );
+		if ( $coupon_data_store->has_callable( 'remove_used_by_email_records' ) ) {
+			// @phpstan-ignore-next-line method.notFound (WC_Data_Store forwards the call to the coupon data store.)
+			$removed = $coupon_data_store->remove_used_by_email_records( (string) $email_address, $user instanceof WP_User ? $user->ID : 0 );
+			if ( $removed ) {
+				$response['messages'][]    = __( 'Removed customer email from coupon usage records', 'woocommerce' );
+				$response['items_removed'] = true;
+			}
+		}
+
 		if ( ! $user instanceof WP_User ) {
 			return $response;
 		}
@@ -95,14 +105,14 @@ class WC_Privacy_Erasers {
 		 * Allow extensions to remove data for this customer and adjust the response.
 		 *
 		 * @since 3.4.0
-		 * @param array    $response Array resonse data. Must include messages, num_items_removed, num_items_retained, done.
-		 * @param WC_Order $order A customer object.
+		 * @param array    $response Array response data. Must include messages, num_items_removed, num_items_retained, done.
+		 * @param WC_Customer $customer A customer object.
 		 */
 		return apply_filters( 'woocommerce_privacy_erase_personal_data_customer', $response, $customer );
 	}
 
 	/**
-	 * Finds and erases data which could be used to identify a person from WooCommerce data assocated with an email address.
+	 * Finds and erases data which could be used to identify a person from WooCommerce data associated with an email address.
 	 *
 	 * Orders are erased in blocks of 10 to avoid timeouts.
 	 *
@@ -350,14 +360,14 @@ class WC_Privacy_Erasers {
 			wc_delete_order_note( $note->id );
 		}
 
-		// Add note that this event occured.
+		// Add note that this event occurred.
 		$order->add_order_note( __( 'Personal data removed.', 'woocommerce' ) );
 
 		/**
 		 * Allow extensions to remove their own personal data for this order.
 		 *
 		 * @since 3.4.0
-		 * @param WC_Order $order A customer object.
+		 * @param WC_Order $order Order instance.
 		 */
 		do_action( 'woocommerce_privacy_remove_order_personal_data', $order );
 	}
@@ -406,7 +416,7 @@ class WC_Privacy_Erasers {
 		 * Allow extensions to remove data for tokens and adjust the response.
 		 *
 		 * @since 3.4.0
-		 * @param array $response Array resonse data. Must include messages, num_items_removed, num_items_retained, done.
+		 * @param array $response Array response data. Must include messages, num_items_removed, num_items_retained, done.
 		 * @param array $tokens   Array of tokens.
 		 */
 		return apply_filters( 'woocommerce_privacy_erase_personal_data_tokens', $response, $tokens );

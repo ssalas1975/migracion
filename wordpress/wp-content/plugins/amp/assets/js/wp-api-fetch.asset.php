@@ -1,1 +1,1 @@
-<?php return array('dependencies' => array('lodash', 'wp-i18n'), 'version' => '1de608de55167d6cd8a21b0d6f7c1308');
+<?php return array('dependencies' => array('wp-i18n', 'wp-polyfill'), 'version' => '160e7d41b6b469383c6b');
