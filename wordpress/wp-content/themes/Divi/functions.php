@@ -2404,7 +2404,7 @@ if (!function_exists('et_single_settings_meta_box')) :
 			)));
 
 			$wp_customize->add_setting('et_divi[widget_header_font_size]', array(
-				'default'       => et_get_option('body_header_size' * .6, '18'),
+				'default'       => intval(et_get_option('body_header_size', 18)) * .6,
 				'type'          => 'option',
 				'capability'    => 'edit_theme_options',
 				'transport'     => 'postMessage',
@@ -5780,7 +5780,7 @@ if (!function_exists('et_single_settings_meta_box')) :
 			$footer_widget_header_color = et_get_option('footer_widget_header_color', $accent_color);
 			$footer_widget_bullet_color = et_get_option('footer_widget_bullet_color', $accent_color);
 
-			$widget_header_font_size = intval(et_get_option('widget_header_font_size', intval(et_get_option('body_header_size' * .6, '18'))));
+			$widget_header_font_size = intval(et_get_option('widget_header_font_size', intval(et_get_option('body_header_size', 18) * .6, '18')));
 			$widget_body_font_size = absint(et_get_option('widget_body_font_size', $body_font_size));
 			$widget_body_line_height = floatval(et_get_option('widget_body_line_height', '1.7'));
 
