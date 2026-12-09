@@ -1,4 +1,6 @@
 <?php
+define( 'CHILD_THEME_VERSION', '1.0.0' );
+
 function theme_enqueue_styles()
 {
 
