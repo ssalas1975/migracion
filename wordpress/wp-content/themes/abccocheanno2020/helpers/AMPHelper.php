@@ -1,6 +1,6 @@
 <?php
 
-add_action( 'init', 'mejorcoche_amp_init');
+add_action( 'after_setup_theme', 'mejorcoche_amp_init');
 
 function mejorcoche_amp_init() {
 
