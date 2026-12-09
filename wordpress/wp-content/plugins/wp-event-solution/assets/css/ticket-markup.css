@@ -29,6 +29,19 @@
   flex-direction: column;
 }
 
+/*
+ * Library ticket designs (for example Ticket Template Nine) draw the ticket
+ * shape as a container background picture with "background-size: contain".
+ * The picture then keeps its own size while real event text (long dates,
+ * timezones) makes the box bigger, so white text spills onto the white page
+ * and disappears, also in the PDF. Stretching the picture to the box keeps
+ * every line on the ticket. Trade-off: a photo used as a box background in a
+ * ticket is stretched too.
+ */
+.etn-ticket [class*="pt-container-block-container-"] {
+  background-size: 100% 100% !important;
+}
+
 .etn-ticket-logo-wrapper {
   text-align: center;
   padding-bottom: 15px;

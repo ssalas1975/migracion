@@ -11,11 +11,13 @@ defined( 'ABSPATH' ) || exit;
     
     wp_head();
     
-    $ticket_file_name = sanitize_title_with_dashes($attendee_name);
+    $ticket_file_name = etn_ticket_file_name( $attendee_id, $attendee_name );
     $payment_status =  get_post_meta( $attendee_id, 'etn_status', true);
 
     // Show the currency the order was paid in, not the gateway that is on today.
     $etn_ticket_currency = etn_order_currency_symbol( get_post_meta( $attendee_id, 'eventin_order_id', true ) );
+    // A free ticket says Free, as in the block designs, not "$ 0.00".
+    $etn_ticket_price_label = (float) $ticket_price > 0 ? etn_ticket_price_text( $ticket_price, $attendee_id ) : __( 'Free', 'wp-event-solution' );
 
     $all_payment_status = [
         'success' => esc_html__('Success', 'wp-event-solution'),
@@ -120,7 +122,7 @@ defined( 'ABSPATH' ) || exit;
                                             <?php echo esc_html__( "PRICE :", "wp-event-solution" ); ?>
                                             <p>
                                                 <?php
-                                                    printf( '%s %s', esc_html( $etn_ticket_currency ), esc_html( $ticket_price ) );
+                                                    echo esc_html( $etn_ticket_price_label );
                                                 ?>
                                             </p>
                                         </li>
@@ -192,7 +194,7 @@ defined( 'ABSPATH' ) || exit;
                                     <?php if($payment_status){ ?>
                                         <li class="etn-ticket-body-top-li">
                                             <?php echo esc_html__( "Payment Status :", "wp-event-solution" ); ?> 
-                                            <p><?php echo esc_html( $all_payment_status[$payment_status] ); ?></p>
+                                            <p><?php echo esc_html( ( 'success' === $payment_status && ! (float) $ticket_price ) ? __( 'Free', 'wp-event-solution' ) : ( $all_payment_status[ $payment_status ] ?? $payment_status ) ); ?></p>
                                         </li>
                                     <?php } ?>
                                 </ul>
@@ -203,7 +205,7 @@ defined( 'ABSPATH' ) || exit;
                                         <?php if ( $ticket_price !== "" ) { ?>
                                             <li class="etn-ticket-body-top-li flex-100">
                                                 <?php echo esc_html__( "PRICE :", "wp-event-solution" ); ?>
-                                                <p><?php printf( '%s %s', esc_html( $etn_ticket_currency ), esc_html( $ticket_price ) ); ?></p>
+                                                <p><?php echo esc_html( $etn_ticket_price_label ); ?></p>
                                             </li>
                                         <?php } ?>
                                         <?php foreach ( $etn_addon_rows as $etn_addon ) { ?>

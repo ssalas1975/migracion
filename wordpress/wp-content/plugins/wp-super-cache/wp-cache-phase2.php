@@ -34,7 +34,9 @@ function setup_blog_cache_dir() {
 function get_wp_cache_key( $url = false ) {
 	global $wp_cache_request_uri, $wp_cache_gzip_encoding, $WPSC_HTTP_HOST;
 	if ( ! $url ) {
-		$url = $wp_cache_request_uri;
+		// The URI as phase 1 looked the page up, before wp_cache_postload() ran
+		// esc_url_raw() on it.
+		$url = $GLOBALS['wpsc_unsanitized_request_uri'] ?? $wp_cache_request_uri;
 	}
 	$server_port = isset( $_SERVER['SERVER_PORT'] ) ? intval( $_SERVER['SERVER_PORT'] ) : 0;
 
@@ -129,6 +131,59 @@ function wp_super_cache_init() {
 	return compact( 'key', 'cache_filename', 'meta_file', 'cache_file', 'meta_pathname' );
 }
 
+/**
+ * Whether this Host may read and write supercache files.
+ *
+ * Supercache folders are named after the Host with everything from the first
+ * colon cut off, and mod_rewrite reads them by %{SERVER_NAME}, which has no
+ * port either. A Host with a port would share the folder of the Host without
+ * one. The home URL can't settle which port is the real one, because the sites
+ * that are hurt are the ones that build it from the Host. So a Host with a port,
+ * or an IPv6 literal, uses only wp-cache files, whose key keeps the whole Host.
+ *
+ * A site served on a port can name it in WPSC_SUPERCACHE_PORT. Only a Host with
+ * exactly that port then uses supercache files. A Host without a port is left
+ * out, because it names the same folder.
+ *
+ * @param string   $host Host header, lowercased.
+ * @param int|null $port The one port that uses supercache files, 0 for none. Null reads WPSC_SUPERCACHE_PORT.
+ * @return bool
+ */
+function wpsc_host_may_use_supercache( $host, $port = null ) {
+	if ( null === $port ) {
+		$port = wpsc_supercache_port();
+	}
+
+	if ( $port > 0 ) {
+		return 1 === preg_match( '/^[^:\[]+:' . $port . '$/D', $host );
+	}
+
+	return false === strpos( $host, ':' );
+}
+
+/**
+ * The port named in WPSC_SUPERCACHE_PORT.
+ *
+ * @return int The port, or 0 if none or not a valid port.
+ */
+function wpsc_supercache_port() {
+	if ( ! defined( 'WPSC_SUPERCACHE_PORT' ) ) {
+		return 0;
+	}
+
+	$port = filter_var(
+		WPSC_SUPERCACHE_PORT,
+		FILTER_VALIDATE_INT,
+		array(
+			'options' => array(
+				'min_range' => 1,
+				'max_range' => 65535,
+			),
+		)
+	);
+	return false === $port ? 0 : $port;
+}
+
 function wp_cache_serve_cache_file() {
 	global $key, $blogcacheid, $wp_cache_request_uri, $file_prefix, $blog_cache_dir, $meta_file, $cache_file, $cache_filename, $meta_pathname, $wp_cache_gzip_encoding, $meta;
 	global $cache_compression, $wp_cache_slash_check, $wp_supercache_304, $wp_cache_home_path, $wp_cache_no_cache_for_get;
@@ -200,6 +255,9 @@ function wp_cache_serve_cache_file() {
 			return false;
 		} elseif ( wpsc_is_get_query() ) {
 			wp_cache_debug( 'GET array not empty. Cannot serve a supercache file. ' . wpsc_dump_get_request() );
+			return false;
+		} elseif ( ! wpsc_host_may_use_supercache( $GLOBALS['WPSC_HTTP_HOST'] ?? '' ) ) {
+			wp_cache_debug( 'Host has a port. Cannot serve a supercache file.' );
 			return false;
 		} elseif ( wp_cache_get_cookies_values() != '' ) {
 			wp_cache_debug( 'Cookies found. Cannot serve a supercache file. ' . wp_cache_get_cookies_values() );
@@ -490,8 +548,11 @@ function wpsc_get_auth_cookies() {
 
 	$cookie_hash   = defined( 'COOKIEHASH' ) ? COOKIEHASH : '';
 	$other_cookies = array(
-		'comment_cookie'  => 'comment_author_',
-		'postpass_cookie' => 'wp-postpass_',
+		'comment_cookie'       => 'comment_author_',
+		// A commenter may hold only the email or URL cookie, when the name was left blank.
+		'comment_email_cookie' => 'comment_author_email_',
+		'comment_url_cookie'   => 'comment_author_url_',
+		'postpass_cookie'      => 'wp-postpass_',
 	);
 
 	foreach ( $other_cookies as $cookie_key => $cookie_prefix ) {
@@ -677,7 +738,8 @@ function wpsc_get_auth_cookie_values( $cookies ) {
 	} else {
 		$cookiehash = '';
 	}
-	$regex = "/^wp-postpass_$cookiehash|^comment_author_$cookiehash";
+	// A commenter may hold only the email or URL cookie, when the name was left blank.
+	$regex = "/^wp-postpass_$cookiehash|^comment_author_(?:email_|url_)?$cookiehash";
 	if ( defined( 'LOGGED_IN_COOKIE' ) ) {
 		// Escaped for the '/' delimiter: a site that redefines LOGGED_IN_COOKIE with
 		// a slash in it would otherwise break the pattern, and preg_match() returning
@@ -1122,8 +1184,7 @@ function get_current_url_supercache_dir( $post_id = 0 ) {
 		$uri = $wp_cache_request_uri;
 	}
 
-	$uri      = wpsc_normalize_uri_case( $uri );
-	$uri      = wpsc_deep_replace( array( '..', '\\', 'index.php' ), preg_replace( '/[ <>\'\"\r\n\t\(\)]/', '', preg_replace( '/(\?.*)?(#.*)?$/', '', $uri ) ) );
+	$uri      = wpsc_clean_supercache_path( $uri );
 	$hostname = $WPSC_HTTP_HOST;
 	// Get hostname from wp options for wp-cron, wp-cli and similar requests.
 	// Lowercased because $WPSC_HTTP_HOST already is, and the two have to name the
@@ -2398,6 +2459,13 @@ function wp_cache_ob_callback( $buffer ) {
 	// All the things that can stop a page being cached
 	$cache_this_page = true;
 
+	// Snapshots from phase 1, so a plugin that rewrites REQUEST_URI doesn't count as a change.
+	$write_blocker = wpsc_cache_write_blocker(
+		(string) ( $GLOBALS['wpsc_raw_request_uri'] ?? '' ),
+		(string) ( $GLOBALS['wpsc_unsanitized_request_uri'] ?? '' ),
+		(string) $wp_cache_request_uri
+	);
+
 	if ( wpsc_is_fatal_error() ) {
 		wp_cache_debug( 'wp_cache_ob_callback: PHP Fatal error occurred. Not caching incomplete page.' );
 		$cache_this_page = false;
@@ -2429,6 +2497,9 @@ function wp_cache_ob_callback( $buffer ) {
 		$cache_this_page = false;
 	} elseif ( ! in_array( $script, (array) $cache_acceptable_files ) && wp_cache_is_rejected( $wp_cache_request_uri ) ) {
 		wp_cache_debug( 'URI rejected. Not Caching', 2 );
+		$cache_this_page = false;
+	} elseif ( '' !== $write_blocker ) {
+		wp_cache_debug( "Not caching: $write_blocker.", 2 );
 		$cache_this_page = false;
 	} elseif ( wp_cache_user_agent_is_rejected() ) {
 		wp_cache_debug( "USER AGENT ({$_SERVER[ 'HTTP_USER_AGENT' ]}) rejected. Not Caching", 4 );
@@ -2656,6 +2727,9 @@ function wp_cache_get_ob( &$buffer ) {
 	$supercachedir = $cache_path . 'supercache/' . preg_replace( '/:.*$/', '', $home_url['host'] );
 	if ( wpsc_is_get_query() || isset( $wp_super_cache_query['is_feed'] ) || ( $super_cache_enabled == true && is_dir( substr( $supercachedir, 0, -1 ) . '.disabled' ) ) ) {
 		wp_cache_debug( 'Supercache disabled: GET or feed detected or disabled by config.', 2 );
+		$super_cache_enabled = false;
+	} elseif ( ! wpsc_host_may_use_supercache( $GLOBALS['WPSC_HTTP_HOST'] ?? '' ) ) {
+		wp_cache_debug( 'Supercache disabled: Host has a port.', 2 );
 		$super_cache_enabled = false;
 	}
 
@@ -3638,6 +3712,86 @@ function wp_cache_post_id_gc( $post_id, $all = 'all' ) {
 	return true;
 }
 
+/**
+ * Home pages to clear when a post changes.
+ *
+ * A post is listed on the home page, and on the posts page when the front page
+ * is static. Multilingual plugins that put languages in directories have one of
+ * each per language, such as /es/, and add them through the filter. See #1122.
+ *
+ * @since 3.1.6
+ *
+ * @param int $post_id The post that changed.
+ * @return array Absolute URLs.
+ */
+function wpsc_post_change_home_urls( $post_id ) {
+	// The option, not home_url(): multilingual plugins filter home_url() to the
+	// current language, which would drop the site root from the list.
+	$urls = array( trailingslashit( get_option( 'home' ) ) );
+
+	$page_for_posts = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_for_posts' ) : 0;
+	if ( $page_for_posts ) {
+		$urls[] = get_permalink( $page_for_posts );
+	}
+
+	/**
+	 * Filters the home pages cleared when a post changes.
+	 *
+	 * Each URL's own cached page and its paginated page/ pages are cleared,
+	 * not the pages below it. URLs on another host or with a query string are
+	 * skipped.
+	 *
+	 * @since 3.1.6
+	 *
+	 * @param array $urls           Absolute URLs.
+	 * @param int   $post_id        The post that changed.
+	 * @param int   $page_for_posts ID of the page listing the latest posts when
+	 *                              the front page is static, or 0 when the front
+	 *                              page lists them itself.
+	 */
+	return (array) apply_filters( 'wpsc_post_change_home_urls', $urls, $post_id, $page_for_posts );
+}
+
+/**
+ * Path of a URL on this site relative to the home URL, spelled like the
+ * supercache directory for it.
+ *
+ * Compared by host and path, not as strings, so an https URL still matches an
+ * http home option.
+ *
+ * @since 3.1.6
+ *
+ * @param mixed $url Absolute URL.
+ * @return string|false Path with leading and trailing slashes, or false when the
+ *                      URL is not on this site or carries a query string.
+ */
+function wpsc_home_relative_path( $url ) {
+	if ( ! is_string( $url ) ) {
+		return false;
+	}
+
+	$home = wp_parse_url( get_option( 'home' ) );
+	$url  = wp_parse_url( $url );
+	if ( ! isset( $url['host'] ) || ! isset( $home['host'] ) || isset( $url['query'] ) ) {
+		return false;
+	}
+	if ( strtolower( $url['host'] ) !== strtolower( $home['host'] ) ) {
+		return false;
+	}
+
+	// Compared in the spelling of the cache folders, so case doesn't matter.
+	$path      = wpsc_normalize_uri_case( isset( $url['path'] ) ? $url['path'] : '/' );
+	$home_path = wpsc_normalize_uri_case( isset( $home['path'] ) ? untrailingslashit( $home['path'] ) : '' );
+	if ( '' !== $home_path ) {
+		if ( $path !== $home_path && ! str_starts_with( $path, $home_path . '/' ) ) {
+			return false;
+		}
+		$path = substr( $path, strlen( $home_path ) );
+	}
+
+	return trailingslashit( '/' . ltrim( $path, '/' ) );
+}
+
 function wp_cache_post_change( $post_id ) {
 	global $file_prefix, $cache_path, $blog_id, $super_cache_enabled, $blog_cache_dir, $wp_cache_refresh_single_only;
 	static $last_processed = -1;
@@ -3716,22 +3870,28 @@ function wp_cache_post_change( $post_id ) {
 		return false;
 	}
 	if ( $all == true ) {
-		wp_cache_debug( 'Post change: supercache enabled: deleting cache files in ' . $dir );
-		wpsc_rebuild_files( $dir );
-		do_action( 'gc_cache', 'prune', 'homepage' );
-		if ( get_option( 'show_on_front' ) == 'page' ) {
-			wp_cache_debug( 'Post change: deleting page_on_front and page_for_posts pages.', 4 );
-			wp_cache_debug( 'Post change: page_on_front ' . get_option( 'page_on_front' ), 4 );
-			/**
-			 * It's possible that page_for_posts is zero.
-			 * Quick fix to reduce issues in debugging.
-			 */
-			wp_cache_debug( 'Post change: page_for_posts ' . get_option( 'page_for_posts' ), 4 );
-			if ( get_option( 'page_for_posts' ) ) {
-				$permalink = wpsc_normalize_uri_case( trailingslashit( str_replace( get_option( 'home' ), '', get_permalink( get_option( 'page_for_posts' ) ) ) ) );
-				wp_cache_debug( 'Post change: Deleting files in: ' . str_replace( '//', '/', $dir . $permalink ) );
-				wpsc_rebuild_files( $dir . $permalink );
+		// The site root is always cleared, whatever the filter returns, and each
+		// path only once.
+		$permalinks = array( '/' => true );
+		foreach ( wpsc_post_change_home_urls( $post_id ) as $url ) {
+			$permalink = wpsc_home_relative_path( $url );
+			if ( false === $permalink ) {
+				wp_cache_debug( 'Post change: not a URL on this site, skipping: ' . ( is_string( $url ) ? $url : gettype( $url ) ) );
+				continue;
+			}
+			$permalinks[ $permalink ] = true;
+		}
+		foreach ( array_keys( $permalinks ) as $permalink ) {
+			$home_dir = $dir . ltrim( $permalink, '/' );
+			wp_cache_debug( 'Post change: deleting cache files in ' . $home_dir );
+			wpsc_rebuild_files( $home_dir );
+			if ( '/' === $permalink ) {
+				do_action( 'gc_cache', 'prune', 'homepage' );
+			} else {
+				// The site root's page/ was already pruned by wp_cache_post_id_gc().
+				prune_super_cache( $home_dir . 'page/', true );
 				do_action( 'gc_cache', 'prune', $permalink );
+				do_action( 'gc_cache', 'prune', $permalink . 'page/' );
 			}
 		}
 	} else {
@@ -3973,7 +4133,9 @@ function wpsc_uri_has_query( $uri ) {
  * Is a Host header safe to name a cache directory after?
  *
  * Accepts a hostname or a bracketed IPv6 literal, with an optional port from 1
- * to 65535 written without leading zeros.
+ * to 65535 written without leading zeros. A hostname may not start with a dot
+ * or contain "..": the cache directory has ".." stripped out, so ex..ample.com
+ * would share the directory of example.com.
  *
  * @param string $host The Host header, lowercased.
  * @return bool
@@ -3983,11 +4145,77 @@ function wpsc_is_valid_http_host( $host ) {
 		return false;
 	}
 
-	if ( ! preg_match( '/^(?:\[[0-9a-f:.]+\]|[a-z0-9._-]+)(?::([1-9][0-9]{0,4}))?$/iD', $host, $matches ) ) {
+	if ( ! preg_match( '/^(?:\[[0-9a-f:.]+\]|(?!.*\.\.)[a-z0-9_-][a-z0-9._-]*)(?::([1-9][0-9]{0,4}))?$/iD', $host, $matches ) ) {
 		return false;
 	}
 
 	return ! isset( $matches[1] ) || (int) $matches[1] <= 65535;
+}
+
+/**
+ * Turns a request URI into the path a supercache folder is named after.
+ *
+ * Drops the query and fragment, lowercases the path, and strips characters
+ * that are unsafe in a folder name.
+ *
+ * @param string $uri Request URI.
+ * @return string
+ */
+function wpsc_clean_supercache_path( $uri ) {
+	$uri = wpsc_normalize_uri_case( $uri );
+	return wpsc_deep_replace( array( '..', '\\', 'index.php' ), preg_replace( '/[ <>\'\"\r\n\t\(\)]/', '', preg_replace( '/(\?.*)?(#.*)?$/', '', $uri ) ) );
+}
+
+/**
+ * Says why this request must not write a cache file, if it must not.
+ *
+ * Cache files are found again by a normalized form of the request URI: the
+ * supercache folder cleans up the path, and the key is built from a sanitized
+ * URI. WordPress renders the request as it was sent. If the two differ, one
+ * request could write a file that is later served to visitors of a different
+ * URL, so only a URI already in its normalized form may write.
+ *
+ * Serving is not gated. A visitor on an odd URL who is served the canonical page
+ * gets what its canonical URL shows.
+ *
+ * @param string $raw_uri    Request URI as received, before tracking parameters are removed.
+ * @param string $uri        Request URI after tracking parameters are removed, before sanitizing.
+ * @param string $stored_uri Request URI that the cache key and folder are built from.
+ * @return string The rule that refuses the write ('fragment', 'index-php', 'sanitized' or 'path'), or '' if it may write.
+ */
+function wpsc_cache_write_blocker( $raw_uri, $uri, $stored_uri ) {
+	// Removing tracking parameters drops a fragment, so look at the URI as received.
+	if ( false !== strpos( $raw_uri, '#' ) ) {
+		return 'fragment';
+	}
+
+	// The legacy key turns every /index.php into /, wherever it is in the URI.
+	if ( false !== strpos( $uri, '/index.php' ) ) {
+		return 'index-php';
+	}
+
+	// esc_url_raw() encodes [ and ] in the query (?filter[color]=red). PHP
+	// decodes both forms into the same $_GET, so that difference is allowed.
+	$query_start = strpos( $uri, '?' );
+	$comparable  = false === $query_start ? $uri : substr( $uri, 0, $query_start ) . str_replace( array( '[', ']' ), array( '%5B', '%5D' ), substr( $uri, $query_start ) );
+	if ( $comparable !== $stored_uri ) {
+		return 'sanitized';
+	}
+
+	// The folder is named after the cleaned-up path, then repeated slashes are
+	// collapsed and "." segments are resolved. Case is left out of the
+	// comparison: the folder is lowercased, and WordPress routes paths
+	// case-insensitively.
+	$path = preg_replace( '/\?.*$/s', '', $uri );
+	if (
+		false !== strpos( $path, '//' ) ||
+		preg_match( '#(^|/)\.(/|$)#', $path ) ||
+		wpsc_clean_supercache_path( $path ) !== wpsc_normalize_uri_case( $path )
+	) {
+		return 'path';
+	}
+
+	return '';
 }
 
 /**

@@ -1,82 +1,88 @@
-===Eventin – Events Calendar, Tickets, Registration, Booking & WooCommerce===
+===Events Calendar, Tickets, Registration, Booking & WooCommerce - Eventin===
 Contributors: arraytics, ehsanriyadh
-Tags: events calendar, events, calendar, event registration, event tickets, event booking, RSVP
+Tags: event calendar, event manager, event registration, event tickets, event management, events, RSVP
 Requires at least: 6.2
 Tested up to: 7.1
-Stable tag: 4.1.30
+Stable tag: 4.1.32
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: [https://www.gnu.org/licenses/gpl-2.0.html](https://www.gnu.org/licenses/gpl-2.0.html)
 
-Events calendar plugin for event registration, event tickets, bookings, RSVP, recurring and virtual events with WooCommerce and Zoom (AI-powered).
+WordPress event calendar and manager plugin for registration, tickets, bookings, RSVP, recurring events, WooCommerce and AI-powered event creation.
 
 == Description ==
 
-[Eventin](https://themewinter.com/eventin/) is a WordPress **event calendar, event registration, and event management plugin** for creating in-person, virtual, hybrid, and recurring events from a single dashboard. Create free or paid events, manage event listings, sell event tickets online with WooCommerce, Stripe, or PayPal, collect RSVPs, and manage attendees with an easy booking workflow. Eventin also includes **AI-powered event creation**, helping you generate event titles, descriptions, schedules, and FAQs in seconds.
+[Eventin](https://themewinter.com/eventin/) is a WordPress **event calendar plugin and event manager** that brings event registration, event ticketing, and attendee management together in one dashboard. Create in-person, virtual, hybrid, and recurring events; publish event listings; sell free or paid event tickets through WooCommerce, Stripe, or PayPal; collect RSVPs; and manage bookings and attendees from one place. With **AI-powered event management**, Eventin's built-in AI assistant and MCP-compatible AI agents help you create and manage events, attendees, orders, refunds, speakers, and sales reports using natural-language instructions. You can also generate event titles, descriptions, schedules, and FAQs in seconds.
 
-It’s also an excellent choice for **eLearning and LMS websites**, making it easy to manage live classes, webinars, workshops, coaching sessions, and cohort-based training alongside your courses. Built-in Zoom and Google Meet integrations let you host virtual sessions while recurring events simplify ongoing classes and training programs.
+It’s also a great choice for **eLearning and LMS websites**, helping educators and course creators manage live classes, webinars, workshops, coaching sessions, and cohort-based training alongside their courses. Organize one-time or recurring learning sessions and connect online events with Google Meet, so registered participants can access their meeting details.
 
-Whether you’re organizing a one-day workshop, a multi-day conference, a meetup, or a large business event, Eventin helps you manage event registration, ticket sales, attendee check-in, speaker schedules, and event agendas from one place. QR code check-in tickets, automated confirmation emails, and WooCommerce-powered ticketing provide a smooth experience for both organizers and attendees.
+From a **one-day workshop or community meetup to a multi-day conference or business event**, Eventin brings essential event management tools together in one WordPress dashboard. Manage event registrations and ticket sales, organize attendees, publish speaker schedules and event agendas, and handle on-site check-in with QR code tickets. Automated confirmation emails and WooCommerce-powered ticketing help create a smooth experience from registration to event day.
 
-The free version includes **Zoom integration at no extra cost**, allowing attendees to receive meeting links automatically after registration. With Google Meet support, Google Calendar synchronization, iCal, Outlook Calendar, recurring events, and email automation, Eventin gives you everything you need to manage professional events with WordPress.
+Eventin's **free version includes Zoom integration at no extra cost**, allowing registered attendees to receive their meeting links automatically. You can also sync events with Google Calendar, iCal, and Outlook, while recurring event scheduling and email automation help keep event schedules and attendee communications organized.
+
 
 [youtube https://www.youtube.com/watch?v=u5VgZqF9it0&t=2s]
 
-Need help setting up your first event and sell event tickets in WordPress website? 👉 [**Let Us Know**](https://themewinter.com/support/).
-
-**More helpful links 👇**
+Need help setting up your first event and sell event tickets? 👉 [**Let Us Know**](https://themewinter.com/support/).
 
 🎓 [Live Demo](https://product.themewinter.com/eventin/) | 📘 [Documentation](https://support.themewinter.com/docs/plugins/docs/eventin/) | 🛣️ [Roadmap](https://themewinter.com/eventin-roadmaps/) | 💼 [Buy Pro](https://themewinter.com/eventin/pricing/) | ⚙️ [Features](https://themewinter.com/eventin/features/) | 🎬 [Video Tutorials](https://www.youtube.com/@ThemeWinter)
 
-## 🎯 Why Eventin?
-
-Eventin combines:
+== 🎯 Why Eventin? ==
+Eventin brings four essential event tools together in one WordPress plugin:
 - Event Calendar
-- Booking System
-- Registration System
-- Ticketing System
-👉 One plugin. Full control.
+- Event Booking
+- Event Registration
+- Event Ticketing
+Create, promote, and manage your events from one dashboard. One plugin. Full control.
 
-== 🗓️ WordPress Event Calendar - Month, Week, Day & List Views ==
-Eventin's event calendar gives your visitors a beautiful, interactive way to browse upcoming events. Display events in a full monthly calendar grid, a compact list view, or a weekly agenda — all fully responsive from mobile to desktop.
+== 🗓️ WordPress Event Calendar – Month, Week, Day & List Views ==
+Display upcoming events in responsive month, week, day, grid, and list views. Visitors can browse events easily, while organizers can filter and display events using shortcodes by status (Upcoming, Ongoing, All, or Expired) and sort them by date or title.
 
-== 🎫 Sell Event Tickets Online - Free, Paid & Early Bird ==
-Eventin makes it easy to create and sell event tickets directly from your WordPress site. Offer free events, paid events, or mixed ticketing — no third-party platform needed.
+Explore the [WordPress event calendar plugin](https://themewinter.com/wordpress-event-calendar-plugin/) to learn more about calendar views, filtering, and event display.
+
+== 🎫 Sell Event Tickets Online – Free, Paid & Early Bird ==
+Create free, paid, and early-bird tickets directly on your WordPress website. Manage shared ticket capacity, release unpaid seats with checkout timers, prevent overselling, apply coupons and taxes, and process full or partial refunds.
+
+As a complete [WordPress event ticketing plugin](https://themewinter.com/wordpress-event-ticketing-plugin/), Eventin supports WooCommerce, Stripe, PayPal, FluentCart, SureCart, and supported local payment methods.
+
+For online bookings, payment processing, and order management, explore the [WordPress event booking plugin](https://themewinter.com/wordpress-event-booking-plugin/).
 
 == 📋 Event Registration, RSVP & Attendee Management ==
-Eventin's event registration system handles everything from collecting attendee information to tracking check-ins — all from one central dashboard.
+Collect attendee information, manage registrations, and track check-ins from one dashboard. Eventin also supports waiting lists for sold-out events and email-based booking restrictions to control who can register.
+
+Use Eventin as your [WordPress event registration plugin](https://themewinter.com/wordpress-event-registration-plugin/) for workshops, conferences, meetups, and other events.
 
 == 💻 Virtual, Hybrid & Online Events with Free Zoom Integration ==
-Eventin is built for the modern event organizer who runs both in-person and online events. Unlike other event plugins, Eventin includes Zoom integration completely free — no premium add-on required.
+Manage in-person, virtual, and hybrid events from the same dashboard. Eventin includes free Zoom integration, allowing registered attendees to receive their meeting links automatically. You can also combine online and physical attendance through the hybrid event location option.
 
 == 🤖 AI-Powered Event Creation for WordPress ==
-Eventin is the only WordPress event management plugin with a built-in AI event creator. The [Eventin AI tool](https://themewinter.com/ai-event-creation-wordpress/) generates complete event content in under 10 seconds.
+Create event content faster with Eventin's built-in AI event creator. Generate event titles, descriptions, schedules, FAQs, and other event details in seconds using the [Eventin AI tool](https://themewinter.com/ai-event-creation-wordpress/).
+
+== 🧠 Manage WordPress Events with AI Using Eventin MCP ==
+Connect Eventin to Claude, Codex, and other MCP-compatible AI assistants. Use plain-language instructions to create, update, clone, or delete events; register attendees; resend tickets; send certificates; manage speakers and schedules; process refunds; update settings; and view reports.
+
+Get started with the [Eventin MCP setup guide](https://themewinter.com/docs/plugins/eventin/how-to-use-eventins-mcp-to-manage-your-wordpress-events-through-claude-codex-and-other-ai-assistants/).
 
 == 🗃️ Event Scheduling & Speaker Management ==
-Manage complex multi-session events, conferences, workshops, and multi-day events with Eventin's powerful scheduling system.
+Organize multi-session events, conferences, workshops, and multi-day programs with event schedules and speaker management. Create speaker and organizer profiles with categories, rich-text biographies, bulk actions, and filters.
 
 == 🎨 Event Page Builder & Design Customization ==
-Eventin works seamlessly with every major WordPress page builder, giving event organizers full creative control over their event pages.
+Customize event pages to match your website using Eventin's built-in template builder. Design event landing pages, tickets, and certificates without coding, or start with the Gutenberg event template. You can also set an event page as your website's homepage.
+
+Watch: [How to Create Event Pages Using the Template Builder](https://www.youtube.com/watch?v=VzPbGV76Ppk).
 
 == 📢 Who Can Use Eventin? ==
 
-Eventin is designed for anyone who creates and manages events in WordPress:
+Eventin is a flexible **WordPress event management plugin** for businesses, organizations, educators, and event professionals who want to create events, manage registrations, sell tickets, and engage attendees.
 
-* 🎉 **Event Planners & Organizers** – Create and manage unlimited event listings, sell event tickets, handle registrations, and track attendees.
-* 🏢 **Agency Owners** – Manage multiple events and event organizers for clients from one dashboard.
-* 🎓 **Online Tutors & eLearning Creators** –  Schedule live classes alongside your LMS courses or independently, run cohort-based programs, manage recurring sessions, and auto-send Zoom or Google Meet links all without a separate webinar tool.
-With Eventin, you can:
-- Manage live classes, workshops, and webinars
-- Add event registration and booking to your LMS website
-- Schedule cohort-based learning sessions with recurring events
-- Sell access to live training sessions using WooCommerce, Stripe, or PayPal
-- Automatically send Zoom or Google Meet links after registration
-- Track attendees and manage event-based learning experiences
-* 💻 **Webinar & Virtual Event Hosts** – Run professional online events with automatic Zoom integration and email automation.
-* 🏆 **Conference Organizers** – Create multi-day event schedules with speakers, sessions, tracks, and ticketing.
-* 🤝 **Meetup & Community Hosts** – Create RSVP events with attendee limits and optional ticket sales.
-* 📚 **Corporate Trainers** – Organize training sessions, workshops, and learning programs with structured schedules.
-* 📢 **Digital Marketers** – Promote events, collect registrations, automate email follow-ups, and track conversion analytics.
+* 🎉 **Event Planners & Organizers** – Create unlimited event listings, manage registrations, sell tickets, and track attendees from one dashboard.
+* 🏢 **Agency Owners** – Manage client events, multiple organizers, schedules, and event operations from one WordPress website.
+* 🎓 **Online Tutors & eLearning Creators** – Manage live classes, webinars, workshops, and cohort-based training alongside your LMS courses. Create recurring sessions, collect registrations and payments, and automatically share Zoom or Google Meet links. Eventin also supports LearnDash course access after ticket purchases and integration with Tutor LMS.
+* 💻 **Webinar & Virtual Event Hosts** – Organize online and hybrid events with Zoom integration, attendee registration, automated meeting links, and email notifications.
+* 🏆 **Conference Organizers** – Manage multi-day conferences with speaker profiles, session schedules, event tracks, registrations, and ticketing.
+* 🤝 **Meetup & Community Hosts** – Publish community events, collect RSVPs, set attendee limits, and offer optional paid tickets.
+* 📚 **Corporate Trainers** – Schedule training programs, workshops, seminars, and recurring learning sessions with registration and attendee management.
+* 📢 **Digital Marketers** – Promote events, collect registrations, sell tickets, automate attendee emails, and track event performance.
 
 [youtube https://youtu.be/i9UGneHb8nc?si=ckQzPt1oTDLAlWOd]
 
@@ -92,6 +98,12 @@ Eventin's free version gives you a full event management experience with no hidd
 * Recurring events — daily, weekly, monthly, or custom patterns
 * Event import and export for bulk management
 * Upcoming and expired event tabs — auto-sorted and organized
+* Custom recurring dates and a recurring event list view
+* Import events from The Events Calendar, Facebook, and Eventbrite
+* Event sorting by date and title, and calendar status filters (Upcoming, Ongoing, All, Expired)
+* Set any event page as your site homepage
+* Light, dark, and system color modes for the dashboard
+* Eventin MCP for managing events from AI assistants
 
 === Ticketing & Payments ===
 * Multi-tier ticket pricing — Early Bird, VIP, General Admission, and more
@@ -101,6 +113,14 @@ Eventin's free version gives you a full event management experience with no hidd
 * WooCommerce coupon support for discount codes
 * Currency settings with symbol position and decimal separator options
 * Purchase confirmation and reminder emails
+* Global ticket stock shared across ticket types
+* Checkout timer that releases unpaid seats automatically
+* Overselling protection
+* Partial and full refunds
+* Local payment support
+* Email-based ticket booking restrictions
+* Automatic billing info prefill for logged-in users at checkout
+
 
 === Event Registration & Attendees ===
 * Event registration forms with custom fields
@@ -110,6 +130,10 @@ Eventin's free version gives you a full event management experience with no hidd
 * CSV export of attendee data and registration reports
 * QR code check-in generation for every ticket — free
 * Booking management dashboard with full attendee history
+* Filter attendees by recurring child event, and export add-on columns in CSV and JSON
+
+=== Email Automation ===
+* Email automation builder for confirmations, reminders, and follow-ups
 
 === Virtual Events & Integrations ===
 * **Free Zoom integration** — auto-send join links after registration
@@ -127,21 +151,30 @@ Eventin's free version gives you a full event management experience with no hidd
 * Advanced event search by keyword, date, category, or tag
 * FAQ section per event page
 * SEO & Event Schema (JSON-LD structured data) for rich search results
+* Gutenberg event template
+* Shortcode library with category tabs and search
 
 [youtube https://youtu.be/j244W58Zv34?si=K8-XglAnaqzee9V-]
 
 == 🔥 Eventin PRO — Advanced Features & AI Capability ==
 The free version handles complete event management. Eventin Pro adds enterprise-level tools for event planners who need more:
-* **[Eventin AI](https://themewinter.com/ai-event-creation-wordpress/)** – Generate event titles, descriptions, FAQs, tags, and banners in under 10 seconds.
-* **Landing Page Builder** – Design custom event landing pages with pre-built templates.
-* **[Ticket Template Builder](https://themewinter.com/custom-event-template-builder-wordpress/)** – Design fully branded, custom PDF event tickets.
-* **Certificate Builder** – Award attendees with branded PDF certificates for completed events or training sessions.
-* **QR Code** – Make an easy event registration experience with event QR codes check-in. Scan event tickets of your event attendees in just a few seconds.
-* **[𝗔𝗜 𝗠𝗮𝘁𝗰𝗵𝗺𝗮𝗸𝗶𝗻𝗴 & 𝗡𝗲𝘁𝘄𝗼𝗿𝗸𝗶𝗻𝗴](https://themewinter.com/eventin/ai-event-matchmaking/)** – Discover relevant people through AI-powered recommendations. Speakers, attendees, and organizers can build meaningful connections..
-* **[Visual Seat Map](https://themewinter.com/eventin-timetics-integration-visual-seatplan/)** – Create an interactive seating plan and sell tickets by seat location.
-* **Multi-Tier Event Tickets** – Advanced tier management with VIP, Gold, group pricing, and bulk sales.
-* **[Multivendor Event Marketplace](https://themewinter.com/build-a-multivendor-event-marketplace/)** – Build a Dokan-powered marketplace where multiple organizers can list and sell events.
-
+**[Eventin AI](https://themewinter.com/ai-event-creation-wordpress/)** – Generate event titles, descriptions, FAQs, tags, and banners in under 10 seconds.
+**Landing Page Builder** – Design custom event landing pages with pre-built templates.
+**[Ticket Template Builder](https://themewinter.com/custom-event-template-builder-wordpress/)** – Design fully branded, custom PDF event tickets.
+**Certificate Builder** – Award attendees with branded PDF certificates for completed events or training sessions.
+**QR Code** – Make an easy event registration experience with event QR codes check-in. Scan event tickets of your event attendees in just a few seconds.
+**[𝗔𝗜 𝗠𝗮𝘁𝗰𝗵𝗺𝗮𝗸𝗶𝗻𝗴 & 𝗡𝗲𝘁𝘄𝗼𝗿𝗸𝗶𝗻𝗴](https://themewinter.com/eventin/ai-event-matchmaking/)** – Discover relevant people through AI-powered recommendations. Speakers, attendees, and organizers can build meaningful connections..
+**[Visual Seat Map](https://themewinter.com/eventin-timetics-integration-visual-seatplan/)** – Create an interactive seating plan and sell tickets by seat location.
+**Multi-Tier Event Tickets** – Advanced tier management with VIP, Gold, group pricing, and bulk sales.
+**[Multivendor Event Marketplace](https://themewinter.com/build-a-multivendor-event-marketplace/)** – Build a Dokan-powered marketplace where multiple organizers can list and sell events.
+**Engagement Widgets** – Add a floating video popup and a floating contact card to event pages, with custom position, reveal trigger, and display rules.
+**One-Click Reminder Emails** – Schedule automatic reminder emails before an event, or send one to all attendees at once.
+**Waiting List** – Let attendees join a waiting list when tickets sell out.
+**Native Coupons** – Create discount coupons for event tickets inside Eventin.
+**Native Tax & VAT** – Add tax and VAT to event tickets inside Eventin.
+**Webhooks** – Send event, booking, and RSVP data to other apps with webhooks, including RSVP create and delete events.
+**Stripe & PayPal** – Direct Stripe and PayPal integration for ticket sales.
+**RSVP** – RSVP system with response tracking and reporting.
 
 === Power-Packed Integrations to Make Even Better Events ===
 * **Zapier & Ottokit** – Automate event workflows, trigger actions on registration or ticket purchase, and connect Eventin to 1000+ apps without writing code.
@@ -154,6 +187,28 @@ The free version handles complete event management. Eventin Pro adds enterprise-
 * **Divi Builder** – Design stunning, fully customized event pages and layouts using Divi's visual drag-and-drop builder.
 * **Pabbly** – Connect Eventin to your favorite tools and automate data flow between your event registrations, CRM, and marketing platforms.
 * **Twilio** – Send SMS reminders, booking confirmations, and real-time event updates directly to your attendees' phones.
+* **HubSpot** – Send buyers and attendees to HubSpot automatically when an order completes.
+* **Zoho CRM** – Connect event buyers and attendees with Zoho CRM.
+* **FunnelKit** – Connect Eventin with FunnelKit automations.
+* **Rank Math & Yoast SEO** – See SEO scores for each event inside the event editor.
+* **Razorpay** – Accept event ticket payments through Razorpay.
+* **WhatsApp** – Send event and RSVP notifications to WhatsApp from automation flows.
+* **FluentCart** – Sell event tickets through FluentCart checkout, with orders synced to the Eventin dashboard.
+* **MailPoet** – Add ticket buyers to your WordPress email list automatically.
+* **Mail Mint** – Sync attendees as Mail Mint contacts.
+* **LearnDash** – Give course access when a ticket is purchased.
+* **Tutor LMS** – Connect live events with your Tutor LMS courses.
+* **FluentCommunity** – Show events inside community spaces with previews and ticket purchase.
+* **Uncanny Automator** – Trigger recipes across 150+ apps from event, booking, and attendee actions.
+* **Bit Integrations & Bit Flows** – Send event, booking, and attendee data to other apps with no-code workflows.
+* **Make.com** – Automate Eventin bookings with Make.com webhooks.
+* **WCFM Marketplace** – Run a multivendor event marketplace with WCFM.
+* **WPML** – Translate your events into multiple languages.
+* **Bricks Builder** – Design event pages with Bricks.
+* **Oxygen Builder** – Design event pages with Oxygen.
+* **Optiontics** – Offer ticket add-ons and extra options at booking.
+* **Pointics** – Reward attendees with loyalty points for ticket bookings and event check-ins.
+* **Aisentic** – Get AI help with Eventin setup and troubleshooting inside your dashboard.
 
 
 == 🏆 Trusted by WordPress Experts & 17,500+ Event Organizers ==
@@ -164,19 +219,22 @@ Leading WordPress publications and developers recommend Eventin for professional
 * **[InstaWP](https://instawp.com/essential-wordpress-event-plugins/)**: "Eventin saves time by automating many tasks, allowing you to focus on other aspects of your event management."
 
 == 📚 Documentation & Support ==
-* 📘 [Step-by-step Documentation](https://support.themewinter.com/docs/plugins/docs/eventin/)
+* 📗 [Eventin Docs on ThemeWinter](https://themewinter.com/docs/plugins/docs/eventin/)
+* ⚙️ [All Eventin Features & Integrations](https://themewinter.com/eventin/features/)
 * 💬 [Support Forum on WordPress.org](https://wordpress.org/support/plugin/wp-event-solution/)
 * 👥 [Facebook Community Group](https://www.facebook.com/groups/arraytics)
-* 🎬 [Video Tutorials on YouTube](https://www.youtube.com/@ThemeWinter/videos)
+* 🎥 [Eventin Tutorial Playlist](https://www.youtube.com/playlist?list=PLW54c-mt4ObDwu0GWjJIoH0aP1hQHyKj7)
 * ⭐ [Leave a Review on WordPress.org](https://wordpress.org/support/plugin/wp-event-solution/reviews/)
 * 🌟 [Review on Trustpilot](https://www.trustpilot.com/review/arraytics.com)
 * 🌟 [Review on G2](https://www.g2.com/products/eventin/reviews)
 
+
 == 🚀 Also From ThemeWinter ==
-🍔 [WPCafe](https://wordpress.org/plugins/wp-cafe/) – Food Ordering & Reservation plugin for WordPress
-📅 [WPTimetics](https://wordpress.org/plugins/timetics/) – AI-powered Appointment Scheduling plugin for WordPress
-🗓️ [Booktics](https://wordpress.org/plugins/booktics/) – Booking plugin for Service Businesses in WordPress
-🗓️ [Pointics](https://wordpress.org/plugins/pointics/) – AI-Powered Loyalty and Rewards Plugin for WordPress
+[WPCafe](https://wordpress.org/plugins/wp-cafe/) – Food Ordering & Reservation plugin for WordPress
+[WPTimetics](https://wordpress.org/plugins/timetics/) – AI-powered Appointment Scheduling plugin for WordPress
+[Booktics](https://wordpress.org/plugins/booktics/) – Booking plugin for Service Businesses in WordPress
+[Pointics](https://wordpress.org/plugins/pointics/) – AI-Powered Loyalty and Rewards Plugin for WordPress
+[Optiontics](https://wordpress.org/plugins/optiontics/) – Product Add-ons & Variation Swatches for WooCommerce
 
 == External Services ==
 This plugin connects to the following external services:
@@ -229,65 +287,106 @@ Connects to SureCart via webhooks to synchronize order and payment information f
 4. Click **Activate Plugin**
 5. Visit **Eventin → Settings** to get started
 
-Need help? Visit our [Getting Started Guide](https://support.themewinter.com/docs/plugins/docs/eventin/) for a full walkthrough, or ask in our [support forum](https://wordpress.org/support/plugin/wp-event-solution/).
-
 == Frequently Asked Questions ==
-
 = What can I do with Eventin's free version? =
-Eventin Free gives you a complete event management solution at no cost. You can create unlimited events, manage event registrations and RSVPs, sell tickets via WooCommerce, host virtual events using Zoom (free), send automated email confirmations, track attendees, generate QR code check-in tickets, and sync with Google Calendar, iCal, and Outlook — all 100% free.
+Eventin Free lets you create unlimited events, manage registrations and RSVPs, sell tickets through WooCommerce, host Zoom events, send email confirmations, track attendees, use QR code check-in, and sync with Google Calendar, iCal, and Outlook. Some advanced features and integrations are available in Eventin Pro.
 
-= What is Eventin AI? =
-Eventin AI helps you create and manage events faster using AI. Simply describe your event in natural language, and Eventin can generate event details, schedules, FAQs, speakers, descriptions, and other information in seconds, reducing manual work and saving time.
+= Does Eventin support event registration, RSVP, and ticket sales? =
+Yes. Collect attendee details, set attendee limits, manage RSVPs, and sell free or paid tickets for workshops, meetups, conferences, and webinars.
 
-= How does Aisentic work with Eventin? =
-With Eventin integration enabled, Aisentic understands Eventin features and settings. It can guide you through configuration, explain features, help troubleshoot common issues, and answer "how-to" questions directly inside your WordPress dashboard.
+= How do I create and sell event tickets in WordPress? =
+Create an event, add ticket types and prices, set quantities, and choose a supported payment method such as WooCommerce, Stripe, or PayPal. Attendees receive a PDF ticket with a QR code after purchase. See the [ticket setup guide](https://themewinter.com/how-to-create-a-customized-ticket-with-eventin/).
 
-Does Eventin support event registration and RSVP for free and paid events?
-Yes. Eventin supports event registration, RSVP, attendee limits, and ticket sales for both free and paid events, so you can manage workshops, meetups, conferences, and webinars in one workflow.
-
-= How do I create and sell event tickets on WordPress and WooCommerce? =
-Install Eventin, create a new event, and navigate to the Tickets tab. Add your ticket tiers (Free, Early Bird, VIP, General Admission), set prices and quantities, and enable WooCommerce, Stripe, or PayPal for payment processing. Attendees receive a branded PDF ticket with a QR code automatically after purchase. See our [ticket setup guide](https://themewinter.com/how-to-create-a-customized-ticket-with-eventin/) for step-by-step instructions.
-
-= Does Eventin support virtual and online events? =
-Yes. Eventin includes free Zoom integration and Google Meet support. After an attendee completes event registration, they automatically receive a Zoom or Google Meet join link via email — no paid add-on required. This makes Eventin ideal for webinars, online training sessions, virtual conferences, and hybrid events.
+= Does Eventin support virtual, online, and hybrid events? =
+Yes. Eventin includes free Zoom integration and supports Google Meet. Attendees receive meeting links by email after registration, making it suitable for webinars, online classes, and hybrid events.
 
 = Can I create recurring events with Eventin? =
-Yes. Eventin supports daily, weekly, monthly, yearly, and fully custom recurring event patterns. You can set end dates, exclusion dates, and per-occurrence overrides. See our [recurring events guide](https://themewinter.com/how-to-create-recurring-events-in-wordpress/) for details.
+Yes. Set daily, weekly, monthly, yearly, or custom recurring schedules with end dates, excluded dates, and per-occurrence settings. See the [recurring events guide](https://themewinter.com/how-to-create-recurring-events-in-wordpress/).
+
+= Can Eventin manage multi-day events and conferences? =
+Yes. Create multi-day events with session schedules, speakers, tracks, agendas, and ticketing for conferences, summits, and workshops.
+
+= What is Eventin AI? =
+Eventin AI helps you create event content using natural-language instructions. Generate event details, schedules, FAQs, and descriptions in seconds.
+
+= How does Aisentic work with Eventin? =
+With the Eventin integration enabled, Aisentic can answer questions about Eventin, explain features and settings, guide setup, and help troubleshoot common issues inside your WordPress dashboard.
 
 = How does Eventin compare to The Events Calendar? =
-Both are powerful WordPress event calendar plugins. Eventin's key advantages are: (1) free built-in Zoom integration for online events, (2) AI-powered event content generation, (3) a visual seat map for conferences and ticketed venues, (4) a certificate builder for training events, and (5) a built-in email automation builder — all available in the free version. The Events Calendar requires separate paid add-ons for most of these features.
-
-= Does Eventin work for multi-day events and conferences? =
-Yes. You can create multi-day events with per-day session schedules, multiple speakers and tracks, per-session ticketing, and a full agenda builder. Eventin is widely used for business conferences, tech summits, academic events, and multi-day workshops.
+Both plugins help you publish and manage WordPress events. Eventin combines event calendars, registration, ticketing, free Zoom integration, AI event creation, visual seat maps, certificates, and email automation. Eventin also supports importing events from The Events Calendar. Explore the [WordPress event calendar plugin](https://themewinter.com/wordpress-event-calendar-plugin/).
 
 = Is Eventin compatible with Elementor, Divi, and Gutenberg? =
-Yes. Eventin includes 10+ dedicated Elementor widgets, Divi module support, Gutenberg block compatibility, and Beaver Builder support — all available in the free version. You can build fully customized event pages without writing code.
+Yes. Eventin includes 10+ Elementor widgets, Divi modules, Gutenberg blocks, and Beaver Builder support, so you can customize event pages without coding.
 
-= Can I use Eventin alongside my WordPress LMS plugin? =
-Yes. Eventin works alongside LearnDash, Tutor LMS, LifterLMS, and similar plugins without conflict. Most LMS platforms manage self-paced content well but lack tools for live sessions and cohort scheduling. Install Eventin on the same site to handle live class registration, Zoom link delivery, attendee management, and payments while your LMS continues managing course content.
+= Can I use Eventin with a WordPress LMS for live classes? =
+Yes. Use Eventin alongside LearnDash, Tutor LMS, LifterLMS, and similar plugins to manage live classes, webinars, workshops, cohort schedules, registrations, payments, and meeting links while your LMS manages course content. Eventin also supports LearnDash course access after ticket purchases and integrates with Tutor LMS.
 
-= How do I manage cohort-based live classes in WordPress? =
-Create your cohort as a recurring event in Eventin weekly, monthly, or custom schedule. Set an attendee cap, enable paid registration via WooCommerce or Stripe, and learners automatically receive Zoom or Google Meet links with calendar invites. Run multiple cohorts simultaneously with separate attendee lists and booking reports per cohort.
+= Can I send automated emails to event attendees? =
+Yes. Eventin's email automation builder sends confirmations, reminders, updates, and follow-ups based on attendee actions and event status. See the [email automation guide](https://themewinter.com/docs/plugins/eventin/automation/).
 
-= Does Eventin support WooCommerce for ticket sales? =
-Yes. Eventin integrates with WooCommerce in the free version, allowing ticket sales through all WooCommerce payment gateways including PayPal, Stripe, bank transfer, and local payment methods. WooCommerce coupon codes also work with event ticket purchases.
+= Can I import events from The Events Calendar, Facebook, or Eventbrite? =
+Yes. Import events from [The Events Calendar](https://themewinter.com/docs/plugins/eventin/how-to-import-event-from-the-event-calendar-to-eventin/), [Facebook](https://themewinter.com/docs/plugins/eventin/import-event-from-facebook/), and [Eventbrite](https://themewinter.com/docs/plugins/eventin/import-events-from-eventbrite/).
+
+= Does Eventin support multiple organizers or vendors? =
+Yes. Eventin Pro's Dokan integration lets vendors publish and manage their own events, bookings, and sales through a frontend dashboard.
+
+= Does Eventin support AI matchmaking for attendee networking? =
+Yes. Eventin Pro includes AI matchmaking. Attendees create a Connect Card, receive tag-based matches with match scores, and share contact details after accepting a connection request. Read the [AI Matchmaking guide](https://themewinter.com/docs/plugins/eventin/how-to-use-ai-matchmaking-with-eventin/) or watch the [setup video](https://www.youtube.com/watch?v=oGDgzIFUYhY).
 
 = Is Eventin GDPR-friendly? =
-Yes. Eventin gives you full control over attendee data. You can export and delete attendee information on request, use optional consent fields on registration forms, and manage what data is collected via custom registration fields. Event organizers remain responsible for their own privacy policy and data handling practices.
-
-= Can multiple organizers or vendors manage events on the same site? =
-Yes, with Eventin Pro's Dokan integration you can build a multi-vendor event marketplace where different organizers list and sell their own events. Each vendor manages their own event listings, bookings, and revenue from a dedicated frontend dashboard.
-
-= Is Eventin beginner-friendly? Do I need a developer to set it up? =
-No developer needed. Eventin is designed for non-technical users with a guided onboarding flow, a drag-and-drop template builder, and pre-built event page templates. We also provide detailed documentation, step-by-step video tutorials, live chat support, and an active Facebook community.
+Eventin provides attendee data controls, including data export and deletion, optional consent fields, and customizable registration fields. Site owners remain responsible for their privacy policy and handling personal data in line with applicable laws.
 
 = Does Eventin support multiple languages and RTL? =
-Yes. Eventin is translation-ready and compatible with WPML and Loco Translate. It also fully supports right-to-left (RTL) languages including Arabic and Hebrew.
+Yes. Eventin is translation-ready, works with WPML and Loco Translate, and supports right-to-left languages such as Arabic and Hebrew.
 
-= Where do I report security bugs found in this plugin? =
-Please report security bugs found in the source code of the WP Event Solution plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/5b5e63df-930d-4f15-9bf8-db51f5732488). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+= Do I need a developer to set up Eventin? =
+No. Eventin provides an onboarding flow, pre-built templates, and a template builder for creating event pages without coding. Documentation, video tutorials, live chat, and a Facebook community are also available.
+
+= Where can I report a security vulnerability? =
+Please report security vulnerabilities in the WP Event Solution plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/5b5e63df-930d-4f15-9bf8-db51f5732488).
 
 == Changelog ==
+
+= 4.1.32 (December 8, 2026) =
+New: MCP Server - Connect Claude, ChatGPT, Cursor and other AI apps to manage events after signing in on your own site.
+New: Event Export - Slug and Permalink columns added to CSV and JSON export.
+New: Speakers - "Send account email to this user" option on the Add Speaker and Add Organizer forms.
+New: Admin - Quick links on the Plugins page and an Eventin menu in the admin bar.
+Improvement: Speakers - Two-column checkboxes, info tooltips and wider modals on the speaker and organizer forms.
+Improvement: Our Plugins - Updated plugin cards and logos.
+Fix: Security - Fixed a CSRF issue in the template editor that could create an administrator account.
+Fix: Security - Ticket add-on prices of unpublished events are no longer visible to visitors.
+Fix: Security - Occurrences of password-protected recurring events now use the parent event's password.
+Fix: Security - Searching the attendee list no longer shows attendees from other stores.
+Fix: Template Builder - Assigning a ticket or certificate template no longer removes the event's page design.
+Fix: Template Builder - Block styles in the editor and template rendering problems.
+Fix: Template Builder - Default headings in library event templates can now be translated.
+Fix: Waiting List - Converting a waiting-list order no longer adds extra ticket capacity.
+Fix: Reminders - Reminder emails are sent only to attendees with a completed booking.
+Fix: WooCommerce - Bookings go back to pending when WooCommerce marks the order unpaid.
+Fix: Emails - Email templates use valid HTML and show dates in the site language.
+Fix: Events - Category and tag pages now show event cards with the event date.
+Fix: RSVP - Export shows the correct attendee count for single-person RSVPs.
+Fix: Optiontics - Range add-ons show as a slider, and per-unit add-ons are charged price × quantity.
+
+= 4.1.31 (November 22, 2026) =
+New: Setup Wizard - You now choose whether to import demo data. Nothing is added before you answer.
+New: Attendees - Option to create a WordPress user account for each attendee.
+New: Automation - Waiting list, refund, partial refund and payment link emails can now be edited in Automation.
+New: Automation - The email step can use a Default or Custom design, with a preview.
+New: WhatsApp Automation - Messages now use approved WhatsApp templates.
+New: RSVP - Per-event setting to make the phone number required.
+New: Checkout - Member discounts now show at checkout and on orders.
+Tweak: Purchase Email - The buyer email now says "Your tickets for {event}" and shows all attendee ticket links clearly.
+Tweak: Vendor Dashboard - Vendors can only view speakers, organizers, categories and tags.
+Tweak: Compatibility - Tested with WordPress 7.1.
+Fix: Recurring Events - Changing a child event's date or time no longer removes it from its series.
+Fix: Seat Map - Updating an event no longer deletes the saved seat map.
+Fix: Block Themes - Event pages now print a full HTML page, so SEO titles and social previews work.
+Fix: Speakers - Editors with full Eventin access can manage speakers and organizers again.
+Fix: Performance - Event widgets no longer run a very slow database query.
+Fix: Tickets - The ticket price now shows two decimals on attendee tickets and ticket templates.
+Fix: Security - Plugin security is stronger.
 
 = 4.1.30 (Nov 01, 2026) =
 Fix: Performance – Pages now load faster and links work reliably.
@@ -302,7 +401,6 @@ Fix: Recurring Events – Resolved an issue that could prevent the next post fro
 Fix: Security – Strengthened plugin security to provide better overall protection.
 
 = 4.1.27 ( October 16, 2026 ) =
-
 Tweak: Shortcodes – Find shortcodes faster with category tabs and a search box.
 Tweak: Refunds – Improve partial and full refund handling.
 Tweak: Reminder Emails – Improve the user experience when managing reminder emails through email automation.
@@ -313,13 +411,10 @@ Fix: WooCommerce – Make seats available again when a WooCommerce order is canc
 Fix: Security – Strengthen the plugin's security to improve overall protection.
 
 = 4.1.26 ( October 05, 2026 ) =
-
 New: Admin - Light, dark and system colour modes for the Eventin dashboard.
 New: Automation - The Event Title condition now suggests your event names as you type.
-
 Tweak: Elementor - Event widgets with the "All" filter now follow the "Show Expired Events in Search" setting.
 Tweak: Performance - Faster speaker and organizer shortcodes.
-
 Fix: Email - Order emails now show the currency of the order's payment method.
 Fix: Email - {%event_location%} now works for online events and text locations.
 Fix: Optiontics - Number, text and swatch add-on fields now display correctly.
@@ -336,7 +431,6 @@ New: Manual Booking - Admins can now pick ticket add-ons when creating a booking
 New: Uncanny Automator - Connected Eventin to Uncanny Automator so event, booking, and attendee actions can trigger automated recipes across 150+ apps.
 New: LearnDash - Added the LearnDash add-on, so buying a ticket can give access to a course.
 New: FluentCommunity - Integrated FluentCommunity so events appear inside community spaces, with event previews and ticket purchase without leaving the portal.
-
 Tweak: Template - Update template builder experience.
 Fix: Security - Hardened checkout, payment verification and speaker creation.
 Fix: Tickets - Seats held for an unpaid checkout are now released back on sale.
@@ -366,73 +460,3 @@ Tweak: Security - Hardened object-level permission checks across events, schedul
 = 4.1.20 ( August 5, 2026 ) =
 Fix: Security vulnerability - Hardened permission checks across the REST API and settings.
 Fix: Google Meet - Resolved Google Meet connection issue.
-
-= 4.1.19 ( Augest 3, 2026 ) =
-New: WCFM Addon - Integrated WCFM with Eventin.
-New: Coupon - Added a native coupon system.
-
-Tweak: Permissions - Added publish permission settings for events, speakers, and organizers.
-Tweak: Booking - Improved the event booking checkout experience.
-
-Fix: Ticket Module - Fixed a ticket module rendering issue.
-Fix: Template - Fixed event social links not rendering on the Eventin template frontend.
-Fix: Calendar - Fixed the sorting of events occurring on the same date by ordering them by start time.
-Fix: Email Automation - Fixed the reminder email issue in Email Automation.
-Fix: Import/Export - Fixed the event import issue.
-Fix: Recurring Events - Fixed a timezone issue with recurring events.
-
-= 4.1.18 ( Jul 16, 2026 ) =
-Fix: Ensured demo events do not appear in anywhere in the system.
-
-= 4.1.17 ( Jul 12, 2026 ) =
-Fix: Ensured demo events do not appear in any shortcode or Elementor blocks.
-Fix: Resolved an issue where the global ticket template was not being selected.
-Fix: Resolved an issue where the event banner was not displayed on the event details page.
-
-= 4.1.16 ( Jul 9, 2026 ) =
-New: Tax - Added native Tax & VAT support
-New: Optiontics - Added Optiontics support for Eventin
-New: MailPoet - Added MailPoet integration for Eventin
-
-Tweak: Spaker - Updated the Speaker Bio textarea and converted it into a rich text editor
-Tweak: Template Builder - Updated the Template Builder user experience
-
-Fix: Event Template One - Resolved an issue where Event Template One did not display more than five schedules
-Fix: Recurring events - Resolved recurring event filtering issue
-Fix: Timezone - Resolved timezone conflict issue
-Fix: Related events - Resolved related event not showing issue
-Fix: Email - Resolved an issue where images in email bodies were not delivered to recipients' inboxes
-Fix: WooCommerce - Resolved an issue where the WooCommerce order status was not updated after an Eventin booking refund
-Fix: Zoom - Resolved Zoom integration issue
-
-= 4.1.15 ( June 18, 2026 ) =
-New : Performance - Improved frontend page loading performance
-New : API - Optimized Event, Booking, and Attendee APIs for handling large datasets
-New : Event List - Added event sorting by date and title
-New : Checkout - Added automatic billing information prefill for logged-in users on the Eventin checkout page
-New : Calendar - Added event status filtering (Upcoming, Ongoing, All, Expired) for calendar shortcodes
-
-Tweak : Recurring Event - Added a confirmation modal displaying affected child events when updating the date of an existing recurring event
-Tweak : Export/Import - Enhanced event import/export support for category names and banner images
-
-Fix : Timezone - Fixed event booking inconsistencies across different timezones
-Fix : Waiting List - Fixed waiting list booking issues with local payment gateways
-Fix : Speaker - Fixed issues with assigning multiple categories to speakers
-Fix : WooCommerce - Fixed booking issues when guest checkout is disabled
-Fix : Waiting List - Fixed waiting list booking issues when using SureCart payments
-
-= 4.1.14 ( June 02, 2026 ) =
-New     : Pertial Refund - Integrated pertial refund system
-New     : WPML - Added support for WPML translation
-Tweak   : Booking - Added support for include and exclude tax handling in FluentCart integration
-Tweak   : Extension Page - User experience updated
-Fix     : Shortcode - Fixed attendee list access from event list in the frontend dashboard shortcode
-Fix     : Dokan - Fix attendee list access from event list in the Dokan dashboard
-Fix     : Author Role - Fixed the issue where authors could access the organizer list
-Fix     : Responsive - Fixed responsive issues on the event archive page and advanced search widget
-Fix     : Waiting List - Fixed the payment issue on the waiting list system
-Fix     : Ticket Scanner - Fixed ticket scanner compatibility issues
-Fix     : Schedule - Fixed the schedule time mismatch issue
-Fix     : Shortcode - Fixed the remaining ticket count issue on shortcode output
-Fix     : Event Template - Fixed the map loading issue in Event Template 4
-Fix     : Calendar - Fixed Eventin Calendar issue

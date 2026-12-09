@@ -314,6 +314,12 @@ class EventReminder implements HookableInterface {
                     'value'   => $event_id,
                     'compare' => '=',
                 ],
+                // Same recipient rule as the automation reminder: confirmed attendees only.
+                [
+                    'key'     => 'etn_status',
+                    'value'   => 'success',
+                    'compare' => '=',
+                ],
             ],
         ];
 

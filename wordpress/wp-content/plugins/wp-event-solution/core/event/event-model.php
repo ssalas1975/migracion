@@ -341,14 +341,16 @@ class Event_Model extends Post_Model {
     /**
      * Get event start date time
      *
-     * @param   string  $format  [$format description]
+     * @param   string  $format    [$format description]
+     * @param   bool    $localize  Translate month/day names into the current locale. For display only —
+     *                             localized output can't be parsed back by strtotime().
      *
      * @return  string Event start date time
      */
-    public function get_start_datetime( $format = 'Y-m-d h:i a' ) {
+    public function get_start_datetime( $format = 'Y-m-d h:i a', $localize = false ) {
         $datetime = $this->get_datetime( $this->etn_start_date, $this->etn_start_time );
 
-        return $datetime->format( $format );
+        return $localize ? wp_date( $format, $datetime->getTimestamp(), $datetime->getTimezone() ) : $datetime->format( $format );
     }
 
     /**
@@ -382,16 +384,17 @@ class Event_Model extends Post_Model {
     /**
      * Get end date time
      *
-     * @param   string  $format  [$format description]
+     * @param   string  $format    [$format description]
+     * @param   bool    $localize  See get_start_datetime().
      *
      * @return  string           [return description]
      */
-    public function get_end_datetime($format = 'Y-m-d h:i a') {
+    public function get_end_datetime( $format = 'Y-m-d h:i a', $localize = false ) {
         list( $end_date, $end_time ) = $this->get_effective_end_parts();
 
         $datetime = $this->get_datetime( $end_date, $end_time );
 
-        return $datetime->format( $format );
+        return $localize ? wp_date( $format, $datetime->getTimestamp(), $datetime->getTimezone() ) : $datetime->format( $format );
     }
 
     /**

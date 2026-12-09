@@ -62,6 +62,20 @@ wpra()->addModule(
 				echo 'Nonce verification failed.';
 				die();
 			}
+
+			// Pagination links sign their display arguments. Refuse changed arguments, and
+			// render links cached before signing existed with the display's own settings.
+			$signature = $data['_sig'] ?? null;
+			if ( $signature === null ) {
+				$data = array(
+					'id' => $id,
+					'page' => $page,
+				);
+			} elseif ( ! is_string( $signature ) || ! $renderer->verifyPageArgs( $data, $signature ) ) {
+				status_header( 403 );
+				echo 'Invalid display arguments.';
+				die();
+			}
 			// The $data array now contains all persisted shortcode attributes
 			// from hx-vals, including id, page, sources, limit, exclude, pagination, template.
 			// Pass the whole $data array to renderArgs.

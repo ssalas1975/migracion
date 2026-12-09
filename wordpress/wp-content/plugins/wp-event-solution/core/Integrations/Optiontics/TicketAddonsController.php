@@ -8,6 +8,7 @@
 namespace Eventin\Integrations\Optiontics;
 
 use Etn\Core\Event\Event_Model;
+use Eventin\AccessControl\Ownership;
 use WP_REST_Controller;
 use WP_REST_Server;
 
@@ -49,8 +50,7 @@ class TicketAddonsController extends WP_REST_Controller {
                 [
                     'methods'             => WP_REST_Server::READABLE,
                     'callback'            => [ $this, 'get_items' ],
-                    // Public read: ticket data on the purchase page is already public.
-                    'permission_callback' => '__return_true',
+                    'permission_callback' => [ $this, 'get_items_permissions_check' ],
                     'args'                => [
                         'event_id' => [
                             'required'          => true,
@@ -79,6 +79,17 @@ class TicketAddonsController extends WP_REST_Controller {
                 ],
             ]
         );
+    }
+
+    /**
+     * Public read only for events the caller could view: published (and unlocked) for
+     * anyone, unpublished for their author/editors. Also rejects non-`etn` post ids.
+     *
+     * @param \WP_REST_Request $request Request.
+     * @return bool
+     */
+    public function get_items_permissions_check( $request ) {
+        return Ownership::can_read_post( $request->get_param( 'event_id' ), 'etn' );
     }
 
     /**

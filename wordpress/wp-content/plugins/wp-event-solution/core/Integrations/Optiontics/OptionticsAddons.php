@@ -24,7 +24,7 @@ class OptionticsAddons {
     const CHOICE_TYPES = [ 'checkbox', 'radio', 'select', 'toggle', 'switch', 'button-group', 'button_group', 'font-picker', 'color_swatch', 'image_swatch' ];
 
     /**
-     * Numeric inputs charged the first choice's price once, whatever number is entered.
+     * Numeric inputs priced from the first choice: once, or × the entered number when per_unit.
      */
     const FLAT_TYPES = [ 'number', 'range' ];
 
@@ -436,6 +436,12 @@ class OptionticsAddons {
             }
 
             $unit = $this->resolve_unit_price( $choice, $base, $qty, $engine );
+
+            // per_unit number/range: price × entered number, as Optiontics charges it.
+            // shortcut: Optiontics volume tiers (priceTiers) not applied; add if a block uses them.
+            if ( 'per_unit' === ( $choice['price_type'] ?? '' ) && in_array( $type, self::FLAT_TYPES, true ) ) {
+                $unit = round( $unit * (float) $value, 2 );
+            }
 
             $rows[] = [
                 'ticket_slug'  => $ticket_slug,

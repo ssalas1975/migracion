@@ -1,8 +1,14 @@
-<?php defined( 'ABSPATH' ) || exit; ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+
+// No banner: print nothing on the public page (the block editor shows its own hint).
+if ( empty( $event_banner ) ) {
+    return;
+}
+?>
 <div class="eventin-block-container
 <?php echo esc_attr($container_class); ?>">
     <div class="event-banner">
-        <?php if ($event_banner): ?>
         <?php
         // LCP image: prefer wp_get_attachment_image so the browser gets srcset/width/height
         // and we can flag it high-priority + eager (it's above the fold).
@@ -37,8 +43,5 @@
 
         echo $banner_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from wp_get_attachment_image() or an <img> with esc_url()/esc_attr__() attributes above.
         ?>
-        <?php else: ?>
-        <p><?php esc_html_e('No event banner image found.', 'wp-event-solution'); ?></p>
-        <?php endif; ?>
     </div>
 </div>

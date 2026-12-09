@@ -31,5 +31,6 @@ class AdminProvider extends Provider {
         RoleManager::class,
         PermissionManager::class,
         ColorMode::class,
+        QuickLinks::class,
     ];
 }

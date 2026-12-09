@@ -8,8 +8,13 @@
  */
 
 use function Bhittani\StarRating\functions\sanitize;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
- * $Id: sitemap-core.php 3701250 2026-09-18 03:39:01Z auctollo $
+ * $Id: sitemap-core.php 3842641 2026-12-03 14:24:25Z auctollo $
  */
 
 // Enable for dev! Good code doesn't generate any notices...
@@ -1798,11 +1803,37 @@ final class GoogleSitemapGenerator {
 	}
 
 	/**
+	 * Idempotence flag for load_pages(): true once load_pages() has run for
+	 * this instance. The only current call site is initate(), which is
+	 * itself guarded by $is_initiated, so this flag does not fix a live
+	 * double-query bug today. It's defensive: any future or direct caller
+	 * of load_pages() (bypassing initate()) is protected from re-running
+	 * the sm_cpages query (and, for legacy-class rows, re-saving on every
+	 * call) instead of relying on every caller remembering to check
+	 * $is_initiated itself.
+	 *
+	 * @since 4.1.26
+	 * @var bool
+	 */
+	private $pages_loaded = false;
+
+	/**
 	 * Loads the stored pages from the database
 	 *
+	 * Idempotent within a request via the $pages_loaded guard, defending
+	 * direct callers of load_pages() against redundant queries even though
+	 * the sole current call site (initate()) is already guarded upstream.
+	 *
 	 * @since 3.0
+	 * @since 4.1.26 Idempotent within a request; unserialize() hardened
+	 *               against object injection / corrupt payloads.
 	 */
 	private function load_pages() {
+		if ( $this->pages_loaded ) {
+			return;
+		}
+		$this->pages_loaded = true;
+
 		// @var $wpdb wpdb .
 		global $wpdb;
 
@@ -1811,21 +1842,66 @@ final class GoogleSitemapGenerator {
 		$pages_string = $wpdb->get_var( "SELECT option_value FROM $wpdb->options WHERE option_name = 'sm_cpages'" ); // db call ok; no-cache ok.
 
 		// Class sm_page was renamed with 3.0 -> rename it in serialized value for compatibility .
-		if ( ! empty( $pages_string ) && strpos( $pages_string, 'sm_page' ) !== false ) {
-			$pages_string = str_replace( 'O:7:\'sm_page\'', 'O:26:\'GoogleSitemapGeneratorPage\'', $pages_string );
+		// PHP's serialize() always double-quotes the class name (O:7:"sm_page":...);
+		// this used to search for single quotes, which never matches real
+		// serialized output, so pre-3.0 installs never actually migrated and
+		// unserialize() below was silently handed an unknown class instead.
+		if ( ! empty( $pages_string ) && is_string( $pages_string ) && strpos( $pages_string, 'sm_page' ) !== false ) {
+			$pages_string = str_replace( 'O:7:"sm_page"', 'O:26:"GoogleSitemapGeneratorPage"', $pages_string );
 			$needs_update = true;
 		}
 
-		if ( ! empty( $pages_string ) ) {
-			$storedpages = unserialize( $pages_string );
-			$this->pages = $storedpages;
-		} else {
-			$this->pages = array();
-		}
+		$this->pages = $this->safe_unserialize_pages( $pages_string );
 
 		if ( $needs_update ) {
 			$this->save_pages();
 		}
+	}
+
+	/**
+	 * Safely unserializes the sm_cpages option value into an array of
+	 * GoogleSitemapGeneratorPage objects.
+	 *
+	 * Hardened against PHP object-injection and corrupt/foreign payloads:
+	 * on PHP 7.0+ unserialize() is called with `allowed_classes` restricted
+	 * to GoogleSitemapGeneratorPage (this line's readme declares
+	 * `Requires PHP: 5.0`, so the allowed_classes argument — added in PHP
+	 * 7.0 — can't be passed unconditionally; older PHP would otherwise get
+	 * an unexpected-argument-count warning from unserialize() and silently
+	 * fail). Anything that isn't a clean array of GoogleSitemapGeneratorPage
+	 * objects (false, a non-array scalar, an object of another class,
+	 * __PHP_Incomplete_Class, or a mixed array) is rejected as an empty
+	 * array rather than trusted or fatal'd on. The stored option itself is
+	 * never overwritten by a failed load.
+	 *
+	 * @since 4.1.26
+	 * @param mixed $pages_string The raw sm_cpages option value.
+	 * @return GoogleSitemapGeneratorPage[] Array of page objects, or an
+	 *                                      empty array if the payload is
+	 *                                      missing, corrupt, or unsafe.
+	 */
+	private function safe_unserialize_pages( $pages_string ) {
+		if ( ! is_string( $pages_string ) || '' === $pages_string ) {
+			return array();
+		}
+
+		if ( version_compare( PHP_VERSION, '7.0', '>=' ) ) {
+			$storedpages = @unserialize( $pages_string, array( 'allowed_classes' => array( 'GoogleSitemapGeneratorPage' ) ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
+		} else {
+			$storedpages = @unserialize( $pages_string ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
+		}
+
+		if ( ! is_array( $storedpages ) ) {
+			return array();
+		}
+
+		foreach ( $storedpages as $page ) {
+			if ( ! ( $page instanceof GoogleSitemapGeneratorPage ) ) {
+				return array();
+			}
+		}
+
+		return $storedpages;
 	}
 
 	/**
@@ -1935,9 +2011,77 @@ final class GoogleSitemapGenerator {
 				$host = sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) );
 			}
 			$url = $this->get_xsl_url( $url, $host );
-			return $url . 'sitemap.xsl';
+
+			// $url still comes from plugins_url(), which follows WP_CONTENT_URL
+			// (or a WP_PLUGIN_URL override) rather than the sitemap's configured
+			// base URL. Every other sitemap URL (get_xml_url()) already honours
+			// sm_b_baseurl / SM_BASE_URL, so bring this one in line: replace only
+			// the scheme/host/port with the base URL's, keeping the plugin path
+			// (see #920 — the base URL's own path must never leak in here, e.g.
+			// a base URL of https://example.com/lang must not yield /lang/wp-content/...).
+			$url = $this->apply_base_url_scheme_host( $url );
+
+			$style_url = $url . 'sitemap.xsl';
+
+			/**
+			 * Filters the URL used for the sitemap's `<?xml-stylesheet?>` href.
+			 *
+			 * @since 4.1.26
+			 * @param string $style_url The resolved stylesheet URL, after base-URL resolution.
+			 * @param string $context   Where the stylesheet is used. 'default' for the main sitemap.xsl.
+			 */
+			$filtered_style_url = apply_filters( 'sm_xml_stylesheet_url', $style_url, 'default' );
+
+			return ( is_string( $filtered_style_url ) && '' !== $filtered_style_url ) ? $filtered_style_url : $style_url;
 		}
 		return '';
+	}
+
+	/**
+	 * Overrides the scheme, host and port of a plugin-relative URL with the
+	 * ones configured for the sitemap's base URL, without taking the base
+	 * URL's own path.
+	 *
+	 * @since 4.1.26
+	 * @param string $url A full URL (must already carry a scheme, host and path).
+	 * @return string The URL with its scheme/host/port replaced, or the original URL.
+	 */
+	private function apply_base_url_scheme_host( $url ) {
+		// Mirrors the precedence get_xml_url() uses for the base URL: the
+		// `sm_b_baseurl` option wins if set, otherwise the `SM_BASE_URL`
+		// constant is used if defined and truthy. If neither is set, or the
+		// configured base URL does not parse into an http(s) scheme and a
+		// host, the given URL is returned unchanged.
+		$base_url_settings = $this->get_option( 'b_baseurl' );
+		if ( ! empty( $base_url_settings ) ) {
+			$base_url = $base_url_settings;
+		} elseif ( defined( 'SM_BASE_URL' ) && SM_BASE_URL ) {
+			$base_url = SM_BASE_URL;
+		} else {
+			return $url;
+		}
+
+		$base_parts = wp_parse_url( $base_url );
+		if ( empty( $base_parts['scheme'] ) || empty( $base_parts['host'] )
+			|| ! in_array( strtolower( $base_parts['scheme'] ), array( 'http', 'https' ), true ) ) {
+			// Malformed OR non-http(s) base URL (e.g. a javascript: scheme
+			// smuggled into the option): leave the plugin-relative URL
+			// untouched, matching the same guard on the 5.x line's
+			// gsg_resolve_stylesheet_url().
+			return $url;
+		}
+
+		$url_parts = wp_parse_url( $url );
+		if ( empty( $url_parts['path'] ) ) {
+			return $url;
+		}
+
+		$new_url = $base_parts['scheme'] . '://' . $base_parts['host'];
+		if ( ! empty( $base_parts['port'] ) ) {
+			$new_url .= ':' . $base_parts['port'];
+		}
+
+		return $new_url . $url_parts['path'];
 	}
 
 	/**
@@ -2106,6 +2250,23 @@ final class GoogleSitemapGenerator {
 	}
 
 	/**
+	 * Moves a file on the local disk, replacing any file already at the destination.
+	 *
+	 * @since 4.1.26
+	 * @param string $from Current path.
+	 * @param string $to   New path.
+	 * @return bool True on success.
+	 */
+	private function move_file( $from, $to ) {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+
+		$filesystem = new WP_Filesystem_Direct( null );
+
+		return $filesystem->move( $from, $to, true );
+	}
+
+	/**
 	 * Renames old sitemap files in the site directory from previous versions of this plugin
 	 *
 	 * @return bool True on success
@@ -2116,13 +2277,13 @@ final class GoogleSitemapGenerator {
 		$res = true;
 		$f   = $path . 'sitemap.xml';
 		if ( file_exists( $f ) ) {
-			if ( ! rename( $f, $path . 'sitemap.backup.xml' ) ) {
+			if ( ! $this->move_file( $f, $path . 'sitemap.backup.xml' ) ) {
 				$res = false;
 			}
 		}
 		$f = $path . 'sitemap.xml.gz';
 		if ( file_exists( $f ) ) {
-			if ( ! rename( $f, $path . 'sitemap.backup.xml.gz' ) ) {
+			if ( ! $this->move_file( $f, $path . 'sitemap.backup.xml.gz' ) ) {
 				$res = false;
 			}
 		}
@@ -2581,8 +2742,9 @@ final class GoogleSitemapGenerator {
 			$format = 'sitemap';
 		}
 		$this->add_element( new GoogleSitemapGeneratorXmlEntry( '<?xml version=\'1.0\' encoding=\'UTF-8\'?>' ) );
-		$style_sheet = ( $this->get_default_style() && $this->get_option( 'b_style_default' ) === true
-				? $this->get_default_style() : $this->get_option( 'b_style' ) );
+		$default_style = $this->get_default_style();
+		$style_sheet   = ( $default_style && $this->get_option( 'b_style_default' ) === true
+				? $default_style : $this->get_option( 'b_style' ) );
 
 		if ( ! empty( $style_sheet ) ) {
 			$this->add_element( new GoogleSitemapGeneratorXmlEntry( '<' . '?xml-stylesheet type=\'text/xsl\' href=\'' . esc_url( $style_sheet ) . '\'?>' ) );

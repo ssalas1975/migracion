@@ -30,7 +30,17 @@ class EventTemplate implements HookableInterface {
      */
     // eventin archive page template redirection
     public function event_archive_template($template) {
-        if ( ! is_post_type_archive('etn') ) {
+        // Event category/tag pages use the same event cards as the events archive,
+        // otherwise the theme's blog card shows the publish date and post author.
+        $is_event_taxonomy = is_tax( [ 'etn_category', 'etn_tags' ] );
+
+        if ( ! is_post_type_archive('etn') && ! $is_event_taxonomy ) {
+            return $template;
+        }
+
+        // Leave the page to Elementor Pro when one of its archive templates covers it.
+        if ( $is_event_taxonomy && class_exists( '\ElementorPro\Modules\ThemeBuilder\Module' )
+            && \ElementorPro\Modules\ThemeBuilder\Module::instance()->get_conditions_manager()->get_documents_for_location( 'archive' ) ) {
             return $template;
         }
 

@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * UI class for the sitemap.
  *
@@ -796,40 +801,42 @@ class GoogleSitemapGeneratorUI {
 
 		if ( ! $snl ) {
 
-			if ( isset( $_GET['sm_hidedonate'] ) ) {
-				$this->sg->set_option( 'i_hide_donated', true );
-				$this->sg->save_options();
-			}
-			if ( isset( $_GET['sm_donated'] ) ) {
-				$this->sg->set_option( 'i_donated', true );
-				$this->sg->save_options();
-			}
-			if ( isset( $_GET['sm_hide_note'] ) ) {
-				$this->sg->set_option( 'i_hide_note', true );
-				$this->sg->save_options();
-			}
-			if ( isset( $_GET['sm_hide_survey'] ) ) {
-				$this->sg->set_option( 'i_hide_survey', true );
-				$this->sg->save_options();
-			}
-			if ( isset( $_GET['sm_hidedonors'] ) ) {
-				$this->sg->set_option( 'i_hide_donors', true );
-				$this->sg->save_options();
-			}
-			if ( isset( $_GET['sm_hide_works'] ) ) {
-				$this->sg->set_option( 'i_hide_works', true );
-				$this->sg->save_options();
-			}
-			if ( isset( $_GET['sm_disable_supportfeed'] ) ) {
-				$this->sg->set_option( 'i_supportfeed', 'true' === $_GET['sm_disable_supportfeed'] ? false : true );
-				$this->sg->save_options();
+			if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'sm_settings_flag' ) ) {
+				if ( isset( $_GET['sm_hidedonate'] ) ) {
+					$this->sg->set_option( 'i_hide_donated', true );
+					$this->sg->save_options();
+				}
+				if ( isset( $_GET['sm_donated'] ) ) {
+					$this->sg->set_option( 'i_donated', true );
+					$this->sg->save_options();
+				}
+				if ( isset( $_GET['sm_hide_note'] ) ) {
+					$this->sg->set_option( 'i_hide_note', true );
+					$this->sg->save_options();
+				}
+				if ( isset( $_GET['sm_hide_survey'] ) ) {
+					$this->sg->set_option( 'i_hide_survey', true );
+					$this->sg->save_options();
+				}
+				if ( isset( $_GET['sm_hidedonors'] ) ) {
+					$this->sg->set_option( 'i_hide_donors', true );
+					$this->sg->save_options();
+				}
+				if ( isset( $_GET['sm_hide_works'] ) ) {
+					$this->sg->set_option( 'i_hide_works', true );
+					$this->sg->save_options();
+				}
+				if ( isset( $_GET['sm_disable_supportfeed'] ) ) {
+					$this->sg->set_option( 'i_supportfeed', 'true' === $_GET['sm_disable_supportfeed'] ? false : true );
+					$this->sg->save_options();
+				}
 			}
 
 			if ( isset( $_GET['sm_donated'] ) || ( $this->sg->get_option( 'i_donated' ) === true && $this->sg->get_option( 'i_hide_donated' ) !== true ) ) {
 				?>
 				<!--
 				<div class='updated'>
-					<strong><p><?php esc_html_e( 'Thank you very much for your donation. You help me to continue support and development of this plugin and other free software!', 'google-sitemap-generator' ); ?> <a href='<?php echo esc_url( $this->sg->get_back_link() ) . '&amp;sm_hidedonate=true'; ?>'><small style='font-weight:normal;'><?php esc_html_e( 'Hide this notice', 'google-sitemap-generator' ); ?></small></a></p></strong>
+					<strong><p><?php esc_html_e( 'Thank you very much for your donation. You help me to continue support and development of this plugin and other free software!', 'google-sitemap-generator' ); ?> <a href='<?php echo esc_url( wp_nonce_url( $this->sg->get_back_link( '&sm_hidedonate=true' ), 'sm_settings_flag' ) ); ?>'><small style='font-weight:normal;'><?php esc_html_e( 'Hide this notice', 'google-sitemap-generator' ); ?></small></a></p></strong>
 				</div>
 				-->
 				<?php
@@ -850,10 +857,11 @@ class GoogleSitemapGeneratorUI {
 						/* translators: %s: search term */
 						echo wp_kses(
 							str_replace(
-								'%s',
-								$this->sg->get_redirect_link( 'redir/sitemap-donate-note' ),
+								'%1$s',
+								'https://auctollo.com/',
+								/* translators: %1$s: URL of the Auctollo website */
 								__(
-									'Thanks for using this plugin! You\'ve installed this plugin over a month ago. If it works and you are satisfied with the results, isn\'t it worth at least a few dollar? <a href="https://8rkh4sskhh.execute-api.us-east-1.amazonaws.com/gsg/v1/sitemap-donate-note">Donations</a> help me to continue support and development of this <i>free</i> software! <a href="https://8rkh4sskhh.execute-api.us-east-1.amazonaws.com/gsg/v1/sitemap-donate-note">Sure, no problem!</a>',
+									'Thanks for using this plugin! You\'ve installed this plugin over a month ago. If it works and you are satisfied with the results, isn\'t it worth at least a few dollar? <a href="%1$s">Donations</a> help me to continue support and development of this <i>free</i> software! <a href="%1$s">Sure, no problem!</a>',
 									'google-sitemap-generator'
 								)
 							),
@@ -861,7 +869,7 @@ class GoogleSitemapGeneratorUI {
 						);
 						?>
 						-->
-						<a href="<?php echo esc_url( $this->sg->get_back_link() ) . '&amp;sm_donated=true'; ?>" style="float:right; display:block; border:none; margin-left:10px;"><small style="font-weight:normal; "><?php esc_html_e( 'Sure, but I already did!', 'google-sitemap-generator' ); ?></small></a> <a href="<?php echo esc_url( $this->sg->get_back_link() ) . '&amp;sm_hide_note=true'; ?>" style="float:right; display:block; border:none;"><small style="font-weight:normal; "><?php esc_html_e( 'No thanks, please don\'t bug me anymore!', 'google-sitemap-generator' ); ?></small></a></p></strong>
+						<a href="<?php echo esc_url( wp_nonce_url( $this->sg->get_back_link( '&sm_donated=true' ), 'sm_settings_flag' ) ); ?>" style="float:right; display:block; border:none; margin-left:10px;"><small style="font-weight:normal; "><?php esc_html_e( 'Sure, but I already did!', 'google-sitemap-generator' ); ?></small></a> <a href="<?php echo esc_url( wp_nonce_url( $this->sg->get_back_link( '&sm_hide_note=true' ), 'sm_settings_flag' ) ); ?>" style="float:right; display:block; border:none;"><small style="font-weight:normal; "><?php esc_html_e( 'No thanks, please don\'t bug me anymore!', 'google-sitemap-generator' ); ?></small></a></p></strong>
 					<div style="clear:right;"></div>
 					<!--
 				</div>
@@ -885,7 +893,7 @@ class GoogleSitemapGeneratorUI {
 						/* translators: %s: search term */
 						echo wp_kses( str_replace( array( '%1$s', '%2$s' ), $this->sg->get_redirect_link( 'redir/sitemap-works-note' ), __( 'Thanks for using this plugin! You\'ve installed this plugin some time ago. If it works and your are satisfied, why not <a href=\'%1$s\'>rate it</a>. and <a href=\'%2$s\'>recommend it</a> to others? :-)', 'google-sitemap-generator' ) ), $arr );
 						?>
-						<a href='<?php echo esc_url( $this->sg->get_back_link() ) . '&amp;sm_hide_works=true'; ?>' style='float:right; display:block; border:none;'><small style='font-weight:normal; '>
+						<a href='<?php echo esc_url( wp_nonce_url( $this->sg->get_back_link( '&sm_hide_works=true' ), 'sm_settings_flag' ) ); ?>' style='float:right; display:block; border:none;'><small style='font-weight:normal; '>
 						<?php
 						esc_html_e( 'Don\'t show this me anymore', 'google-sitemap-generator' );
 						?>
@@ -899,7 +907,7 @@ class GoogleSitemapGeneratorUI {
 			if ($this->get_max_input_vars() <= 0) {
 				?>
 				<div class="error">
-					<p><?php echo __('More external pages cannot be added: The max_input_vars value in the PHP configuration has been exceeded, please increase the value and try again.', 'google-sitemap-generator'); ?></p>
+					<p><?php esc_html_e( 'More external pages cannot be added: The max_input_vars value in the PHP configuration has been exceeded, please increase the value and try again.', 'google-sitemap-generator' ); ?></p>
 				</div>
 				<?php
 			}
@@ -1250,7 +1258,7 @@ class GoogleSitemapGeneratorUI {
 										<?php
 										if ( $this->sg->get_option( 'i_supportfeed' ) ) {
 
-											echo '<small><a href=\'' . esc_url( wp_nonce_url( $this->sg->get_back_link() ) . '&sm_disable_supportfeed=true' ) . '\'>' . esc_html__( 'Disable', 'google-sitemap-generator' ) . '</a></small>';
+											echo '<small><a href=\'' . esc_url( wp_nonce_url( $this->sg->get_back_link( '&sm_disable_supportfeed=true' ), 'sm_settings_flag' ) ) . '\'>' . esc_html__( 'Disable', 'google-sitemap-generator' ) . '</a></small>';
 
 											$support_feed = $this->sg->get_support_feed();
 
@@ -1263,7 +1271,7 @@ class GoogleSitemapGeneratorUI {
 														$url   = esc_url( $item->get_permalink() );
 														$title = esc_html( $item->get_title() );
 														$title = html_entity_decode( $title );
-														$title = strip_tags( $title );
+														$title = wp_strip_all_tags( $title );
 														echo '<li><a rel=\'external\' target=\'_blank\' href=' . esc_url( $url ) . '>' . esc_html( $title ) . '</a></li>';
 													}
 													echo '</ul>';
@@ -1272,7 +1280,7 @@ class GoogleSitemapGeneratorUI {
 												echo '<ul><li>' . esc_html__( 'No support topics available or an error occurred while fetching them.', 'google-sitemap-generator' ) . '</li></ul>';
 											}
 										} else {
-											echo '<ul><li>' . esc_html__( 'Support Topics have been disabled. Enable them to see useful information regarding this plugin. No Ads or Spam!', 'google-sitemap-generator' ) . '  <a href=\'' . esc_url( wp_nonce_url( $this->sg->get_back_link() ) . '&sm_disable_supportfeed=false' ) . '\'>' . esc_html__( 'Enable', 'google-sitemap-generator' ) . '</a></li></ul>';
+											echo '<ul><li>' . esc_html__( 'Support Topics have been disabled. Enable them to see useful information regarding this plugin. No Ads or Spam!', 'google-sitemap-generator' ) . '  <a href=\'' . esc_url( wp_nonce_url( $this->sg->get_back_link( '&sm_disable_supportfeed=false' ), 'sm_settings_flag' ) ) . '\'>' . esc_html__( 'Enable', 'google-sitemap-generator' ) . '</a></li></ul>';
 										}
 										?>
 									</div>
@@ -1423,7 +1431,8 @@ class GoogleSitemapGeneratorUI {
 											);
 											if ($this->sg->get_option('b_indexnow') && 
 												$api_key = $this->index_now->getApiKey()) {
-												esc_html_e(sprintf(__('Microsoft Bing API Key: %s', 'google-sitemap-generator'), $api_key));
+												/* translators: %s: IndexNow API key */
+												echo esc_html( sprintf( __( 'Microsoft Bing API Key: %s', 'google-sitemap-generator' ), $api_key ) );
 												echo '<br/>';
 											}
 											/* translators: %s: search term */
@@ -1565,8 +1574,8 @@ class GoogleSitemapGeneratorUI {
 												let smLinksPageInput = document.getElementById('sm_links_page');
 												smLinksPageInput.addEventListener('blur', function() {
 													let postsPage = parseInt(this.value);
-													let minPostsNumber = <?php echo $this->minLinksPerPage ?>;
-													let maxPostsNumber = <?php echo $this->maxLinksPerPage ?>;
+													let minPostsNumber = <?php echo (int) $this->minLinksPerPage; ?>;
+													let maxPostsNumber = <?php echo (int) $this->maxLinksPerPage; ?>;
 													if (postsPage < minPostsNumber) {
 														this.value = minPostsNumber;
 													} else if (postsPage > maxPostsNumber) {
@@ -1614,7 +1623,7 @@ class GoogleSitemapGeneratorUI {
 											if ( 0 === $i ) {
 												echo '<li><p><input type=\'radio\' id=\'sm_b_prio_provider_' . esc_html( $i ) . '\' name=\'sm_b_prio_provider\' value=\'' . esc_attr( $provs[ $i ] ) . '\' ' . esc_attr( $this->html_get_checked( $this->sg->get_option( 'b_prio_provider' ), $provs[ $i ] ) ) . ' /> <label for=\'sm_b_prio_provider_' . esc_html( $i ) . '\'>' . esc_html__( 'Do not use automatic priority calculation', 'google-sitemap-generator' ) . '</label><br />' . esc_html__( 'All posts will have the same priority which is defined in &quot;Priorities&quot;', 'google-sitemap-generator' ) . '</p></li>';
 											} else {
-												echo '<li><p><input type=\'radio\' id=\'sm_b_prio_provider_' . esc_html( $i ) . '\' name=\'sm_b_prio_provider\' value=\'' . esc_attr( $provs[ $i ] ) . '\' ' . esc_attr( $this->html_get_checked( $this->sg->get_option( 'b_prio_provider' ), $provs[ $i ] ) ) . ' /> <label for=\'sm_b_prio_provider_' . esc_html( $i ) . '\'>' . esc_html__( call_user_func( array( $provs[ $i ], 'get_name' ) ), 'google-sitemap-generator' ) . '</label><br />' . esc_html__( call_user_func( array( $provs[ $i ], 'get_description' ) ), 'google-sitemap-generator' ) . '</p></li>';
+												echo '<li><p><input type=\'radio\' id=\'sm_b_prio_provider_' . esc_html( $i ) . '\' name=\'sm_b_prio_provider\' value=\'' . esc_attr( $provs[ $i ] ) . '\' ' . esc_attr( $this->html_get_checked( $this->sg->get_option( 'b_prio_provider' ), $provs[ $i ] ) ) . ' /> <label for=\'sm_b_prio_provider_' . esc_html( $i ) . '\'>' . esc_html( call_user_func( array( $provs[ $i ], 'get_name' ) ) ) . '</label><br />' . esc_html( call_user_func( array( $provs[ $i ], 'get_description' ) ) ) . '</p></li>';
 											}
 										}
 										?>
@@ -1812,10 +1821,18 @@ class GoogleSitemapGeneratorUI {
 										<ul>
 											<?php wp_category_checklist( 0, 0, $this->sg->get_option( 'b_exclude_cats' ), false ); ?>
 										</ul>
-										<ul>
-											<?php
-											$defaults = array();
-											if ( $this->has_woo_commerce ) {
+										<?php
+										// wp_category_checklist() above already renders the 'category'
+										// taxonomy. wp_terms_checklist() defaults to 'category' when no
+										// 'taxonomy' key is given, so rendering it again here -- as this
+										// used to, unconditionally -- duplicated every category
+										// (including "Uncategorized") in the box. Only render this
+										// second pass for WooCommerce's product_cat, which
+										// wp_category_checklist() does not cover.
+										if ( $this->has_woo_commerce ) {
+											?>
+											<ul>
+												<?php
 												$defaults = array(
 													'descendants_and_self' => 0,
 													'selected_cats' => $this->sg->get_option( 'b_exclude_cats' ),
@@ -1825,16 +1842,12 @@ class GoogleSitemapGeneratorUI {
 													'checked_ontop' => true,
 													'echo' => true,
 												);
-											} else {
-												$defaults = array(
-													'selected_cats' => $this->sg->get_option( 'b_exclude_cats' ),
-													'echo' => true,
-												);
-											}
-
-											wp_terms_checklist( 0, $defaults );
-											?>
-										</ul>
+												wp_terms_checklist( 0, $defaults );
+												?>
+											</ul>
+											<?php
+										}
+										?>
 										<?php
 										$taxonomies = $this->sg->get_custom_taxonomies();
 										foreach ( $taxonomies as $key => $taxonomy ) {
@@ -1853,9 +1866,16 @@ class GoogleSitemapGeneratorUI {
 														'echo' => true,
 													);
 												} else {
+													// 'taxonomy' must be set to the custom taxonomy
+													// being looped over -- this used to be omitted,
+													// which made wp_terms_checklist() fall back to
+													// its 'category' default and render
+													// "Uncategorized" again (once per custom
+													// taxonomy) instead of the intended taxonomy.
 													$defaults = array(
 														'selected_cats' => $this->sg->get_option( 'b_exclude_cats' ),
-														'echo'     => true,
+														'taxonomy'      => $taxonomy,
+														'echo'          => true,
 													);
 												}
 												wp_terms_checklist( 0, $defaults );
@@ -1923,9 +1943,9 @@ class GoogleSitemapGeneratorUI {
 													$field_name = "cf_" . $tax_name;
 													?>
 													<li>
-														<label for='sm_<?php echo $field_name; ?>'>
-															<select id='sm_<?php echo $field_name; ?>' name='sm_<?php echo $field_name; ?>'><?php $this->html_get_freq_names( $this->sg->get_option( $field_name ) ); ?></select>
-															<?php esc_html_e( $taxonomy->label, 'google-sitemap-generator' ); ?>
+														<label for='sm_<?php echo esc_attr( $field_name ); ?>'>
+															<select id='sm_<?php echo esc_attr( $field_name ); ?>' name='sm_<?php echo esc_attr( $field_name ); ?>'><?php $this->html_get_freq_names( $this->sg->get_option( $field_name ) ); ?></select>
+															<?php echo esc_html( $taxonomy->label ); ?>
 														</label>
 													</li>
 													<?php
@@ -2015,9 +2035,9 @@ class GoogleSitemapGeneratorUI {
 													$field_name = "pr_" . $tax_name;
 													?>
 													<li>
-														<label for='sm_<?php echo $field_name; ?>'>
-															<select id='sm_<?php echo $field_name; ?>' name='sm_<?php echo $field_name; ?>'><?php $this->html_get_priority_values( $this->sg->get_option( $field_name ) ); ?></select>
-															<?php esc_html_e( $taxonomy->label, 'google-sitemap-generator' ); ?>
+														<label for='sm_<?php echo esc_attr( $field_name ); ?>'>
+															<select id='sm_<?php echo esc_attr( $field_name ); ?>' name='sm_<?php echo esc_attr( $field_name ); ?>'><?php $this->html_get_priority_values( $this->sg->get_option( $field_name ) ); ?></select>
+															<?php echo esc_html( $taxonomy->label ); ?>
 														</label>
 													</li>
 													<?php

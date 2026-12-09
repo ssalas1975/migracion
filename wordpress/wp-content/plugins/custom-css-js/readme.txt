@@ -4,11 +4,11 @@ Contributors: diana_burduja
 Email: diana@burduja.eu
 Tags: custom CSS, custom JS, site css, add style, customize theme 
 Requires at least: 4.2
-Tested up to: 7.1 
-Stable tag: 3.55
+Tested up to: 7.2 
+Stable tag: 3.56
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
-Requires PHP: 5.2.4
+Requires PHP: 5.6
 
 Easily add Custom CSS or JS to your website with an awesome editor.
 
@@ -102,6 +102,13 @@ The URL for the linked Codes is built just like the URL for other media (from Me
 
 == Changelog ==
 
+= 3.56 =
+* 12/05/2026
+* Fix: manage the cache when loading externally linked custom codes in the block editor. 
+* Fix: check for custom post type when editing the permalink.  
+* Fix: https://wordpress.org/support/topic/this-string-does-not-have-echo-5/
+* Change: raise the minimum PHP requirement to 5.6
+
 = 3.55 =
 * 11/02/2026
 * Fix: https://wordpress.org/support/topic/css-doesnt-work-in-block-editor/#post-19043639 
@@ -134,47 +141,5 @@ The URL for the linked Codes is built just like the URL for other media (from Me
 * 03/06/2026
 * Fix: don't load block_css.css or block_js.js on the frontend 
 * Add option "Remove comment from externally linked custom codes"
-
-= 3.51.3 =
-* 01/09/2026
-* Fix https://wordpress.org/support/topic/recent-update-crashes-admin-panel/ 
-
-= 3.51.2 =
-* 12/21/2025
-* Compatibility WP6.9
-* Tweak: add translators' notes to translatable strings
-* Tweak: use `wp_delete_file` function, which allows a filter before deleting a file
-
-= 3.51.1 =
-* 10/14/2025
-* Fix: add the drag icon that makes the editor expandable
-* Fix: the syntax highlighting was missing for HTML custom codes due to an array id overridding  
-
-= 3.51 =
-* 09/06/2025
-* Tweak: update the CodeMirror library to the 5.65.20 version 
-* Fix: change the loading method in the Block editor to the recommended "enqueue_block_assets"
-
-= 3.50 =
-* 02/17/2025
-* Fix: the editor doesn't show up under certain conditions 
-* Fix: don't show the code excerpts in the list table, if the "Extended View" option is enabled for posts or pages
-
-= 3.49 =
-* 11/13/2024
-* Fix: add nuance for the "in Block editor" option for websites with WP before v6.6 and after
-
-= 3.48 =
-* 09/24/2024
-* Feature: add JS/CSS custom codes to the Block editor
-
-= 3.47 =
-* 05/27/2024
-* Fix: use the GMT time for showing when a custom code was published or modified
-
-= 3.46 =
-* 01/31/2024
-* Tweak: update the Bootstrap and jQuery library links 
-* Tweak: remove the qTranslate-x warning. The qTranslate-x plugin was removed from wp.org since Aug 2021
 
 [See changelog for all versions](https://plugins.svn.wordpress.org/custom-css-js/trunk/changelog.txt).

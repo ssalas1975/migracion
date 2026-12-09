@@ -237,6 +237,21 @@ class TemplateModel extends Post_Model {
 		$start_time = wp_date( $time_format, $start_dt->getTimestamp() );
 		$end_time   = wp_date( $time_format, $end_dt->getTimestamp() );
 
+        // One look for price and status in every design: the order's currency in the
+        // site's currency position (as in emails), or "Free" instead of "0.00".
+        $amount   = (float) $attendee->etn_ticket_price;
+        $currency = etn_order_currency_symbol( get_post_meta( $attendee_id, 'eventin_order_id', true ) );
+        $price    = $amount > 0 ? etn_ticket_price_text( $amount, $attendee_id ) : __( 'Free', 'wp-event-solution' );
+        $statuses = [
+            'success' => __( 'Success', 'wp-event-solution' ),
+            'failed'  => __( 'Failed', 'wp-event-solution' ),
+        ];
+        $status   = $statuses[ $attendee->etn_status ] ?? $attendee->etn_status;
+        // A free booking that went through says Free; a failed one still says Failed.
+        if ( ! $amount && 'success' === $attendee->etn_status ) {
+            $status = __( 'Free', 'wp-event-solution' );
+        }
+
         $placeholders = [
             '{{event_title}}'         => esc_html( $event->get_title() ),
             '{{event_description}}'   => wp_kses_post( $event->get_description() ),
@@ -246,10 +261,10 @@ class TemplateModel extends Post_Model {
             '{{event_start_time}}'    => esc_html( $start_time ),
             '{{event_end_time}}'      => esc_html( $end_time ),
             '{{event_timezone}}'      => esc_html( $event->event_timezone ),
-            '{{ticket_price}}'        => esc_html( $attendee->etn_ticket_price ),
+            '{{ticket_price}}'        => esc_html( $price ),
             '{{ticket_type}}'         => esc_html( $attendee->ticket_name ),
             '{{attendee_seat}}'       => esc_html( $attendee->attendee_seat ),
-            '{{payment_status}}'      => esc_html( $attendee->etn_status ),
+            '{{payment_status}}'      => esc_html( $status ),
             '{{ticket_id}}'           => esc_html( $attendee->etn_unique_ticket_id ),
             '{{attendee_name}}'       => esc_html( $attendee->etn_name ),
             '{{attendee_email}}'      => esc_html( $attendee->etn_email ),
@@ -260,6 +275,14 @@ class TemplateModel extends Post_Model {
             '{{add_ons_inline}}'      => esc_html( $this->get_add_ons_inline( $attendee ) ),
             // '{{qr_code}}',
         ];
+
+        // Some designs type the symbol before the tag ("${{ticket_price}}"). strtr()
+        // replaces the longest key first, so these keys swallow that typed symbol
+        // and the price never shows it twice.
+        foreach ( array_unique( array_filter( [ $currency, '$' ] ) ) as $symbol ) {
+            $placeholders[ $symbol . '{{ticket_price}}' ]  = $placeholders['{{ticket_price}}'];
+            $placeholders[ $symbol . ' {{ticket_price}}' ] = $placeholders['{{ticket_price}}'];
+        }
 
         // Dynamic per-field tokens: {{extra_field_KEY}}.
         $extra_field_files = $attendee->get_extra_field_files();
@@ -414,6 +437,7 @@ class TemplateModel extends Post_Model {
         }
 
         $content = $this->swap_cover_banner( $this->get_content() );
+        $content = $this->translate_static_labels( $content );
         $content = $this->add_proxy_image( $content );
         $content = do_blocks( $content ); // Process Gutenberg blocks
         $content = do_shortcode( $content ); // Process shortcodes
@@ -500,6 +524,9 @@ class TemplateModel extends Post_Model {
 
         $event_id = $this->preview_event_id;
         if ( empty( $event_id ) ) {
+            $event_id = $this->get_assigned_event_id();
+        }
+        if ( empty( $event_id ) ) {
             $event_id = $this->get_available_event_id();
         }
 
@@ -515,6 +542,38 @@ class TemplateModel extends Post_Model {
 
         return 0;
     }
+    /**
+     * The newest published event that uses this template. A template given to
+     * an event from the event's own settings has no preview event saved, and
+     * without this the editor showed the sample event next to that event's
+     * tickets.
+     *
+     * @return int 0 when no published event uses it.
+     */
+    private function get_assigned_event_id() {
+        $meta_keys = [
+            'event'       => 'event_layout',
+            'ticket'      => 'ticket_template',
+            'certificate' => 'certificate_template',
+        ];
+        $meta_key  = $meta_keys[ get_post_meta( $this->id, 'type', true ) ] ?? '';
+
+        if ( ! $meta_key || ! $this->id ) {
+            return 0;
+        }
+
+        $ids = get_posts( [
+            'post_type'      => 'etn',
+            'post_status'    => 'publish',
+            'posts_per_page' => 1,
+            'fields'         => 'ids',
+            'meta_key'       => $meta_key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+            'meta_value'     => (string) $this->id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+        ] );
+
+        return $ids ? (int) $ids[0] : 0;
+    }
+
     /**
      * Retrieves the fallback event id used when a template has no selected
      * preview event.
@@ -733,9 +792,9 @@ class TemplateModel extends Post_Model {
             '{{event_start_time}}'  => gmdate( $time_format ),
             '{{event_end_time}}'    => gmdate( $time_format ),
             '{{event_timezone}}'    => 'America/New_York',
-            '{{ticket_price}}'      => 500,
+            '{{ticket_price}}'      => trim( etn_currency_symbol() . ' 500.00' ),
             '{{ticket_type}}'       => 'VIP',
-            '{{payment_status}}'    => 'success',
+            '{{payment_status}}'    => __( 'Success', 'wp-event-solution' ),
             '{{ticket_id}}'         => '#nr5s1v40d4',
             '{{attendee_name}}'     => 'John Doe',
             '{{attendee_seat}}'     => 'Vip-01',
@@ -801,6 +860,47 @@ class TemplateModel extends Post_Model {
         // inner <img> src; replacing the exact string swaps both so do_blocks()
         // outputs the real banner. Scoped to that URL, so other images are safe.
         return str_replace( $demo_url, esc_url( $banner ), $content );
+    }
+
+    /**
+     * Translate the default headings/menu labels baked into library templates.
+     * They are saved post content, so they never reached the POT on their own.
+     * Exact element text only: labels the user edited are left untouched.
+     *
+     * @param   string  $content  Raw block markup (before do_blocks()).
+     *
+     * @return  string
+     */
+    private function translate_static_labels( $content ) {
+        $labels = [
+            'About'                      => esc_html__( 'About', 'wp-event-solution' ),
+            'Speaker'                    => esc_html__( 'Speaker', 'wp-event-solution' ),
+            'Schedule'                   => esc_html__( 'Schedule', 'wp-event-solution' ),
+            'Organizer'                  => esc_html__( 'Organizer', 'wp-event-solution' ),
+            'Attendee'                   => esc_html__( 'Attendee', 'wp-event-solution' ),
+            'Faq'                        => esc_html__( 'Faq', 'wp-event-solution' ),
+            'Event About'                => esc_html__( 'Event About', 'wp-event-solution' ),
+            'Our Speaker'                => esc_html__( 'Our Speaker', 'wp-event-solution' ),
+            'Our Attendee'               => esc_html__( 'Our Attendee', 'wp-event-solution' ),
+            'Our Organizer'              => esc_html__( 'Our Organizer', 'wp-event-solution' ),
+            'RSVP Form'                  => esc_html__( 'RSVP Form', 'wp-event-solution' ),
+            'Frequently Asked Questions' => esc_html__( 'Frequently Asked Questions', 'wp-event-solution' ),
+            'Related Events'             => esc_html__( 'Related Events', 'wp-event-solution' ),
+            'Date and Time'              => esc_html__( 'Date and Time', 'wp-event-solution' ),
+            'Upcoming Dates'             => esc_html__( 'Upcoming Dates', 'wp-event-solution' ),
+            'Tickets'                    => esc_html__( 'Tickets', 'wp-event-solution' ),
+            'Ticket'                     => esc_html__( 'Ticket', 'wp-event-solution' ),
+            'Get Tickets'                => esc_html__( 'Get Tickets', 'wp-event-solution' ),
+            'Influential Speaker List'   => esc_html__( 'Influential Speaker List', 'wp-event-solution' ),
+            'Weekly Event Schedule'      => esc_html__( 'Weekly Event Schedule', 'wp-event-solution' ),
+        ];
+
+        $pairs = [];
+        foreach ( $labels as $source => $translated ) {
+            $pairs[ '>' . $source . '<' ] = '>' . $translated . '<';
+        }
+
+        return strtr( $content, $pairs );
     }
 
     /**

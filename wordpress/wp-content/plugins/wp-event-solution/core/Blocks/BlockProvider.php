@@ -18,6 +18,7 @@ class BlockProvider extends Provider {
     protected $services = [
         BlockTypesController::class,
         BlockService::class,
-        BlockLegacySupportHooks::class
+        BlockLegacySupportHooks::class,
+        EmptySectionPruner::class,
     ];
 }

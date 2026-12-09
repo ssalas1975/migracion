@@ -3,7 +3,7 @@
         'name' => 'wprss/core',
         'pretty_version' => 'dev-develop',
         'version' => 'dev-develop',
-        'reference' => '6073eb2e2dc91bd20fa60f9bea738bf907402389',
+        'reference' => '03282850bb7691e6d26d320431e312cc4ca4a179',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -340,7 +340,7 @@
         'wprss/core' => array(
             'pretty_version' => 'dev-develop',
             'version' => 'dev-develop',
-            'reference' => '6073eb2e2dc91bd20fa60f9bea738bf907402389',
+            'reference' => '03282850bb7691e6d26d320431e312cc4ca4a179',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

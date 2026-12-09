@@ -32,10 +32,14 @@ wpra()->addModule(
 				$css->register();
 				$js->register();
 				wp_set_script_translations( $js->id, 'wp-rss-aggregator', $wpra->path . '/languages/' );
-				$getL10n()->localizeFor( $js->id );
 
 				$arg = filter_input( INPUT_GET, 'wpra-admin-ui', FILTER_VALIDATE_INT );
 				if ( $arg === 1 ) {
+					if ( ! current_user_can( Capabilities::SEE_AGGREGATOR ) ) {
+						wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'wp-rss-aggregator' ), 403 );
+					}
+
+					$getL10n()->localizeFor( $js->id );
 					require $wpra->path . '/core/admin-frame.php';
 					die( 0 );
 				}

@@ -251,9 +251,11 @@ class AttendeeController extends WP_REST_Controller {
         }
 
         if ( $search && ! is_numeric( $search ) ) {
-            // $args['s'] = $search;
-
-            $meta_query = array(
+            // The search is one more condition next to the filters above, not a
+            // replacement for them. Replacing $meta_query here dropped the store
+            // scope, so any vendor (or vendor staff) who searched a name read
+            // the matching attendees of every other vendor on the site.
+            $search_query = array(
                 'relation' => 'OR', // 'OR' means any meta key can match
                 array(
                     'key'     => 'etn_name',
@@ -307,6 +309,9 @@ class AttendeeController extends WP_REST_Controller {
                 ),
             );
 
+            $meta_query[]           = $search_query;
+            $meta_query['relation'] = 'AND';
+
             $args['meta_query'] = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query 
         }
 
@@ -341,6 +346,8 @@ class AttendeeController extends WP_REST_Controller {
                     // applies to the order total).
                     'coupon_code'     => get_post_meta( $order_id, 'coupon_code', true ),
                     'discount_total'  => get_post_meta( $order_id, 'discount_total', true ),
+                    'member_discount'       => get_post_meta( $order_id, 'member_discount', true ),
+                    'member_discount_label' => get_post_meta( $order_id, 'member_discount_label', true ),
                 ];
             }
             $cached_currency              = $order_id ? ( $currency_cache[ $order_id ] ?? [] ) : [];
@@ -350,6 +357,8 @@ class AttendeeController extends WP_REST_Controller {
                 : html_entity_decode( etn_currency_symbol() );
             $post_data['coupon_code']     = ! empty( $cached_currency['coupon_code'] ) ? $cached_currency['coupon_code'] : '';
             $post_data['discount_total']  = ! empty( $cached_currency['discount_total'] ) ? (float) $cached_currency['discount_total'] : 0;
+            $post_data['member_discount']       = ! empty( $cached_currency['member_discount'] ) ? (float) $cached_currency['member_discount'] : 0;
+            $post_data['member_discount_label'] = ! empty( $cached_currency['member_discount_label'] ) ? (string) $cached_currency['member_discount_label'] : '';
 
             $attendees[] = $this->prepare_response_for_collection( $post_data );
         }
@@ -424,6 +433,19 @@ class AttendeeController extends WP_REST_Controller {
      * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
      */
     public function create_item( $request ) {
+        if ( \Eventin\Attendee\Account\AttendeeAccountSettings::is_enabled() ) {
+            $input_data = json_decode( $request->get_body(), true );
+            $email      = is_array( $input_data ) ? ( $input_data['etn_email'] ?? '' ) : '';
+
+            if ( ! is_string( $email ) || ! is_email( trim( $email ) ) ) {
+                return new WP_Error(
+                    'attendee_email_required',
+                    __( 'A valid email is required for every attendee.', 'wp-event-solution' ),
+                    [ 'status' => 400 ]
+                );
+            }
+        }
+
         $prepared_item = $this->prepare_item_for_database( $request );
 
         if ( is_wp_error( $prepared_item ) ) {
@@ -529,6 +551,10 @@ class AttendeeController extends WP_REST_Controller {
      */
     public function update_item( $request ) {
         $prepared_item = $this->prepare_item_for_database( $request );
+
+        if ( is_wp_error( $prepared_item ) ) {
+            return $prepared_item;
+        }
 
         $order_id = get_post_meta( $request['id'], 'eventin_order_id', true );
         $previous_status = get_post_meta( $request['id'], 'etn_status', true );
@@ -809,8 +835,17 @@ class AttendeeController extends WP_REST_Controller {
             $prepared_item['etn_name'] = $input_data['etn_name'];
         }
 
-        if ( ! empty( $input_data['etn_email'] ) ) {
-            $prepared_item['etn_email'] = $input_data['etn_email'];
+        if ( ! empty( $input_data['etn_email'] ) && is_string( $input_data['etn_email'] ) ) {
+            $prepared_item['etn_email'] = sanitize_email( $input_data['etn_email'] );
+
+            // sanitize_email() returns '' for a bad address. Refuse it, do not save ''.
+            if ( '' === $prepared_item['etn_email'] ) {
+                return new WP_Error(
+                    'invalid_attendee_email',
+                    __( 'Please enter a valid email address.', 'wp-event-solution' ),
+                    [ 'status' => 400 ]
+                );
+            }
         }
 
         if ( ! empty( $input_data['etn_phone'] ) ) {
@@ -959,17 +994,21 @@ class AttendeeController extends WP_REST_Controller {
             }
 
             if ( ! empty( $filters['search'] ) ) {
-                $search     = sanitize_text_field( $filters['search'] );
-                $args['meta_query'] = [
+                // Add the search next to the filters. It used to replace them,
+                // so a search exported attendees of every event and status.
+                $search       = sanitize_text_field( $filters['search'] );
+                $meta_query[] = [
                     'relation' => 'OR',
                     [ 'key' => 'etn_name',  'value' => $search, 'compare' => 'LIKE' ],
                     [ 'key' => 'etn_email', 'value' => $search, 'compare' => 'LIKE' ],
                     [ 'key' => 'etn_phone', 'value' => $search, 'compare' => 'LIKE' ],
                     [ 'key' => 'ticket_name', 'value' => $search, 'compare' => 'LIKE' ],
                 ];
-            } elseif ( ! empty( $meta_query ) ) {
+            }
+
+            if ( ! empty( $meta_query ) ) {
                 $meta_query['relation'] = 'AND';
-                $args['meta_query']     = $meta_query;
+                $args['meta_query']     = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
             }
 
             $ids = ( new Attendee_Model() )->get_ids( $args );
@@ -1012,6 +1051,14 @@ class AttendeeController extends WP_REST_Controller {
         if ( is_wp_error( $result ) ) {
             return $result;
         }
+
+        /**
+         * Fires after attendees are imported from a file.
+         *
+         * @param int[] $attendee_ids Imported attendee ids.
+         * @param bool  $send_email   Admin asked to send the account email.
+         */
+        do_action( 'eventin_attendees_imported', (array) $result, '1' === (string) $request->get_param( 'send_account_email' ) );
 
         $response = [
             'message' => __( 'Successfully imported attendee', 'wp-event-solution' ),
@@ -1091,6 +1138,9 @@ class AttendeeController extends WP_REST_Controller {
             return new WP_Error( 'email_error', __( 'The attendee doesn\'t have valid email', 'wp-event-solution' ) );
         }
 
+        // Build the mail in the site language, not the clicking admin's (REST runs in the user locale).
+        $switched_locale = switch_to_locale( get_locale() );
+
         // A resend has to use whichever delivery system a real purchase would use —
         // mirroring OrderEmailTrait::send_email(). Sending directly regardless of the
         // module made every resent ticket carry the legacy purchase_email
@@ -1103,6 +1153,10 @@ class AttendeeController extends WP_REST_Controller {
             $from = etn_get_email_settings( 'purchase_email' )['from'];
 
             Mail::to( $attendee->etn_email )->from( $from )->send( new AttendeeOrderEmail( $event, $attendee ) );
+
+            if ( $switched_locale ) {
+                restore_previous_locale();
+            }
 
             return rest_ensure_response( [
                 'message' => __( 'Successfully send ticket email', 'wp-event-solution' ),
@@ -1141,6 +1195,10 @@ class AttendeeController extends WP_REST_Controller {
             'event_id'               => $event->id,
             'session_id'             => uniqid(),
         ] );
+
+        if ( $switched_locale ) {
+            restore_previous_locale();
+        }
 
         $response = [
             'message'   => __( 'Successfully send ticket email', 'wp-event-solution' ),
@@ -1185,16 +1243,27 @@ class AttendeeController extends WP_REST_Controller {
     }
 
     /**
-     * Get event ids
+     * Get the ids of the events the current user's store owns.
+     *
+     * Uses the store owner, not the logged-in user. Vendor staff own no events
+     * themselves, so get_current_user_id() gave them an empty attendee list.
+     * This matches Ownership::can_manage_attendee(), which already lets staff
+     * open the same attendees one by one.
      *
      * @return array
      */
     private function get_events_by_author() {
+        $owner_id = Ownership::current_user_owner_id();
+
+        if ( ! $owner_id ) {
+            return [];
+        }
+
         $args = [
             'post_type'      => 'etn',
             'post_status'    => 'any',
             'posts_per_page' => -1,
-            'author'         => get_current_user_id(),
+            'author'         => $owner_id,
             'fields'         => 'ids',
         ];
 

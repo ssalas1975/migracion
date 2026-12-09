@@ -433,9 +433,9 @@ defined( 'ABSPATH' ) || exit;
 									<?php esc_html_e( 'With the features, you can now add a visual seat plan with different ticket pricing for events.', 'wp-event-solution' );?>
 								</div>
 								<?php if ( ! class_exists( 'TimeticsPro' ) ){ ?>
-									<p class="etn-warning-text"><?php echo esc_html__( 'NB: Need to active Timetics Pro plugin', 'wp-event-solution' ); ?></p>
+									<p class="etn-warning-text"><?php echo esc_html__( 'NB: Need to activate WPTimetics Pro plugin', 'wp-event-solution' ); ?></p>
 									<a target="_blank" href="https://arraytics.com/timetics/" class="etn-btn-text">
-										<?php echo esc_html__( 'Upgrade Timetics Pro', 'wp-event-solution' ); ?>
+										<?php echo esc_html__( 'Upgrade WPTimetics Pro', 'wp-event-solution' ); ?>
 									</a>
 								<?php } else { ?>
 									<ul class="demo-link">

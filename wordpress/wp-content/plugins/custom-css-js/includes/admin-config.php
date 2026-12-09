@@ -217,7 +217,7 @@ class CustomCSSandJS_AdminConfig {
 
         ?>
 
-	<h2><?php echo esc_html('Editor Settings', 'custom-css-js'); ?></h2>
+	<h2><?php esc_html_e('Editor Settings', 'custom-css-js'); ?></h2>
 	<table class="form-table">
 	<tr>
 		<th scope="row">
@@ -254,7 +254,7 @@ class CustomCSSandJS_AdminConfig {
 			<th scope="row">
 				<label for="add_role">
 					<?php esc_html_e('Add the "Web Designer" role', 'custom-css-js') ?>
-					<span class="dashicons dashicons-editor-help" rel="tipsy" title="<?php esc_html__('By default only the Administrator will be able to publish/edit/delete Custom Codes. By enabling this option there is also a "Web Designer" role created which can be assigned to a non-admin user in order to publish/edit/delete Custom Codes.', 'custom-css-js'); ?>"></span>
+					<span class="dashicons dashicons-editor-help" rel="tipsy" title="<?php esc_html_e('By default only the Administrator will be able to publish/edit/delete Custom Codes. By enabling this option there is also a "Web Designer" role created which can be assigned to a non-admin user in order to publish/edit/delete Custom Codes.', 'custom-css-js'); ?>"></span>
 				</label>
 			</th><td>
 				<input type="checkbox" name="add_role" id = "add_role" value="1" <?php checked($settings['add_role'], true); ?>>

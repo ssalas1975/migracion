@@ -6,6 +6,11 @@
  * @author  Arne Brachhold
  * @since   4.0
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Class
  */
@@ -1089,8 +1094,8 @@ class GoogleSitemapGeneratorStandardBuilder {
 
 		add_filter( 'get_terms_fields', array( $this, 'filter_terms_query' ), 20, 2 );
 		$terms = get_terms(
-			'product_tag',
 			array(
+				'taxonomy' => 'product_tag',
 				'number' => $links_per_page,
 				'offset' => $offset,
 			)
@@ -1129,8 +1134,8 @@ class GoogleSitemapGeneratorStandardBuilder {
 		}
 		add_filter( 'get_terms_fields', array( $this, 'filter_terms_query' ), 20, 2 );
 		$category = get_terms(
-			'product_cat',
 			array(
+				'taxonomy' => 'product_cat',
 				'number'  => $links_per_page,
 				'offset'  => $offset,
 				'exclude' => $excludes,
@@ -1528,7 +1533,7 @@ class GoogleSitemapGeneratorStandardBuilder {
 				$excludes = $excl_cats;
 			}
 
-			$product_cat = get_terms( 'product_cat', array( 'exclude' => $excludes ) );
+			$product_cat = get_terms( array( 'taxonomy' => 'product_cat', 'exclude' => $excludes ) );
 
 			if ( ! empty( $product_cat ) && ! is_wp_error( $product_cat ) ) {
 				$step              = 1;
@@ -1714,34 +1719,33 @@ class GoogleSitemapGeneratorStandardBuilder {
 
 		$taxonomy = ( isset( $args['taxonomy'] ) && null !== $args['taxonomy'] ) ? $args['taxonomy'] : false;
 
-		$sql = 'SELECT DISTINCT *';
-		$sql .= ' FROM '.$wpdb->prefix.'terms as t';
-		$sql .= ' INNER JOIN '.$wpdb->prefix.'term_taxonomy as tt';
-		$sql .= ' WHERE `tt`.taxonomy = \'' . $taxonomy . '\'';
-		$sql .= ' AND `tt`.term_id = `t`.term_id';
+		$hide_empty   = isset( $args['hide_empty'] ) && true === $args['hide_empty'];
+		$hierarchical = isset( $args['hierarchical'] ) && true === $args['hierarchical'];
+		$exclude      = isset( $args['exclude'] ) && is_array( $args['exclude'] ) ? ',' . implode( ',', array_map( 'intval', $args['exclude'] ) ) . ',' : '';
+		$limit        = isset( $args['number'] ) && '' !== $args['number'] ? (int) $args['number'] : PHP_INT_MAX;
+		$offset       = isset( $args['offset'] ) && '' !== $args['offset'] ? (int) $args['offset'] : 0;
 
-		if ( ! empty( $args ) ) {
-			if ( isset( $args['hide_empty'] ) && $args['hide_empty'] === true ) {
-				$sql .= ' AND `tt`.count != 0';
-			}
-			if ( isset( $args['hierarchical'] ) && $args['hierarchical'] === true ) {
-				$sql .= ' AND `tt`.parent != 0';
-			}
-			if ( isset( $args['exclude'] ) && is_array( $args['exclude'] ) && ! empty( $args['exclude'] ) ) {
-				foreach ( $args['exclude'] as $term_id ) {
-					$sql .= ' AND `tt`.term_id != ' . $term_id;
-				}
-			}
-			$sql .= ' ORDER BY t.name ASC';
-			if ( isset( $args['number'] ) && $args['number'] != '' ) {
-				$sql .= ' LIMIT ' . $args['number'];
-			}
-			if ( isset( $args['offset'] ) && $args['offset'] != ''  ) {
-				$sql .= ' OFFSET ' . $args['offset'];
-			}
-		}
-		
-		$result = $wpdb->get_results($sql);
+		$result = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT DISTINCT * FROM {$wpdb->terms} AS t
+				INNER JOIN {$wpdb->term_taxonomy} AS tt
+				WHERE tt.taxonomy = %s
+				AND tt.term_id = t.term_id
+				AND ( %d = 0 OR tt.count != 0 )
+				AND ( %d = 0 OR tt.parent != 0 )
+				AND %s NOT LIKE CONCAT( %s, tt.term_id, %s )
+				ORDER BY t.name ASC
+				LIMIT %d OFFSET %d",
+				$taxonomy,
+				$hide_empty ? 1 : 0,
+				$hierarchical ? 1 : 0,
+				$exclude,
+				'%,',
+				',%',
+				$limit,
+				$offset
+			)
+		);
 		
 		return $result; 
 	}

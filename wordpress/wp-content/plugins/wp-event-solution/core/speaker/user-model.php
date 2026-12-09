@@ -401,8 +401,20 @@ class User_Model {
      */
     public function get_data( $id ) {
         $this->set_id( $id );
-        
-        return [
+
+        /**
+         * Filters the speaker/organizer data returned by get_data().
+         *
+         * Read by the speaker REST routes (gated on `etn_manage_organizer` /
+         * `etn_manage_event`) and by Pro's outgoing speaker webhook payload, so
+         * anything added here also leaves the site. Keep secrets out of it.
+         *
+         * @since 4.1.26
+         *
+         * @param array $data Speaker fields keyed by response field.
+         * @param int   $id   User id.
+         */
+        return apply_filters( 'eventin_speaker_data', [
             'id'                => $id,
             'name'              => $this->get_speaker_title(),
             'email'             => $this->get_speaker_email(),           
@@ -423,7 +435,7 @@ class User_Model {
             'hide_user'         => $this->get_hide_user(),
             'organizer_bio'     => $this->get_organizer_bio(),
             'phone'             => $this->get_phone(),
-        ];
+        ], $id );
 
     }    
     
@@ -514,11 +526,12 @@ class User_Model {
     /**
      * Create Speaker
      *
-     * @param   array $args Speaker data
+     * @param   array     $args       Speaker data
+     * @param   bool|null $send_email Send the account email; null falls back to the send_user_notification setting.
      *
      * @return integer | WP_Error
      */
-    public function create( $args = [] ) {
+    public function create( $args = [], $send_email = null ) {
 
         $this->data['user_pass'] = wp_generate_password( );
 
@@ -560,7 +573,7 @@ class User_Model {
             $args['role'] = 'etn-'.strtolower( $args['category'] );
         }
 
-        $send_user_notification = etn_get_option( 'send_user_notification', null );
+        $send_user_notification = null === $send_email ? etn_get_option( 'send_user_notification', null ) : ( $send_email ? 'on' : 'off' );
 
         // Only send notification if explicitly set to 'on'
         if($send_user_notification !== 'on') {
@@ -692,8 +705,7 @@ class User_Model {
     
         $this->set_id( $user_id );
         $this->save_metadata( $args );
-        $this->retrieve_password();
-    
+
         return $user_id;
     }
     

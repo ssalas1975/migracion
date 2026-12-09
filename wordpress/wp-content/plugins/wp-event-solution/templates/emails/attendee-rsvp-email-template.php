@@ -17,7 +17,7 @@
             <tr>
                 <td style="padding: 0 2.5em; text-align: left;">
                     <div class="text">
-                        <p><?php echo wp_kses_post( $content ); ?></p>
+                        <div><?php echo wp_kses_post( $content ); ?></div>
                     </div>
                 </td>
             </tr>

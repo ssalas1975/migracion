@@ -82,10 +82,7 @@ class Hooks {
         $this->has_pro = defined( 'ETN_PRO_FILES_LOADED' );
         // $this->handle_get_help_and_upgrade_menu();
 
-        // Add "Go Pro" link to the plugin action links row (free build only).
-        if ( ! class_exists( 'Wpeventin_Pro' ) ) {
-            add_filter( 'plugin_action_links_' . plugin_basename( \Wpeventin::plugin_file() ), [ $this, 'add_go_pro_action_link' ] );
-        }
+        // Plugin row links (Dashboard / Ask AI / Docs / Get Eventin Pro) live in Eventin\Admin\QuickLinks.
 
         new AttendeeHooks();
     }

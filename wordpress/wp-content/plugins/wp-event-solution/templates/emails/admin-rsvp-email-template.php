@@ -11,7 +11,7 @@
     <?php echo esc_html_e( 'Your Event booking is complete.', 'wp-event-solution' ); ?>
 </h1>
 
-<p
+<div
     style="
     font-size: 14px;
     line-height: 22px;
@@ -20,7 +20,7 @@
     "
 >
     <?php echo wp_kses_post( $content ); ?>
-</p>
+</div>
 <!-- Separator -->
 <div
     style="margin: 30px 0; background-color: #c9c9c9; height: 1px"
@@ -94,9 +94,9 @@
         $time_format = get_option('time_format');
 
         if ($event->etn_start_date == $event->etn_end_date) {
-            printf('%s from %s - %s %s', esc_html($event->get_start_datetime($date_format)), esc_html($event->get_start_datetime($time_format)), esc_html($event->get_end_datetime($time_format)), esc_html($event->get_timezone()));
+            printf( /* translators: 1: date, 2: start time, 3: end time, 4: timezone */ esc_html__( '%1$s from %2$s - %3$s %4$s', 'wp-event-solution' ), esc_html($event->get_start_datetime( $date_format, true )), esc_html($event->get_start_datetime( $time_format, true )), esc_html($event->get_end_datetime( $time_format, true )), esc_html($event->get_timezone()));
         } else {
-            printf('%s at %s - %s at %s %s', esc_html($event->get_start_datetime($date_format)), esc_html($event->get_start_datetime($time_format)), esc_html($event->get_end_datetime($date_format)), esc_html($event->get_end_datetime($time_format)), esc_html($event->get_timezone()));
+            printf( /* translators: 1: start date, 2: start time, 3: end date, 4: end time, 5: timezone */ esc_html__( '%1$s at %2$s - %3$s at %4$s %5$s', 'wp-event-solution' ), esc_html($event->get_start_datetime( $date_format, true )), esc_html($event->get_start_datetime( $time_format, true )), esc_html($event->get_end_datetime( $date_format, true )), esc_html($event->get_end_datetime( $time_format, true )), esc_html($event->get_timezone()));
         }
         ?>
         </p>

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - Page Builder by SiteOrigin - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-11-15 20:37:22+0000\n"
+"PO-Revision-Date: 2026-12-01 08:16:06+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -10,6 +10,10 @@ msgstr ""
 "X-Generator: GlotPress/4.1.0\n"
 "Language: es\n"
 "Project-Id-Version: Plugins - Page Builder by SiteOrigin - Stable (latest release)\n"
+
+#: inc/styles.php:572 inc/styles.php:621
+msgid "Heading Color"
+msgstr "Color del encabezado"
 
 #: tpl/js-templates.php:738
 msgid "Retry"
@@ -37,11 +41,11 @@ msgstr "La vista previa no se cargó en %s segundos."
 msgid "The preview request failed with HTTP status %s."
 msgstr "La solicitud de vista previa falló con el estado %s de HTTP."
 
-#: compat/layout-block.php:500
+#: compat/layout-block.php:553
 msgid "The layout wasn't saved because it has an embed or HTML your account can't save. Ask a user who can save HTML on this site to make the change."
 msgstr "El diseño no se guardó porque contiene un elemento incrustado o HTML que tu cuenta no puede guardar. Pide a un usuario que pueda guardar HTML en este sitio que realice el cambio."
 
-#: compat/layout-block.php:499
+#: compat/layout-block.php:552
 msgid "The layout wasn't saved because it has an embed or HTML your account can't save. Ask a Super Admin for the multisite network to make the change."
 msgstr "El diseño no se guardó porque contiene un elemento incrustado o HTML que tu cuenta no puede guardar. Solicita a un superadministrador de la red multisitio que realice el cambio."
 
@@ -57,51 +61,51 @@ msgstr "El diseño contiene un valor que no se puede guardar mediante una actual
 msgid "The layout update was stopped before it was saved."
 msgstr "La actualización del diseño se detuvo antes de guardarse."
 
-#: inc/admin.php:2178
+#: inc/admin.php:2228
 msgid "Set a site-wide background color or image, and change it on any page, with the %link%."
 msgstr "Establece un color o una imagen de fondo para todo el sitio y cámbialo en cualquier página con el %link%."
 
-#: inc/admin.php:2173
+#: inc/admin.php:2223
 msgid "Add your own colors to the color pickers in Page Builder, SiteOrigin Widgets, and TinyMCE editors with the %link%."
 msgstr "Añade tus propios colores a los selectores de color en el maquetador de página, widgets de SiteOrigin y los editores de TinyMCE con el %link%."
 
-#: inc/admin.php:2170
+#: inc/admin.php:2220
 msgid "Lightbox Builder Addon"
 msgstr "Extensión de maquetador de caja de luz"
 
-#: inc/admin.php:2163
+#: inc/admin.php:2213
 msgid "Save any row or widget as a custom layout and reuse it across your site with the %link%."
 msgstr "Guarda cualquier fila o widget como un diseño personalizado y reutilízalo en todo tu sitio con el %link%."
 
-#: inc/admin.php:2158
+#: inc/admin.php:2208
 msgid "Display any page or post as a standalone landing page, without your theme header and footer, using the %link%."
 msgstr "Muestra cualquier página o entrada como una página de destino independiente, sin la cabecera ni el pie de página de tu tema, utilizando el %link%."
 
-#: inc/admin.php:2133
+#: inc/admin.php:2183
 msgid "Choose Google Fonts in TinyMCE editors, including the SiteOrigin Editor Widget, and in SiteOrigin CSS with the %link%."
 msgstr "Selecciona Google Fonts en los editores TinyMCE, incluido el widget de editor de SiteOrigin y en el CSS de SiteOrigin con %link%."
 
-#: inc/admin.php:2180
+#: inc/admin.php:2230
 msgid "Page Background Addon"
 msgstr "Extensión para el fondo de la página"
 
-#: inc/admin.php:2175
+#: inc/admin.php:2225
 msgid "Custom Palette Addon"
 msgstr "Extensión de paletas personalizadas"
 
-#: inc/admin.php:2165
+#: inc/admin.php:2215
 msgid "Custom Layouts Addon"
 msgstr "Extensión de diseños personalizados"
 
-#: inc/admin.php:2160
+#: inc/admin.php:2210
 msgid "Landing Page Addon"
 msgstr "Extensión de página de destino"
 
-#: inc/admin.php:2168
+#: inc/admin.php:2218
 msgid "Build a lightbox with Page Builder content that opens from a button with the %link%."
 msgstr "Crea una caja de luz con contenido del maquetador de página que se abra al hacer clic en un botón con el %link%."
 
-#: inc/admin.php:2128
+#: inc/admin.php:2178
 msgid "Add tooltips to the SiteOrigin Button, Features, Icon, Image, Image Grid, Price Table, and Simple Masonry Widgets with the %link%."
 msgstr "Añade información de ayuda a los widgets «Botón», «Características», «Icono», «Imagen», «Cuadrícula de imágenes», «Tabla de precios» y «Masonry simple» de SiteOrigin con el %link%."
 
@@ -109,23 +113,23 @@ msgstr "Añade información de ayuda a los widgets «Botón», «Característica
 msgid "Canonical panels_data to persist, in the shape layout-get returns: widgets, grids and grid_cells lists. Each grid_cells entry needs a numeric grid that points at an existing row. Each widget needs a numeric panels_info.grid and panels_info.cell that point at an existing row and cell. A layout that does not meet this is not saved. An empty object clears a classic layout."
 msgstr "He mantenido tal cual los identificadores de código (panels_data, layout-get, grids, grid_cells, panels_info.grid, panels_info.cell), ya que son nombres de campos y funciones que no deben traducirse ni alterarse. El resto sigue las directrices: tratamiento impersonal pero directo, sin mayúsculas innecesarias y con puntuación natural en español."
 
-#: compat/layout-block.php:473
+#: compat/layout-block.php:526
 msgid "The layout could not be prepared for saving."
 msgstr "No se ha podido preparar el diseño para guardarlo."
 
-#: inc/admin.php:2088
+#: inc/admin.php:2138
 msgid "Get a %link% for the SiteOrigin Image, Image Grid, Simple Masonry, and Slider Widgets."
 msgstr "Consigue un %link% para los widgets SiteOrigin Image, cuadrícula de imágenes, mosaico simple y widgets de carrusel."
 
-#: compat/layout-block.php:367 inc/abilities.php:523
+#: compat/layout-block.php:420 inc/abilities.php:523
 msgid "The layout was not saved because the builder cannot load it. A layout needs grids and grid_cells lists. Each grid_cells entry needs a numeric grid that points at an existing row. Each widget needs a numeric panels_info.grid and panels_info.cell that point at an existing row and cell. The layout-get ability returns layouts in this shape."
 msgstr "La estructura no se guardó porque el maquetador no puede cargarla. Una estructura requiere listas de grids and grid_cells. Cada entrada de grid_cells necesita un grid numérico que apunte a una fila existente. Cada widget necesita un panels_info.grid y un panels_info.cell numéricos que apunten a una fila y a una celda existentes. La funcionalidad layout-get devuelve las estructuras con este formato."
 
-#: inc/admin.php:812
+#: inc/admin.php:821
 msgid "Reload page"
 msgstr "Recargar página"
 
-#: inc/admin.php:811
+#: inc/admin.php:820
 msgid "Page Builder could not load this layout. Updating the page will not save the incomplete builder view; reload to try again."
 msgstr "El maquetador de páginas no ha podido cargar este diseño. Actualizar la página no guardará la vista incompleta del maquetador; recarga para volver a intentarlo."
 
@@ -256,11 +260,11 @@ msgstr "Todas las categorías"
 msgid "Category:"
 msgstr "Categoría:"
 
-#: inc/styles.php:247
+#: inc/styles.php:249
 msgid "Leave empty for decorative images."
 msgstr "Déjalo vacío para imágenes decorativas."
 
-#: inc/styles.php:243
+#: inc/styles.php:245
 msgid "Background Image Alt Text"
 msgstr "Texto alternativo de la imagen de fondo"
 
@@ -292,11 +296,11 @@ msgstr "Editar widget"
 msgid "Edit As Page"
 msgstr "Editar como página"
 
-#: inc/admin.php:2248
+#: inc/admin.php:2298
 msgid "Dismiss Notice"
 msgstr "Descartar aviso"
 
-#: inc/admin.php:2183
+#: inc/admin.php:2233
 msgid "Introduce dynamic video backgrounds to any Page Builder row, column, or widget with %link%."
 msgstr "Añade fondos de vídeo dinámicos en cualquier fila, columna o widget del maquetador de páginas con %link%."
 
@@ -308,27 +312,27 @@ msgstr "Dirección:"
 msgid "Column Presets: "
 msgstr "Preajustes de columna: "
 
-#: inc/styles.php:197
+#: inc/styles.php:199
 msgid "Margins around the widget when on tablet devices."
 msgstr "Márgenes alrededor del widget en dispositivos tipo tableta."
 
-#: inc/styles.php:194
+#: inc/styles.php:196
 msgid "Tablet Margin"
 msgstr "Margen en tableta"
 
-#: inc/admin.php:919
+#: inc/admin.php:928
 msgid "right"
 msgstr "derecha"
 
-#: inc/admin.php:917
+#: inc/admin.php:926
 msgid "left"
 msgstr "izquierda"
 
-#: inc/admin.php:915
+#: inc/admin.php:924
 msgid "Change column direction to the %s"
 msgstr "Cambiar la dirección de la columna a la %s"
 
-#: inc/admin.php:914
+#: inc/admin.php:923
 msgid "Adjust column size of column %s."
 msgstr "Ajusta el tamaño de la columna %s."
 
@@ -336,23 +340,23 @@ msgstr "Ajusta el tamaño de la columna %s."
 msgid "Column Count:"
 msgstr "Número de columnas:"
 
-#: inc/styles.php:420
+#: inc/styles.php:422
 msgid "Column Class"
 msgstr "Clase de columna"
 
-#: inc/styles-admin.php:68
+#: inc/styles-admin.php:74
 msgid "Column%s Styles"
 msgstr "Estilo%s de columna"
 
-#: inc/admin.php:892
+#: inc/admin.php:901
 msgid "Column Actions"
 msgstr "Acciones de columna"
 
-#: inc/admin.php:886
+#: inc/admin.php:895
 msgid "Add Widget to Column"
 msgstr "Añadir widget a la columna"
 
-#: inc/admin.php:866
+#: inc/admin.php:875
 msgid "Column resized"
 msgstr "Columna redimensionada"
 
@@ -360,7 +364,7 @@ msgstr "Columna redimensionada"
 msgid "Access Modes"
 msgstr "Modos de acceso"
 
-#: inc/admin.php:2153
+#: inc/admin.php:2203
 msgid "Upgrade to %link% and copy-paste rows and widgets between domains to build pages faster."
 msgstr "Actualiza a %link% y copia y pega filas y widgets entre dominios para construir páginas más rápido."
 
@@ -372,7 +376,7 @@ msgstr "Guardar al guardar la página"
 msgid "Save Now"
 msgstr "Guardar ahora"
 
-#: inc/styles.php:273
+#: inc/styles.php:275
 msgid "Background Image Opacity"
 msgstr "Opacidad de la imagen de fondo"
 
@@ -445,11 +449,11 @@ msgstr "Haz clic aquí"
 msgid "%s to install recommended SiteOrigin plugins and a SiteOrigin theme to get your site going."
 msgstr "%s para instalar los plugins SiteOrigin recomendados y un tema de SiteOrigin para poner tu sitio en marcha."
 
-#: inc/styles.php:403
+#: inc/styles.php:405
 msgid "Set the minimum height of the row to the full height of the browser."
 msgstr "Establece la altura mínima de la fila a la altura completa del navegador."
 
-#: inc/styles.php:398
+#: inc/styles.php:400
 msgid "Full Height"
 msgstr "Altura completa"
 
@@ -461,111 +465,111 @@ msgstr "Sacar en línea los estilos del margen, borde y relleno para reducir el 
 msgid "Inline Styles"
 msgstr "Estilo en línea"
 
-#: inc/admin.php:2143
+#: inc/admin.php:2193
 msgid "Organize your Page Builder rows with custom background colors using %link%."
 msgstr "Organiza tus filas de Page Builder con colores de fondo personalizados usando %link%."
 
-#: inc/admin.php:2148
+#: inc/admin.php:2198
 msgid "Add widget, column, and row Retina background images for high-pixel-density displays with %link%."
 msgstr "Añade imágenes de fondo Retina de widgets, columnas y filas para pantallas con alta densidad de píxeles con %link%."
 
-#: inc/styles.php:287
+#: inc/styles.php:289
 msgid "Border Thickness"
 msgstr "Grosor del borde"
 
-#: inc/styles.php:266
+#: inc/styles.php:268
 msgid "Background Image Size"
 msgstr "Tamaño de la imagen de fondo"
 
-#: inc/styles-admin.php:989
+#: inc/styles-admin.php:1019
 msgid "Thumbnail (Theme-defined)"
 msgstr "Miniatura (definida por el tema)"
 
-#: inc/admin.php:958
+#: inc/admin.php:967
 msgid "desaturated-yellow"
 msgstr "amarillo-desaturado"
 
-#: inc/admin.php:957
+#: inc/admin.php:966
 msgid "lime-green"
 msgstr "verde-lima"
 
-#: inc/admin.php:956
+#: inc/admin.php:965
 msgid "grayish-violet"
 msgstr "violeta-grisaceo"
 
-#: inc/admin.php:955
+#: inc/admin.php:964
 msgid "soft-red"
 msgstr "rojo-suave"
 
-#: inc/admin.php:954 inc/admin.php:960
+#: inc/admin.php:963 inc/admin.php:969
 msgid "soft-blue"
 msgstr "azul-suave"
 
-#: inc/styles.php:322 inc/styles.php:368
+#: inc/styles.php:324 inc/styles.php:370
 msgid "Inset box shadows appear inside the %s."
 msgstr "Las sobras del recuadro de la caja aparecen dentro del %s."
 
-#: inc/styles.php:318 inc/styles.php:364
+#: inc/styles.php:320 inc/styles.php:366
 msgid "Inset"
 msgstr "Recuadro"
 
-#: inc/admin.php:1607
+#: inc/admin.php:1657
 msgid "Desaturated Yellow"
 msgstr "Amarillo desaturado"
 
-#: inc/admin.php:1600
+#: inc/admin.php:1650
 msgid "Lime Green"
 msgstr "Verde lima"
 
-#: inc/admin.php:1593
+#: inc/admin.php:1643
 msgid "Grayish Violet"
 msgstr "Violeta grisáceo"
 
-#: inc/admin.php:1586
+#: inc/admin.php:1636
 msgid "Soft Red"
 msgstr "Rojo suave"
 
-#: inc/admin.php:1579
+#: inc/admin.php:1629
 msgid "Soft Blue"
 msgstr "Azul suave"
 
-#: inc/admin.php:782
+#: inc/admin.php:791
 msgid "Choose Media"
 msgstr "Elegir medios"
 
-#: inc/styles.php:351
+#: inc/styles.php:353
 msgid "Box Shadow Hover"
 msgstr "Sombra de la caja al pasar el cursor"
 
-#: inc/styles.php:343 inc/styles.php:389
+#: inc/styles.php:345 inc/styles.php:391
 msgid "Spread"
 msgstr "Difusión"
 
-#: inc/styles.php:337 inc/styles.php:383
+#: inc/styles.php:339 inc/styles.php:385
 msgid "Blur"
 msgstr "Difuminar"
 
-#: inc/styles.php:331 inc/styles.php:377
+#: inc/styles.php:333 inc/styles.php:379
 msgid "Vertical Offset"
 msgstr "Desplazamiento vertical"
 
-#: inc/styles.php:325 inc/styles.php:371
+#: inc/styles.php:327 inc/styles.php:373
 msgid "Horizontal Offset"
 msgstr "Desplazamiento horizontal"
 
-#: inc/styles.php:310 inc/styles.php:357
+#: inc/styles.php:312 inc/styles.php:359
 msgid "Color"
 msgstr "Color"
 
-#: inc/styles.php:304
+#: inc/styles.php:306
 msgid "Box Shadow"
 msgstr "Sombra de la caja"
 
-#: inc/styles.php:296
+#: inc/styles.php:298
 msgid "Border Radius"
 msgstr "Radio del borde"
 
-#: inc/styles.php:152
+#: inc/styles.php:154
 msgid "A custom class used for this %s."
 msgstr "Una clase personalizada utilizada para esta %s."
 
@@ -589,108 +593,108 @@ msgstr "Margen inferior de la fila en móviles"
 msgid "The default vertical space between columns in a collapsed mobile row."
 msgstr "El espacio vertical por defecto entre columnas en una fila móvil cerrada."
 
-#: inc/settings.php:516 inc/styles.php:515
+#: inc/settings.php:516 inc/styles.php:517
 msgid "Mobile Column Bottom Margin"
 msgstr "Margen inferior de la columna en móviles"
 
-#: inc/admin.php:2193
+#: inc/admin.php:2243
 msgid "WooCommerce Templates Addon"
 msgstr "Extensión de plantillas para WooCommerce"
 
-#: inc/admin.php:2191
+#: inc/admin.php:2241
 msgid "Get the %link%. Create custom templates for the Product, Archives, Shop, Cart, and Checkout pages."
 msgstr "Consigue la %link%. Crea plantillas personalizadas para las páginas de producto, archivo, tienda, carrito y finalizar compra."
 
-#: inc/admin.php:2138
+#: inc/admin.php:2188
 msgid "Get fast email support for Page Builder with %link%."
 msgstr "Consigue soporte rápido por correo electrónico para Page Builder con %link%."
 
-#: inc/admin.php:2130
+#: inc/admin.php:2180
 msgid "Tooltip Addon"
 msgstr "Extensión de mensaje emergente"
 
-#: inc/admin.php:2118
+#: inc/admin.php:2168
 msgid "Show or hide rows and widgets between a selected date range with the %link%."
 msgstr "Muestra u oculta filas y widgets entre un rango de fechas seleccionado con la %link%."
 
-#: inc/admin.php:2123
+#: inc/admin.php:2173
 msgid "Hide rows and widgets on specific devices with the %link%."
 msgstr "Ocultar filas y widgets en dispositivos específicos con la %link%."
 
-#: inc/admin.php:2115 inc/admin.php:2120 inc/admin.php:2125
+#: inc/admin.php:2165 inc/admin.php:2170 inc/admin.php:2175
 msgid "Toggle Visibility Addon"
 msgstr "Extensión de alternar visibilidad"
 
-#: inc/admin.php:2108
+#: inc/admin.php:2158
 msgid "Add parallax background images to your slider type widgets with %link%."
 msgstr "Añade imágenes de fondo con paralaje a tus widgets de tipo carrusel con %link%."
 
-#: inc/admin.php:2105 inc/admin.php:2110 inc/admin.php:2140 inc/admin.php:2145
-#: inc/admin.php:2150 inc/admin.php:2155 inc/admin.php:2185
+#: inc/admin.php:2155 inc/admin.php:2160 inc/admin.php:2190 inc/admin.php:2195
+#: inc/admin.php:2200 inc/admin.php:2205 inc/admin.php:2235
 msgid "SiteOrigin Premium"
 msgstr "SiteOrigin Premium"
 
-#: inc/admin.php:2103
+#: inc/admin.php:2153
 msgid "Upload multiple image frames at once to Widgets Bundle Slider and Image Grid type widgets with %link%."
 msgstr "Sube varios marcos de imagen a la vez a los widgets de tipo Widget Bundle Slider e Image Grid con %link%."
 
-#: inc/admin.php:2100
+#: inc/admin.php:2150
 msgid "Mirror Widgets Addon"
 msgstr "complemento Mirror Widgets"
 
-#: inc/admin.php:2098
+#: inc/admin.php:2148
 msgid "Get the %link%. Create a widget once, use it everywhere. Update it and the changes reflect in all instances of the widget."
 msgstr "Obtén el %link%. Crea un widget una vez y úsalo en todas partes. Actualízalo y los cambios se reflejarán en todas las instancias del widget."
 
-#: inc/admin.php:2095
+#: inc/admin.php:2145
 msgid "Link Overlay Addon"
 msgstr "complemento Link Overlay"
 
-#: inc/admin.php:2093
+#: inc/admin.php:2143
 msgid "Link an entire Page Builder row, column, or widget with the %link%."
 msgstr "Enlaza toda una fila, columna o widget del maquetador de páginas con el %link%."
 
-#: inc/admin.php:2113
+#: inc/admin.php:2163
 msgid "Hide rows and widgets for logged-in or logged-out users with the %link%."
 msgstr "Oculta filas y widgets para usuarios conectados o desconectados con la %link%."
 
-#: inc/admin.php:2135
+#: inc/admin.php:2185
 msgid "Web Font Selector Addon"
 msgstr "Extensión de selección de fuente web"
 
-#: inc/admin.php:2090
+#: inc/admin.php:2140
 msgid "Lightbox Addon"
 msgstr "complemento Lightbox"
 
-#: inc/admin.php:2085
+#: inc/admin.php:2135
 msgid "Image Overlay Addon"
 msgstr "complemento Image Overlay"
 
-#: inc/admin.php:2083
+#: inc/admin.php:2133
 msgid "Get the %link%. Add beautiful and customizable text overlays with animations to your images."
 msgstr "Obtén el %link%. Añade a tus imágenes bonitas superposiciones de texto personalizables con animaciones."
 
-#: inc/admin.php:2080
+#: inc/admin.php:2130
 msgid "CPT Builder Addon"
 msgstr "complemento CPT Builder"
 
-#: inc/admin.php:2078
+#: inc/admin.php:2128
 msgid "Get the %link%. Build custom post types with reusable Page Builder layouts."
 msgstr "Obtén el %link%. Construye tipos de contenido personalizados con diseños reutilizables de Page Builder."
 
-#: inc/admin.php:2075
+#: inc/admin.php:2125
 msgid "Animations Addon"
 msgstr "complemento Animations"
 
-#: inc/admin.php:2073
+#: inc/admin.php:2123
 msgid "Get the row, column, and widget %link%."
 msgstr "Obtén el %link% de fila, columna y widget."
 
-#: inc/styles.php:207
+#: inc/styles.php:209
 msgid "Mobile Margin"
 msgstr "Margen en móviles"
 
-#: inc/styles.php:210
+#: inc/styles.php:212
 msgid "Margins around the widget when on mobile devices."
 msgstr "Márgenes alrededor del widget en los dispositivos móviles."
 
@@ -710,35 +714,35 @@ msgstr "Enlace de la barra de herramientas al editor en vivo: Cerrar después de
 msgid "When accessing the Live Editor via the toolbar link, return to the site after saving."
 msgstr "Cuando se accede al editor en vivo desde el enlace de la barra de herramientas, se vuelve al sitio después de guardar."
 
-#: inc/styles-admin.php:109
+#: inc/styles-admin.php:115
 msgid "Tablet Layout"
 msgstr "Diseño para tableta"
 
-#: inc/styles.php:184
+#: inc/styles.php:186
 msgid "Tablet Padding"
 msgstr "Relleno para tableta"
 
-#: inc/styles.php:187
+#: inc/styles.php:189
 msgid "Padding when on tablet devices."
 msgstr "Relleno en dispositivos de tableta."
 
-#: inc/styles.php:497
+#: inc/styles.php:499
 msgid "Tablet Bottom Margin"
 msgstr "Margen inferior para la tableta"
 
-#: inc/styles.php:500
+#: inc/styles.php:502
 msgid "Space below the row on tablet devices. Default is %spx."
 msgstr "Espacio debajo de la fila en dispositivos de tableta. Por defecto es de %spx."
 
-#: inc/styles.php:563 inc/styles.php:605
+#: inc/styles.php:565 inc/styles.php:614
 msgid "Link Hover Color"
 msgstr "Color de los enlaces al pasar el cursor"
 
-#: inc/admin.php:171
+#: inc/admin.php:177
 msgid "Settings"
 msgstr "Ajustes"
 
-#: inc/admin.php:172
+#: inc/admin.php:178
 msgid "Support"
 msgstr "Soporte"
 
@@ -754,7 +758,7 @@ msgstr "Para la compatibilidad, el motor de diseño heredado cambia de Flexbox a
 msgid "Add the widget class to Page Builder widgets. Disable if theme widget styles are negatively impacting widgets in Page Builder."
 msgstr "Añade la clase de los widgets a los widgets de Page Builder. Desactívalo si los estilos de los widgets del tema están afectando negativamente a los widgets en Page Builder."
 
-#: inc/renderer.php:703
+#: inc/renderer.php:709
 msgid "Prevented SiteOrigin layout from repeated rendering."
 msgstr "Evitado que el diseño de SiteOrigin se muestre repetido."
 
@@ -818,19 +822,19 @@ msgstr "Desactivar el fondo Parallax de la fila/widget cuando el navegador sea m
 msgid "Disable Parallax On Mobile"
 msgstr "Desactivar Parallax en móviles"
 
-#: inc/styles.php:168
+#: inc/styles.php:170
 msgid "CSS declarations applied when in mobile view."
 msgstr "Declaraciones CSS aplicadas en la visualización móvil."
 
-#: inc/styles.php:165
+#: inc/styles.php:167
 msgid "Mobile CSS Declarations"
 msgstr "Declaraciones CSS en móviles"
 
-#: inc/styles.php:160
+#: inc/styles.php:162
 msgid "One declaration per line."
 msgstr "Una declaración por línea."
 
-#: inc/styles.php:157
+#: inc/styles.php:159
 msgid "CSS Declarations"
 msgstr "Declaraciones CSS"
 
@@ -838,99 +842,99 @@ msgstr "Declaraciones CSS"
 msgid "Help"
 msgstr "Ayuda"
 
-#: inc/styles.php:518
+#: inc/styles.php:520
 msgid "Vertical space between columns in a collapsed mobile row. Default is %spx."
 msgstr "Espacio vertical entre columnas en una fila cerrada en móviles. Por defecto es %spx."
 
-#: inc/styles.php:583
+#: inc/styles.php:592
 msgid "Margins around the widget."
 msgstr "Márgenes alrededor del widget."
 
-#: inc/styles.php:580
+#: inc/styles.php:589
 msgid "Margin"
 msgstr "Margen"
 
-#: inc/styles.php:556 inc/styles.php:598
+#: inc/styles.php:558 inc/styles.php:607
 msgid "Link Color"
 msgstr "Color de los enlaces"
 
-#: inc/styles.php:539
+#: inc/styles.php:541
 msgid "Use row setting"
 msgstr "Usar el ajuste de la fila"
 
-#: inc/styles.php:535
+#: inc/styles.php:537
 msgid "Vertical Alignment"
 msgstr "Alineación vertical"
 
-#: inc/styles.php:510
+#: inc/styles.php:512
 msgid "Space below the row on mobile devices. Default is %spx."
 msgstr "Espacio debajo de la fila en dispositivos móviles. Por defecto es de %spx."
 
-#: inc/styles.php:507
+#: inc/styles.php:509
 msgid "Mobile Bottom Margin"
 msgstr "Margen inferior para móvil"
 
-#: inc/styles.php:488 inc/styles.php:543
+#: inc/styles.php:490 inc/styles.php:545
 msgid "Stretch"
 msgstr "Estirada"
 
-#: inc/styles.php:474
+#: inc/styles.php:476
 msgid "Right on Top"
 msgstr "Arriba a la derecha"
 
-#: inc/styles.php:473
+#: inc/styles.php:475
 msgid "Left on Top"
 msgstr "Arriba a la izquierda"
 
-#: inc/styles.php:468
+#: inc/styles.php:470
 msgid "Collapse Order"
 msgstr "Orden de cierre"
 
-#: inc/styles.php:462
+#: inc/styles.php:464
 msgid "No Collapse"
 msgstr "Sin cierre"
 
-#: inc/styles.php:457
+#: inc/styles.php:459
 msgid "Collapse Behaviour"
 msgstr "Comportamiento de cierre"
 
-#: inc/styles.php:432
+#: inc/styles.php:434
 msgid "Space below the row. Default is %spx."
 msgstr "Espacio debajo de la fila. Por defecto es de %spx."
 
-#: inc/styles.php:259
+#: inc/styles.php:261
 msgid "Fixed"
 msgstr "Fijo"
 
-#: inc/styles.php:258
+#: inc/styles.php:260
 msgid "Contain"
 msgstr "Contener"
 
-#: inc/styles.php:220
+#: inc/styles.php:222
 msgid "Padding when on mobile devices."
 msgstr "Relleno en dispositivos móviles."
 
-#: inc/styles.php:217
+#: inc/styles.php:219
 msgid "Mobile Padding"
 msgstr "Relleno en móvil"
 
-#: inc/styles.php:149
+#: inc/styles.php:151
 msgid "%s Class"
 msgstr "Clase %s"
 
-#: inc/styles.php:144
+#: inc/styles.php:146
 msgid "A custom ID used for this %s."
 msgstr "Un ID personalizado usado para este %s."
 
-#: inc/styles.php:141
+#: inc/styles.php:143
 msgid "%s ID"
 msgstr "ID de %s"
 
-#: inc/styles.php:481
+#: inc/styles.php:483
 msgid "Column Vertical Alignment"
 msgstr "Alineación vertical de la columna"
 
-#: inc/styles.php:440
+#: inc/styles.php:442
 msgid "Amount of space between columns. Default is %spx."
 msgstr "Cantidad de espacio entre las columnas. Por defecto es de %spx."
 
@@ -946,69 +950,69 @@ msgstr "Consulta de entradas"
 msgid "More link"
 msgstr "Enlace «Más»"
 
-#: inc/admin.php:2442
+#: inc/admin.php:2492
 msgid "Block Editor"
 msgstr "Editor de bloques"
 
-#: inc/admin.php:2440
+#: inc/admin.php:2490
 msgid "Toggle editor selection menu"
 msgstr "Menú de selección de cambio de editor"
 
-#: inc/admin.php:2034
+#: inc/admin.php:2084
 msgid "%s Widget"
 msgid_plural "%s Widgets"
 msgstr[0] "Widget %s"
 msgstr[1] "Widgets %s"
 
-#: inc/admin.php:1932
+#: inc/admin.php:1982
 msgid "Missing widget type."
 msgstr "Falta el tipo de widget."
 
-#: inc/admin.php:1931
+#: inc/admin.php:1981
 msgid "Please specify the type of widget form to be rendered."
 msgstr "Por favor, especifica el tipo de formulario de widget que se presentará."
 
-#: inc/admin.php:950
+#: inc/admin.php:959
 msgid "Unknown error. Failed to load the form. Please check your internet connection, contact your web site administrator, or try again later."
 msgstr "Error desconocido. Fallo al cargar el formulario. Por favor, comprueba tu conexión a Internet, contacta con el administrador de tu web o inténtalo de nuevo más tarde."
 
-#: inc/admin.php:930
+#: inc/admin.php:939
 msgid "Read our %s if you need help."
 msgstr "Si necesitas ayuda, lee nuestra %s."
 
-#: inc/admin.php:925
+#: inc/admin.php:934
 msgid "Add a {{%= items[0] %}}, {{%= items[1] %}} or {{%= items[2] %}} to get started."
 msgstr "Para empezar, añade un {{%= items[0] %}}, una {{%= items[1] %}} o un {{%= items[2] %}}."
 
-#: inc/admin.php:924
+#: inc/admin.php:933
 msgid "Add a {{%= items[0] %}} or {{%= items[1] %}} to get started."
 msgstr "Para empezar, añade un {{%= items[0] %}} o una {{%= items[1] %}}."
 
-#: inc/admin.php:923
+#: inc/admin.php:932
 msgid "Add a {{%= items[0] %}} to get started."
 msgstr "Para empezar, añade un {{%= items[0] %}}."
 
-#: inc/admin.php:922
+#: inc/admin.php:931
 msgid "Hmmm... Adding layout elements is not enabled. Please check if Page Builder has been configured to allow adding elements."
 msgstr "Hmmm... No está activado el añadir elementos de diseño. Por favor, comprueba si el maquetador de página ha sido configurado para permitir añadir elementos. "
 
-#: inc/admin.php:912
+#: inc/admin.php:921
 msgid "New Row"
 msgstr "Nueva fila"
 
-#: inc/admin.php:910
+#: inc/admin.php:919
 msgid "Untitled"
 msgstr "Sin título"
 
-#: inc/admin.php:909
+#: inc/admin.php:918
 msgid "Draft"
 msgstr "Borrador"
 
-#: inc/admin.php:906
+#: inc/admin.php:915
 msgid "Copy Row"
 msgstr "Copiar la fila"
 
-#: inc/admin.php:907
+#: inc/admin.php:916
 msgid "Paste Row"
 msgstr "Pegar la fila"
 
@@ -1024,75 +1028,75 @@ msgstr "Vista previa"
 msgid "Layout Block Default Mode"
 msgstr "Modo por defecto del diseño del bloque"
 
-#: inc/admin.php:902
+#: inc/admin.php:911
 msgid "Row Actions"
 msgstr "Acciones de fila"
 
-#: inc/admin.php:900
+#: inc/admin.php:909
 msgid "Paste Widget Below"
 msgstr "Pegar el widget abajo"
 
-#: inc/admin.php:899
+#: inc/admin.php:908
 msgid "Copy Widget"
 msgstr "Copiar el widget"
 
-#: inc/admin.php:898
+#: inc/admin.php:907
 msgid "Delete Widget"
 msgstr "Borrar el widget"
 
-#: inc/admin.php:897
+#: inc/admin.php:906
 msgid "Duplicate Widget"
 msgstr "Duplicar el widget"
 
-#: inc/admin.php:896
+#: inc/admin.php:905
 msgid "Edit Widget"
 msgstr "Editar el widget"
 
-#: inc/admin.php:895
+#: inc/admin.php:904
 msgid "Widget Actions"
 msgstr "Acciones de widget"
 
-#: inc/admin.php:893
+#: inc/admin.php:902
 msgid "Paste Widget"
 msgstr "Pegar el widget"
 
-#: inc/admin.php:881
+#: inc/admin.php:890
 msgid "%s is ready to insert."
 msgstr "El archivo «%s» está preparado para ser insertado."
 
-#: inc/admin.php:863
+#: inc/admin.php:872
 msgid "Row pasted"
 msgstr "Fila pegada"
 
-#: inc/styles-admin.php:312
+#: inc/styles-admin.php:318
 msgid "External URL"
 msgstr "URL externa"
 
-#: inc/styles-admin.php:224 inc/styles.php:487 inc/styles.php:542
+#: inc/styles-admin.php:230 inc/styles.php:489 inc/styles.php:544
 msgid "Bottom"
 msgstr "Inferior"
 
-#: inc/styles-admin.php:216 inc/styles.php:485 inc/styles.php:540
+#: inc/styles-admin.php:222 inc/styles.php:487 inc/styles.php:542
 msgid "Top"
 msgstr "Superior"
 
-#: inc/styles-admin.php:113
+#: inc/styles-admin.php:119
 msgid "Mobile Layout"
 msgstr "Diseño móvil"
 
-#: inc/styles-admin.php:38
+#: inc/styles-admin.php:44
 msgid "Missing style form type."
 msgstr "Falta el tipo de formulario de estilo."
 
-#: inc/styles-admin.php:37
+#: inc/styles-admin.php:43
 msgid "Please specify the type of style form to be rendered."
 msgstr "Por favor, especifica el tipo de formulario de estilo que se presentará."
 
-#: inc/admin.php:1924 inc/admin.php:2474 inc/styles-admin.php:28
+#: inc/admin.php:1974 inc/admin.php:2524 inc/styles-admin.php:34
 msgid "Invalid nonce."
 msgstr "Nonce no válido."
 
-#: inc/admin.php:1923 inc/styles-admin.php:27
+#: inc/admin.php:1973 inc/styles-admin.php:33
 msgid "The supplied nonce is invalid."
 msgstr "El nonce proporcionado no es válido."
 
@@ -1281,16 +1285,16 @@ msgstr "Añadir un bloque diseño de SiteOrigin"
 msgid "Pro Tip"
 msgstr "Consejo Pro"
 
-#: inc/admin.php:931 tpl/js-templates.php:69
+#: inc/admin.php:940 tpl/js-templates.php:69
 msgid "documentation"
 msgstr "documentación"
 
-#: inc/admin.php:913 inc/admin.php:927 inc/styles.php:417
+#: inc/admin.php:922 inc/admin.php:936 inc/styles.php:419
 #: tpl/js-templates.php:67
 msgid "Row"
 msgstr "Fila"
 
-#: inc/admin.php:926 inc/styles.php:577 tpl/js-templates.php:66
+#: inc/admin.php:935 inc/styles.php:586 tpl/js-templates.php:66
 msgid "Widget"
 msgstr "Widget"
 
@@ -1302,7 +1306,7 @@ msgstr "Para empezar, añade un %s, una %s o un %s. Si necesitas ayuda, lee nues
 msgid "Revert to Editor"
 msgstr "Volver al editor"
 
-#: inc/admin.php:175 tpl/js-templates.php:49
+#: inc/admin.php:181 tpl/js-templates.php:49
 msgid "Addons"
 msgstr "Extensiones"
 
@@ -1370,11 +1374,11 @@ msgstr "Bienvenido"
 msgid "Reorder rows, move widgets, resize columns and build your page, all with your mouse. Page Builder makes it easy to nudge every detail into place, no matter how often you change your mind. We've meticulously crafted each and every interaction to make sure they all feel natural. It's intuitive content editing that doesn't sacrifice on functionality."
 msgstr "Reordena las filas, mueve los widgets, cambia el tamaño de las columnas y construye tu página, todo con tu ratón. El maquetador de página hace que sea fácil colocar cada detalle en su lugar, sin importar la frecuencia con la que cambies de idea. Hemos trabajado meticulosamente en todas y cada una de las interacciones para estar seguros de que todas ellas sean naturales. Es una intuitiva edición del contenido que no sacrifica la funcionalidad."
 
-#: compat/layout-block.php:211
+#: compat/layout-block.php:232
 msgid "You need to add a widget, row, or prebuilt layout before you'll see anything here. :)"
 msgstr "Tienes que añadir un widget, una fila o un diseño preconstruido antes de que puedas ver algo aquí. :)"
 
-#: inc/admin.php:928 tpl/js-templates.php:68
+#: inc/admin.php:937 tpl/js-templates.php:68
 msgid "Prebuilt Layout"
 msgstr "Diseño preinstalado"
 
@@ -1410,7 +1414,7 @@ msgstr "Las nuevas entradas/páginas que crees con el editor clásico empezarán
 msgid "Default to Page Builder Interface"
 msgstr "Interfaz por defecto para el maquetador de página"
 
-#: inc/admin.php:2226
+#: inc/admin.php:2276
 msgid "This post type is set to use the Classic Editor by default for new posts. If you'd like to change this to the Block Editor, please go to <a href='%s' class='components-notice__action is-link'>Page Builder Settings</a> and disable <strong>Use Classic Editor for New Posts</strong>."
 msgstr "Este tipo de contenido está establecido por defecto para usar el editor clásico para nuevas entradas. Si te gustaría cambiarlo al editor de bloques, por favor, ve a los <a href='%s' class='components-notice__action is-link'>ajustes del maquetador de páginas</a> y desactiva «<strong>Usar el editor clásico para las nuevas entradas</strong>»."
 
@@ -1606,7 +1610,7 @@ msgstr "Grande"
 msgid "Medium"
 msgstr "Medio"
 
-#: inc/styles-admin.php:988 widgets/widgets.php:925
+#: inc/styles-admin.php:1018 widgets/widgets.php:925
 msgid "Full"
 msgstr "Completo"
 
@@ -1660,11 +1664,11 @@ msgstr "Texto"
 msgid "Button Alignment"
 msgstr "Alineación de botón"
 
-#: inc/styles-admin.php:228 widgets/widgets/button/button.php:29
+#: inc/styles-admin.php:234 widgets/widgets/button/button.php:29
 msgid "Left"
 msgstr "Izquierda"
 
-#: inc/styles-admin.php:220 widgets/widgets/button/button.php:30
+#: inc/styles-admin.php:226 widgets/widgets/button/button.php:30
 msgid "Right"
 msgstr "Derecha"
 
@@ -1862,11 +1866,11 @@ msgstr "Una una estructura completa de SiteOrigin Page Builder como un widget."
 msgid "More Link"
 msgstr "Enlace «Más»"
 
-#: inc/styles.php:486 inc/styles.php:541 widgets/widgets/button/button.php:31
+#: inc/styles.php:488 inc/styles.php:543 widgets/widgets/button/button.php:31
 msgid "Center"
 msgstr "Centrada"
 
-#: inc/styles.php:472 inc/widgets/post-loop.php:511 widgets/widgets.php:740
+#: inc/styles.php:474 inc/widgets/post-loop.php:511 widgets/widgets.php:740
 #: widgets/widgets.php:921
 msgid "Default"
 msgstr "Por defecto"
@@ -1883,11 +1887,11 @@ msgstr "Abrir maquetador"
 msgid "Fade In"
 msgstr "Fundido de entrada"
 
-#: inc/styles.php:280
+#: inc/styles.php:282
 msgid "Border Color"
 msgstr "Color del borde"
 
-#: inc/styles.php:549 inc/styles.php:591
+#: inc/styles.php:551 inc/styles.php:600
 msgid "Font Color"
 msgstr "Color de fuente"
 
@@ -1899,32 +1903,32 @@ msgstr "Instalando %s"
 msgid "Page Builder Content"
 msgstr "Contenido de Page Builder"
 
-#: inc/styles-admin.php:63
+#: inc/styles-admin.php:69
 msgid "Row Styles"
 msgstr "Estilos de fila"
 
-#: inc/settings.php:446 inc/styles-admin.php:105
+#: inc/settings.php:446 inc/styles-admin.php:111
 msgid "Layout"
 msgstr "Estructura"
 
-#: inc/styles-admin.php:117
+#: inc/styles-admin.php:123
 msgid "Design"
 msgstr "Diseño"
 
 #: inc/installer/tpl/admin.php:46 inc/installer/tpl/admin.php:59
-#: inc/styles-admin.php:131
+#: inc/styles-admin.php:137
 msgid "Theme"
 msgstr "Tema"
 
-#: inc/styles-admin.php:302
+#: inc/styles-admin.php:308
 msgid "Select Image"
 msgstr "Seleccionar imagen"
 
-#: inc/styles-admin.php:309
+#: inc/styles-admin.php:315
 msgid "Remove"
 msgstr "Eliminar"
 
-#: inc/settings.php:624 inc/styles-admin.php:377
+#: inc/settings.php:624 inc/styles-admin.php:383
 msgid "Enabled"
 msgstr "Activado"
 
@@ -1948,7 +1952,7 @@ msgstr "Jetpack"
 msgid "Recommended Widgets"
 msgstr "Widgets recomendados"
 
-#: inc/admin.php:188 inc/admin.php:1107 inc/admin.php:2014 inc/admin.php:2018
+#: inc/admin.php:194 inc/admin.php:1116 inc/admin.php:2064 inc/admin.php:2068
 #: inc/settings.php:233 tpl/js-templates.php:217
 msgid "Page Builder"
 msgstr "Page Builder"
@@ -2005,7 +2009,7 @@ msgstr "Guardar ajustes"
 msgid "Custom Home Page Builder"
 msgstr "Página de inicio personalizada de Page Builder"
 
-#: inc/admin.php:1205 inc/home.php:26
+#: inc/admin.php:1214 inc/home.php:26
 msgid "Home Page"
 msgstr "Página de inicio"
 
@@ -2013,107 +2017,107 @@ msgstr "Página de inicio"
 msgid "All Widgets"
 msgstr "Todos los widgets"
 
-#: inc/admin.php:808
+#: inc/admin.php:817
 msgid "Missing Widget"
 msgstr "Widget faltante"
 
-#: inc/admin.php:809
+#: inc/admin.php:818
 msgid "Page Builder doesn't know about this widget."
 msgstr "Page Builder no conoce este widget."
 
-#: inc/admin.php:815
+#: inc/admin.php:824
 msgid "%d seconds"
 msgstr "%d segundos"
 
-#: inc/admin.php:817
+#: inc/admin.php:826
 msgid "%d minutes"
 msgstr "%d minutos"
 
-#: inc/admin.php:819
+#: inc/admin.php:828
 msgid "%d hours"
 msgstr "%d horas"
 
-#: inc/admin.php:822
+#: inc/admin.php:831
 msgid "%d second"
 msgstr "%d segundo"
 
-#: inc/admin.php:824
+#: inc/admin.php:833
 msgid "%d minute"
 msgstr "%d minuto"
 
-#: inc/admin.php:826
+#: inc/admin.php:835
 msgid "%d hour"
 msgstr "%d hora"
 
-#: inc/admin.php:829
+#: inc/admin.php:838
 msgid "%s before"
 msgstr "%s antes"
 
-#: inc/admin.php:830
+#: inc/admin.php:839
 msgid "Now"
 msgstr "Ahora"
 
-#: inc/admin.php:834
+#: inc/admin.php:843
 msgid "Current"
 msgstr "Actual"
 
-#: inc/admin.php:835
+#: inc/admin.php:844
 msgid "Original"
 msgstr "Original"
 
-#: inc/admin.php:836
+#: inc/admin.php:845
 msgid "Version restored"
 msgstr "Versión restaurada"
 
-#: inc/admin.php:841
+#: inc/admin.php:850
 msgid "Widget deleted"
 msgstr "Widget eliminado"
 
-#: inc/admin.php:845
+#: inc/admin.php:854
 msgid "Widget edited"
 msgstr "Widget editado"
 
-#: inc/admin.php:847
+#: inc/admin.php:856
 msgid "Widget duplicated"
 msgstr "Widget duplicado"
 
-#: inc/admin.php:849
+#: inc/admin.php:858
 msgid "Widget moved"
 msgstr "Widget movido"
 
-#: inc/admin.php:853
+#: inc/admin.php:862
 msgid "Row deleted"
 msgstr "Fila eliminada"
 
-#: inc/admin.php:857
+#: inc/admin.php:866
 msgid "Row edited"
 msgstr "Fila editada"
 
-#: inc/admin.php:859
+#: inc/admin.php:868
 msgid "Row moved"
 msgstr "Fila movida"
 
-#: inc/admin.php:861
+#: inc/admin.php:870
 msgid "Row duplicated"
 msgstr "Fila duplicada"
 
-#: inc/admin.php:874
+#: inc/admin.php:883
 msgid "Would you like to copy this editor's existing content to Page Builder?"
 msgstr "¿Te gustaría copiar el contenido existente de este editor a Page Builder?"
 
-#: inc/admin.php:875
+#: inc/admin.php:884
 msgid "Would you like to clear your Page Builder content and revert to using the standard visual editor?"
 msgstr "¿Quieres borrar el contenido de Page Builder y volver a utilizar el editor visual estándar?"
 
-#: inc/admin.php:879 tpl/js-templates.php:102 tpl/js-templates.php:504
+#: inc/admin.php:888 tpl/js-templates.php:102 tpl/js-templates.php:504
 msgid "Are you sure?"
 msgstr "¿Estás seguro?"
 
-#: inc/admin.php:943
+#: inc/admin.php:952
 msgid "Error uploading or importing file."
 msgstr "Error al cargar o importar un archivo."
 
-#: inc/admin.php:1318
+#: inc/admin.php:1336
 msgid "Untitled Widget"
 msgstr "Widget sin título"
 
@@ -2141,15 +2145,15 @@ msgstr "Historial"
 msgid "Live Editor"
 msgstr "Editor en vivo"
 
-#: inc/admin.php:903 tpl/js-templates.php:100
+#: inc/admin.php:912 tpl/js-templates.php:100
 msgid "Edit Row"
 msgstr "Editar fila"
 
-#: inc/admin.php:904 tpl/js-templates.php:101
+#: inc/admin.php:913 tpl/js-templates.php:101
 msgid "Duplicate Row"
 msgstr "Duplicar fila"
 
-#: inc/admin.php:905 tpl/js-templates.php:102
+#: inc/admin.php:914 tpl/js-templates.php:102
 msgid "Delete Row"
 msgstr "Eliminar fila"
 
@@ -2161,12 +2165,12 @@ msgstr "Editar"
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: inc/admin.php:783 tpl/js-templates.php:226 tpl/js-templates.php:293
+#: inc/admin.php:792 tpl/js-templates.php:226 tpl/js-templates.php:293
 #: tpl/js-templates.php:396
 msgid "Done"
 msgstr "Hecho"
 
-#: inc/admin.php:887 tpl/js-templates.php:244
+#: inc/admin.php:896 tpl/js-templates.php:244
 msgid "Search Widgets"
 msgstr "Buscar widgets"
 
@@ -2206,11 +2210,11 @@ msgstr "Seleccionar archivo de importación"
 msgid "Restore Version"
 msgstr "Restaurar versión"
 
-#: inc/admin.php:1698
+#: inc/admin.php:1748
 msgid "The widget 1{%1$s} is not available. Please try locate and install the missing plugin. Post on the 2{support forums} if you need help."
 msgstr "El widget 1{%1$s} no está disponible. Por favor intenta localizar e instalar el plugin que falta. Publica en el 2{foro de soporte} si necesitas ayuda."
 
-#: inc/admin.php:1676
+#: inc/admin.php:1726
 msgid "You need to install 1{%1$s} to use the widget 2{%2$s}."
 msgstr "Necesitas instalar 1{%1$s} para utilizar el widget 2{%2$s}."
 
@@ -2218,7 +2222,7 @@ msgstr "Necesitas instalar 1{%1$s} para utilizar el widget 2{%2$s}."
 msgid "Home page updated. 1{View page}."
 msgstr "Página de inicio actualizada. 1{Vista de página}."
 
-#: inc/admin.php:890 inc/styles.php:532
+#: inc/admin.php:899 inc/styles.php:534
 msgid "Column"
 msgstr "Columna"
 
@@ -2246,7 +2250,7 @@ msgstr "Anterior"
 msgid "Your search didn't return any results"
 msgstr "Tu búsqueda no ha obtenido ningún resultado"
 
-#: inc/styles.php:260
+#: inc/styles.php:262
 msgid "Parallax"
 msgstr "Parallax"
 
@@ -2254,7 +2258,7 @@ msgstr "Parallax"
 msgid "A rich text editor"
 msgstr "Un editor de texto enriquecido"
 
-#: inc/admin.php:885
+#: inc/admin.php:894
 msgid "Add Widget Below"
 msgstr "Añadir widget abajo"
 
@@ -2282,7 +2286,7 @@ msgstr "Widgets incluidos obsoletos"
 msgid "Post Types"
 msgstr "Tipos de contenido"
 
-#: inc/admin.php:2441 inc/admin.php:2505 inc/settings.php:232
+#: inc/admin.php:2491 inc/admin.php:2555 inc/settings.php:232
 #: settings/tpl/settings.php:9
 msgid "SiteOrigin Page Builder"
 msgstr "SiteOrigin Page Builder"
@@ -2311,11 +2315,11 @@ msgstr "Imagen SiteOrigin"
 msgid "SiteOrigin Button"
 msgstr "Botón SiteOrigin"
 
-#: inc/styles-admin.php:101
+#: inc/styles-admin.php:107
 msgid "Attributes"
 msgstr "Atributos"
 
-#: inc/styles-admin.php:72
+#: inc/styles-admin.php:78
 msgid "Widget Styles"
 msgstr "Estilos del widget"
 
@@ -2339,7 +2343,7 @@ msgstr "Añadir nuevo widget %s"
 msgid "Add Widget"
 msgstr "Añadir widget"
 
-#: inc/admin.php:889 tpl/js-templates.php:17 tpl/js-templates.php:19
+#: inc/admin.php:898 tpl/js-templates.php:17 tpl/js-templates.php:19
 msgid "Add Row"
 msgstr "Añadir fila"
 
@@ -2347,27 +2351,27 @@ msgstr "Añadir fila"
 msgid "Drop import file here"
 msgstr "Arrastra el archivo de importación aquí"
 
-#: inc/admin.php:877
+#: inc/admin.php:886
 msgid "Layout Builder Widget"
 msgstr "Widget constructor de estructura"
 
-#: inc/admin.php:873
+#: inc/admin.php:882
 msgid "Loading prebuilt layout"
 msgstr "Cargando estructura prefabricada"
 
-#: inc/admin.php:869
+#: inc/admin.php:878
 msgid "Prebuilt layout loaded"
 msgstr "Estructura prefabricada cargada"
 
-#: inc/admin.php:855
+#: inc/admin.php:864
 msgid "Row added"
 msgstr "Fila añadida"
 
-#: inc/admin.php:843
+#: inc/admin.php:852
 msgid "Widget added"
 msgstr "Widget añadido"
 
-#: inc/admin.php:837
+#: inc/admin.php:846
 msgid "Converted to editor"
 msgstr "Convertido a editor"
 
@@ -2379,15 +2383,15 @@ msgstr "Un widget de carrusel básico."
 msgid "Download Layout"
 msgstr "Descargar estructura"
 
-#: inc/styles-admin.php:456 tpl/admin-home-page.php:21
+#: inc/styles-admin.php:462 tpl/admin-home-page.php:21
 msgid "Off"
 msgstr "Inactiva"
 
-#: inc/styles-admin.php:456 tpl/admin-home-page.php:21
+#: inc/styles-admin.php:462 tpl/admin-home-page.php:21
 msgid "On"
 msgstr "Activa"
 
-#: inc/admin.php:1682
+#: inc/admin.php:1732
 msgid "Save and reload this page to start using the widget after you've installed it."
 msgstr "Guarda y recarga esta página para empezar a utilizar el widget que has instalado."
 
@@ -2482,62 +2486,62 @@ msgstr "Diseños prefabricados"
 msgid "The page layouts are responsive and fully customizable."
 msgstr "Los diseños de página son adaptables y totalmente personalizables."
 
-#: inc/admin.php:942
+#: inc/admin.php:951
 msgid "Page Builder layouts"
 msgstr "Diseños de Page Builder"
 
-#: inc/styles.php:429
+#: inc/styles.php:431
 msgid "Bottom Margin"
 msgstr "Margen inferior"
 
-#: inc/styles.php:437
+#: inc/styles.php:439
 msgid "Gutter"
 msgstr "Separación"
 
-#: inc/styles.php:174
+#: inc/styles.php:176
 msgid "Padding"
 msgstr "Relleno"
 
-#: inc/styles.php:449 inc/styles.php:461
+#: inc/styles.php:451 inc/styles.php:463
 msgid "Standard"
 msgstr "Estándar"
 
-#: inc/styles.php:228
+#: inc/styles.php:230
 msgid "Background Color"
 msgstr "Color del fondo"
 
-#: inc/styles.php:236
+#: inc/styles.php:238
 msgid "Background Image"
 msgstr "Imagen de fondo"
 
-#: inc/styles.php:251
+#: inc/styles.php:253
 msgid "Background Image Display"
 msgstr "Visualización de la imagen de fondo"
 
-#: inc/styles.php:255
+#: inc/styles.php:257
 msgid "Tiled Image"
 msgstr "Imagen  en mosaico"
 
-#: inc/styles.php:256
+#: inc/styles.php:258
 msgid "Cover"
 msgstr "Cubrir"
 
-#: inc/styles.php:445
+#: inc/styles.php:447
 msgid "Row Layout"
 msgstr "Estructura de la fila"
 
-#: inc/styles.php:257
+#: inc/styles.php:259
 msgid "Centered, with original size"
 msgstr "Centrada, con tamaño original"
 
-#: inc/styles.php:451
+#: inc/styles.php:453
 msgid "Full Width Stretched"
 msgstr "Ancho completo estirada"
 
-#: inc/styles.php:450
+#: inc/styles.php:452
 msgid "Full Width"
 msgstr "Ancho completo"
 
-#: inc/styles.php:423
+#: inc/styles.php:425
 msgid "Class added to all columns in this row."
 msgstr "Clase añadida a todas las columnas de esta fila."

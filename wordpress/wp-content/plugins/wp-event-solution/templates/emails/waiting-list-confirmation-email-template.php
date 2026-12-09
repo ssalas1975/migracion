@@ -7,6 +7,7 @@
  * Variables in scope:
  *   $event          Etn\Core\Event\Event_Model
  *   $recipient_name string  Display name for the greeting (may be empty)
+ *   $content        string  Optional. Body text from an Automation flow; replaces the default text.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -17,6 +18,11 @@ $greeting_name = ! empty( $recipient_name ) ? $recipient_name : __( 'there', 'wp
     <?php esc_html_e( 'You\'re on the waiting list!', 'wp-event-solution' ); ?>
 </h2>
 
+<?php if ( ! empty( $content ) ) : ?>
+<div style="font-size:14px;line-height:22px;color:#556880;margin:0 0 24px;">
+    <?php echo wp_kses_post( $content ); ?>
+</div>
+<?php else : ?>
 <p style="font-size:14px;line-height:22px;color:#556880;margin:0 0 24px;">
     <?php
     printf(
@@ -27,6 +33,7 @@ $greeting_name = ! empty( $recipient_name ) ? $recipient_name : __( 'there', 'wp
     );
     ?>
 </p>
+<?php endif; ?>
 
 <!-- Event info -->
 <hr style="border:none;border-top:1px solid #e2e8f0;margin:28px 0;">
@@ -40,8 +47,8 @@ $date_format = etn_date_format();
 $time_format = etn_time_format();
 
 $date_line = ( $event->etn_start_date === $event->etn_end_date )
-    ? sprintf( '%s, %s — %s', $event->get_start_datetime( $date_format ), $event->get_start_datetime( $time_format ), $event->get_end_datetime( $time_format ) )
-    : sprintf( '%s %s — %s %s', $event->get_start_datetime( $date_format ), $event->get_start_datetime( $time_format ), $event->get_end_datetime( $date_format ), $event->get_end_datetime( $time_format ) );
+    ? sprintf( '%s, %s — %s', $event->get_start_datetime( $date_format, true ), $event->get_start_datetime( $time_format, true ), $event->get_end_datetime( $time_format, true ) )
+    : sprintf( '%s %s — %s %s', $event->get_start_datetime( $date_format, true ), $event->get_start_datetime( $time_format, true ), $event->get_end_datetime( $date_format, true ), $event->get_end_datetime( $time_format, true ) );
 ?>
 <p style="font-size:14px;color:#556880;margin:4px 0;">
     <?php echo esc_html( $date_line ); ?>

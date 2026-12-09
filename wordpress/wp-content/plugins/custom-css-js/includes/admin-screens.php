@@ -277,6 +277,7 @@ class CustomCSSandJS_Admin {
 			)
 		);
 
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		return apply_filters( 'ccj_code_editor_settings', $vars);
 	}
 
@@ -389,7 +390,11 @@ class CustomCSSandJS_Admin {
 			$title     = _draft_or_post_title( $post_id );
 			?>
 			<strong>
+				<?php if ( $edit_link ) : ?>
 				<a class="row-title" href="<?php echo esc_url( $edit_link ); ?>"><?php echo esc_html( $title ); ?></a>
+				<?php else : ?>
+					<?php echo esc_html( $title ); ?>
+				<?php endif; ?>
 				<?php _post_states( $post ); ?>
 			</strong>
 			<?php
@@ -586,30 +591,28 @@ class CustomCSSandJS_Admin {
 	 * @return void
 	 */
 	function wp_ajax_ccj_active_code() {
-		if ( ! isset( $_GET['code_id'] ) ) {
-			die();
+
+		$code_id = isset( $_GET['code_id'] ) ? absint( wp_unslash( $_GET['code_id'] ) ) : 0;
+
+		if ( ! $code_id || 'custom-css-js' !== get_post_type( $code_id ) ) {
+			wp_die( 'Unauthorized.' );
 		}
 
-		if ( ! ( current_user_can('edit_custom_css') || current_user_can('edit_custom_csss') || current_user_can('edit_others_custom_csss') ) ) {
-			die();
-		}
+		if ( ! current_user_can( 'edit_custom_css' ) && ! current_user_can( 'edit_custom_csss' ) && ! current_user_can( 'edit_others_custom_csss' ) ) {
+	        wp_die( 'Unauthorized.' ); 
+    	}
 
-		$code_id = absint( $_GET['code_id'] );
+		check_admin_referer( 'ccj-active-code-' . $code_id );
 
-		$response = 'error';
-		if ( check_admin_referer( 'ccj-active-code-' . $code_id ) ) {
+		$current_active = get_post_meta( $code_id, '_active', true );
 
-			if ( 'custom-css-js' === get_post_type( $code_id ) ) {
-				$active = get_post_meta( $code_id, '_active', true );
-				$active = ( $active !== 'no' ) ? $active = 'yes' : 'no';
+		$new_active = ( 'no' === $current_active ) ? 'yes' : 'no';
 
-				update_post_meta( $code_id, '_active', $active === 'yes' ? 'no' : 'yes' );
-				$this->build_search_tree();
-			}
-		}
-		echo esc_html( $active );
+		update_post_meta( $code_id, '_active', $new_active );
 
-		die();
+		$this->build_search_tree();
+
+		wp_die( esc_html( $current_active ) );
 	}
 
 	/**
@@ -648,7 +651,7 @@ class CustomCSSandJS_Admin {
 
 		$this->remove_unallowed_metaboxes();
 
-		$post_id  = ( isset( $_GET['post'] ) ) ? esc_attr( $_GET['post'] ) : false;
+		$post_id  = ( isset( $_GET['post'] ) ) ? absint( wp_unslash( $_GET['post'] ) ) : 0;
 		/* translators: 1: programming language. */
 		$action   = ( isset( $_GET['post'] ) ) ? __( 'Edit %s code', 'custom-css-js' ) : __( 'Add %s code', 'custom-css-js' ); 
 		$language = $this->get_language( $post_id );
@@ -695,6 +698,7 @@ class CustomCSSandJS_Admin {
 		// Side boxes
 		$allowed = array( 'submitdiv', 'custom-code-options' );
 
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		$allowed = apply_filters( 'custom-css-js-meta-boxes', $allowed );
 
 		foreach ( $wp_meta_boxes['custom-css-js']['side'] as $_priority => $_boxes ) {
@@ -708,6 +712,7 @@ class CustomCSSandJS_Admin {
 		// Normal boxes
 		$allowed = array( 'slugdiv', 'previewdiv', 'url-rules', 'revisionsdiv' );
 
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		$allowed = apply_filters( 'custom-css-js-meta-boxes-normal', $allowed );
 
 		foreach ( $wp_meta_boxes['custom-css-js']['normal'] as $_priority => $_boxes ) {
@@ -739,10 +744,7 @@ class CustomCSSandJS_Admin {
 			$post_id  = false;
 		} else {
 			$new_post = false;
-			if ( ! isset( $_GET['post'] ) ) {
-				$_GET['post'] = $post->id;
-			}
-			$post_id = esc_attr( $_GET['post'] );
+			$post_id  = isset( $_GET['post'] ) ? absint( wp_unslash( $_GET['post'] ) ) : $post->id;
 		}
 		$language = $this->get_language( $post_id );
 
@@ -875,7 +877,7 @@ End of comment */ ',
 					if ( $last_user = get_userdata( get_post_meta( $post->ID, '_edit_last', true ) ) ) {
 						printf(
 							/* translators: 1: display_name of the curren user, 2: date, 3: time. */
-							esc_html( 'Last edited by %1$s on %2$s at %3$s', 'custom-css-js' ),
+							esc_html__( 'Last edited by %1$s on %2$s at %3$s', 'custom-css-js' ),
 							esc_html( $last_user->display_name ),
 							esc_html( mysql2date( get_option( 'date_format' ), $post->post_modified ) ),
 							esc_html( mysql2date( get_option( 'time_format' ), $post->post_modified ) )
@@ -883,7 +885,7 @@ End of comment */ ',
 					} else {
 						printf(
 							/* translators: 1: display_name of the curren user, 2: time. */
-							esc_html( 'Last edited on %1$s at %2$s', 'custom-css-js' ),
+							esc_html__( 'Last edited on %1$s at %2$s', 'custom-css-js' ),
 							esc_html( mysql2date( get_option( 'date_format' ), $post->post_modified ) ),
 							esc_html( mysql2date( get_option( 'time_format' ), $post->post_modified ) )
 						);
@@ -1208,7 +1210,7 @@ End of comment */ ',
 			return;
 		}
 
-		if ( ! wp_verify_nonce( $_POST['custom-css-js_meta_box_nonce'], 'options_save_meta_box_data' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['custom-css-js_meta_box_nonce'] ) ), 'options_save_meta_box_data' ) ) {
 			return;
 		}
 
@@ -1219,6 +1221,8 @@ End of comment */ ',
 		if ( isset( $_POST['post_type'] ) && 'custom-css-js' != $_POST['post_type'] ) {
 			return;
 		}
+
+		$content = isset( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : '';
 
 		// Update the post's meta
 		$defaults = array(
@@ -1240,7 +1244,7 @@ End of comment */ ',
 		}
 
 		foreach ( $defaults as $_field => $_default ) {
-			$options[ $_field ] = isset( $_POST[ 'custom_code_' . $_field ] ) ? esc_attr( strtolower( $_POST[ 'custom_code_' . $_field ] ) ) : $_default;
+			$options[ $_field ] = isset( $_POST[ 'custom_code_' . $_field ] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST[ 'custom_code_' . $_field ] ) ) ) : $_default;
 		}
 
 		$options['side'] = [];
@@ -1265,13 +1269,13 @@ End of comment */ ',
 
 		if ( $options['language'] == 'js' ) {
 			// Replace the default comment
-			if ( preg_match( '@/\* Add your JavaScript code here[\s\S]*?End of comment \*/@im', $_POST['content'] ) ) {
-				$_POST['content'] = preg_replace( '@/\* Add your JavaScript code here[\s\S]*?End of comment \*/@im', '/* Default comment here */', $_POST['content'] );
+			if ( preg_match( '@/\* Add your JavaScript code here[\s\S]*?End of comment \*/@im', $content ) ) {
+				$content = preg_replace( '@/\* Add your JavaScript code here[\s\S]*?End of comment \*/@im', '/* Default comment here */', $content );
 			}
 
 			// For other locales remove all the comments
 			if ( substr( get_locale(), 0, 3 ) !== 'en_' ) {
-				$_POST['content'] = preg_replace( '@/\*[\s\S]*?\*/@', '', $_POST['content'] );
+				$content = preg_replace( '@/\*[\s\S]*?\*/@', '', $content );
 			}
 		}
 
@@ -1285,12 +1289,12 @@ End of comment */ ',
 				$after   = '</style>' . PHP_EOL . $after;
 			}
 			if ( $options['language'] == 'js' ) {
-				if ( ! preg_match( '/<script\b[^>]*>([\s\S]*?)<\/script>/im', $_POST['content'] ) ) {
+				if ( ! preg_match( '/<script\b[^>]*>([\s\S]*?)<\/script>/im', $content ) ) {
 					$before .= '<script type="text/javascript">' . PHP_EOL;
 					$after   = '</script>' . PHP_EOL . $after;
 				} else {
 					// the content has a <script> tag, then remove the comments so they don't show up on the frontend
-					$_POST['content'] = preg_replace( '@/\*[\s\S]*?\*/@', '', $_POST['content'] );
+					$content = preg_replace( '@/\*[\s\S]*?\*/@', '', $content );
 				}
 			}
 		}
@@ -1308,7 +1312,7 @@ End of comment */ ',
 
 		if ( wp_is_writable( CCJ_UPLOAD_DIR ) ) {
 			$file_name    = $post_id . '.' . $options['language'];
-			$file_content = $before . stripslashes( $_POST['content'] ) . $after;
+			$file_content = $before . $content . $after;
 			@file_put_contents( CCJ_UPLOAD_DIR . '/' . $file_name, $file_content );
 
 			// save the file as the Permalink slug
@@ -1350,7 +1354,7 @@ End of comment */ ',
 			 <p><?php
 					printf(
 						/* translators: %s: folder name. */
-						esc_html( 'The %s directory could not be created', 'custom-css-js' ),
+						esc_html__( 'The %s directory could not be created', 'custom-css-js' ),
 						'<b>custom-css-js</b>'
 					);
 				?></p>
@@ -1367,8 +1371,8 @@ endif;
 			 <p><?php
 					printf(
 						/* translators: %s: folder name. */
-						esc_html( 'The %s directory is not writable, therefore the CSS and JS files cannot be saved.', 'custom-css-js' ),
-						'<b>' . esc_html( $dir ) . '</b>'
+						esc_html__( 'The %s directory is not writable, therefore the CSS and JS files cannot be saved.', 'custom-css-js' ),
+						'<b>' . esc_html__( $dir ) . '</b>'
 					);
 				?></p>
 			 <p><?php esc_html_e( 'Please run the following command to make the directory writable', 'custom-css-js' ); ?>:<br /><strong>chmod 777 <?php echo esc_html( $dir ); ?> </strong></p>
@@ -1553,7 +1557,8 @@ endif;
 			$options  = $this->get_options( $post_id );
 			$language = $options['language'];
 		} else {
-			$language = isset( $_GET['language'] ) ? esc_attr( strtolower( $_GET['language'] ) ) : 'css';
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$language = isset( $_GET['language'] ) ? strtolower( sanitize_text_field( wp_unslash( $_GET['language'] ) ) ) : 'css';
 		}
 		if ( ! in_array( $language, array( 'css', 'js', 'html' ) ) ) {
 			$language = 'css';
@@ -1599,6 +1604,7 @@ endif;
 			return;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended 
 		if ( ! isset( $_GET['post'] ) ) {
 			return;
 		}
@@ -1624,9 +1630,11 @@ endif;
 	 * Show the Permalink edit form
 	 */
 	function edit_form_before_permalink( $filename = '', $permalink = '', $filetype = 'css' ) {
+		// phpcs:disable
 		if ( isset( $_GET['language'] ) ) {
-			$filetype = strtolower(trim($_GET['language']));
+			$filetype = strtolower( sanitize_text_field( wp_unslash( $_GET['language'] ) ) );
 		}
+		// phpcs:enable
 
 		if ( ! in_array( $filetype, array( 'css', 'js' ) ) ) {
 			return;
@@ -1681,24 +1689,28 @@ endif;
 	function wp_ajax_ccj_permalink() {
 
 		if ( ! isset( $_POST['ccj_permalink_nonce'] ) ) {
-			return;
+			wp_die( 'Unauthorized.' ); 
+		}
+		
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['ccj_permalink_nonce'] ) ), 'ccj-permalink' ) ) {
+			wp_die( 'Unauthorized.' ); 
 		}
 
-		if ( ! wp_verify_nonce( $_POST['ccj_permalink_nonce'], 'ccj-permalink' ) ) {
-			return;
+		$code_id = isset( $_POST['code_id'] ) ? absint( wp_unslash( $_POST['code_id'] ) ) : 0;
+
+		if ( ! $code_id || 'custom-css-js' !== get_post_type( $code_id ) ) {
+			wp_die( 'Unauthorized.' );
 		}
 
 		if ( ! ( current_user_can('edit_custom_css') || current_user_can('edit_custom_csss') || current_user_can('edit_others_custom_csss') ) ) {
-			die();
+			wp_die( 'Unauthorized.' );	
 		}
 
-		$code_id   = isset( $_POST['code_id'] ) ? intval( $_POST['code_id'] ) : 0;
-		$permalink = isset( $_POST['permalink'] ) ? $_POST['permalink'] : null;
-		$slug      = isset( $_POST['new_slug'] ) ? trim( sanitize_file_name( $_POST['new_slug'] ) ) : null;
-		$filetype  = isset( $_POST['filetype'] ) ? $_POST['filetype'] : 'css';
-		if ( empty( $slug ) ) {
-			$slug = (string) $code_id;
-		} else {
+		$permalink = isset( $_POST['permalink'] ) ? esc_url_raw( wp_unslash( $_POST['permalink'] ) ) : '';
+		$slug      = isset( $_POST['new_slug'] ) ? sanitize_file_name( wp_unslash( $_POST['new_slug'] ) ) : '';
+		$filetype  = isset( $_POST['filetype'] ) ? sanitize_key( wp_unslash( $_POST['filetype'] ) ) : 'css';
+
+		if ( ! empty( $slug ) ) {
 			update_post_meta( $code_id, '_slug', $slug );
 		}
 		$this->edit_form_before_permalink( $slug, $permalink, $filetype );

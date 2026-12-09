@@ -13,7 +13,7 @@ use Eventin\Template\TemplateModel;
     }
     add_action('wp_head', 'etn_viewport_meta', '1');
 
-    $ticket_file_name = sanitize_title_with_dashes($attendee_name);
+    $ticket_file_name = etn_ticket_file_name( $attendee_id, $attendee_name );
     $payment_status =  get_post_meta( $attendee_id, 'etn_status', true);
 
     $all_payment_status = [

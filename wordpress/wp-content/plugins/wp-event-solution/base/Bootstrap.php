@@ -19,6 +19,7 @@ use Eventin\Schema\SchemaProvider;
 use Eventin\Template\TemplateProvider;
 use Eventin\PreviewPlaceholder\PreviewPlaceholderProvider;
 use Eventin\Upgrade\Upgraders\V_4_0_29;
+use Eventin\Mcp\McpHooks;
 
 /**
  * Class Bootstrap
@@ -64,6 +65,10 @@ class Bootstrap {
         // URL params win over the same key in body/query on every Eventin route
         // (CVE-2026-109994). Must run before any permission callback.
         RouteParamGuard::register();
+
+        // Not a provider: providers start on init, but WordPress finds the current
+        // user before init, and the AI app sign-in check must be hooked by then.
+        McpHooks::register();
     }
 
     /**

@@ -1,6 +1,6 @@
 <?php
 /**
- * $Id: sitemap.php 3701250 2026-09-18 03:39:01Z auctollo $
+ * $Id: sitemap.php 3842641 2026-12-03 14:24:25Z auctollo $
 
  *  XML Sitemap Generator for Google
  * ==============================================================================
@@ -16,11 +16,13 @@
  * Plugin Name: XML Sitemap Generator for Google
  * Plugin URI: https://auctollo.com/
  * Description: This plugin improves SEO using sitemaps for best indexation by search engines like Google, Bing, Yahoo and others.
- * Version: 4.1.25
+ * Version: 4.1.26
  * Author: Auctollo
  * Author URI: https://auctollo.com/
  * Text Domain: google-sitemap-generator
  * Domain Path: /lang
+ * License: GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 
  * Copyright 2019 - 2026 AUCTOLLO
@@ -45,6 +47,10 @@
  * Please see license.txt for the full license.
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 global $wp_version;
 if ( (int) $wp_version > 4 ) {
 	include_once( ABSPATH . 'wp-admin/includes/plugin-install.php' ); //for plugins_api..
@@ -58,10 +64,11 @@ include_once( ABSPATH . 'wp-admin/includes/misc.php' );
 include_once( ABSPATH . 'wp-admin/includes/class-wp-upgrader.php' );
 
 define( 'SM_SUPPORTFEED_URL', 'https://wordpress.org/support/plugin/google-sitemap-generator/feed/' );
-define( 'SM_BETA_USER_INFO_URL', 'https://api.auctollo.com/beta/consent' );
-define( 'SM_LEARN_MORE_API_URL', 'https://api.auctollo.com/lp' );
+define( 'SM_BETA_USER_INFO_URL', 'https://api.auctollo.com/functions/v1/waitlist-signup' );
+define( 'SM_LEARN_MORE_API_URL', 'https://url.auctollo.com/lp' );
 define( 'SM_BANNER_HIDE_DURATION_IN_DAYS', 7 );
 define( 'SM_CONFLICT_PLUGIN_LIST', 'All in One SEO,Yoast SEO, Jetpack, Wordpress Sitemap' );
+require_once trailingslashit( __DIR__ ) . 'upgrade-plugin.php';
 add_action( 'admin_init', 'register_consent', 1 );
 add_action( 'admin_head', 'ga_header' );
 add_action( 'admin_footer', 'ga_footer' );
@@ -195,32 +202,14 @@ function ga_header() {
 			if ( isset( $query['page'] ) ) {
 				$current_page = $query['page'];
 				if ( strpos( $current_page, 'google-sitemap-generator' ) !== false ) {
-						echo "
-						<script>
-							setTimeout(()=>{
-
-							if(document.getElementById('discard_content')){
-								document.getElementById('discard_content').classList.remove('discard_button_outside_settings')
-								document.getElementById('discard_content').classList.add('discard_button')
+						echo '<script>
+						setTimeout(()=>{
+							if(document.getElementById("discard_content")){
+								document.getElementById("discard_content").classList.remove("discard_button_outside_settings")
+								document.getElementById("discard_content").classList.add("discard_button")
 							}
-							if( document.getElementById(\"user-consent-form\") ){
-								const form = document.getElementById(\"user-consent-form\")
-								var plugin_version = document.createElement(\"input\")
-								plugin_version.name = \"plugin_version\"
-								plugin_version.id = \"plugin_version\"
-								plugin_version.value = \"<?php echo $wp_version;?>\"
-								plugin_version.type = \"hidden\"
-								form.appendChild(plugin_version)
-								var wordpress_version = document.createElement(\"input\")
-								wordpress_version.name = \"wordpress_version\"
-								wordpress_version.id = \"wordpress_version\"
-								wordpress_version.value = '$wp_version'
-								wordpress_version.type = \"hidden\"
-								form.appendChild(wordpress_version)
-							}
-
-							},200);
-						</script>";
+						},200);
+						</script>';
 				} else {
 					echo '<script>
 					setTimeout(()=>{
@@ -246,31 +235,15 @@ function ga_header() {
 				</script>';
 			}
 		} else {
-			echo "<script>
+			echo '<script>
 			setTimeout(()=>{
-				let discardContent = document.getElementById(\"discard_content\");
+				let discardContent = document.getElementById("discard_content");
 				if (discardContent) {
-					document.getElementById(\"discard_content\").classList.add(\"discard_button_outside_settings\")
-					document.getElementById(\"discard_content\").classList.remove(\"discard_button\")
-				}
-				if( document.getElementById(\"user-consent-form\") ){
-					const form = document.getElementById(\"user-consent-form\")
-					var plugin_version = document.createElement(\"input\")
-					plugin_version.name = \"plugin_version\"
-					plugin_version.id = \"plugin_version\"
-					plugin_version.value = '$plugin_version'
-					plugin_version.type = \"hidden\"
-					form.appendChild(plugin_version)
-
-					var wordpress_version = document.createElement(\"input\")
-					wordpress_version.name = \"wp_version\"
-					wordpress_version.id = \"wp_version\"
-					wordpress_version.value = '$wp_version'
-					wordpress_version.type = \"hidden\"
-					form.appendChild(wordpress_version)
+					discardContent.classList.add("discard_button_outside_settings");
+					discardContent.classList.remove("discard_button");
 				}
 			},200);
-				</script>";
+			</script>';
 			return;
 		}
 	}
@@ -372,7 +345,7 @@ function register_consent() {
 					update_option( 'sm_user_consent', 'no' );
 				}
 			}
-			if ( isset( $_GET['action'] ) ) {
+			if ( isset( $_GET['action'], $_GET['_wpnonce'] ) && 'no' === $_GET['action'] && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'sm_dismiss_banner' ) ) {
 				if ( 'no' === $_GET['action'] ) {
 					if ( $_SERVER['QUERY_STRING'] ) {
 						if( strpos( $_SERVER['QUERY_STRING'], 'google-sitemap-generator' ) ) {
@@ -392,6 +365,8 @@ function register_consent() {
 					} else {
 						add_option( 'sm_beta_notice_dismissed_from_wp_admin', 'true' );
 					}
+					wp_safe_redirect( remove_query_arg( array( 'action', '_wpnonce' ) ) );
+					exit;
 				}
 			}
 			if ( isset( $_POST['enable_updates'] ) ) {

@@ -311,8 +311,9 @@ abstract class Post_Model {
         $data['post_status']  = 'draft';
         $data['is_clone'] = true;
 	    
-	    $this->create( $data );
-	    
+	    // Values come unslashed from the database; create() strips one level.
+	    $this->create( wp_slash( $data ) );
+
 	    //$newly_created_post_id = $this->create_and_return_post_id($data);
 	    $this->copy_elementor_meta_data($post->ID, $this->id);
 	    

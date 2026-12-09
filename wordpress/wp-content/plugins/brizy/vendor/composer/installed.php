@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'brizy/brizy',
-        'pretty_version' => 'dev-master',
-        'version' => 'dev-master',
-        'reference' => '8a6746eece1d6f3118e3682cb02b634f47f2319a',
+        'pretty_version' => 'dev-develop',
+        'version' => 'dev-develop',
+        'reference' => '466e0f3ba9684e35c8611389a366b496d92ba672',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -40,9 +40,9 @@
             'dev_requirement' => false,
         ),
         'brizy/brizy' => array(
-            'pretty_version' => 'dev-master',
-            'version' => 'dev-master',
-            'reference' => '8a6746eece1d6f3118e3682cb02b634f47f2319a',
+            'pretty_version' => 'dev-develop',
+            'version' => 'dev-develop',
+            'reference' => '466e0f3ba9684e35c8611389a366b496d92ba672',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

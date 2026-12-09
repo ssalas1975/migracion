@@ -2,6 +2,7 @@
 
 namespace Etn\Core\Woocommerce;
 
+use Etn\Core\Attendee\Attendee_Model;
 use Etn\Utils\Helper;
 use Eventin\Order\OrderModel;
 use Eventin\Customer\CustomerModel;
@@ -769,6 +770,16 @@ class Hooks {
 		// too, so treating "not paid yet" as failure would show the buyer a failed
 		// booking for a payment that is still in flight.
 		if ( in_array( $wc_status, [ 'pending', 'on-hold', 'checkout-draft' ], true ) ) {
+			// A paid booking moved back to unpaid in WooCommerce is no longer confirmed.
+			// Leaving it completed kept its attendees on reminders and other attendee emails.
+			if ( 'completed' === $event_order->status ) {
+				$event_order->update( [ 'status' => 'pending' ] );
+
+				foreach ( (array) $event_order->get_attendees() as $attendee ) {
+					( new Attendee_Model( $attendee['id'] ) )->update( [ 'etn_status' => 'pending' ] );
+				}
+			}
+
 			return;
 		}
 

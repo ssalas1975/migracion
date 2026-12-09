@@ -83,6 +83,13 @@ class AjaxController {
 	 * Handles AJAX requests for managing licenses (activation, deactivation, etc..)
 	 */
 	public function handleAjaxManageLicense() {
+		// Only users who can manage the settings may see or change licenses.
+		if ( ! current_user_can( apply_filters( 'wprss_capability', 'manage_feed_settings' ) ) ) {
+			status_header( 403 );
+			echo json_encode( array( 'error' => __( 'You are not allowed to manage licenses.', 'wprss' ) ) );
+			die();
+		}
+
 		// Get data from request
 		$nonce = empty( $_GET['nonce'] )? null : sanitize_text_field( $_GET['nonce'] );
 		$addon = empty( $_GET['addon'] )? null : sanitize_text_field( $_GET['addon'] );
@@ -151,6 +158,13 @@ class AjaxController {
 	 * Handles the AJAX request to fetch license information.
 	 */
 	public function handleAjaxFetchLicense() {
+		// Only users who can manage the settings may see or change licenses.
+		if ( ! current_user_can( apply_filters( 'wprss_capability', 'manage_feed_settings' ) ) ) {
+			status_header( 403 );
+			echo json_encode( array( 'error' => __( 'You are not allowed to manage licenses.', 'wprss' ) ) );
+			die();
+		}
+
 		// If not addon ID in the request, stop
 		if ( empty( $_GET['addon']) )
 			$this->_sendErrorResponse( __( 'No addon ID', 'wprss' ) );

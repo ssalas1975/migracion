@@ -3,7 +3,7 @@
         'name' => 'arraytics/eventin',
         'pretty_version' => 'dev-develop',
         'version' => 'dev-develop',
-        'reference' => 'ea1d2464f71896bbd445cf6d2415f2e9c109787c',
+        'reference' => '5134bc112a06737b7c038d2da70081a09ba843fa',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'arraytics/eventin' => array(
             'pretty_version' => 'dev-develop',
             'version' => 'dev-develop',
-            'reference' => 'ea1d2464f71896bbd445cf6d2415f2e9c109787c',
+            'reference' => '5134bc112a06737b7c038d2da70081a09ba843fa',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

@@ -80,7 +80,8 @@ class RsvpExporter implements PostExporterInterface {
 	        
 	        $rsvp_data = [
 		        'id'                      => $id,
-		        'number_of_attendee'      => ( $number_of_attendee >= 2 ) ? $number_of_attendee : 0,
+		        // Stored count already includes the main attendee (same value capacity uses).
+		        'number_of_attendee'      => $number_of_attendee,
 		        'status'                  => $etn_rsvp_status,
 		        'event_id'                => $event_id,
 		        'attendee_name'           => $attendee_name,

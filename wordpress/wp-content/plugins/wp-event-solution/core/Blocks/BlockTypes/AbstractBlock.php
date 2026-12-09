@@ -284,6 +284,9 @@ abstract class AbstractBlock {
             $css .= "}\n";
         }
 
+        // Block default purples follow the primary color setting.
+        $css = str_ireplace( [ '#6b2ee5', '#4c21a3' ], 'var(--etn-primary-color, #6b2ee5)', $css );
+
         $safe_css = preg_replace( '/<script\b[^>]*>(.*?)<\/script>/is', '', $css );
         $safe_css = str_replace( '</style>', '', $safe_css ); // Prevent breaking out of <style> context via CSS injection.
         return $safe_css;
@@ -305,7 +308,12 @@ abstract class AbstractBlock {
                 $selector_with_dot = '.' . $selector;
             }
 
-            $css .= ".{$container_class} {$selector_with_dot} {\n";
+            // The class is written twice on purpose: same elements, higher
+            // specificity. Theme rules such as Astra's
+            // "body .wp-block-cover:not(.has-text-color.has-link-color) p"
+            // otherwise beat the colours set in the block settings (white
+            // date text in Event Template Eight's banner turned dark grey).
+            $css .= ".{$container_class}.{$container_class} {$selector_with_dot} {\n";
             
             foreach ( $properties as $property => $value ) {
                 $kebab_property = $this->camel_to_kebab( $property );

@@ -9,6 +9,11 @@
  * @author Arne Brachhold
  * @package sitemap
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 require_once trailingslashit( dirname( __FILE__ ) ) . 'class-googlesitemapgeneratorui.php';
 
 /**
@@ -733,6 +738,10 @@ class GoogleSitemapGeneratorLoader {
 	 */
 	public static function beta_notice() {
 
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
 		$current_page  = self::get_current_page_url();
 		$arr = self::get_tags_array();
 
@@ -863,7 +872,7 @@ class GoogleSitemapGeneratorLoader {
 					padding: 0;
 					position: absolute;
 					right: 10px;
-					background-image: url( <?php echo $image_url; ?> );
+					background-image: url( <?php echo esc_url( $image_url ); ?> );
 				}
 				.close_cookie_information{
 					height: 20px;
@@ -985,21 +994,25 @@ class GoogleSitemapGeneratorLoader {
 						),
 					),
 				);
-				$consent_url   = wp_nonce_url( home_url( '/wp-content/plugins/google-sitemap-generator/upgrade-plugin.php?action=yes' ), 'user_consent_yesno_nonce' );
-				$decline_consent_url = ( empty( $_SERVER['HTTPS'] ) ? 'http' : 'https' ) . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
+				$consent_url   = wp_nonce_url( admin_url( 'admin-post.php?action=sm_beta_consent' ), 'sm_beta_consent' );
 
-				$qs = 'settings_page_google-sitemap-generator/sitemap' === $current_screen ? '&action=no' : '?action=no';
-				/* translators: %s: search term */
+				// A fixed URL for each screen keeps request data out of the link.
+				if ( 'settings_page_google-sitemap-generator/sitemap' === $current_screen ) {
+					$dismiss_base = admin_url( 'options-general.php?page=' . self::get_base_name() );
+				} else {
+					$dismiss_base = self_admin_url( 'plugins' === $current_screen ? 'plugins.php' : 'index.php' );
+				}
+				$decline_consent_url = wp_nonce_url( add_query_arg( 'action', 'no', $dismiss_base ), 'sm_dismiss_banner' );
+
 				echo wp_kses(
-					__('<h4>Do you want the best SEO indexation technology for your website? Join the Google XML Sitemaps Beta Program now!</h4>
+					'<div><h4>' . esc_html__( 'Do you want the best SEO indexation technology for your website? Join the Google XML Sitemaps Beta Program now!', 'google-sitemap-generator' ) . '</h4>
+						<p>' . esc_html__( 'If you click "Yes, I am in", your site address, your email address, your WordPress username, and your WordPress, PHP and plugin versions are sent to Auctollo to sign you up and add you to our mailing list, which is managed with Mailchimp.', 'google-sitemap-generator' ) . ' <a href="https://auctollo.com/policies/privacy/" target="_blank">' . esc_html__( 'Privacy policy', 'google-sitemap-generator' ) . '</a></p></div>
 						<input type="hidden" id="action" name="action" value="my_action" >
 						<div class="justify-content">
-						<a href="' . $consent_url . '?action=yes" id="user_consent" class="allow_beta_consent" target="blank" name="user_consent" >Yes, I am in</a>
-						<a href="' . $decline_consent_url . $qs . '" id="discard_content" class="discard_button" name="discard_consent">X</a>
+						<a href="' . esc_url( $consent_url ) . '" id="user_consent" class="allow_beta_consent" target="blank" name="user_consent" >' . esc_html__( 'Yes, I am in', 'google-sitemap-generator' ) . '</a>
+						<a href="' . esc_url( $decline_consent_url ) . '" id="discard_content" class="discard_button" name="discard_consent">X</a>
 						</div>
 						',
-						'google-sitemap-generator'
-					),
 					$arr
 				);
 				?>
@@ -1011,22 +1024,20 @@ class GoogleSitemapGeneratorLoader {
 		$default_value = 'default';
 		$consent_value = get_option( 'sm_user_consent', $default_value );
 		if ( $default_value === $consent_value && 'google-sitemap-generator/sitemap.php' === $current_page ) {
-			/* translators: %s: search term */
 			echo wp_kses(
-				__('<div class="modal-wrapper" id="modal-wrapper">
+				'<div class="modal-wrapper" id="modal-wrapper">
 						<div class="modal-container">
-						<h3>Help Us Improve!</h3>
-						<p>Would you help us improve Google XML Sitemaps by sharing anonymous usage data?</p>
-						<p>Understanding feature usage and use cases better means we can provide you with the best indexation and indexing performance.</p>
-						<p><a href="https://auctollo.com/policies/privacy/" target="_blank">We respect your privacy!</a></p>
+						<h3>' . esc_html__( 'Help Us Improve!', 'google-sitemap-generator' ) . '</h3>
+						<p>' . esc_html__( 'Would you help us improve Google XML Sitemaps by sharing anonymous usage data?', 'google-sitemap-generator' ) . '</p>
+						<p>' . esc_html__( 'Understanding feature usage and use cases better means we can provide you with the best indexation and indexing performance.', 'google-sitemap-generator' ) . '</p>
+						<p><a href="https://auctollo.com/policies/privacy/" target="_blank">' . esc_html__( 'We respect your privacy!', 'google-sitemap-generator' ) . '</a></p>
 						<p>&nbsp;</p>
 						<form method="POST">
-							<input type="submit" name="user_consent_yes" class="allow_consent" value="I want the best!" />
-							<input type="submit" name="user_consent_no" class "decline_consent" value="I don\'t know what I want" />' . wp_nonce_field("user_consent_yesno_nonce", "user_consent_yesno_nonce_token") . 
+							<input type="submit" name="user_consent_yes" class="allow_consent" value="' . esc_attr__( 'I want the best!', 'google-sitemap-generator' ) . '" />
+							<input type="submit" name="user_consent_no" class "decline_consent" value="' . esc_attr__( "I don't know what I want", 'google-sitemap-generator' ) . '" />' . wp_nonce_field( 'user_consent_yesno_nonce', 'user_consent_yesno_nonce_token' ) .
 						'</form>
 						</div>
 					</div>',
-					'google-sitemap-generator'),
 				$arr
 			);
 		}
@@ -1034,19 +1045,16 @@ class GoogleSitemapGeneratorLoader {
 		?>
 		<?php
 		if ( 'google-sitemap-generator/sitemap.php' === $current_page ) {
-			/* translators: %s: search term */
 			echo wp_kses(
-				__('<div class="cookie-info-banner-wrapper" id="cookie-info-banner-wrapper">
+				'<div class="cookie-info-banner-wrapper" id="cookie-info-banner-wrapper">
 						<div class="modal-container">
-						<h3>Help Us Improve!</h3>
+						<h3>' . esc_html__( 'Help Us Improve!', 'google-sitemap-generator' ) . '</h3>
 							<button class="close_popup" id="close_popup">
-							<img height="25" width="20" class="close_cookie_information" src="' . $image_url . '" />
+							<img height="25" width="20" class="close_cookie_information" src="' . esc_url( $image_url ) . '" />
 							</button>
-							<p>Would you help us improve our indexation technology by sharing usage data anonymously?</p>
+							<p>' . esc_html__( 'Would you help us improve our indexation technology by sharing usage data anonymously?', 'google-sitemap-generator' ) . '</p>
 						</div>
 					</div>',
-					'google-sitemap-generator'
-				),
 				$arr
 			);
 		}
@@ -1109,19 +1117,16 @@ class GoogleSitemapGeneratorLoader {
 		</style>
 		<div class="updated notice" style="display: flex;justify-content:space-between;">
 			<?php
-			/* translators: %s: search term */
 			echo wp_kses(
-				__('<h4>Auto-updates aren not enabled for Sitemap Generator. Would you like to enable auto-updates to always have the best indexation features?
+				'<h4>' . esc_html__( 'Auto-updates are not enabled for Sitemap Generator. Would you like to enable auto-updates to always have the best indexation features?', 'google-sitemap-generator' ) . '
 					</h4>
 					<form method="post" id="enable-updates-form">
-					<input type="hidden" id="enable_updates" name="enable_updates" value="false" />' . wp_nonce_field("enable_updates_nonce", "enable_updates_nonce_token") .
+					<input type="hidden" id="enable_updates" name="enable_updates" value="false" />' . wp_nonce_field( 'enable_updates_nonce', 'enable_updates_nonce_token' ) .
 					'</form>
 					<div class="justify-content">
-					<a id="enable_auto_update" class="enable_auto_update" name="enable_auto_update">Enable Auto-Updates!</a>
+					<a id="enable_auto_update" class="enable_auto_update" name="enable_auto_update">' . esc_html__( 'Enable Auto-Updates!', 'google-sitemap-generator' ) . '</a>
 					<a id="do_not_enable_auto_update" class="do_not_enable_auto_update" name="do_not_enable_auto_update">X</a>
 					</div>',
-					'google-sitemap-generator'
-				),
 				$arr
 			);
 			/* translators: %s: search term */
@@ -1244,7 +1249,7 @@ class GoogleSitemapGeneratorLoader {
 	/* Get url and to transform required format */
 	public static function change_url_to_required(){
 		global $wp;
-		$current_url = parse_url(home_url(add_query_arg(array(), $wp->request)));
+		$current_url = wp_parse_url(home_url(add_query_arg(array(), $wp->request)));
 		if( isset($current_url['path']) && strlen($current_url['path']) > 1){
 			$currentUrl = substr($current_url['path'], 1);
 			$arrayType = explode('.', $currentUrl);
@@ -1650,18 +1655,15 @@ class GoogleSitemapGeneratorLoader {
 					}
 					echo wp_kses_post('</ul>');
 					echo wp_kses(
-						__(
-							'<div>
+						'<div>
 							<form method="post" id="disable-plugins-form">
 							<input type="hidden" id="disable_plugin" name="disable_plugin" value="false" />
-							<input type="hidden" id="plugin_list" name="plugin_list" value="' . implode( ',', $plug_title ) . '" />'. wp_nonce_field("disable_plugin_sitemap_nonce", "disable_plugin_sitemap_nonce_token") . '
-							<input type="submit" class="disable_plugins" value="Deactivate">
+							<input type="hidden" id="plugin_list" name="plugin_list" value="' . esc_attr( implode( ',', $plug_title ) ) . '" />' . wp_nonce_field( 'disable_plugin_sitemap_nonce', 'disable_plugin_sitemap_nonce_token' ) . '
+							<input type="submit" class="disable_plugins" value="' . esc_attr__( 'Deactivate', 'google-sitemap-generator' ) . '">
 							</form>
-							<div class="other_plugin_notice" id="other_plugin_notice">	
+							<div class="other_plugin_notice" id="other_plugin_notice">
 							</div>
 							</div>',
-							'google-sitemap-generator'
-						),
 						self::get_tags_array()
 					);
 					?>

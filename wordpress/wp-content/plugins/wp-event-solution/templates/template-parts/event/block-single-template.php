@@ -4,8 +4,7 @@ defined( 'ABSPATH' ) || exit;
 use Eventin\Template\TemplateModel;
 
 if ( wp_is_block_theme() ) {
-    block_header_area();
-    wp_head();
+    include \Wpeventin::templates_dir() . 'template-parts/block-theme-header.php';
 } else {
     get_header();
 }
@@ -17,6 +16,14 @@ if ( wp_is_block_theme() ) {
     ];
 
     $event_id = get_the_ID();
+
+    // One wrapper for the whole template. Some themes (Astra's .ast-container)
+    // are flex rows; without it every top-level section of the design became
+    // a column next to the others and the page scrolled sideways.
+    echo '<div class="etn-event-template-content">';
+
+    // Buffer the template so tab links to hidden (empty) sections can be dropped.
+    ob_start();
 
     // Check if password is required
     if ( post_password_required( $event_id ) ) {
@@ -43,9 +50,11 @@ if ( wp_is_block_theme() ) {
         }
     }
 
+    echo \Eventin\Blocks\EmptySectionPruner::remove_dead_anchor_items( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered block HTML; only whole <li> items are removed.
+    echo '</div>';
+
     if ( wp_is_block_theme() ) {
-        block_footer_area();
-        wp_footer();
+        include \Wpeventin::templates_dir() . 'template-parts/block-theme-footer.php';
     } else {
         get_footer();
     }

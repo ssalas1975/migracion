@@ -12,8 +12,7 @@ use Etn\Utils\Helper;
 use Eventin\Template\TemplateModel;
 
 if ( wp_is_block_theme() ) {
-    block_header_area();
-    wp_head();
+    include \Wpeventin::templates_dir() . 'template-parts/block-theme-header.php';
 } else {
     get_header();
 }
@@ -81,7 +80,7 @@ if ( $is_bricks_template ) {
             $bricks_html = $template->get_demo_content();
         }
         ?>
-        <div class="etn-template-single-wrapper">
+        <div class="etn-template-single-wrapper etn-event-template-content">
             <div class="etn-template-content">
                 <?php
                 // Builder markup is generated server side from template data that only
@@ -108,7 +107,7 @@ if ( $is_bricks_template ) {
     while ( have_posts() ) {
         the_post();
         ?>
-        <div class="etn-template-single-wrapper">
+        <div class="etn-template-single-wrapper etn-event-template-content">
             <div class="etn-template-content">
                 <?php the_content(); ?>
             </div>
@@ -118,10 +117,33 @@ if ( $is_bricks_template ) {
     wp_reset_postdata();
 } else {
     $template_html = $template->get_demo_content();
+
+    // Ticket templates get the ticket page's own wrapper and Print / Download
+    // buttons, so the sample ticket can be checked as a PDF too (the PDF is
+    // where cut-off text shows up). Same markup and scripts as
+    // templates/template-parts/attendee/ticket-markup-block.php.
+    $is_ticket_preview = 'ticket' === $template->get_type();
+    if ( $is_ticket_preview ) {
+        wp_enqueue_script( 'etn-pdf-gen' );
+        wp_enqueue_script( 'etn-html-2-canvas' );
+        wp_enqueue_script( 'etn-dom-purify-pdf' );
+        wp_enqueue_script( 'html-to-image' );
+        $sample_file_name = ( sanitize_title( get_the_title( $template_id ) ) ?: 'ticket' ) . '-sample';
+    }
     ?>
-    <div class="etn-template-single-wrapper">
+    <div class="etn-template-single-wrapper etn-event-template-content">
         <div class="etn-template-content">
+            <?php if ( $is_ticket_preview ) : ?>
+            <div class="etn-ticket-download-wrapper"><div class="etn-ticket-wrap" id="etn_attendee_details_to_print"><div class="etn-ticket-wrapper"><div class="etn-ticket-main-wrapper"><div class="etn-ticket">
+            <?php endif; ?>
             <?php echo Helper::render( $template_html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Helper::render() is a passthrough; block/Elementor-rendered markup. ?>
+            <?php if ( $is_ticket_preview ) : ?>
+            </div></div></div></div></div>
+            <div class="etn-download-ticket">
+                <button class="etn-btn button etn-print-ticket-btn" id="etn_ticket_print_btn" data-ticketname="<?php echo esc_attr( $sample_file_name ); ?>"><?php esc_html_e( 'Print', 'wp-event-solution' ); ?></button>
+                <button class="etn-btn button etn-download-ticket-btn" id="etn_ticket_download_btn" data-ticketname="<?php echo esc_attr( $sample_file_name ); ?>"><?php esc_html_e( 'Download', 'wp-event-solution' ); ?></button>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
     <?php
@@ -130,8 +152,7 @@ if ( $is_bricks_template ) {
 
 <?php
 if ( wp_is_block_theme() ) {
-    block_footer_area();
-    wp_footer();
+    include \Wpeventin::templates_dir() . 'template-parts/block-theme-footer.php';
 } else {
     get_footer();
 }

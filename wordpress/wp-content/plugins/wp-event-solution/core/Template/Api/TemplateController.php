@@ -58,6 +58,14 @@ class TemplateController extends WP_REST_Controller {
             ],
         ]);
 
+        register_rest_route( $this->namespace, $this->rest_base . '/usage', [
+            [
+                'methods'             => WP_REST_Server::READABLE,
+                'callback'            => [ $this, 'get_usage' ],
+                'permission_callback' => [ $this, 'get_items_permissions_check' ],
+            ],
+        ] );
+
         register_rest_route( $this->namespace, $this->rest_base.'/delete_static_item', [
             [
                 'methods'             => WP_REST_Server::DELETABLE,
@@ -210,7 +218,12 @@ class TemplateController extends WP_REST_Controller {
         }
 
         if ( ! current_user_can( 'manage_options' ) ) {
-            $args['author'] = get_current_user_id(); 
+            // The event editor offers every published template; elsewhere owners see their own.
+            if ( $is_for_edit && ! $is_remote ) {
+                $args['post_status'] = 'publish';
+            } else {
+                $args['author'] = get_current_user_id();
+            }
         }
 
         $meta_query = [];
@@ -286,6 +299,11 @@ class TemplateController extends WP_REST_Controller {
         $featured_image = ! $is_static ? get_the_post_thumbnail_url( $post_id, 'full' ) : false;
         $thumbnail = $featured_image ? $featured_image : $item->thumbnail;
 
+        // List screens only draw cards. exclude_content=1 leaves out the design
+        // itself (55 to 85 KB per imported design), which made the list grow by
+        // megabytes with many templates. Callers that omit the flag get it all.
+        $without_content = ! empty( $request['exclude_content'] );
+
         $response = [
             'id'            => $is_static ? $item->get_id() : $item->id,
             'name'          => $item->get_name(),
@@ -293,11 +311,11 @@ class TemplateController extends WP_REST_Controller {
             'type'          => $item->get_type(),
             'orientation'   => $item->get_orientation(),
             'thumbnail'     => $thumbnail,
-            'content'       => $item->get_content(),
+            'content'       => $without_content ? '' : $item->get_content(),
             'is_clone'      => $item->is_clone,
             'is_pro'        => $item->is_pro,
-            'template_css'  => $item->template_css,
-            'edit_link'     => $is_static ? '' : $this->get_template_edit_link( $item->id ),
+            'template_css'  => $without_content ? '' : $item->template_css,
+            'edit_link'     => ( $is_static || ! current_user_can( 'edit_post', $item->id ) ) ? '' : $this->get_template_edit_link( $item->id ),
             'preview_link'  => $is_static ? $item->preview_link : get_preview_post_link( $item->id ),
             'preview_event_id' => $item->preview_event_id,
             'template_builder' => ! empty( $item->get_template_builder() ) ? $item->get_template_builder() : ( $is_static ? '' : $this->get_legacy_template_models_template_builder( $item ) ),
@@ -313,6 +331,72 @@ class TemplateController extends WP_REST_Controller {
         }
 
         return $response;
+    }
+
+    /**
+     * GET templates/usage: how many published events picked each template,
+     * and how many picked nothing (those follow the site default). The
+     * Template Builder adds the "no pick" count to whichever card is the
+     * site default at that moment, so the numbers stay right right after
+     * "Set as default" without another request.
+     *
+     * @param WP_REST_Request $request Request.
+     *
+     * @return WP_REST_Response
+     */
+    public function get_usage( $request ) {
+        $usage = $this->get_usage_counts();
+        $out   = [];
+
+        foreach ( [ 'event', 'ticket', 'certificate' ] as $type ) {
+            $picked       = $usage['picked'][ $this->get_event_meta_key( $type ) ] ?? [];
+            $out[ $type ] = [
+                'picked'  => (object) $picked,
+                'no_pick' => max( 0, $usage['total'] - array_sum( $picked ) ),
+            ];
+        }
+
+        return rest_ensure_response( $out );
+    }
+
+    /**
+     * Counts every template pick in one query, however many templates and
+     * events there are. Only published top-level events count
+     * (a recurring series counts once), and the hidden sample event is skipped.
+     *
+     * @return array{total:int, picked:array<string, array<string,int>>}
+     */
+    private function get_usage_counts() {
+        global $wpdb;
+
+        $where = $wpdb->prepare(
+            "p.post_type = 'etn' AND p.post_status = 'publish' AND p.post_parent = 0
+            AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} ph WHERE ph.post_id = p.ID AND ph.meta_key = %s )",
+            \Eventin\PreviewPlaceholder\PreviewPlaceholder::MARKER_META
+        );
+
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $where is prepared above.
+        $total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} p WHERE {$where}" );
+        $rows  = $wpdb->get_results(
+            "SELECT pm.meta_key, pm.meta_value, COUNT(DISTINCT p.ID) AS total
+            FROM {$wpdb->posts} p
+            INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID
+            WHERE {$where}
+            AND pm.meta_key IN ( 'event_layout', 'ticket_template', 'certificate_template' )
+            AND pm.meta_value NOT IN ( '', '0' )
+            GROUP BY pm.meta_key, pm.meta_value"
+        );
+        // phpcs:enable
+
+        $picked = [];
+        foreach ( (array) $rows as $row ) {
+            $picked[ $row->meta_key ][ (string) $row->meta_value ] = (int) $row->total;
+        }
+
+        return [
+            'total'  => $total,
+            'picked' => $picked,
+        ];
     }
 
     private function is_default_template( $item , $is_static = false) {
@@ -470,7 +554,14 @@ class TemplateController extends WP_REST_Controller {
             return true;
         }
 
-        return current_user_can( 'etn_manage_template' );
+        if ( current_user_can( 'etn_manage_template' ) ) {
+            return true;
+        }
+
+        // Event editors must be able to pick a template without managing them.
+        $is_for_edit = isset( $request['is_for_edit'] ) && filter_var( $request['is_for_edit'], FILTER_VALIDATE_BOOLEAN );
+
+        return $is_for_edit && current_user_can( 'etn_manage_event' );
     }
 
     /**
@@ -863,7 +954,10 @@ class TemplateController extends WP_REST_Controller {
             'remote_template_id' => sanitize_text_field( (string) ( $input->get('remote_template_id') ?? '' ) ),
         ];
 
-        return $template_data;
+        // The body is raw JSON, but wp_insert_post() and update_post_meta()
+        // strip one level of slashes. Without this, block settings like
+        // {\u0022481\u0022:465} turn into {u0022481u0022:465} and font names break.
+        return wp_slash( $template_data );
     }
 
     /**
@@ -1152,14 +1246,7 @@ class TemplateController extends WP_REST_Controller {
      * @return string
      */
     private function get_settings_key_for( $template_type ) {
-        $option_keys = [
-            'event'  => 'event_layout',
-            'ticket' => 'attendee_ticket_style',
-            'speaker' => 'speaker_template',
-            'certificate' => 'certificate_template',
-        ];
-
-        return isset( $option_keys[$template_type] ) ? $option_keys[$template_type] : '';
+        return \Eventin\Template\StaticTemplateConfig::settings_key_for( $template_type );
     }
 
     /**
@@ -1179,9 +1266,14 @@ class TemplateController extends WP_REST_Controller {
     }
 
     /**
-     * Empty all event_layout/ticket_template meta values where event_layout = 1156 for 'etn' posts.
+     * Clear $meta_key on every event that currently uses $template_id, so the
+     * template can be re-assigned to a new set of events.
      */
     private function etn_empty_template_meta($meta_key,$template_id) {
+        if ( ! $meta_key ) {
+            return;
+        }
+
         $args = [
             'post_type'      => 'etn',
             'posts_per_page' => -1,
@@ -1204,7 +1296,7 @@ class TemplateController extends WP_REST_Controller {
 
         // Step 2: Loop through posts and update meta
         foreach ( $posts as $post_id ) {
-            update_post_meta( $post_id, 'event_layout', '' ); // empty value
+            update_post_meta( $post_id, $meta_key, '' );
         }
     }
 
@@ -1281,6 +1373,15 @@ class TemplateController extends WP_REST_Controller {
                     ['status' => 422]
                 );
             }
+
+            // A Pro built-in (e.g. ticket Template Two) only renders with Pro.
+            if ( ! class_exists( 'Wpeventin_Pro' ) && \Eventin\Template\StaticTemplateConfig::requires_pro( $id, $type ) ) {
+                return new WP_Error(
+                    'template_requires_pro',
+                    __( 'This template is available in Eventin Pro.', 'wp-event-solution' ),
+                    ['status' => 403]
+                );
+            }
         } else {
             // Validate database template (post)
             $post = get_post( $id );
@@ -1297,6 +1398,15 @@ class TemplateController extends WP_REST_Controller {
                 return new WP_Error(
                     'invalid_id',
                     __( 'Invalid template id', 'wp-event-solution' ),
+                    ['status' => 422]
+                );
+            }
+
+            // A blank "New Template" draft must not become what every event uses.
+            if ( 'publish' !== $post->post_status ) {
+                return new WP_Error(
+                    'template_not_published',
+                    __( 'Publish this template before making it the site default.', 'wp-event-solution' ),
                     ['status' => 422]
                 );
             }
@@ -1407,6 +1517,17 @@ class TemplateController extends WP_REST_Controller {
             return new WP_Error( 'invalid_id', __( 'Invalid template id', 'wp-event-solution' ), ['status' => 422] );
         }
 
+        // Each template type is stored under its own event meta key
+        // (event_layout, ticket_template, certificate_template).
+        $meta_key = $this->get_event_meta_key( get_post_meta( $template_id, 'type', true ) );
+
+        if ( ! $meta_key ) {
+            return rest_ensure_response( [
+                'template_id' => $template_id,
+                'events'      => [],
+            ] );
+        }
+
         // Query events with this template
         $args = [
             'post_type'      => 'etn',
@@ -1415,7 +1536,7 @@ class TemplateController extends WP_REST_Controller {
             'fields'         => 'ids',
             'meta_query'     => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
                 [
-                    'key'     => 'event_layout',
+                    'key'     => $meta_key,
                     'value'   => $template_id,
                     'compare' => '=',
                 ],

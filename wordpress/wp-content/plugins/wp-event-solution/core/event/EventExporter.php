@@ -68,6 +68,8 @@ class EventExporter implements PostExporterInterface {
             $schedule_data = [
                 'id'                      => $id,
                 'title'                   => $post->post_title,
+                'slug'                    => $post->post_name,
+                'permalink'               => get_permalink( $id ),
                 'status'                  => $post->post_status,
                 'description'             => $post->post_content,
                 'start_date'              => get_post_meta( $id, 'etn_start_date', true ),
@@ -162,6 +164,8 @@ class EventExporter implements PostExporterInterface {
         return [
             'id'                      => __( 'ID', 'wp-event-solution' ),
             'title'                   => __( 'Title', 'wp-event-solution' ),
+            'slug'                    => __( 'Slug', 'wp-event-solution' ),
+            'permalink'               => __( 'Permalink', 'wp-event-solution' ),
             'status'                  => __( 'Status', 'wp-event-solution' ),
             'description'             => __( 'Description', 'wp-event-solution' ),
             'start_date'              => __( 'Start Date', 'wp-event-solution' ),

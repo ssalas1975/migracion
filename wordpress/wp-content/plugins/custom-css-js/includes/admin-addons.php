@@ -93,15 +93,15 @@ class CustomCSSandJS_Addons {
 
 ?>
         <input type="hidden" name="scan_anchor_filters" id="wplnst-scan-anchor-filters" value='<?php echo esc_js( $applied_filters); ?>' />
-    <table id="wplnst-elist-anchor-filters" class="wplnst-elist" cellspacing="0" cellpadding="0" border="0" data-editable="true" data-label="<?php echo esc_attr('URL', 'custom-css-js'); ?>"></table>
+    <table id="wplnst-elist-anchor-filters" class="wplnst-elist" cellspacing="0" cellpadding="0" border="0" data-editable="true" data-label="<?php esc_attr_e('URL', 'custom-css-js'); ?>"></table>
 		<?php esc_html_e('URL', 'custom-css-js'); ?>
 		<select id="wplnst-af-new-type">
 			<?php foreach( $filters as $_key => $_value ) : ?>
 				<option value="<?php echo esc_attr( $_key ); ?>"><?php echo esc_html( $_value, 'custom-css-js' ); ?></option>
 			<?php endforeach; ?>
 		</select>&nbsp;
-        <input id="wplnst-af-new" type="text" class="regular-text" value="" placeholder="<?php echo esc_attr('Text filter', 'custom-css-js'); ?>" />&nbsp;
-        <input class="button button-primary" type="button" id="wplnst-af-new-add" value="<?php echo esc_attr('Add', 'custom-css-js'); ?>" /></td>
+        <input id="wplnst-af-new" type="text" class="regular-text" value="" placeholder="<?php esc_attr_e('Text filter', 'custom-css-js'); ?>" />&nbsp;
+        <input class="button button-primary" type="button" id="wplnst-af-new-add" value="<?php esc_attr_e('Add', 'custom-css-js'); ?>" /></td>
 
 <?php
     }

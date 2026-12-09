@@ -86,7 +86,9 @@ class StaticTemplateConfig {
                     'type'         => 'ticket',
                     'orientation'  => 'landscape',
                     'thumbnail'    => $assets . 'ticket_template_2.webp',
-                    'is_pro'       => false,
+                    // Its design file ships with Pro (templates/attendee/ticket-markup-style-2.php);
+                    // without Pro, TicketTemplate prints Template One instead.
+                    'is_pro'       => true,
                     'preview_link' => 'https://product.themewinter.com/eventin/ticket-template-two/',
                 ] ),
             ],
@@ -215,10 +217,30 @@ class StaticTemplateConfig {
                     'preview_link'     => $template['preview_link'],
                     'template_builder' => $template['template_builder'],
                     'isStatic'         => true,
+                    // Lets the Template Builder mark the site default after a reload.
+                    'is_default'       => (string) $template['id'] === (string) etn_get_option( self::settings_key_for( $template['type'] ) ),
                 ];
             },
             self::by_type()
         );
+    }
+
+    /**
+     * Settings option that stores the site-wide default template for a type.
+     *
+     * @param string $type event, ticket, speaker or certificate.
+     *
+     * @return string Option key, or '' for an unknown type.
+     */
+    public static function settings_key_for( $type ) {
+        $option_keys = [
+            'event'       => 'event_layout',
+            'ticket'      => 'attendee_ticket_style',
+            'speaker'     => 'speaker_template',
+            'certificate' => 'certificate_template',
+        ];
+
+        return $option_keys[ $type ] ?? '';
     }
 
     /**

@@ -21,6 +21,29 @@ class TemplateLoader implements HookableInterface {
     public function register_hooks(): void {
         add_filter( 'template_include', [ $this, 'etn_template_single_page' ], 99 );
         add_filter( 'bricks/supported_post_types', [ $this, 'add_bricks_post_type_support' ] );
+        // etn_template_single_page() always renders single-etn-template.php (priority
+        // 99, after Elementor's page templates), so the editor's "Template" choice
+        // (Elementor Canvas, Full Width...) never had an effect. Offer none.
+        add_filter( 'theme_etn-template_templates', '__return_empty_array', 999 );
+        add_filter( 'block_editor_settings_all', [ $this, 'hide_page_template_panel' ], 10, 2 );
+    }
+
+    /**
+     * The sidebar still showed "Template: Default template" (with "create a
+     * template") through the theme's block-template support. Turn that off for
+     * Eventin templates only; other post types keep it.
+     *
+     * @param array                    $settings Editor settings.
+     * @param \WP_Block_Editor_Context $context  Editor context.
+     *
+     * @return array
+     */
+    public function hide_page_template_panel( $settings, $context ) {
+        if ( ! empty( $context->post ) && 'etn-template' === $context->post->post_type ) {
+            $settings['supportsTemplateMode'] = false;
+        }
+
+        return $settings;
     }
 
     /**

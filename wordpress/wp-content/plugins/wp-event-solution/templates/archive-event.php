@@ -11,6 +11,7 @@ use Etn\Utils\Helper as helper;
 
 <div class="etn-advanced-search-form">
     <div class="etn-container">
+        <?php if ( is_tax() ) { the_archive_title( '<h1 class="etn-archive-title">', '</h1>' ); } ?>
         <?php helper::get_event_search_form(); ?>
         <div class="etn-loader"></div>
     </div>

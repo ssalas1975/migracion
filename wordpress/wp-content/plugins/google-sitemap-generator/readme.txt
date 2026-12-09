@@ -1,9 +1,9 @@
 === XML Sitemap Generator for Google ===
 Contributors: auctollo
 Tags: SEO, xml sitemap, video sitemap, news sitemap, html sitemap
-Requires at least: 4.6
+Requires at least: 4.7
 Tested up to: 7.1
-Stable tag: 4.1.25
+Stable tag: 4.1.26
 Requires PHP: 5.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -99,7 +99,33 @@ No, only if you want to. Default values are ok for most sites.
 Please post your question at the [WordPress support forum](https://wordpress.org/support/plugin/google-sitemap-generator/).
 
 
+== External services ==
+
+This plugin connects to the services below. The sitemap itself works without the optional ones.
+
+**Auctollo beta program (api.auctollo.com) - only if you click "Yes, I am in".**
+Signs you up for the beta program and adds you to Auctollo's mailing list, which is managed with Mailchimp. One request sends your site address, your email address and WordPress username, and your WordPress, PHP and plugin versions. After that you are taken to a page on auctollo.com by way of url.auctollo.com. Service: [auctollo.com](https://auctollo.com/) - [Privacy Policy](https://auctollo.com/policies/privacy/) - [Mailchimp Privacy Policy](https://mailchimp.com/legal/privacy/)
+
+**Google Tag Manager - only while the usage-data setting is on.**
+Loads Google's script on this plugin's settings page so Auctollo can see how the plugin is used. It never loads on your public pages. While the setting is on, you can turn it off in the plugin's settings. Service: [Tag Manager Use Policy](https://marketingplatform.google.com/about/analytics/tag-manager/use-policy/) - [Google Privacy Policy](https://policies.google.com/privacy)
+
+**IndexNow (api.indexnow.org) - on by default.**
+Sends your site's hostname, its IndexNow key, the changed URL and your sitemap URL so participating search engines learn about new and updated content. You can turn it off in the plugin's settings. Service: [indexnow.org](https://www.indexnow.org/) - [Terms](https://www.indexnow.org/terms) - [Microsoft Privacy Statement](https://www.microsoft.com/en-us/privacy/privacystatement)
+
+**WordPress.org support feed.**
+The settings page reads the plugin's public support forum feed from wordpress.org. You can hide it from the settings page. No personal data is sent. Service: [WordPress.org Privacy Policy](https://wordpress.org/about/privacy/)
+
 == Changelog ==
+
+= 4.1.26 (2026-12-03) =
+* Security: fixed missing authorization and CSRF protection in the beta program consent action. The action no longer runs from a directly accessible file, and it now requires an administrator and a valid nonce before any setting is changed or any data is sent. Thanks to Heather Herbert of Tamper Bell for the report.
+* Security: dismissing the beta banner and the settings page's notice and support-topic links now require a valid nonce.
+* Security: hardened output escaping and a database query, and blocked direct access to the plugin's PHP files.
+* The beta program signup now uses Auctollo's current service, says what it sends before you join, no longer sends your user ID or last login time, and no longer turns on usage analytics.
+* Hardened the storage of custom sitemap pages (Settings &rarr; XML-Sitemap &rarr; "Additional Pages") against corrupt or tampered data. The stored value is now read with PHP's serialized-object allow-list (on PHP 7.0+) so it can only ever produce plugin page objects; anything else — a missing option, an empty or garbled string, or a foreign/incomplete class — is treated as no pages instead of risking a fatal error or object injection. It also now guards against being re-queried (and, for sites still on the pre-3.0 storage format, re-saved) if it is ever called more than once per page load.
+* Fixed "Uncategorized" appearing twice in the Excluded Items category list on the settings page. On sites without WooCommerce, the box rendered the full category list a second time by accident; if custom taxonomies were also enabled for exclusion, each one triggered a further, incorrect repeat of the category list instead of showing its own terms. Both are now shown exactly once, and custom taxonomies show their own terms.
+* Fixed the changelog-generation step of the WordPress.org release workflow, which had been failing silently since 4.1.24 (deploys were unaffected). Its git-cliff installer now verifies the release binary against its published `.sha512` checksum (git-cliff 2.7.0 no longer publishes a `.sha256sum`). The step also no longer attempts to commit or push a changelog file from the tag checkout it runs in, which could never succeed; instead it publishes this release's notes to the workflow run's summary and as a downloadable build artifact.
+* Fixed the sitemap's XSL stylesheet link ignoring the "Alternative base URL" setting (Settings &rarr; XML-Sitemap) whenever `WP_CONTENT_URL` was overridden, so `<?xml-stylesheet?>` pointed at the content-URL host while every sitemap URL correctly used the configured base URL. The stylesheet link now follows the base URL's scheme, host and port too, while still loading the file from inside the plugin directory. Added a `sm_xml_stylesheet_url` filter so the stylesheet URL can be customised further.
 
 = 4.1.25 (2026-09-18) =
 * Fixed "XML parsing error: XML or text declaration not at the beginning of the entity" on sitemap.xml. If a theme or another plugin printed anything before the sitemap started — a blank line after a closing PHP tag, a UTF-8 BOM, a debug notice — it landed in front of the XML declaration and the whole document failed to parse. That output is now discarded before the sitemap is sent. This works where the stray output is still held in a PHP output buffer, which is the usual case; if your server runs with output_buffering disabled the output has already left for the browser before the plugin can act, and the offending blank line or BOM has to be removed from the file that emits it.
@@ -643,6 +669,9 @@ Good news, this plugin is free for everyone! Since it's released under the GPL, 
 The plugin comes with various translations, please refer to the [WordPress Codex](http://codex.wordpress.org/Installing_WordPress_in_Your_Language "Installing WordPress in Your Language") for more information about activating the translation. If you want to help to translate the plugin to your language, please have a look at the sitemap.pot file which contains all definitions and may be used with a [gettext](http://www.gnu.org/software/gettext/) editor like [Poedit](http://www.poedit.net/) (Windows).
 
 == Upgrade Notice ==
+
+= 4.1.26 =
+Security release: fixes missing authorization and CSRF protection in the beta program consent action. All users should update. Also lists "Uncategorized" only once under Excluded Items and fixes the XSL base URL bug.
 
 = 4.1.25 =
 Fixes XML parsing errors on sitemap.xml, stops the plugin from overwriting robots.txt rules added by WordPress and other plugins, allows fewer than 1000 links per sitemap file, and prevents future dates appearing as lastmod.

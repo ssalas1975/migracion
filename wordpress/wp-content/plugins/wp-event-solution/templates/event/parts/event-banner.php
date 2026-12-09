@@ -1,7 +1,13 @@
-<?php defined( 'ABSPATH' ) || exit; ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+
+// No banner: print nothing on the public page (the block editor shows its own hint).
+if ( empty( $event_banner ) ) {
+    return;
+}
+?>
 <div class="eventin-block-container">
     <div class="event-banner">
-        <?php if ($event_banner): ?>
         <?php
         // LCP image: emit a responsive, high-priority <img> when the attachment id is known.
         if ( ! empty( $event_banner_id ) ) {
@@ -24,8 +30,5 @@
             <?php
         }
         ?>
-        <?php else: ?>
-        <p><?php esc_html_e('No event banner image found.', 'wp-event-solution'); ?></p>
-        <?php endif; ?>
     </div>
 </div>

@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - WP RSS Aggregator &#8211; Import RSS Feeds, Feed to Post, Autoblogging - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-10-10 12:50:11+0000\n"
+"PO-Revision-Date: 2026-11-22 13:26:31+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -12,11 +12,11 @@ msgstr ""
 "Project-Id-Version: Plugins - WP RSS Aggregator &#8211; Import RSS Feeds, Feed to Post, Autoblogging - Stable (latest release)\n"
 
 #. translators: %s: Cron help URL.
-#: core/modules/admin.php:371
+#: core/modules/admin.php:375
 msgid "Aggregator cannot import new items on schedule. If your host runs a server cron job instead, you can safely dismiss this notice. <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">How to fix it.</a>"
 msgstr "Aggregator no puede importar nuevos elementos según lo programado. Si tu alojamiento ejecuta una tarea cron del servidor, puedes descartar este aviso sin problema. <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Cómo solucionarlo.</a>"
 
-#: core/modules/admin.php:365
+#: core/modules/admin.php:369
 msgid "WordPress cron is disabled on this site."
 msgstr "WP-Cron está desactivado en este sitio."
 
@@ -164,35 +164,35 @@ msgstr "Una vez cada 10 minutos"
 msgid "Once every 5 minutes"
 msgstr "Una vez cada 5 minutos"
 
-#: core/modules/admin.php:559 core/js/dist/admin.js:21
+#: core/modules/admin.php:563 core/js/dist/admin.js:21
 msgid "Step-by-step instructions"
 msgstr "Instrucciones paso a paso"
 
-#: core/modules/admin.php:556 core/js/dist/admin.js:21
+#: core/modules/admin.php:560 core/js/dist/admin.js:21
 msgid "Download Premium v5.0.2"
 msgstr "Descargar Premium v5.0.2"
 
-#: core/modules/admin.php:521
+#: core/modules/admin.php:525
 msgid "After updating Premium to v5.0.2, premium update checks will resume as normal."
 msgstr "Después de actualizar Premium a la v5.0.2, las comprobaciones de actualizaciones premium se reanudarán con normalidad."
 
-#: core/modules/admin.php:514
+#: core/modules/admin.php:518
 msgid "Your settings and data will remain intact. If you have any questions, please <a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">contact support</a> for help."
 msgstr "Tus ajustes y datos se mantendrán intactos. Si tienes alguna pregunta, <a href=\"%1$s\" target=\"_blank\" rel=\"noopener noreferrer\">contacta con el soporte</a> para obtener ayuda."
 
-#: core/modules/admin.php:511
+#: core/modules/admin.php:515
 msgid "This has been fixed in Premium v5.0.2, but you’ll need to perform a one-time only manual update of the Premium plugin to restore update checks."
 msgstr "Esto se ha corregido en Premium v5.0.2, pero tendrás que realizar una actualización manual única del plugin Premium para restaurar las comprobaciones de actualizaciones."
 
-#: core/modules/admin.php:506
+#: core/modules/admin.php:510
 msgid "However, we detected that you’re still using Aggregator Premium v%1$s. Due to a configuration issue in v%2$s, premium updates are not being detected."
 msgstr "Sin embargo, hemos detectado que sigues usando Aggregator Premium v%1$s. Debido a un problema de configuración en la v%2$s, no se están detectando las actualizaciones premium."
 
-#: core/modules/admin.php:503
+#: core/modules/admin.php:507
 msgid "You’ve successfully updated the free plugin to v5.0.2."
 msgstr "Has actualizado correctamente el plugin gratuito a la v5.0.2."
 
-#: core/modules/admin.php:502
+#: core/modules/admin.php:506
 msgid "One-time only manual update required for Aggregator Premium plugin"
 msgstr "Actualización manual única obligatoria del plugin Aggregator Premium"
 
@@ -1802,7 +1802,7 @@ msgstr "Para seleccionar más de una fuente de feed, haz clic y arrastra con el 
 msgid "Get started today."
 msgstr "Empieza hoy mismo."
 
-#: core/modules/admin.php:133 v4/includes/admin-display.php:818
+#: core/modules/admin.php:137 v4/includes/admin-display.php:818
 #: v4/src/Modules/UpsellModule.php:292 core/js/dist/admin.js:21
 #: core/js/dist/admin.js:137
 msgid "Upgrade"
@@ -2054,7 +2054,7 @@ msgctxt "The title to show for found RSS feeds without a name"
 msgid "Unnamed feed"
 msgstr "Feed sin nombre"
 
-#: core/modules/admin.php:333 core/modules/aiHubPromotionalNotice.php:107
+#: core/modules/admin.php:337 core/modules/aiHubPromotionalNotice.php:107
 #: core/src/Rpc/RpcServer.php:81 v4/src/RestApi/EndPointManager.php:94
 msgid "Unauthorized"
 msgstr "No autorizado"
@@ -2194,20 +2194,20 @@ msgctxt "Name of a duplicated display"
 msgid "%s (copy)"
 msgstr "%s (copia)"
 
-#: core/modules/rowActions.php:92
+#: core/modules/rowActions.php:106
 msgid "The post has been successfully rejected and moved to the Trash."
 msgstr "La entrada se ha rechazado correctamente y se ha movido a la papelera."
 
-#: core/modules/rowActions.php:68
+#: core/modules/rowActions.php:82
 msgctxt "wp-rss-aggregator"
 msgid "Deleted and rejected by %s"
 msgstr "Eliminado y rechazado por %s"
 
-#: core/modules/rowActions.php:63
+#: core/modules/rowActions.php:77
 msgid "Cannot reject a post that was not imported by Aggregator."
 msgstr "No se puede rechazar una entrada que no haya sido importada por Aggregator."
 
-#: core/modules/rowActions.php:28
+#: core/modules/rowActions.php:31
 msgid "Trash and reject"
 msgstr "Enviar a la papelera y rechazar"
 
@@ -2493,45 +2493,45 @@ msgstr "Plan"
 msgid "Version"
 msgstr "Versión"
 
-#: core/modules/admin.php:133
+#: core/modules/admin.php:137
 msgid "Manage Plan"
 msgstr "Gestionar plan"
 
-#: core/modules/admin.php:131 core/js/dist/admin.js:130
+#: core/modules/admin.php:135 core/js/dist/admin.js:130
 msgid "Tutorials"
 msgstr "Tutoriales"
 
-#: core/modules/admin.php:130 core/js/dist/admin.js:42
+#: core/modules/admin.php:134 core/js/dist/admin.js:42
 msgid "Help"
 msgstr "Ayuda"
 
-#: core/modules/admin.php:128 core/js/dist/admin.js:42 core/js/dist/admin.js:82
+#: core/modules/admin.php:132 core/js/dist/admin.js:42 core/js/dist/admin.js:82
 msgid "Integrations"
 msgstr "Integraciones"
 
-#: core/modules/admin.php:127 core/js/dist/admin.js:42
+#: core/modules/admin.php:131 core/js/dist/admin.js:42
 msgid "Folders"
 msgstr "Carpetas"
 
-#: core/modules/admin.php:126 core/js/dist/admin.js:42
+#: core/modules/admin.php:130 core/js/dist/admin.js:42
 #: core/js/dist/admin.js:130
 msgid "Displays"
 msgstr "Visualizaciones"
 
-#: core/modules/admin.php:125 v4/includes/admin-editor.php:129
+#: core/modules/admin.php:129 v4/includes/admin-editor.php:129
 #: core/js/dist/admin.js:42 core/js/dist/admin.js:130 core/js/dist/admin.js:137
 msgid "Sources"
 msgstr "Fuentes"
 
-#: core/modules/admin.php:124 core/js/dist/admin.js:42
+#: core/modules/admin.php:128 core/js/dist/admin.js:42
 msgid "Hub"
 msgstr "Hub"
 
-#: core/modules/admin.php:113
+#: core/modules/admin.php:117
 msgid "Aggregator"
 msgstr "Aggregator"
 
-#: core/modules/admin.php:112
+#: core/modules/admin.php:116
 msgctxt "wp-rss-aggregator"
 msgid "Aggregator"
 msgstr "Aggregator"
@@ -3017,19 +3017,19 @@ msgstr "No quedan activaciones. Haz clic aquí para administrar los sitios en lo
 msgid "Enter your license key"
 msgstr "Escribe tu clave de licencia"
 
-#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:104
+#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:111
 msgid "No license"
 msgstr "Sin licencia"
 
-#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:103
+#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:110
 msgid "No event specified"
 msgstr "No se ha especificado ningún evento"
 
-#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:130
+#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:137
 msgid "Invalid event specified"
 msgstr "Evento especificado no válido"
 
-#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:98
+#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:105
 msgid "Bad nonce"
 msgstr "Mal nonce"
 
@@ -3041,8 +3041,8 @@ msgstr "Haz clic en el botón de debajo, escoge tu archivo y haz clic en 'Subir'
 msgid "Howdy! Import your feeds here from an OPML (.xml) export file."
 msgstr "¡Hola! Importa tus feeds desde un archivo de exportación de OPML (.xml)."
 
-#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:102
-#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:156
+#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:109
+#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:170
 msgid "No addon ID"
 msgstr "Sin ID de complemento"
 
@@ -3073,7 +3073,7 @@ msgstr "No se puede determinar la versión del controlador de la base de datos"
 msgid "Your message has been sent and we'll send you a confirmation e-mail when we receive it."
 msgstr "Tu mensaje ha sido enviado y te enviaremos un correo electrónico de confirmación cuando lo recibamos."
 
-#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:93
+#: v4/includes/Aventura/Wprss/Core/Licensing/AjaxController.php:100
 msgid "No nonce"
 msgstr "Sin nonce"
 
@@ -3147,7 +3147,7 @@ msgstr "Ajustes de WP RSS Aggregator"
 msgid "New window"
 msgstr "Nueva ventana"
 
-#: core/modules/admin.php:129 v4/includes/admin.php:30
+#: core/modules/admin.php:133 v4/includes/admin.php:30
 #: v4/includes/admin.php:130 core/js/dist/admin.js:42 core/js/dist/admin.js:130
 #: core/js/dist/admin.js:137
 msgid "Settings"

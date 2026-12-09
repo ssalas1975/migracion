@@ -7,15 +7,15 @@
  * Author: Darren Cooney
  * Twitter: @KaptonKaos
  * Author URI: https://connekthq.com
- * Version: 8.0.1
+ * Version: 8.0.3
  * License: GPL
  * Copyright: Darren Cooney & Connekt Media
  *
  * @package AjaxLoadMore
  */
 
-define( 'ALM_VERSION', '8.0.1' );
-define( 'ALM_RELEASE', 'July 22, 2026' );
+define( 'ALM_VERSION', '8.0.3' );
+define( 'ALM_RELEASE', 'December 2, 2026' );
 define( 'ALM_STORE_URL', 'https://ajaxloadmore.com' );
 
 require_once plugin_dir_path( __FILE__ ) . 'core/functions/install.php';
@@ -215,7 +215,7 @@ if ( ! class_exists( 'AjaxLoadMore' ) ) :
 				return;
 			}
 			include_once ALM_PATH . 'core/classes/class-alm-noscript.php'; // Load Noscript Class.
-			$noscript = ALM_NOSCRIPT::alm_get_noscript( $args, $container_element, $css_classes, $transition_classes, $permalink );
+			$noscript = ALM_NOSCRIPT::alm_get_noscript( $args, $container_element, $css_classes, $permalink );
 			return $noscript;
 		}
 
@@ -266,23 +266,24 @@ if ( ! class_exists( 'AjaxLoadMore' ) ) :
 		/**
 		 * Get absolute path to theme repeater directory base.
 		 *
-		 * @return string The directory path.
+		 * @return string The directory path, or an empty string if a valid directory is not found.
 		 * @since 5.5.4
 		 */
 		public static function alm_get_theme_repeater_path() {
 			$options = get_option( 'alm_settings' );
-			if ( ! isset( $options['_alm_theme_repeaters_dir'] ) ) {
-				$options['_alm_theme_repeaters_dir'] = 'alm_templates';
+			$default = 'alm_templates';
+			$dir     = isset( $options['_alm_theme_repeaters_dir'] ) ? alm_sanitize_theme_repeater_dir( $options['_alm_theme_repeaters_dir'] ) : $default;
+			$theme   = is_child_theme() ? get_stylesheet_directory() : get_template_directory();
+
+			// Directory must resolve to a location inside the active theme.
+			foreach ( [ $dir, $default ] as $name ) {
+				$path = realpath( $theme . '/' . $name );
+				if ( $path && is_dir( $path ) && alm_is_path_inside( $path, $theme ) ) {
+					return $path;
+				}
 			}
 
-			// Get template location.
-			if ( is_child_theme() ) {
-				$path = get_stylesheet_directory() . '/' . $options['_alm_theme_repeaters_dir'];
-			} else {
-				$path = get_template_directory() . '/' . $options['_alm_theme_repeaters_dir'];
-			}
-
-			return $path;
+			return '';
 		}
 
 		/**
@@ -306,7 +307,7 @@ if ( ! class_exists( 'AjaxLoadMore' ) ) :
 		 * Returns add-on data (admin/admin-functions.php).
 		 *
 		 * @since 2.0.0
-		 * @return @addons
+		 * @return array The array of add-ons.
 		 */
 		public function alm_return_addons() {
 			return alm_get_addons();
@@ -569,6 +570,9 @@ if ( ! class_exists( 'AjaxLoadMore' ) ) :
 			 * @return array
 			 */
 			$args = $single_post && has_action( 'alm_single_post_installed' ) ? apply_filters( 'alm_single_post_args', $single_post_id, $post_type ) : $args;
+
+			// Single Post add-on replaces $args, restrict to public content again.
+			$args = ALM_QUERY_ARGS::restrict_args( $args );
 
 			/**
 			 * ALM Core Query Filter Hook

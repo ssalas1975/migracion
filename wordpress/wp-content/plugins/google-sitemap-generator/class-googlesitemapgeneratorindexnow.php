@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /* IndexNow class */
 
 class GoogleSitemapGeneratorIndexNow {

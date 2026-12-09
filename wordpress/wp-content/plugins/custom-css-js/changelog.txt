@@ -1,5 +1,12 @@
 == Changelog ==
 
+= 3.56 =
+* 12/05/2026
+* Fix: manage the cache when loading externally linked custom codes in the block editor. 
+* Fix: check for custom post type when editing the permalink.  
+* Fix: https://wordpress.org/support/topic/this-string-does-not-have-echo-5/
+* Change: raise the minimum PHP requirement to 5.6
+
 = 3.55 =
 * 10/29/2026
 * Fix: https://wordpress.org/support/topic/css-doesnt-work-in-block-editor/#post-19043639 

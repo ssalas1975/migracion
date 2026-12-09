@@ -18,12 +18,15 @@ wpra()->addModule(
 				if ( ! is_numeric( $srcId ) ) {
 					return $actions;
 				}
+				if ( ! current_user_can( 'delete_post', $post->ID ) ) {
+					return $actions;
+				}
 
 				$source = isset( $_GET['wpra_source'] )
 					? sanitize_text_field( wp_unslash( $_GET['wpra_source'] ) )
 					: '';
 
-				$rejectNonce = wp_create_nonce( 'wpra_reject' );
+				$rejectNonce = wp_create_nonce( 'wpra_reject_' . $post->ID );
 				$rejectUrl = sprintf( admin_url( 'post.php?wpraRowAction=wpra-delete-reject&post=%d&_wpnonce=%s&source=%s' ), $post->ID, $rejectNonce, esc_attr( $source ) );
 				$rejectLink = sprintf( '<a href="%s">%s</a>', esc_url( $rejectUrl ), esc_html( __( 'Trash and reject', 'wp-rss-aggregator' ) ) );
 
@@ -41,14 +44,25 @@ wpra()->addModule(
 					return;
 				}
 
-				check_admin_referer( 'wpra_reject' );
-				$action = filter_input( INPUT_GET, 'wpraRowAction', FILTER_DEFAULT ) ?: '';
-				$source = filter_input( INPUT_GET, 'source', FILTER_VALIDATE_INT ) ?: 0;
-				$postId = filter_input( INPUT_GET, 'post', FILTER_VALIDATE_INT ) ?: 0;
+				$postId = absint( wp_unslash( $_GET['post'] ) );
+				check_admin_referer( 'wpra_reject_' . $postId );
+				$action = sanitize_key( wp_unslash( $_GET['wpraRowAction'] ) );
+				$source = isset( $_GET['source'] ) ? absint( wp_unslash( $_GET['source'] ) ) : 0;
 
-				$post = get_post( (int) $postId );
+				$post = get_post( $postId );
 				if ( $post === null ) {
 					return;
+				}
+
+				if ( ! current_user_can( 'delete_post', $post->ID ) ) {
+					wp_die(
+						esc_html__( 'Sorry, you are not allowed to delete this item.', 'wp-rss-aggregator' ),
+						'',
+						array(
+							'response' => 403,
+							'back_link' => true,
+						)
+					);
 				}
 
 				$returnUrl = sprintf( admin_url( 'edit.php?post_type=%s' ), $post->post_type );
