@@ -1,45 +1,32 @@
-@mixin table($spacing: 1em, $use_th_border_top: true) {
-    --itsec-table-spacing: #{$spacing};
-
-    border-spacing: 0;
-
-    & thead th {
-        padding-top: var(--itsec-table-spacing);
-        padding-bottom: var(--itsec-table-spacing);
-        color: $kadence-text-color-normal;
-        text-transform: uppercase;
-        font-weight: normal;
-        background: $kadence-surface-tertiary;
-        @if $use_th_border_top {
-            border-top: 1px solid $kadence-border-normal;
-        }
-    }
-
-    :where(&) th,
-    :where(&) td {
-        text-align: left;
-        padding: var(--itsec-table-spacing);
-        border-bottom: 1px solid $kadence-border-normal;
-    }
-
-    :where(&) tbody th {
-        font-weight: normal;
-    }
-
-    & tbody tr:last-child {
-        > * {
-            border: none;
-        }
-    }
-}
-
-@mixin sticky-table($spacing: 1em, $use_th_border_top: true) {
-    @include table($spacing, $use_th_border_top);
-
+@mixin sticky-table($spacing: 1em) {
     & thead th {
         position: sticky;
         top: 0;
-        background: $kadence-surface-tertiary;
+        padding-top: $spacing;
+        padding-bottom: $spacing;
+        background: white;
+        color: $dark-gray-500;
+        text-transform: uppercase;
+        font-weight: normal;
+        border-bottom: 1px solid $light-gray-500;
+        border-top: 1px solid $light-gray-500;
+    }
+
+    & th,
+    & td {
+        text-align: left;
+        padding: $spacing;
+
+        &:first-child {
+        }
+
+        &:last-child {
+            text-align: right;
+        }
+    }
+
+    & tbody th {
+        font-weight: normal;
     }
 }
 
@@ -65,7 +52,8 @@
 
     padding: .5em 1em;
     background: $alternate;
-    color: $kadence-text-color-normal;
+    color: $primary;
+    border: 1px solid $primary;
     transition: background-color 300ms, color 150ms;
 
     &:hover {
