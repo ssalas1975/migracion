@@ -247,7 +247,13 @@ class RevSliderFunctionsWP{
 	 * register widget (must be class)
 	 */
 	public static function registerWidget($widgetName){
-		if (!empty($widgetName)) { add_action('widgets_init', function() { return register_widget("{$widgetName}"); }); }
+		if (!empty($widgetName)) { 
+			// Ensure widget class is loaded before registration
+			if (!class_exists($widgetName)) {
+				require_once(plugin_dir_path(__FILE__) . 'widget.class.php');
+			}
+			add_action('widgets_init', function() { return register_widget("{$widgetName}"); }); 
+		}
 	}
 
 	/**

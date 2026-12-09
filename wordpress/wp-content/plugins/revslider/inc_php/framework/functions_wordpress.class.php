@@ -237,8 +237,18 @@
 		 * register widget (must be class)
 		 */
 		public static function registerWidget($widgetName){
-			if (!empty($widgetName)) { add_action('widgets_init', function() { return register_widget("{$widgetName}"); }); }
+		if (!empty($widgetName)) { 
+			// Ensure widget class is loaded before registration
+			if (!class_exists($widgetName)) {
+				$plugin_path = plugin_dir_path(__FILE__);
+				// Check if this is the revslider plugin path
+				if (strpos($plugin_path, 'revslider') !== false) {
+					require_once($plugin_path . 'widget.class.php');
+				}
+			}
+			add_action('widgets_init', function() { return register_widget("{$widgetName}"); }); 
 		}
+	}
 
 		/**
 		 * get image relative path from image url (from upload)
