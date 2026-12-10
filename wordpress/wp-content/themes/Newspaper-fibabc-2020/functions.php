@@ -1240,7 +1240,7 @@ add_action('plugins_loaded', 'debug_post_types');
 // // FIBAC Functions
 // require_once 'fibacFunctions.php';
 
-require_once get_stylesheet_directory() . '/fibabac_includes/config/config.' . strtolower(ENVIRON) . '.php';
+require_once get_stylesheet_directory() . '/fibabac_includes/config/config.' . strtolower(defined('ENVIRON') ? ENVIRON : 'pro') . '.php';
 // echo get_stylesheet_directory() . '/fibabac_includes/config/config.' . strtolower(ENVIRON) . '.php';
 
 if (!isset($config) || empty($config)) {
