@@ -3,7 +3,7 @@
 function load_custom_scripts()
 {
     // load config file
-    $configFile = 'config.' . strtolower($_ENV["ENVIRON"]) . '.php';
+    $configFile = 'config.' . (isset($_ENV["ENVIRON"]) ? strtolower($_ENV["ENVIRON"]) : 'pro') . '.php';
     include $configFile;
     if (!isset($config)) {
         throw new Exception('can not load config file: ' . $configFile);
@@ -35,7 +35,7 @@ function getJsFooter () {
 function load_custom_scripts()
 {
     // load config file
-    $configFile = 'config.' . strtolower($_ENV["ENVIRON"]) . '.php';
+    $configFile = 'config.' . (isset($_ENV["ENVIRON"]) ? strtolower($_ENV["ENVIRON"]) : 'pro') . '.php';
     include $configFile;
     if (!isset($config)) {
         throw new Exception('can not load config file: ' . $configFile);

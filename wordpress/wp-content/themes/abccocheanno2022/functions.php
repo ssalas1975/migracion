@@ -553,7 +553,7 @@ function mejorcoche_get_device()
  */
 function mejorcoche_is_amp_endpoint()
 {
-    return false !== get_query_var(MEJORCOCHE_AMP_QUERY_VAR, false);
+    return false !== get_query_var(defined('MEJORCOCHE_AMP_QUERY_VAR') ? MEJORCOCHE_AMP_QUERY_VAR : 'amp', false);
 }
 
 if (!function_exists('getallheaders')) {

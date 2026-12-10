@@ -190,7 +190,7 @@ class VocentoHeaderAPI
     {
         $re = '/<!-- (init|block) '.$block_name.' -->(.+)<!-- (end|endblock) '.$block_name.' -->/s';
         preg_match_all($re, $html, $matches);
-        $html=$matches[0][0];
+        $html = $matches[0][0] ?? '';
         $html=apply_filters('vcheadapi_after_load_block_'.$block_name, $html);
         return $html;
     }

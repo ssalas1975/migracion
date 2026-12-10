@@ -33,17 +33,17 @@ class VocentoAnalyticsPageViewCandidate
         flush_rewrite_rules();
     }
 
-    function parseRequest( &$wp ){
+    static function parseRequest( &$wp ){
 
         if ( $wp->matched_query && strpos($wp->matched_query,'vcanly_pvc')!== false){
-            echo VocentoAnalyticsPageViewCandidate::generateXML();
+            echo self::generateXML();
             exit();
         }
 
-       
+        
 
         
-        
+
         return;
     }
 
