@@ -6,8 +6,8 @@ if ( !defined( 'ABSPATH' ) ) {
 /**
  * Print a warning if cf7 not installed or activated.
  *
- * Translations are loaded automatically by WordPress.org since WordPress 4.6,
- * so load_plugin_textdomain() is intentionally omitted.
+ * The free build uses WordPress.org language packs. Pro registers its bundled
+ * catalogs in the main plugin file.
  */
 function cf7msm_contact_form_7_form_codes() {
     global $pagenow;
@@ -141,6 +141,7 @@ function cf7msm_has_state_cookies() {
         'cf7msm_prev_urls',
         'cf7msm-first-step',
         'cf7msm_big_cookie',
+        'cf7msm_flow_stats',
         'cf7msm_check'
     );
     foreach ( $cookie_names as $cookie_name ) {
@@ -186,7 +187,7 @@ function cf7msm_scripts() {
 
 add_action( 'wp_enqueue_scripts', 'cf7msm_scripts' );
 /**
- * Cookie attributes for saved form data, shared by writes and deletion.
+ * Cookie attributes for saved form data and funnel progress.
  */
 function cf7msm_posted_data_cookie_options(  $expires = 0  ) {
     return array(
@@ -219,7 +220,7 @@ function cf7msm_set(  $var_name, $var_value  ) {
         $json_encoded = json_encode( $var_value );
     }
     if ( !headers_sent() ) {
-        if ( 'cf7msm_posted_data' === $var_name ) {
+        if ( in_array( $var_name, array('cf7msm_posted_data', 'cf7msm_flow_stats'), true ) ) {
             setcookie( $var_name, $json_encoded, cf7msm_posted_data_cookie_options() );
         } else {
             setcookie(
@@ -451,7 +452,7 @@ function cf7msm_remove(  $var_name  ) {
         }
     } else {
         if ( isset( $_COOKIE[$var_name] ) ) {
-            if ( 'cf7msm_posted_data' === $var_name ) {
+            if ( in_array( $var_name, array('cf7msm_posted_data', 'cf7msm_flow_stats'), true ) ) {
                 setcookie( $var_name, '', cf7msm_posted_data_cookie_options( 1 ) );
             } else {
                 setcookie(
@@ -1188,14 +1189,10 @@ function cf7msm_map_pipe_value_for_mail(  $field_name, $submitted, $pipe_store  
  * Format a mapped value using CF7's default mail-tag formatting rules.
  */
 function cf7msm_format_mail_tag_value(  $value, $html  ) {
-    // Match Contact Form 7's default mail formatting. wp_get_list_item_separator()
-    // is locale-aware but only exists in WordPress 6.0+, so it stays guarded to
-    // preserve the plugin's minimum supported WordPress version (5.9).
+    // Match Contact Form 7's default mail formatting.
     $separator = ', ';
     if ( 'body' === WPCF7_Mail::get_current_component_name() ) {
-        if ( function_exists( 'wp_get_list_item_separator' ) ) {
-            $separator = wp_get_list_item_separator();
-        }
+        $separator = wp_get_list_item_separator();
     }
     $separator = apply_filters( 'cf7msm_list_item_separator', $separator );
     $value = wpcf7_flat_join( $value, array(
@@ -1475,15 +1472,18 @@ function cf7msm_store_data_steps() {
     $cf7_posted_data = WPCF7_Submission::get_instance()->get_posted_data();
     $cf7_posted_data = cf7msm_remove_honeypot_fields_from_posted_data( $cf7_posted_data );
     $is_last_step = false;
+    $is_first_step = false;
     if ( empty( $cf7_posted_data['cf7msm-step'] ) && empty( $cf7_posted_data['cf7msm_options'] ) ) {
         return;
     }
     if ( !empty( $cf7_posted_data['cf7msm_options'] ) ) {
         $options = json_decode( stripslashes( $cf7_posted_data['cf7msm_options'] ), true );
         $is_last_step = !empty( $options['last_step'] );
+        $is_first_step = !empty( $options['first_step'] );
     } else {
         if ( !empty( $cf7_posted_data['cf7msm-step'] ) && preg_match( '/(\\d+)-(\\d+)/', $cf7_posted_data['cf7msm-step'], $matches ) ) {
             $is_last_step = intval( $matches[1] ) === intval( $matches[2] );
+            $is_first_step = 1 === intval( $matches[1] );
         }
     }
     // A resubmitted first step keeps the existing flow, including its pipe map
@@ -1509,7 +1509,8 @@ function cf7msm_store_data_steps() {
         if ( !$is_last_step ) {
             // don't track big cookies on last step bc submitting on the last step doesn't use the cookie.
             $wpcf7 = WPCF7_ContactForm::get_current();
-            cf7msm_track_big_cookie( $cf7_posted_data, ( $wpcf7 ? $wpcf7->id() : 0 ) );
+            $form_id = ( $wpcf7 ? $wpcf7->id() : 0 );
+            cf7msm_track_big_cookie( $cf7_posted_data, $form_id, ( $is_first_step ? $form_id : 0 ) );
             cf7msm_set( 'cf7msm_posted_data', $cf7_posted_data );
         }
     }
@@ -1575,6 +1576,15 @@ function cf7msm_set_step(  $result, $tags  ) {
             $message = $wpcf7->message( 'invalid_first_step' );
             $result->invalidate( $config['tag'], $message );
             cf7msm_first_step_rejection( $message );
+            // An invalid configuration is a setup problem, not missing progress.
+            if ( $config['is_valid'] ) {
+                /**
+                 * A later step was submitted without the earlier steps' saved progress.
+                 *
+                 * @param WPCF7_ContactForm $wpcf7 The step form.
+                 */
+                do_action( 'cf7msm_missing_progress', $wpcf7 );
+            }
         } else {
             if ( $result->is_valid() ) {
                 cf7msm_set( 'cf7msm-first-step', 1 );
@@ -1597,6 +1607,8 @@ function cf7msm_set_step(  $result, $tags  ) {
                     'name'     => 'cf7msm-step',
                 ), $message );
                 cf7msm_first_step_rejection( $message );
+                /** This action is documented above. */
+                do_action( 'cf7msm_missing_progress', $wpcf7 );
                 return $result;
             }
             if ( $result->is_valid() ) {
@@ -1743,9 +1755,11 @@ function cf7msm_mail_sent() {
     $posted_data = WPCF7_Submission::get_instance()->get_posted_data();
     $wpcf7 = WPCF7_ContactForm::get_current();
     $is_last_step = false;
+    $is_first_step = false;
     $no_ajax_redirect_url = '';
     if ( isset( $posted_data['cf7msm_options'] ) ) {
         $options = json_decode( stripslashes( $posted_data['cf7msm_options'] ), true );
+        $is_first_step = !empty( $options['first_step'] );
         if ( !empty( $options['last_step'] ) ) {
             $is_last_step = true;
         }
@@ -1761,6 +1775,7 @@ function cf7msm_mail_sent() {
             if ( preg_match( '/(\\d+)-(\\d+)/', $step, $matches ) ) {
                 $curr_step = $matches[1];
                 $last_step = $matches[2];
+                $is_first_step = 1 === (int) $curr_step;
             }
             if ( $last_step !== false && $curr_step == $last_step ) {
                 $is_last_step = true;
@@ -1778,7 +1793,9 @@ function cf7msm_mail_sent() {
         // The size was measured as each step was saved. Near-limit sizes were
         // already logged and counted then; this files the flow's largest size
         // under its last-step form.
-        cf7msm_record_cookie_usage( ( $wpcf7 ? $wpcf7->id() : 0 ) );
+        if ( !$is_first_step ) {
+            cf7msm_record_cookie_usage( ( $wpcf7 ? $wpcf7->id() : 0 ) );
+        }
         $stats = get_option( '_cf7msm_stats', array() );
         $count = ( !empty( $stats['count'] ) ? $stats['count'] : 0 );
         $stats['count'] = 1 + $count;
@@ -1794,6 +1811,7 @@ function cf7msm_mail_sent() {
         cf7msm_remove( 'cf7msm_prev_urls' );
         cf7msm_remove( 'cf7msm-first-step' );
         cf7msm_remove( 'cf7msm_big_cookie' );
+        cf7msm_remove( 'cf7msm_flow_stats' );
     }
     // redirect when ajax is disabled and not doing rest and not doing ajax
     if ( !(defined( 'REST_REQUEST' ) && REST_REQUEST) && !(defined( 'DOING_AJAX' ) && DOING_AJAX) ) {
@@ -1951,6 +1969,7 @@ add_action(
  *     @type int    $size Largest cookie in bytes; 0 when none was tracked.
  *     @type int    $form Form whose log holds the flow's near-limit entry.
  *     @type string $id   That log entry's id; empty until the flow nears the limit.
+ *     @type int    $flow First-step form id; 0 for earlier versions.
  * }
  */
 function cf7msm_get_big_cookie() {
@@ -1965,6 +1984,7 @@ function cf7msm_get_big_cookie() {
         'size' => ( isset( $value['size'] ) ? intval( $value['size'] ) : 0 ),
         'form' => ( isset( $value['form'] ) ? intval( $value['form'] ) : 0 ),
         'id'   => ( isset( $value['id'] ) && is_string( $value['id'] ) ? $value['id'] : '' ),
+        'flow' => absint( $value['flow'] ?? 0 ),
     );
 }
 
@@ -1980,14 +2000,29 @@ function cf7msm_get_big_cookie() {
  * notice, without waiting for the last step: a flow that loses data may never
  * be completed.
  */
-function cf7msm_track_big_cookie(  $posted_data, $form_id = 0  ) {
+function cf7msm_track_big_cookie(  $posted_data, $form_id = 0, $first_form_id = 0  ) {
     if ( cf7msm_activate_php_session( true ) ) {
         // Data is kept in the PHP session, so no cookie limit applies.
         return;
     }
     $size = cf7msm_cookie_size( $posted_data );
     $big = cf7msm_get_big_cookie();
+    $first_form_id = absint( $first_form_id );
+    $new_first = $first_form_id && $first_form_id !== $big['flow'];
+    if ( $new_first ) {
+        if ( $big['flow'] ) {
+            $big = array(
+                'size' => 0,
+                'form' => 0,
+                'id'   => '',
+            );
+        }
+        $big['flow'] = $first_form_id;
+    }
     if ( $size <= $big['size'] ) {
+        if ( $new_first ) {
+            cf7msm_set( 'cf7msm_big_cookie', $big );
+        }
         if ( $size > CF7MSM_COOKIE_SIZE_LIMIT ) {
             cf7msm_maybe_set_big_cookie_notice( $size, false );
         }
@@ -2005,6 +2040,7 @@ function cf7msm_track_big_cookie(  $posted_data, $form_id = 0  ) {
                 'time'       => time(),
                 'size'       => $size,
                 'id'         => $id,
+                'flow'       => $big['flow'],
                 'incomplete' => true,
             ),
             $big['form'],
@@ -2047,6 +2083,7 @@ function cf7msm_record_cookie_usage(  $form_id  ) {
         array(
             'time' => time(),
             'size' => $big['size'],
+            'flow' => $big['flow'],
         ),
         $big['form'],
         $big['id']
@@ -2063,7 +2100,7 @@ function cf7msm_record_cookie_usage(  $form_id  ) {
  * most recently used forms.
  *
  * @param int    $form_id     Form to list the entry under.
- * @param array  $entry       { time, size, id?, incomplete? }
+ * @param array  $entry       { time, size, flow?, id?, incomplete? }
  * @param int    $old_form_id Form holding the same flow's earlier entry.
  * @param string $old_id      Id of that entry, which is removed.
  */

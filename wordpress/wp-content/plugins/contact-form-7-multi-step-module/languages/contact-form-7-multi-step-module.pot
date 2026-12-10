@@ -2,21 +2,22 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Webheadcoder Multi-Step Forms for Contact Form 7 4.8.1\n"
+"Project-Id-Version: Webheadcoder Multi-Step Forms for Contact Form 7 4.9\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/contact-form-7-multi-step-module\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-19T04:12:46+00:00\n"
+"POT-Creation-Date: 2026-12-09T01:38:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: contact-form-7-multi-step-module\n"
 
 #. Plugin Name of the plugin
 #: contact-form-7-multi-step-module.php
-#: cf7msm-admin.php:82
+#: cf7msm-admin.php:112
+#: cf7msm-stats.php:750
 msgid "Webheadcoder Multi-Step Forms for Contact Form 7"
 msgstr ""
 
@@ -40,188 +41,1168 @@ msgstr ""
 msgid "https://webheadcoder.com/"
 msgstr ""
 
-#: cf7msm-admin.php:25
+#: cf7msm-admin.php:60
 msgid "Dismiss this warning? It will return if another submission exceeds the cookie size limit."
 msgstr ""
 
-#: cf7msm-admin.php:84
+#: cf7msm-admin.php:114
 msgid "<p>Not getting all information from your Multi-Step forms? </p><p>Consider upgrading to allow for longer multi-step forms.</p>"
 msgstr ""
 
-#: cf7msm-admin.php:87
+#: cf7msm-admin.php:117
 #: form-tags/module-multistep.php:206
 #: form-tags/module-multistep.php:343
 msgid "Upgrade Now"
 msgstr ""
 
-#: cf7msm-admin.php:88
-#: cf7msm-admin.php:218
+#: cf7msm-admin.php:118
+#: cf7msm-admin.php:246
+#: cf7msm-stats-admin.php:2780
 msgid "Learn more"
 msgstr ""
 
 #. translators: %s: cookie size limit in kilobytes.
-#: cf7msm-admin.php:213
+#: cf7msm-admin.php:239
 #, php-format
 msgid "%s KB limit"
 msgstr ""
 
-#: cf7msm-admin.php:217
+#: cf7msm-admin.php:244
 msgid "Form submissions are currently limited to 4 KB due to browser limits."
 msgstr ""
 
-#: cf7msm-admin.php:221
+#: cf7msm-admin.php:245
+msgid "Each entry shows the largest cookie size measured while saving the submitted form data. Monitor form submissions here to make sure they don't exceed the browser limit of 4KB."
+msgstr ""
+
+#: cf7msm-admin.php:250
 msgid "No multi-step submissions have been recorded yet."
 msgstr ""
 
+#: cf7msm-admin.php:251
+msgid "No cookie sizes have been recorded for this flow."
+msgstr ""
+
 #. translators: %d: number of recent submissions.
-#: cf7msm-admin.php:232
+#: cf7msm-admin.php:262
 #, php-format
 msgid "Last %d submission"
 msgid_plural "Last %d submissions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: cf7msm-admin.php:239
+#: cf7msm-admin.php:269
 msgid "OK"
 msgstr ""
 
-#: cf7msm-admin.php:242
+#: cf7msm-admin.php:272
 msgid "Over limit"
 msgstr ""
 
-#: cf7msm-admin.php:246
+#: cf7msm-admin.php:276
 msgid "Near limit"
 msgstr ""
 
 #. translators: %s: cookie size in kilobytes.
-#: cf7msm-admin.php:255
+#: cf7msm-admin.php:288
+#: cf7msm-stats-admin.php:1034
 #, php-format
 msgid "%s KB"
 msgstr ""
 
-#: cf7msm-admin.php:270
+#: cf7msm-admin.php:305
 msgid "Form data was likely lost."
 msgstr ""
 
-#: cf7msm-admin.php:273
+#: cf7msm-admin.php:308
 msgid "Last step not submitted yet."
 msgstr ""
 
-#: cf7msm-admin.php:295
-#: cf7msm-admin.php:339
+#: cf7msm-admin.php:327
 msgid "Multi-Step Form Cookie Size Monitor"
 msgstr ""
 
-#: cf7msm-admin.php:375
+#: cf7msm-admin.php:330
+msgid "View cookie sizes in Multi-Step Stats"
+msgstr ""
+
+#: cf7msm-admin.php:368
 msgid "Your Multi-Step Forms are doing great!"
 msgstr ""
 
-#: cf7msm-admin.php:376
+#: cf7msm-admin.php:369
 msgid "When you get a chance, could you help me out by leaving a 5-star review for <strong>Webheadcoder Multi-Step Forms for Contact Form 7</strong> on WordPress? It makes me feel awesome to know the plugin is helping others."
 msgstr ""
 
-#: cf7msm-admin.php:378
+#: cf7msm-admin.php:371
 msgid "Wow!  Your Multi-Step Forms are taking off!"
 msgstr ""
 
-#: cf7msm-admin.php:379
+#: cf7msm-admin.php:372
 msgid "I would really appreciate it if you could leave a 5-star review for <strong>Webheadcoder Multi-Step Forms for Contact Form 7</strong> on WordPress. It helps to hear that people are benefiting from the plugin."
 msgstr ""
 
-#: cf7msm-admin.php:383
+#: cf7msm-admin.php:376
 msgid "Leave a Review"
 msgstr ""
 
-#: cf7msm-admin.php:385
+#: cf7msm-admin.php:378
 msgid "I already did"
 msgstr ""
 
-#: cf7msm-admin.php:387
+#: cf7msm-admin.php:380
 msgid "Maybe later"
 msgstr ""
 
-#: cf7msm-admin.php:412
+#: cf7msm-admin.php:401
 msgid "one"
 msgstr ""
 
-#: cf7msm-admin.php:413
+#: cf7msm-admin.php:402
 msgid "two"
 msgstr ""
 
-#: cf7msm-admin.php:414
+#: cf7msm-admin.php:403
 msgid "three"
 msgstr ""
 
-#: cf7msm-admin.php:415
+#: cf7msm-admin.php:404
 msgid "four"
 msgstr ""
 
-#: cf7msm-admin.php:416
+#: cf7msm-admin.php:405
 msgid "five"
 msgstr ""
 
-#: cf7msm-admin.php:417
+#: cf7msm-admin.php:406
 msgid "six"
 msgstr ""
 
-#: cf7msm-admin.php:418
+#: cf7msm-admin.php:407
 msgid "seven"
 msgstr ""
 
-#: cf7msm-admin.php:419
+#: cf7msm-admin.php:408
 msgid "eight"
 msgstr ""
 
-#: cf7msm-admin.php:420
+#: cf7msm-admin.php:409
 msgid "nine"
 msgstr ""
 
-#: cf7msm-admin.php:421
+#: cf7msm-admin.php:410
 msgid "ten"
 msgstr ""
 
-#: cf7msm-admin.php:433
+#: cf7msm-admin.php:416
 msgid "Potential data loss in Multi-Step Forms detected"
 msgstr ""
 
 #. translators: %1$s: number of oversized form submissions.
-#: cf7msm-admin.php:436
+#: cf7msm-admin.php:419
 #, php-format
 msgid "<strong>%1$s</strong> multi-step form submissions have exceeded 90%% of the standard browser's cookie size.  You may not be getting everything your users submit from your multi-step forms!"
 msgstr ""
 
-#: cf7msm-admin.php:438
+#: cf7msm-admin.php:420
 msgid "Make sure you never lose a submission by upgrading to <strong>Webheadcoder Multi-Step Forms for Contact Form 7 Pro</strong>."
 msgstr ""
 
-#: cf7msm-admin.php:441
+#: cf7msm-admin.php:450
+#: cf7msm-stats-admin.php:2756
+#: cf7msm-stats-admin.php:2776
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: cf7msm-admin.php:447
+#: cf7msm-admin.php:456
 msgid "View recent submissions"
 msgstr ""
 
-#: cf7msm-admin.php:450
+#: cf7msm-admin.php:459
 msgid "Learn More"
 msgstr ""
 
-#: cf7msm-admin.php:453
+#: cf7msm-admin.php:462
 msgid "Remind me later"
 msgstr ""
 
-#: cf7msm-admin.php:455
+#: cf7msm-admin.php:464
 msgid "Dismiss forever"
 msgstr ""
 
-#: cf7msm-admin.php:530
+#: cf7msm-admin.php:544
 msgid "the plugin page on WordPress.org"
 msgstr ""
 
 #. translators: %1$s: URL of the plugin review page on WordPress.org.
-#: cf7msm-admin.php:545
+#: cf7msm-admin.php:559
 #, php-format
 msgid "Let me know how the Multi-Step forms are working for you <a href=\"%1$s\" target=\"_blank\">here</a>."
+msgstr ""
+
+#. translators: %d: contact form id.
+#: cf7msm-stats-admin.php:71
+#, php-format
+msgid "Form #%d"
+msgstr ""
+
+#. translators: %d: contact form id.
+#: cf7msm-stats-admin.php:76
+#, php-format
+msgid "(deleted form #%d)"
+msgstr ""
+
+#: cf7msm-stats-admin.php:106
+msgctxt "short date in stats charts"
+msgid "M j"
+msgstr ""
+
+#. translators: 1: step position, 2: flow name.
+#: cf7msm-stats-admin.php:642
+#, php-format
+msgid "step %1$d of %2$s"
+msgstr ""
+
+#. translators: %s: flow name.
+#: cf7msm-stats-admin.php:695
+#, php-format
+msgid "(%s)"
+msgstr ""
+
+#: cf7msm-stats-admin.php:704
+msgid "A form mixes two multistep tag formats"
+msgstr ""
+
+#. translators: %s: linked form name.
+#: cf7msm-stats-admin.php:706
+#, php-format
+msgid "%s uses both [multistep \"1-3\"] and a named [multistep] tag, so visitors see an error instead of the form. Keep one format."
+msgstr ""
+
+#: cf7msm-stats-admin.php:708
+#: cf7msm-stats-admin.php:734
+#: cf7msm-stats-admin.php:747
+#: cf7msm-stats-admin.php:759
+#: cf7msm-stats-admin.php:787
+#: cf7msm-stats-admin.php:814
+#: cf7msm-stats-admin.php:1012
+msgid "Edit form"
+msgstr ""
+
+#: cf7msm-stats-admin.php:712
+msgid "Every step form uses one multistep tag format"
+msgstr ""
+
+#: cf7msm-stats-admin.php:727
+msgid "A step sends visitors to a different port"
+msgstr ""
+
+#: cf7msm-stats-admin.php:728
+msgid "A step sends visitors to another site"
+msgstr ""
+
+#. translators: 1: linked form name, 2: flow name in parentheses, 3: URL.
+#: cf7msm-stats-admin.php:732
+#, php-format
+msgid "%1$s%2$s goes to %3$s. Saved progress belongs to this site's address, so the next step cannot read it."
+msgstr ""
+
+#. translators: %s: URL scheme, such as http.
+#: cf7msm-stats-admin.php:743
+#, php-format
+msgid "A step sends visitors to %s://"
+msgstr ""
+
+#. translators: 1: linked form name, 2: flow name in parentheses, 3: URL, 4: this site's scheme (http or https).
+#: cf7msm-stats-admin.php:745
+#, php-format
+msgid "%1$s%2$s redirects to %3$s, but this site uses %4$s. Saved progress is lost between them."
+msgstr ""
+
+#: cf7msm-stats-admin.php:752
+msgid "A step's next page has no form"
+msgstr ""
+
+#. translators: 1: linked form name, 2: flow name in parentheses, 3: linked page title.
+#: cf7msm-stats-admin.php:754
+#, php-format
+msgid "%1$s%2$s goes to %3$s, which has no Contact Form 7 form."
+msgstr ""
+
+#: cf7msm-stats-admin.php:770
+msgid "Next pages use this site's address"
+msgstr ""
+
+#: cf7msm-stats-admin.php:783
+msgid "A flow has no last step"
+msgstr ""
+
+#. translators: %s: linked flow name.
+#: cf7msm-stats-admin.php:785
+#, php-format
+msgid "No step after %s has the last_step option, so the flow never completes and saved progress is never cleared."
+msgstr ""
+
+#: cf7msm-stats-admin.php:791
+msgid "Every flow has a last step"
+msgstr ""
+
+#. translators: %d: number of other items.
+#: cf7msm-stats-admin.php:799
+#: cf7msm-stats-admin.php:2838
+#, php-format
+msgid "and %d more"
+msgstr ""
+
+#: cf7msm-stats-admin.php:803
+msgid "Some step forms could not be placed in a flow"
+msgstr ""
+
+#. translators: %s: linked form names.
+#: cf7msm-stats-admin.php:805
+#, php-format
+msgid "%s: check their pages and confirm that each form belongs to a flow."
+msgstr ""
+
+#: cf7msm-stats-admin.php:810
+msgid "A step form is not reachable from a first step"
+msgid_plural "Step forms are not reachable from a first step"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: linked form names.
+#: cf7msm-stats-admin.php:812
+#, php-format
+msgid "%s: no form with first_step leads here, so visitors see \"Please fill out the form on the previous page.\" Check the first step's options and next page."
+msgstr ""
+
+#: cf7msm-stats-admin.php:819
+msgid "Every step form is reachable from a first step"
+msgstr ""
+
+#. translators: %d: number of pages.
+#: cf7msm-stats-admin.php:829
+#, php-format
+msgid "Could not verify %d next page"
+msgid_plural "Could not verify %d next pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: URLs.
+#: cf7msm-stats-admin.php:831
+#, php-format
+msgid "The form on %s is placed by a page builder, another plugin or the theme, or the address does not resolve to a public page on this site. Open the page to check that the next step is there."
+msgstr ""
+
+#: cf7msm-stats-admin.php:920
+msgid "Stats table is missing"
+msgstr ""
+
+#: cf7msm-stats-admin.php:921
+msgid "The plugin could not create its database table, so nothing is being counted. Check that the database user can create tables, then load this page again."
+msgstr ""
+
+#: cf7msm-stats-admin.php:926
+#: cf7msm-stats-admin.php:2083
+msgid "Submission counts are unavailable"
+msgstr ""
+
+#: cf7msm-stats-admin.php:927
+msgid "The plugin could not read its database table. Use Check again to retry."
+msgstr ""
+
+#: cf7msm-stats-admin.php:931
+msgid "Stats table is ready"
+msgstr ""
+
+#. translators: %s: number of submissions.
+#: cf7msm-stats-admin.php:961
+#, php-format
+msgid "%s submission rejected for missing progress"
+msgid_plural "%s submissions rejected for missing progress"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: step forms with counts.
+#: cf7msm-stats-admin.php:963
+#, php-format
+msgid "In the last 7 days, a later step arrived without the earlier steps' saved data: %s. Usually a caching plugin, blocked cookies, a mix of http and https, or a first step without first_step."
+msgstr ""
+
+#: cf7msm-stats-admin.php:965
+msgid "How to fix"
+msgstr ""
+
+#: cf7msm-stats-admin.php:970
+msgid "No submissions rejected for missing progress in 7 days"
+msgstr ""
+
+#. translators: %s: number of emails.
+#: cf7msm-stats-admin.php:986
+#, php-format
+msgid "%s email failed to send"
+msgid_plural "%s emails failed to send"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: linked form name, 2: flow name in parentheses, 3: date.
+#: cf7msm-stats-admin.php:988
+#, php-format
+msgid "WordPress could not send mail for %1$s%2$s, most recently on %3$s. Check your SMTP or mail plugin."
+msgstr ""
+
+#: cf7msm-stats-admin.php:994
+msgid "Mail troubleshooting"
+msgstr ""
+
+#: cf7msm-stats-admin.php:999
+msgid "No mail failures in 7 days"
+msgstr ""
+
+#. translators: %s: number of submissions.
+#: cf7msm-stats-admin.php:1008
+#, php-format
+msgid "%s submission was aborted"
+msgid_plural "%s submissions were aborted"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: linked form name.
+#: cf7msm-stats-admin.php:1010
+#, php-format
+msgid "In the last 7 days, sending was aborted on %s, usually because a retained upload could not be attached. Check the server's upload folder and the mail size limit."
+msgstr ""
+
+#: cf7msm-stats-admin.php:1017
+msgid "No aborted submissions in 7 days"
+msgstr ""
+
+#: cf7msm-stats-admin.php:1036
+msgid "Saved progress over the 4 KB cookie limit"
+msgstr ""
+
+#: cf7msm-stats-admin.php:1036
+msgid "Saved progress near the 4 KB cookie limit"
+msgstr ""
+
+#. translators: 1: linked form name, 2: size.
+#: cf7msm-stats-admin.php:1039
+#, php-format
+msgid "A %1$s submission reached %2$s. The browser drops a cookie that large, so earlier answers were likely lost."
+msgstr ""
+
+#. translators: 1: linked form name, 2: size.
+#: cf7msm-stats-admin.php:1041
+#, php-format
+msgid "A %1$s submission reached %2$s. A little more and the browser drops the cookie, losing earlier answers."
+msgstr ""
+
+#: cf7msm-stats-admin.php:1043
+msgid "See cookie sizes"
+msgstr ""
+
+#: cf7msm-stats-admin.php:1047
+msgid "Saved progress fits the 4 KB cookie"
+msgstr ""
+
+#: cf7msm-stats-admin.php:1055
+#: cf7msm-stats-admin.php:1062
+msgid "Could not check the REST API"
+msgstr ""
+
+#. translators: %d: HTTP status code.
+#: cf7msm-stats-admin.php:1057
+#, php-format
+msgid "The server received an unexpected response (HTTP %d) when checking Contact Form 7's REST API. Possible causes include a security plugin restricting REST access, a firewall blocking the server's request, or a redirect to a protected URL. Try submitting your form from the first step to the last to confirm it works."
+msgstr ""
+
+#: cf7msm-stats-admin.php:1063
+msgid "This server could not connect to its own address. Visitors may still reach the REST API; submit a step to confirm."
+msgstr ""
+
+#: cf7msm-stats-admin.php:1067
+msgid "REST API is reachable"
+msgstr ""
+
+#. translators: %s: plugin names.
+#: cf7msm-stats-admin.php:1075
+#, php-format
+msgid "Caching plugin: %s"
+msgstr ""
+
+#: cf7msm-stats-admin.php:1076
+msgid "Exclude cookies starting with cf7msm and your step pages from the page cache."
+msgstr ""
+
+#: cf7msm-stats-admin.php:1082
+msgid "Storage: sessionStorage"
+msgstr ""
+
+#: cf7msm-stats-admin.php:1083
+msgid "Up to 5 MB per flow. Each tab keeps its own progress."
+msgstr ""
+
+#: cf7msm-stats-admin.php:1088
+msgid "Storage: PHP session"
+msgstr ""
+
+#: cf7msm-stats-admin.php:1089
+msgid "Saved progress is kept on the server for the visitor's session, shared by all tabs."
+msgstr ""
+
+#: cf7msm-stats-admin.php:1094
+msgid "Storage: browser cookie"
+msgstr ""
+
+#: cf7msm-stats-admin.php:1095
+msgid "Up to 4 KB per flow, shared by all tabs."
+msgstr ""
+
+#. translators: 1: preceding step label, 2: next step label.
+#: cf7msm-stats-admin.php:1355
+#: cf7msm-stats-admin.php:2429
+#: cf7msm-stats-admin.php:2435
+#, php-format
+msgctxt "funnel step transition"
+msgid "%1$s → %2$s"
+msgstr ""
+
+#. translators: 1: route, as its forms joined by arrows, 2: flows that completed on the route, 3: flows started, 4: percentage.
+#: cf7msm-stats-admin.php:1674
+#, php-format
+msgid "Highlighted route: %1$s. %2$s of %3$s flow starts completed on this route (%4$s)."
+msgstr ""
+
+#. translators: %s: route, as its forms joined by arrows.
+#: cf7msm-stats-admin.php:1677
+#, php-format
+msgid "Highlighted route: %s."
+msgstr ""
+
+#: cf7msm-stats-admin.php:1715
+msgid "Completed on this route"
+msgstr ""
+
+#: cf7msm-stats-admin.php:1715
+#: cf7msm-stats-admin.php:2041
+#: cf7msm-stats-admin.php:2272
+#: cf7msm-stats-admin.php:2716
+msgid "Completion rate"
+msgstr ""
+
+#. translators: %s: percentage of flows that successfully submitted this step after submitting the previous one.
+#: cf7msm-stats-admin.php:1728
+#, php-format
+msgid "%s conversion"
+msgstr ""
+
+#. translators: %s: a number between 0 and 100.
+#: cf7msm-stats-admin.php:1747
+#, php-format
+msgid "%s%%"
+msgstr ""
+
+#: cf7msm-stats-admin.php:1820
+msgid "Cannot happen on this step"
+msgstr ""
+
+#: cf7msm-stats-admin.php:1844
+#: cf7msm-stats-admin.php:1845
+msgid "Multi-Step Stats"
+msgstr ""
+
+#: cf7msm-stats-admin.php:1893
+msgid "Sorry, you are not allowed to change these settings."
+msgstr ""
+
+#: cf7msm-stats-admin.php:1906
+msgid "Sorry, you are not allowed to reset stats."
+msgstr ""
+
+#: cf7msm-stats-admin.php:1918
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2018
+#: cf7msm-stats-admin.php:2690
+#: cf7msm-stats-admin.php:2845
+msgid "Stats are off."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2018
+msgid "Nothing is being counted. Health checks that read your form setup keep working."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2027
+msgid "Latest Submission Sizes"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2037
+#: cf7msm-stats-admin.php:2715
+msgid "Completions"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2038
+msgid "Flows that successfully submitted the final step"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2039
+#: cf7msm-stats-admin.php:2714
+msgid "Flow starts"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2040
+msgid "Flows that successfully submitted the first step"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2074
+msgid "Funnel counts appear after a visitor completes the first step with funnel recording active."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2085
+msgid "The submission breakdown requires a current flow configuration."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2087
+msgid "No multi-step flows found."
+msgstr ""
+
+#. translators: %d: number of days.
+#: cf7msm-stats-admin.php:2091
+#, php-format
+msgid "No multi-step submissions in the last %d day."
+msgid_plural "No multi-step submissions in the last %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: cf7msm-stats-admin.php:2093
+msgid "Counts appear here once visitors submit a step. Health checks your setup in the meantime."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2107
+msgid "About this plugin"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2110
+msgid "I’ve been building and maintaining this plugin since 2013. I’d love to hear what you built and why you chose to split your form into steps. A sentence or two about your experience could help others decide whether a multi-step form is right for their site."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2111
+msgid "Leave a review on WordPress.org"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2126
+msgid "Multi-Step Form Analytics"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2127
+msgid "Flow chart, conversion and performance for your multi-step forms."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2143
+#: cf7msm-stats-admin.php:2855
+msgid "Flow"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2151
+msgid "Date range"
+msgstr ""
+
+#. translators: %d: number of days.
+#: cf7msm-stats-admin.php:2156
+#: cf7msm-stats-admin.php:2500
+#, php-format
+msgid "Last %d day"
+msgid_plural "Last %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: cf7msm-stats-admin.php:2170
+msgid "Settings saved."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2171
+msgid "Stats reset. Counting starts again from today."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2172
+msgid "Stats could not be reset. Try again."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2173
+msgid "Health checked again."
+msgstr ""
+
+#. translators: %s: step number.
+#: cf7msm-stats-admin.php:2196
+#, php-format
+msgid "Step %s"
+msgstr ""
+
+#. translators: %s: number of flows that completed the last step.
+#: cf7msm-stats-admin.php:2203
+#, php-format
+msgid "%s completed"
+msgstr ""
+
+#. translators: %s: number of flows that successfully submitted the step.
+#: cf7msm-stats-admin.php:2206
+#, php-format
+msgid "%s submitted"
+msgstr ""
+
+#. translators: 1: completed flows, 2: started flows.
+#: cf7msm-stats-admin.php:2211
+#, php-format
+msgid "%1$s of %2$s flows completed"
+msgstr ""
+
+#. translators: %d: number of days.
+#: cf7msm-stats-admin.php:2223
+#, php-format
+msgid "No flows started in the last %d day. Counts appear after a visitor completes the first step."
+msgid_plural "No flows started in the last %d days. Counts appear after a visitor completes the first step."
+msgstr[0] ""
+msgstr[1] ""
+
+#: cf7msm-stats-admin.php:2226
+msgid "All routes shows all recorded submissions. Counts for a selected route appear where recorded submissions can be attributed to that route."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2229
+msgid "Route counts and step conversion are available for flows recorded on a verified route. The chart shows the forms submitted at each step."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2231
+msgid "Arrows show where the current form settings lead."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2235
+msgid "Step conversion is available for flows recorded on a verified route."
+msgstr ""
+
+#. translators: %s: number of flows that started with the current step configuration.
+#: cf7msm-stats-admin.php:2239
+#, php-format
+msgid "The completion rate and current steps count the %s flow recorded with the current step configuration."
+msgid_plural "The completion rate and current steps count the %s flows recorded with the current step configuration."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: flow name.
+#: cf7msm-stats-admin.php:2267
+#, php-format
+msgid "Funnel: %s"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2269
+#: cf7msm-stats-admin.php:2337
+msgid "Completions are credited to the day each flow started."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2285
+#: cf7msm-stats-admin.php:2327
+msgid "Previous step configuration"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2319
+msgid "Flow chart"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2320
+#: cf7msm-stats-admin.php:2724
+msgid "Route"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2321
+msgid "All routes"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2322
+msgid "Showing all routes. Select a route to highlight its steps and see its counts."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2323
+msgid "Start"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2324
+msgid "Final step"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2325
+msgid "Not on this route"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2326
+msgid "Select a route to see the count"
+msgstr ""
+
+#. translators: %s: flow name.
+#: cf7msm-stats-admin.php:2335
+#, php-format
+msgid "Flow: %s"
+msgstr ""
+
+#. translators: %s: number of routes through the flow.
+#: cf7msm-stats-admin.php:2353
+#, php-format
+msgid "This flow has %s route."
+msgid_plural "This flow has %s routes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: cf7msm-stats-admin.php:2355
+msgid "The route with the most completions is listed first."
+msgstr ""
+
+#. translators: 1: route number, 2: number of routes through the flow.
+#: cf7msm-stats-admin.php:2362
+#, php-format
+msgid "Route %1$s of %2$s"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2425
+#: cf7msm-stats-admin.php:2858
+#: cf7msm-stats-admin.php:2881
+msgid "Biggest drop-off"
+msgstr ""
+
+#. translators: 1: number of flows, 2: percentage of flows that successfully submitted the previous step.
+#: cf7msm-stats-admin.php:2440
+#, php-format
+msgid "%1$s flow (%2$s) didn't successfully submit the next step."
+msgid_plural "%1$s flows (%2$s) didn't successfully submit the next step."
+msgstr[0] ""
+msgstr[1] ""
+
+#: cf7msm-stats-admin.php:2483
+msgid "Trend"
+msgstr ""
+
+#. translators: %s: signed change in completion rate.
+#: cf7msm-stats-admin.php:2487
+#, php-format
+msgid "%s percentage points"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2491
+msgid "See how your completion rate changes over time."
+msgstr ""
+
+#. translators: %d: number of days.
+#: cf7msm-stats-admin.php:2496
+#, php-format
+msgid "Previous %d day"
+msgid_plural "Previous %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: cf7msm-stats-admin.php:2516
+msgid "Health"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2519
+msgid "Checked just now"
+msgstr ""
+
+#. translators: %s: time since the check, such as "5 mins".
+#: cf7msm-stats-admin.php:2521
+#, php-format
+msgid "Checked %s ago"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2522
+msgid "Check again"
+msgstr ""
+
+#. translators: %s: number of checks.
+#: cf7msm-stats-admin.php:2528
+#, php-format
+msgid "%s check needs attention"
+msgid_plural "%s checks need attention"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of checks.
+#: cf7msm-stats-admin.php:2538
+#, php-format
+msgid "%d check passed"
+msgid_plural "%d checks passed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: cf7msm-stats-admin.php:2585
+#: cf7msm-stats-admin.php:2848
+msgid "Submissions by step form"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2586
+msgid "Each row counts recorded submissions for a step form."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2593
+msgid "Step form"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2594
+#: cf7msm-stats-admin.php:2707
+msgid "Accepted"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2595
+#: cf7msm-stats-admin.php:2708
+msgid "Failed validation"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2596
+#: cf7msm-stats-admin.php:2709
+msgid "Mail failed"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2597
+#: cf7msm-stats-admin.php:2710
+msgid "No saved progress"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2598
+msgid "Accepted per day"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2623
+msgid "This form is used by multiple flows. Its submission counts are recorded together."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2623
+msgid "shared"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2627
+msgid "Submission counts are shared across flows."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2652
+msgid "Privacy & settings"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2654
+msgid "Stores daily totals for submissions and flow progress."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2655
+msgid "Uses browser session storage, a session cookie, or the PHP session to remember which steps are already counted until the flow finishes."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2656
+msgid "Never stores answers, email addresses, IP addresses, referrers or browser details."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2657
+msgid "Sends nothing to Freemius or any other service."
+msgstr ""
+
+#. translators: %d: number of days.
+#: cf7msm-stats-admin.php:2660
+#, php-format
+msgid "Deletes totals older than %d days."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2667
+msgid "Delete all counts?"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2667
+msgid "This cannot be undone. Health checks and cookie sizes are not affected."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2668
+msgid "Reset stats"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2669
+msgid "Cancel"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2677
+msgid "Record stats"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2680
+msgid "Set by the cf7msm_stats_enabled filter on this site."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2681
+msgid "Turn off to stop counting. Health checks that read your form setup keep working."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2685
+msgid "Save"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2686
+msgid "Reset stats…"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2690
+msgid "Stats are on."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2707
+msgid "Each successful step submission counts, including resubmissions. The chart shows these counts by day."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2708
+msgid "Contact Form 7 rejected the step during validation or because required acceptance was missing. The percentage uses accepted submissions plus validation failures as its total."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2709
+msgid "Contact Form 7 tried to send email for the step and sending failed."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2710
+msgid "A later step was rejected because progress from earlier steps could not be verified."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2714
+msgid "The first successful submission of the first step counts once per active flow."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2715
+msgid "A successful final step counts toward the day the flow started."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2716
+msgid "The percentage of started flows that successfully submitted the final step."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2717
+msgid "Submitted"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2718
+msgid "In the flow chart, each step counts once per flow after Contact Form 7 accepts the submission."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2719
+msgid "In the funnel, each step counts once per flow after Contact Form 7 accepts the submission."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2721
+msgid "Conversion"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2721
+msgid "The percentage of flows that submitted the previous step and then this one. It appears only where the previous step leads to one next step, because flows that take another branch are not a loss."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2724
+msgid "One way through the flow, following the next-step URLs from the first step to a final step. Select a route to highlight it in the chart and see its counts. A form reached by more than one route shows its count once a route is selected, because one flow can go back and submit both branches."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2729
+msgid "What these counts mean"
+msgstr ""
+
+#. translators: %s: number of submissions.
+#: cf7msm-stats-admin.php:2738
+#, php-format
+msgid "%s rejected submission was excluded because the report could not confirm that the form script ran."
+msgid_plural "%s rejected submissions were excluded because the report could not confirm that the form script ran."
+msgstr[0] ""
+msgstr[1] ""
+
+#: cf7msm-stats-admin.php:2755
+msgid "Potential data loss detected"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2760
+msgid "Some submissions came close to or exceeded the 4 KB cookie limit. You may not have all the data sent by your visitors."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2763
+msgid "<strong>Upgrade to Pro</strong> to save up to 5 MB of form progress (≈ 1,280× more storage)."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2767
+msgid "Save up to 5 MB of form progress"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2768
+msgid "Accept file uploads on any step"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2769
+msgid "Skip steps with the Conditional Fields plugin"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2770
+msgid "View up to 180 days of stats"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2800
+msgid "Multi-Step Forms"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2832
+msgid "Details"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2850
+msgid "No multi-step submissions in the last 30 days."
+msgstr ""
+
+#: cf7msm-stats-admin.php:2856
+#: cf7msm-stats-admin.php:2876
+msgid "Started"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2857
+#: cf7msm-stats-admin.php:2877
+msgid "Completed"
+msgstr ""
+
+#. translators: %d: number of steps.
+#: cf7msm-stats-admin.php:2874
+#, php-format
+msgid "%d step"
+msgid_plural "%d steps"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of completed flows, 2: completion rate.
+#: cf7msm-stats-admin.php:2879
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#. translators: 1: percentage of flows that stopped, 2: title of the step they did not reach.
+#: cf7msm-stats-admin.php:2885
+#, php-format
+msgid "%1$s before %2$s"
+msgstr ""
+
+#. translators: %d: number of other flows.
+#: cf7msm-stats-admin.php:2896
+#, php-format
+msgid "and %d more flow"
+msgid_plural "and %d more flows"
+msgstr[0] ""
+msgstr[1] ""
+
+#: cf7msm-stats-admin.php:2903
+msgid "Last 30 days · grouped by start date"
+msgstr ""
+
+#: cf7msm-stats-admin.php:2904
+msgid "Full report"
+msgstr ""
+
+#: cf7msm-stats.php:744
+msgid "Multi-Step Stats counts form submissions and flow progress on this site. The database stores daily totals. The plugin sends nothing to the plugin author or any other service. Recording can be turned off under Contact › Multi-Step Stats › Privacy & settings."
+msgstr ""
+
+#: cf7msm-stats.php:747
+msgid "While you fill out a multi-step form, we remember the start date and the steps you already submitted, so resubmitting a step does not count twice in the funnel. This progress is kept in browser session storage, a session cookie, or the PHP session, and is cleared when you finish. Stats contain no submitted answers, visitor identifiers, IP addresses, referrers or browser details."
 msgstr ""
 
 #. translators: %s: file path.
@@ -311,53 +1292,53 @@ msgstr ""
 msgid "Contact Form 7 must be installed for Webheadcoder Multi-Step Forms for Contact Form 7 to work. <a href=\"%1$s\" class=\"thickbox\" title=\"Contact Form 7\">Install Now.</a>"
 msgstr ""
 
-#: cf7msm.php:204
+#: cf7msm.php:205
 msgid "Your browser is blocking the storage this form needs, so your answers may not be submitted. Turn off private browsing or allow site data for this site, then reload the page."
 msgstr ""
 
-#: cf7msm.php:209
+#: cf7msm.php:210
 msgid "Already uploaded:"
 msgstr ""
 
-#: cf7msm.php:210
+#: cf7msm.php:211
 msgid "Replace"
 msgstr ""
 
-#: cf7msm.php:211
+#: cf7msm.php:212
 msgid "Remove"
 msgstr ""
 
 #. translators: %s: file name.
-#: cf7msm.php:213
+#: cf7msm.php:214
 #, php-format
 msgid "Replace %s"
 msgstr ""
 
 #. translators: %s: file name.
-#: cf7msm.php:215
+#: cf7msm.php:216
 #, php-format
 msgid "Remove %s"
 msgstr ""
 
-#: cf7msm.php:1484
+#: cf7msm.php:1481
 msgid "Error: This form is using two different formats of the multistep tag."
 msgstr ""
 
 #. translators: %1$s: plugin name; %2$s: Freemius link.
-#: contact-form-7-multi-step-module.php:116
+#: contact-form-7-multi-step-module.php:117
 #, php-format
 msgid "Please help improve the %1$s plugin!  I have chosen to use %2$s to get an idea of how users use my plugin.<br><br>  If you opt-in, the administrator email and some data about your usage of %1$s will be sent to %2$s. If you skip this, that's okay! The plugin will still work just fine."
 msgstr ""
 
-#: contact-form-7-multi-step-module.php:147
+#: contact-form-7-multi-step-module.php:148
 msgid "Account"
 msgstr ""
 
-#: contact-form-7-multi-step-module.php:148
+#: contact-form-7-multi-step-module.php:149
 msgid "Contact"
 msgstr ""
 
-#: contact-form-7-multi-step-module.php:151
+#: contact-form-7-multi-step-module.php:152
 msgid "Learn about PRO"
 msgstr ""
 

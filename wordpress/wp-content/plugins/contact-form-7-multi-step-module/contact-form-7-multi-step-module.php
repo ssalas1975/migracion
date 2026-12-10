@@ -5,10 +5,11 @@ Plugin Name: Webheadcoder Multi-Step Forms for Contact Form 7
 Plugin URI: https://webheadcoder.com/contact-form-7-multi-step-forms/
 Description: Adds multi-page, multi-step forms to Contact Form 7.
 Requires Plugins:  contact-form-7
+Requires at least: 6.7
 Requires PHP: 7.3
 Author: Webhead LLC.
 Author URI: https://webheadcoder.com/
-Version: 4.8.1
+Version: 4.9
 Text Domain: contact-form-7-multi-step-module
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -76,7 +77,7 @@ if ( function_exists( 'cf7msm_fs' ) ) {
         cf7msm_fs();
         // Signal that SDK was initiated.
         do_action( 'cf7msm_fs_loaded' );
-        define( 'CF7MSM_VERSION', '4.8.1' );
+        define( 'CF7MSM_VERSION', '4.9' );
         define( 'CF7MSM_PLUGIN', __FILE__ );
         define( 'CF7MSM_FREE_TEXT_PREFIX_RADIO', '_wpcf7_free_text_' );
         define( 'CF7MSM_FREE_TEXT_PREFIX_CHECKBOX', '_wpcf7_free_text_' );
@@ -151,6 +152,8 @@ if ( function_exists( 'cf7msm_fs' ) ) {
             }
             update_option( '_cf7msm_version', CF7MSM_VERSION );
             cf7msm_uploads_schedule_cleanup();
+            cf7msm_stats_maybe_install();
+            cf7msm_stats_schedule_prune();
         }
 
         register_activation_hook( CF7MSM_PLUGIN, 'cf7msm_activation' );
@@ -173,14 +176,19 @@ if ( function_exists( 'cf7msm_fs' ) ) {
             delete_option( '_cf7msm_cookie_log' );
             delete_option( '_cf7msm_version' );
             cf7msm_uploads_unschedule_cleanup();
+            cf7msm_stats_unschedule_prune();
         }
 
         register_deactivation_hook( CF7MSM_PLUGIN, 'cf7msm_deactivation' );
         // Runs in every build so retained files are removed even after a downgrade.
         cf7msm_fs()->add_action( 'after_uninstall', 'cf7msm_uploads_uninstall' );
+        // Runs in every build so the stats table never outlives the plugin.
+        cf7msm_fs()->add_action( 'after_uninstall', 'cf7msm_stats_uninstall' );
         require_once plugin_dir_path( CF7MSM_PLUGIN ) . 'cf7msm.php';
         require_once plugin_dir_path( CF7MSM_PLUGIN ) . 'cf7msm-uploads-storage.php';
+        require_once plugin_dir_path( CF7MSM_PLUGIN ) . 'cf7msm-stats.php';
         require_once plugin_dir_path( CF7MSM_PLUGIN ) . 'cf7msm-admin.php';
+        require_once plugin_dir_path( CF7MSM_PLUGIN ) . 'cf7msm-stats-admin.php';
         require_once plugin_dir_path( CF7MSM_PLUGIN ) . 'form-tags/common.php';
         require_once plugin_dir_path( CF7MSM_PLUGIN ) . 'form-tags/module-multistep.php';
         require_once plugin_dir_path( CF7MSM_PLUGIN ) . 'form-tags/module-session.php';

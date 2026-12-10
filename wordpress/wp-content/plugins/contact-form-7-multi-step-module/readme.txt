@@ -1,22 +1,24 @@
 === Webheadcoder Multi-Step Forms for Contact Form 7 ===
 Contributors: webheadllc, freemius
-Tags: contact form 7, multistep form, multi page form, form persistence
-Requires at least: 5.9
+Tags: contact form 7, multistep form, multi-step form, multi page form, cf7
+Requires at least: 6.7
 Requires PHP: 7.3
-Tested up to: 7.1
-Stable tag: 4.8.1
+Tested up to: 7.2
+Stable tag: 4.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Adds multi-page, multi-step forms to Contact Form 7.
+Create multi-step and multi-page forms with Contact Form 7. Retain form data between pages, add confirmation pages, and send emails at any step.
 
 == Description ==
 
-First released in 2013, Webheadcoder Multi-Step Forms for Contact Form 7 adds multi-step flows to forms by placing each step on a separate page, preserving submitted data between steps, and sending the completed email only from the designated step configured to send it.
+First released in 2013, Webheadcoder Multi-Step Forms for Contact Form 7 lets you create multi-step and multi-page forms by placing each step on a separate WordPress page. Automatically retain form data between steps, display previously entered information, create confirmation pages, and send emails at any step or upon completion of the entire form.
 
 See it in action at [https://webheadcoder.com/contact-form-7-multi-step-forms/](https://webheadcoder.com/contact-form-7-multi-step-forms/)
 
 Requires [Contact Form 7](https://wordpress.org/plugins/contact-form-7/) (5.6 or above) by Rock Lobster Inc. (Takayuki Miyoshi).
+
+Go to Contact › Multi-Step Stats to see how many visitors complete your forms, where they stop, and which setup issues need attention.
 
 **Usage**
 
@@ -120,7 +122,7 @@ A later step is only accepted after the first step was completed in the same bro
 
 * PRO: the answers from the earlier steps must also come with it, or the email would be sent without them. Answers are kept per browser tab. Continue in the tab where you started; a step opened in a new tab or window, or typed into the address bar, has no earlier answers. Go back to the first step in that tab.
 * PRO: a browser that blocks storage (some private modes, or blocked site data) cannot keep the answers. The form shows a warning on every step.
-* Free: answers are kept in a cookie. If that cookie is too large for the browser (about 4 KB) or stripped by a cache, the later step is still accepted, but the email is missing those answers. The Cookie Size widget on the Contact Form 7 dashboard shows when forms come close to the limit.
+* Free: answers are kept in a cookie. If that cookie is too large for the browser (about 4 KB) or stripped by a cache, the later step is still accepted, but the email is missing those answers. The Cookie size card in Contact › Multi-Step Stats shows when forms come close to the limit.
 
 = Why are no values being passed from one form to the next form? =
 If the page reloads on submit instead of using AJAX, Contact Form 7 JavaScript is not running correctly or the REST API is disabled.
@@ -181,6 +183,24 @@ The directory is protected by an `.htaccess` file on Apache.  Nginx ignores `.ht
 
 `location ~* /wp-content/uploads/cf7msm_uploads/ { deny all; }`
 
+= What does Multi-Step Stats count, and what does it store? =
+Contact › Multi-Step Stats shows how each step form's submissions turned out (accepted, failed validation, mail failed, and rejected because the earlier steps' saved progress was missing), and a Health card that checks your multi-step setup.  The report shows the last 30 days by default. Pro also offers 60, 90, and 180 days.  With Contact Form 7 6.2 or later, the Multi-Step Forms widget on its dashboard shows a summary.
+
+Funnels show flows started, flows completed, completion rates and where visitors stop in linear flows.  A completion belongs to the day the flow started, so recent totals can rise as visitors finish.  Funnel counts begin with flows started after recording is enabled.
+
+The database stores daily submission and funnel totals and deletes totals older than 180 days.  The flow's start date and steps already counted are kept in the submitting tab's session storage in Pro, or in a separate session cookie (or PHP session) for Free and full-page submissions.  This progress clears when the flow finishes.  Stats contain no submitted answers, email addresses, IP addresses, referrers, browser details or visitor identifiers, and nothing is sent to Freemius or any other service.
+
+Rejections and funnel activity count only submissions sent by a browser that ran the plugin's script.
+
+= How do I turn off Multi-Step Stats? =
+Go to Contact › Multi-Step Stats › Privacy & settings, clear Record stats and click Save.  Health checks that read your form setup keep working.  Reset stats… in the same card deletes every count.  Developers can force the setting with the `cf7msm_stats_enabled` filter and change how long totals are kept with `cf7msm_stats_retention_days`.
+
+= Why do Flamingo or CFDB7 show different numbers from Multi-Step Stats? =
+Flamingo and CFDB7 store one entry per step submission, as Accepted does here, so a visitor who goes back and resubmits a step adds another entry in both.  Multi-Step Stats also counts failed validation, rejections and accepted submissions with `skip_save`.  A funnel completion counts once when the last step of a recorded flow is accepted.
+
+= Can I export stats or compare a custom date range? =
+Not yet.  The report compares completion rates for the selected range and the preceding period when there is enough recorded history for both.
+
 = When checkbox fields are left unchecked they appear as [field-name] in the email.  How do I resolve this? =
 Unchecked checkboxes are not submitted, so the final step may not know that field exists.
 
@@ -190,6 +210,15 @@ Add a hidden field with the same name on the last step, for example:
 This ensures the final step submits either the saved value or a blank value.
 
 == Changelog ==
+
+= 4.9 - December 2026 =
+* now requires WordPress 6.7 or above.
+* added Multi-Step Stats with submission counts, completion rates, per-step drop-off, and Health checks.
+* added a chart for branching flows in Multi-Step Stats. Select a route to highlight it and see its counts and conversion. Single-route flows use a funnel.
+* daily totals are recorded by default and stay on your site. Turn off recording in Privacy & settings.
+* added the Multi-Step Forms widget to the Contact Form 7 6.2+ dashboard.
+* PRO: added 60-, 90-, and 180-day ranges to Multi-Step Stats.
+* PRO: added German, Hindi, and Japanese translations.
 
 = 4.8.1 - November 2026 =
 * added cookie size for the latest submissions of each multi-step form.
