@@ -63,10 +63,11 @@ class VocentoAnalyticsPageViewCandidate
 
     static function load_noscrip_Content()
     {
+        echo '00000000000000000000000000000000000000000';
         $container = VocentoAnalyticsContainer::getFrontContainer();
         $reporsuit = $container->dtm->data["reportsuit"];
         $id = $container->dtm->data["id"];
-        
+        var_dump($container->dtm->enable);
         if ($container->dtm->enable) {
             $html = file_get_contents(getcwd() . '/wp-content/plugins/vocento-analytics/vocento-analytics/inc/dtm/body.html');
             $html = str_replace("@voces@", $reporsuit, $html);
@@ -75,7 +76,7 @@ class VocentoAnalyticsPageViewCandidate
             $html = str_replace("@number@", get_option('dtmid'), $html);
             restore_current_blog();
             
-            
+            var_dump($html);
             $html = str_replace("@permalink@", get_permalink(), $html);
             return $html;
         }

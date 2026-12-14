@@ -3911,31 +3911,31 @@ msgstr "Ver informe"
 msgid "Site Scan for %s"
 msgstr "Exploración sitio para %s"
 
-#: core/modules/site-scanner/api.php:452
+#: core/modules/site-scanner/api.php:497
 msgid "Invalid JSON: %s."
 msgstr "JSON no válido: %s."
 
-#: core/modules/site-scanner/api.php:420
+#: core/modules/site-scanner/api.php:465
 msgid "Unknown Error"
 msgstr "Error desconocido"
 
-#: core/modules/site-scanner/api.php:415
+#: core/modules/site-scanner/api.php:460
 msgid "Invalid JSON."
 msgstr "JSON no válido."
 
-#: core/modules/site-scanner/api.php:372
+#: core/modules/site-scanner/api.php:417
 msgid "Failed to calculate hmac."
 msgstr "Fallo al calcular hmac."
 
-#: core/modules/site-scanner/api.php:351 core/modules/site-scanner/api.php:378
+#: core/modules/site-scanner/api.php:396 core/modules/site-scanner/api.php:423
 msgid "Kadence Security Pro is not activated."
 msgstr "Kadence Security Pro no está activado."
 
-#: core/modules/site-scanner/api.php:342
+#: core/modules/site-scanner/api.php:387
 msgid "Could not find the Kadence updater."
 msgstr "No se pudo encontrar el actualizador de Kadence."
 
-#: core/modules/site-scanner/api.php:338
+#: core/modules/site-scanner/api.php:383
 msgid "Not a Kadence Security Pro install."
 msgstr "No es una instalación de Kadence Security Pro."
 
@@ -4445,7 +4445,7 @@ msgid "Invalid json response."
 msgstr "Respuesta JSON no válida."
 
 #: core/lib/class-itsec-lib-remote-messages.php:92
-#: core/modules/site-scanner/api.php:445
+#: core/modules/site-scanner/api.php:490
 msgid "Empty response body."
 msgstr "El cuerpo de la respuesta está vacío."
 
