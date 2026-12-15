@@ -130,7 +130,7 @@ function comscore_settings_saved($saved) {
 function comscore_tag() {
 	
 	$comscore_settings = get_option('comscore_settings');
-	if($comscore_settings[C2]) {
+	if(isset($comscore_settings['C2']) && $comscore_settings['C2']) {
 		?>
 
 		<!-- Begin comScore Tag -->

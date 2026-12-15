@@ -22,7 +22,7 @@ function theme_enqueue_styles()
     wp_enqueue_style($parent_style, get_template_directory_uri() . '/includes/builder/styles/roles_style.css');
     wp_enqueue_style($parent_style, get_template_directory_uri() . '/includes/builder/styles/style.css');
     wp_enqueue_style($parent_style, get_template_directory_uri() . '/includes/builder/styles/widgets.css');
-    wp_enqueue_script('isInViewport', get_bloginfo('stylesheet_directory') . '/js/isInViewport.js', array('jquery'), CHILD_THEME_VERSION);
+    wp_enqueue_script('isInViewport', get_bloginfo('stylesheet_directory') . '/js/isInViewport.js', array('jquery'), defined('CHILD_THEME_VERSION') ? CHILD_THEME_VERSION : '1.0.0');
 
     wp_enqueue_style(
         'child-style',
