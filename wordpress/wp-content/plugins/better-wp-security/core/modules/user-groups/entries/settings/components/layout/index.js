@@ -36,6 +36,7 @@ import { Markup } from '@ithemes/security-ui';
 import { withNavigate } from '@ithemes/security-hocs';
 import { store as uiStore } from '@ithemes/security.user-groups.ui';
 import { MODULES_STORE_NAME } from '@ithemes/security.packages.data';
+import { isGroupId } from '@ithemes/security.user-groups.api';
 import {
 	GroupsNavigation,
 	ImportPage,
@@ -74,7 +75,7 @@ export default function Layout() {
 				<MultiRoute module={ module } />
 			</Route>
 
-			<Route path={ `${ path }/:groupId` }>
+			<Route path={ `${ path }/:groupId([\\w:-]+)` }>
 				<SingleRoute module={ module } root={ root } />
 			</Route>
 
@@ -107,10 +108,11 @@ function SingleRoute( { module, root } ) {
 
 function MultiRoute( { module } ) {
 	const [ back ] = useQueryParam( 'back', StringParam );
-	const [ selected, setSelected ] = useQueryParam(
+	const [ queried, setSelected ] = useQueryParam(
 		'id',
 		withDefault( ArrayParam, [] )
 	);
+	const selected = useMemo( () => queried.filter( isGroupId ), [ queried ] );
 
 	return (
 		<>
@@ -120,7 +122,7 @@ function MultiRoute( { module } ) {
 					description={ <Markup content={ module.help } noWrap /> }
 				>
 					<Link
-						to={ back ? `/settings/user-groups/${ back }` : '/settings/user-groups' }
+						to={ isGroupId( back ) ? `/settings/user-groups/${ back }` : '/settings/user-groups' }
 						component={ withNavigate( Text ) }
 						as="a"
 						decoration="none"

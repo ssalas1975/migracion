@@ -11,7 +11,7 @@ import { controls } from '@wordpress/data';
 /**
  * Internal dependencies
  */
-import { STORE_NAME } from './constant';
+import { STORE_NAME, groupPath } from './constant';
 import { apiFetch } from './controls';
 import {
 	path,
@@ -26,7 +26,7 @@ export const getGroup = {
 	*fulfill( id ) {
 		try {
 			const group = yield apiFetch( {
-				path: `${ path }/${ id }?_embed=1`,
+				path: `${ groupPath( path, id ) }?_embed=1`,
 			} );
 			yield receiveGroup( group );
 			yield* processItem( group );
@@ -73,7 +73,7 @@ export const getGroupSettings = {
 	*fulfill( id ) {
 		try {
 			const settings = yield apiFetch( {
-				path: `ithemes-security/v1/user-matchable-settings/${ id }`,
+				path: groupPath( 'ithemes-security/v1/user-matchable-settings', id ),
 			} );
 			yield receiveGroupSettings( id, settings );
 		} catch ( e ) {

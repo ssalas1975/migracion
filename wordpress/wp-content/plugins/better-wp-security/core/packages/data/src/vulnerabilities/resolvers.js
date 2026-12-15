@@ -13,7 +13,7 @@ export function* getVulnerabilities() {
 
 export function* getVulnerabilityById( id ) {
 	const vulnerability = yield apiFetch( {
-		path: `${ path }/${ id }`,
+		path: `${ path }/${ encodeURIComponent( id ) }`,
 	} );
 	yield receiveVulnerability( vulnerability );
 

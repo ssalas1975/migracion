@@ -3,75 +3,188 @@
     the default page template
  */
 
+
 get_header();
 
-global $loop_module_id, $loop_sidebar_position;
-
-$current_category_id = get_query_var('cat');
-$current_category_obj = get_category($current_category_id);
-
-
-//read the per category setting
-$tdc_layout = td_util::get_category_option($current_category_id, 'tdc_layout');//swich by RADU A, get_tax_meta($cur_cat_id, 'tdc_layout');
-$tdc_sidebar_pos = td_util::get_category_option($current_category_id, 'tdc_sidebar_pos');////swich by RADU A,  get_tax_meta($cur_cat_id, 'tdc_sidebar_pos');
-
-// sidebar position used to align the breadcrumb on sidebar left + sidebar first on mobile issue
-$td_sidebar_position = '';
-if($loop_sidebar_position == 'sidebar_left') {
-	$td_sidebar_position = 'td-sidebar-left';
-}
 
 //set the template id, used to get the template specific settings
-$template_id = 'category';
+$template_id = 'page';
 
-//prepare the loop variables
 
-$loop_module_id = td_util::get_option('tds_' . $template_id . '_page_layout', 1); //module 1 is default
 $loop_sidebar_position = td_util::get_option('tds_' . $template_id . '_sidebar_pos'); //sidebar right is default (empty)
 
-//override the category global template with the category specific settings
-if (!empty($tdc_layout)) {
-    $loop_module_id = $tdc_layout;
-}
+//get theme panel variable for page comments side wide
+$td_enable_or_disable_page_comments = td_util::get_option('tds_disable_comments_pages');
 
-if (!empty($tdc_sidebar_pos)) {
-    $loop_sidebar_position = $tdc_sidebar_pos;
+
+//read the custom single post settings - this setting overids all of them
+$td_page = td_util::get_post_meta_array($post->ID, 'td_page');
+if (!empty($td_page['td_sidebar_position'])) {
+    $loop_sidebar_position = $td_page['td_sidebar_position'];
 }
 
 // sidebar position used to align the breadcrumb on sidebar left + sidebar first on mobile issue
 $td_sidebar_position = '';
 if($loop_sidebar_position == 'sidebar_left') {
-	$td_sidebar_position = 'td-sidebar-left';
+    $td_sidebar_position = 'td-sidebar-left';
 }
 
-// make the category pulldown filter list to be equal
-td_js_buffer::add_to_footer (
-    'jQuery().ready(function() {' . "\r\n" .
-    'var pulldown_size = jQuery(".td-category-pulldown-filter:first").width();' . "\r\n" .
-    'if (pulldown_size > 113) { jQuery(".td-category-pulldown-filter .td-pulldown-filter-list").css({"min-width": pulldown_size, "border-top": "1px solid #444"}); }' . "\r\n" .
-    '});'
-);
 
-?>
 
-<?php td_api_category_template::_helper_show_category_template() ?>
-<?php td_api_category_top_posts_style::_helper_show_category_top_posts_style() ?>
+/**
+ * detect the page builder
+ */
+$td_use_page_builder = td_util::is_pagebuilder_content($post);
 
-<div class="td-main-content-wrap td-container-wrap">
-    <div class="td-container">
 
-        <!-- content -->
-        <div class="td-pb-row">
 
-        <div class="td-pb-span12 td-main-content">
-                            <div class="td-ss-main-content">
-                                <?php locate_template('loop-home.php', true); ?>
+
+if ($td_use_page_builder) {
+
+    // the page is rendered using the page builder template (no sidebars)
+    if (have_posts()) { ?>
+        <?php while ( have_posts() ) : the_post(); ?>
+
+            <div class="td-main-content-wrap td-main-page-wrap td-container-wrap">
+                <div class="tdc-content-wrap">
+                    <?php the_content(); ?>
+                    <?php
+                    if($td_enable_or_disable_page_comments == 'show_comments') {
+                        ?>
+                        <div class="td-pb-row">
+                            <div class="td-pb-span12">
+                                <?php comments_template('', true); ?>
                             </div>
                         </div>
-        </div> <!-- /.td-pb-row -->
-    </div> <!-- /.td-container -->
-</div> <!-- /.td-main-content-wrap -->
+                        <?php
+                    }
+                    ?>
+                </div>
+            </div> <!-- /.td-main-content-wrap -->
 
-<?php
+
+        <?php endwhile; ?>
+    <?php }
+} else {
+
+    //no page builder detected, we load a default page template with sidebar / no sidebar
+    ?>
+
+    <div class="td-main-content-wrap td-container-wrap">
+        <div class="td-container <?php echo $td_sidebar_position; ?>">
+            <div class="td-crumb-container">
+                <?php echo td_page_generator::get_page_breadcrumbs(get_the_title()); ?>
+            </div>
+            <div class="td-pb-row">
+                <?php
+                switch ($loop_sidebar_position) {
+                    default:
+                        ?>
+                        <div class="td-pb-span8 td-main-content" role="main">
+                            <div class="td-ss-main-content">
+                                <?php
+                                if (have_posts()) {
+                                while ( have_posts() ) : the_post();
+                                ?>
+                                <div class="td-page-header">
+                                    <h1 class="entry-title td-page-title">
+                                        <span><?php the_title() ?></span>
+                                    </h1>
+                                </div>
+                                <div class="td-page-content">
+                                    <?php
+                                    the_content();
+                                    endwhile;//end loop
+
+                                    }
+                                    ?>
+                                </div>
+                                <?php
+                                if($td_enable_or_disable_page_comments == 'show_comments') {
+                                    comments_template('', true);
+                                }?>
+                            </div>
+                        </div>
+                        <div class="td-pb-span4 td-main-sidebar" role="complementary">
+                            <div class="td-ss-main-sidebar">
+                                <?php get_sidebar(); ?>
+                            </div>
+                        </div>
+                        <?php
+                        break;
+
+                    case 'sidebar_left':
+                        ?>
+                        <div class="td-pb-span8 td-main-content <?php echo $td_sidebar_position; ?>-content" role="main">
+                            <div class="td-ss-main-content">
+                                <?php
+
+                                if (have_posts()) {
+                                while ( have_posts() ) : the_post();
+                                ?>
+                                <div class="td-page-header">
+                                    <h1 class="entry-title td-page-title">
+                                        <span><?php the_title() ?></span>
+                                    </h1>
+                                </div>
+                                <div class="td-page-content">
+                                    <?php
+                                    the_content();
+                                    endwhile; //end loop
+                                    }
+                                    ?>
+                                </div>
+                                <?php
+                                if($td_enable_or_disable_page_comments == 'show_comments') {
+                                    comments_template('', true);
+                                }?>
+                            </div>
+                        </div>
+                        <div class="td-pb-span4 td-main-sidebar" role="complementary">
+                            <div class="td-ss-main-sidebar">
+                                <?php get_sidebar(); ?>
+                            </div>
+                        </div>
+                        <?php
+                        break;
+
+                    case 'no_sidebar':
+                        ?>
+                        <div class="td-pb-span12 td-main-content" role="main">
+
+                            <?php
+                            if (have_posts()) {
+                            while ( have_posts() ) : the_post();
+                            ?>
+                            <div class="td-page-header">
+                                <h1 class="entry-title td-page-title">
+                                    <span><?php the_title() ?></span>
+                                </h1>
+                            </div>
+                            <div class="td-page-content">
+                                <?php
+                                the_content();
+                                endwhile; //end loop
+                                }
+                                ?>
+                            </div>
+                            <?php
+                            if($td_enable_or_disable_page_comments == 'show_comments') {
+                                comments_template('', true);
+                            }?>
+                        </div>
+                        <?php
+                        break;
+                }
+                ?>
+            </div> <!-- /.td-pb-row -->
+        </div> <!-- /.td-container -->
+    </div> <!-- /.td-main-content-wrap -->
+
+    <?php
+}
+
+
+
 
 get_footer();

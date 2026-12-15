@@ -279,21 +279,6 @@
 		</div>
 	</div>
 
-<!-- Weather: api key -->
-<div class="td-box-row td-box-weather">
-    <div class="td-box-description">
-        <span class="td-box-title">Api key</span>
-        <p><a href="https://www.wpion.com/members/weather-widget/" target="_blank">How to get an api key</a></p>
-    </div>
-    <div class="td-box-control-full">
-        <?php
-        echo td_panel_generator::input(array(
-            'ds' => 'td_option',
-            'option_id' => 'tds_weather_key_top_menu'
-        ));
-        ?>
-    </div>
-</div>
 
 	<!-- Weather: location -->
 	<div class="td-box-row td-box-weather">
@@ -646,7 +631,7 @@
 
 
 <?php
-if ('ionMag' == TD_THEME_NAME || 'Newspaper' == TD_THEME_NAME) { ?>
+if ('ionMag' == TD_THEME_NAME) { ?>
 
     <!-- HEADER BACKGROUND -->
     <?php echo td_panel_generator::box_start('Header background', false); ?>

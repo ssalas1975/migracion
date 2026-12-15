@@ -15,6 +15,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { MODULES_STORE_NAME } from '@ithemes/security.packages.data';
 import { apiFetch, createNotice, awaitPromise, doAction } from '../controls';
 import { STORE_NAME } from './';
+import { siteTypePath } from './site-type-path';
 
 export function* selectSiteType( id ) {
 	const siteTypes = yield controls.resolveSelect(
@@ -65,7 +66,7 @@ export function* answerQuestion( answer ) {
 	try {
 		response = yield apiFetch( {
 			method: 'PUT',
-			path: `/ithemes-security/v1/site-types/${ request.id }`,
+			path: siteTypePath( request.id ),
 			data: request,
 		} );
 		yield receiveSiteType( response );
@@ -86,7 +87,7 @@ export function* repeatQuestion() {
 	yield setIsAnswering();
 	const response = yield apiFetch( {
 		method: 'PUT',
-		path: `/ithemes-security/v1/site-types/${ request.id }`,
+		path: siteTypePath( request.id ),
 		data: request,
 	} );
 

@@ -564,35 +564,31 @@ title one row controls
 .wp-picker-container input.wp-color-picker[type="text"] {
   height: 32px !important;
   box-shadow: none !important;
-  vertical-align: top; // WP4.9
 }
 
-//.wp-picker-container .button {
-.wp-picker-container input.button { // WP4.9
+.wp-picker-container .button {
   color: #FFFFFF;
   font-size:13px;
   text-decoration: none;
-  padding: 0 11px 0 11px !important;
-  background-color: @td_panel_color;
+  padding: 0px 11px 0px 11px !important;
+  background-color: @td_panel_color !important;
   display: inline-block;
-  margin: 0 0 0 6px !important;
-  border: 0 !important;
+  margin: 0px 0px 0px 6px !important;
+  border: 0px !important;
   height: 32px !important;
-  border-radius: 0;
+  border-radius: 0px;
   box-shadow: none !important;
 }
 
-.wp-picker-container input.button:hover, // WP4.9
-.wp-picker-container input.button:focus,
-.wp-picker-container input.button:active,
-.wp-picker-container input.button:visited {
+.wp-picker-container .button:hover,
+.wp-picker-container .button:focus,
+.wp-picker-container .button:active,
+.wp-picker-container .button:visited {
   color: #FFFFFF;
   background-color: @td_panel_color;
   border-radius: 0 !important;
   border: 0 !important;
   box-shadow: none !important;
-  -webkit-transform: none; // WP4.9
-  transform: none; // WP4.9
 }
 
 .wp-picker-container .wp-color-result {
@@ -600,13 +596,12 @@ title one row controls
   height: 32px;
   border: 0;
   padding-left: 35px;
-  -webkit-box-shadow: inset 1px 1px 6px -2px rgba(0, 0, 0, 0.4) !important;
-  -moz-box-shadow: inset 1px 1px 6px -2px rgba(0, 0, 0, 0.4) !important;
-  box-shadow: inset 1px 1px 6px -2px rgba(0, 0, 0, 0.4) !important;
+  -webkit-box-shadow: inset 1px 1px 6px -2px rgba(0, 0, 0, 0.4);
+  -moz-box-shadow: inset 1px 1px 6px -2px rgba(0, 0, 0, 0.4);
+  box-shadow: inset 1px 1px 6px -2px rgba(0, 0, 0, 0.4);
 }
 
-.wp-picker-container .wp-color-result:after,
-.wp-picker-container .wp-color-result .wp-color-result-text { // WP4.9
+.wp-picker-container .wp-color-result:after {
   border-radius: 0;
   display: inline-block;
   border: 0;
@@ -620,23 +615,6 @@ title one row controls
   position: relative;
   top: 3px;
 }
-
-// WP4.9
-.wp-picker-container .wp-color-result .wp-color-result-text {
-  top: 0;
-}
-.wp-picker-container .wp-color-result.button {
-  height: 32px;
-  padding-left: 35px;
-}
-.wp-picker-container {
-  display: inline-block;
-}
-// end WP4.9
-
-
-
-
 
 // color picker vc
 .wp-picker-container .iris-picker {
@@ -677,23 +655,6 @@ title one row controls
   text-decoration: underline;
 }
 
-// footer page button
-.td-footer-page-container {
-  .td-select-style-overwrite {
-    display: inline-block;
-    margin-bottom: 0;
-    vertical-align: middle;
-    margin-right: 20px;
-  }
-}
-.td-view-footer-page {
-  display: inline-block;
-  background-color: #222;
-  color: #fff;
-  text-decoration: none;
-  padding: 7px 17px;
-  vertical-align: middle;
-}
 
 // the notice that appears when there are no settings available -> like no CPT installed
 .td-panel-no-settings-found {

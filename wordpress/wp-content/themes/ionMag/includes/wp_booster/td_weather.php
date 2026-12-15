@@ -5,15 +5,30 @@
  */
 
 
-class td_weather
-{
+class td_weather {
 
 	private static $caching_time = 10800;  // 3 hours
+	private static $caching_overtime = 315360000; // 60 * 60 * 24 * 365 * 10
 	//private static $owm_api_key = 'f5dc074e364b4d0bbaacbab0030031a3';
 
-//	private static $owm_api_keys = array (
-//		//'4d99fdabeab40f86485ab0cdefab561b',
-//	);
+	private static $owm_api_keys = array (
+		'e5342a41a77f36d7802f350362aa6725',
+		'5f0e41b16ad3752a1ccb886bceb5ed51',
+		'5893ae71fbc9d28b832691406f6ba39b',
+		'93d95bd6e3378a6cb7c7e3e6f6cb5483',
+		'44458592cde0010a8a963db522bf6be5',
+		'9c252c3f1a0036ea446f45651330701e',
+		'0c3f5c17cf5499acaabff3ff594eec5c',
+		'2b08ac14030ba455470237725275d7f8',
+		'c3075d0842fb57c51faada7fc3cbba6b',
+		'f5dc074e364b4d0bbaacbab0030031a3',
+		'17aa0dd026f22e09f52ad000002991c6',
+		'849339ce83cba73963c74b390cba23dd',
+		'6dc28d5e9e6ef985034b6e9d153e73c7',
+		'f166e0697a8541984a1c4dce5221f592',
+		'd24d6df2a159679a31cf70400e87a26c'
+	);
+
 
 	/**
 	 * Used by all the shortcodes + widget to render the weather. The top bar has a separate function bellow
@@ -22,21 +37,12 @@ class td_weather
 	 * @param $template string -> block_template | top_bar_template
 	 * @return string
 	 */
-	static function render_generic($atts, $block_uid, $template = 'block_template')
-	{
-
-		if (empty($atts['w_key']) and empty($atts['w_location'])) {
-			return td_util::get_block_error('Weather widget', "Configure this block/widget's settings to get weather");
-		}
+	static function render_generic($atts, $block_uid, $template = 'block_template') {
 
 		if (empty($atts['w_location'])) {
-			return td_util::get_block_error('Weather widget', "<strong>Location</strong> is empty. Configure this block/widget and enter a location and we will show the weather from that location :)");
+		    return td_util::get_block_error('Weather', '<strong>Location field</strong> is empty. Configure this block/widget and enter a location and we\'ll show the weather from that location.');
+			//return self::error('<div class="td-block-missing-settings"><span>weather widget</span> <strong>Location field</strong> is empty. Configure this block/widget and enter a location and we\'ll show the weather from that location.</div>');
 		}
-
-		if (empty($atts['w_key'])) {
-			return td_util::get_block_error('Weather widget', "<strong>Api key</strong> is empty. Configure this block/widget and enter an api key :)");
-		}
-
 
 		$current_unit = 0; // 0 - metric
 		$current_temp_label = 'C';
@@ -49,28 +55,28 @@ class td_weather
 		}
 
 		// prepare the data and do an api call
-		$weather_data = array(
+		$weather_data = array (
 			'block_uid' => '',
 			'location' => $atts['w_location'],
 			'api_location' => $atts['w_location'],  // the current location. It is updated by the wheater API
 			'api_language' => '', //this is set down bellow
-			'api_key' => $atts['w_key'],
+			//'api_key' => self::get_a_owm_key(),
 			'today_icon' => '',
 			'today_icon_text' => '',
-			'today_temp' => array(
+			'today_temp' => array (
 				0,  // metric
 				0   // imperial
 			),
 			'today_humidity' => '',
-			'today_wind_speed' => array(
+			'today_wind_speed' => array (
 				0, // metric
 				0 // imperial
 			),
-			'today_min' => array(
+			'today_min' => array (
 				0, // metric
 				0 // imperial
 			),
-			'today_max' => array(
+			'today_max' => array (
 				0, // metric
 				0 // imperial
 			),
@@ -81,7 +87,7 @@ class td_weather
 
 
 		// disable the cache for debugging
-		//td_remote_cache::_disable_cache();
+		// td_remote_cache::_disable_cache();
 		$weather_data_status = self::get_weather_data($atts, $weather_data);
 
 		// check if we have an error and return that
@@ -94,7 +100,7 @@ class td_weather
 
 
 		// render the HTML
-		$buffy = '<!-- td weather source: ' . $weather_data_status . ' -->';
+		$buffy = '<!-- td weather source: ' . $weather_data_status  . ' -->';
 
 
 		if ($template == 'block_template') {
@@ -113,13 +119,13 @@ class td_weather
 			?>
 			<script>
 				jQuery().ready(function () {
-					tdWeather.addItem(<?php echo json_encode($weather_data) ?>);
+					tdWeather.addItem(<?php echo json_encode( $weather_data ) ?>);
 				});
 			</script>
 			<?php
 			//		$script_buffer = ob_get_clean();
 			//		$js_script = "\n". td_util::remove_script_tag($script_buffer);
-			td_js_buffer::add_to_footer("\n" . td_util::remove_script_tag(ob_get_clean()));
+			td_js_buffer::add_to_footer( "\n" . td_util::remove_script_tag( ob_get_clean() ) );
 		}
 
 		return $buffy;
@@ -134,8 +140,7 @@ class td_weather
 	 *
 	 * @return string - HTML the rendered template
 	 */
-	private static function render_top_bar_template($atts, $weather_data, $current_temp_label)
-	{
+	private static function render_top_bar_template($atts, $weather_data, $current_temp_label) {
 		$current_unit = $weather_data['current_unit'];
 		ob_start();
 		?>
@@ -163,8 +168,7 @@ class td_weather
 	 * @param $block_uid the unique id of the block
 	 * @return string - HTML the rendered template
 	 */
-	private static function render_block_template($atts, $weather_data, $current_temp_label, $current_speed_label, $block_uid)
-	{
+	private static function render_block_template($atts, $weather_data, $current_temp_label, $current_speed_label, $block_uid) {
 		$current_unit = $weather_data['current_unit'];
 		ob_start();
 		?>
@@ -172,13 +176,12 @@ class td_weather
 		<div class="td-weather-header">
 			<div class="td-weather-city"><?php echo $atts['w_location'] ?></div>
 			<div class="td-weather-condition"><?php echo $weather_data['today_icon_text'] ?></div>
-			<i class="td-location-icon td-icons-location" data-block-uid="<?php echo $weather_data['block_uid'] ?>"></i>
+			<i class="td-location-icon td-icons-location"  data-block-uid="<?php echo $weather_data['block_uid'] ?>"></i>
 		</div>
 
 		<div class="td-weather-set-location">
 			<form class="td-manual-location-form" action="#" data-block-uid="<?php echo $weather_data['block_uid'] ?>">
-				<input id="<?php echo $weather_data['block_uid'] ?>" class="td-location-set-input" type="text"
-					   name="location" value="">
+				<input id="<?php echo $weather_data['block_uid'] ?>" class="td-location-set-input" type="text" name="location" value="" >
 				<label>enter location</label>
 			</form>
 		</div>
@@ -186,9 +189,7 @@ class td_weather
 		<div class="td-weather-temperature">
 			<div class="td-weather-temp-wrap">
 				<div class="td-weather-animated-icon">
-					<span
-						class="td_animation_sprite-27-100-80-0-0-1 <?php echo $weather_data['today_icon'] ?> td-w-today-icon"
-						data-td-block-uid="<?php echo $block_uid ?>"></span>
+					<span class="td_animation_sprite-27-100-80-0-0-1 <?php echo $weather_data['today_icon'] ?> td-w-today-icon" data-td-block-uid="<?php echo $block_uid?>"></span>
 				</div>
 				<div class="td-weather-now" data-block-uid="<?php echo $weather_data['block_uid'] ?>">
 					<span class="td-big-degrees"><?php echo $weather_data['today_temp'][$current_unit] ?></span>
@@ -198,14 +199,12 @@ class td_weather
 				<div class="td-weather-lo-hi">
 					<div class="td-weather-degrees-wrap">
 						<i class="td-up-icon td-icons-arrows-up"></i>
-						<span
-							class="td-small-degrees td-w-high-temp"><?php echo $weather_data['today_max'][$current_unit] ?></span>
+						<span class="td-small-degrees td-w-high-temp"><?php echo $weather_data['today_max'][$current_unit] ?></span>
 						<span class="td-circle">&deg;</span>
 					</div>
 					<div class="td-weather-degrees-wrap">
 						<i class="td-down-icon td-icons-arrows-down"></i>
-						<span
-							class="td-small-degrees td-w-low-temp"><?php echo $weather_data['today_min'][$current_unit] ?></span>
+						<span class="td-small-degrees td-w-low-temp"><?php echo $weather_data['today_min'][$current_unit] ?></span>
 						<span class="td-circle">&deg;</span>
 					</div>
 				</div>
@@ -216,49 +215,40 @@ class td_weather
 			<div class="td-weather-information">
 				<div class="td-weather-section-1">
 					<i class="td-icons-drop"></i>
-					<span class="td-weather-parameter td-w-today-humidity"><?php echo $weather_data['today_humidity'] ?>
-						%</span>
+					<span class="td-weather-parameter td-w-today-humidity"><?php echo $weather_data['today_humidity'] ?>%</span>
 				</div>
 				<div class="td-weather-section-2">
 					<i class="td-icons-wind"></i>
-					<span
-						class="td-weather-parameter td-w-today-wind-speed"><?php echo $weather_data['today_wind_speed'][$current_unit] . $current_speed_label; ?></span>
+					<span class="td-weather-parameter td-w-today-wind-speed"><?php echo $weather_data['today_wind_speed'][$current_unit] . $current_speed_label; ?></span>
 				</div>
 				<div class="td-weather-section-3">
 					<i class="td-icons-cloud"></i>
-					<span class="td-weather-parameter td-w-today-clouds"><?php echo $weather_data['today_clouds'] ?>
-						%</span>
+					<span class="td-weather-parameter td-w-today-clouds"><?php echo $weather_data['today_clouds'] ?>%</span>
 				</div>
 			</div>
 
 
 			<div class="td-weather-week">
 				<?php
-				$count = 0;
+
 				foreach ($weather_data['forecast'] as $forecast_index => $day_forecast) {
-					if ($count === 5) {
-						break;
-					}
 					?>
 					<div class="td-weather-days">
 						<div class="td-day-<?php echo $forecast_index ?>"><?php echo $day_forecast['day_name'] ?></div>
-
 						<div class="td-day-degrees">
-							<span
-								class="td-degrees-<?php echo $forecast_index ?>"><?php echo $day_forecast['day_temp'][$current_unit] ?></span>
+							<span class="td-degrees-<?php echo $forecast_index ?>"><?php echo $day_forecast['day_temp'][$current_unit] ?></span>
 							<span class="td-circle">&deg;</span>
 						</div>
 					</div>
 					<?php
-					$count++;
 				}
 				?>
 			</div>
 		</div>
-
 		<?php
 		return ob_get_clean();
 	}
+
 
 
 	/**
@@ -268,19 +258,18 @@ class td_weather
 	 *  - bool:true - we have the $weather_data (from cache or from a real request)
 	 *  - string - error message
 	 */
-	private static function get_weather_data($atts, &$weather_data)
-	{
+	private static function get_weather_data($atts, &$weather_data) {
 		if (empty($atts['w_language'])) {
 			$atts['w_language'] = 'en';
 			$sytem_locale = get_locale();
-			$available_locales = array('en', 'es', 'sp', 'fr', 'it', 'de', 'pt', 'ro', 'pl', 'ru', 'uk', 'ua', 'fi', 'nl', 'bg', 'sv', 'se', 'ca', 'tr', 'hr', 'zh', 'zh_tw', 'zh_cn', 'hu');
+			$available_locales = array( 'en', 'es', 'sp', 'fr', 'it', 'de', 'pt', 'ro', 'pl', 'ru', 'uk', 'ua', 'fi', 'nl', 'bg', 'sv', 'se', 'ca', 'tr', 'hr', 'zh', 'zh_tw', 'zh_cn', 'hu' );
 
 			// CHECK FOR LOCALE
-			if (in_array($sytem_locale, $available_locales)) {
+			if( in_array( $sytem_locale , $available_locales ) ) {
 				$atts['w_language'] = $sytem_locale;
 			}
 			// CHECK FOR LOCALE BY FIRST TWO DIGITS
-			if (in_array(substr($sytem_locale, 0, 2), $available_locales)) {
+			if( in_array(substr($sytem_locale, 0, 2), $available_locales ) ) {
 				$atts['w_language'] = substr($sytem_locale, 0, 2);
 			}
 		}
@@ -289,19 +278,49 @@ class td_weather
 		$cache_key = strtolower($atts['w_location'] . '_' . $atts['w_language'] . '_' . $weather_data['current_unit']);
 		if (td_remote_cache::is_expired(__CLASS__, $cache_key) === true) {
 			// cache is expired - do a request
-			$today_api_data = self::owm_get_today_data($atts, $weather_data);
-			$forecast_api_data = self::owm_get_five_days_data($atts, $weather_data);
 
 			// check the api call response
-			if ($today_api_data !== true or $forecast_api_data !== true) {
-				// we have an error on one of the apis
-				$weather_data = td_remote_cache::get(__CLASS__, $cache_key);
-				if ($weather_data === false) {    // miss and io error... shit / die
-					return self::error('Weather API error: ' . $today_api_data . ' ' . $forecast_api_data);
-				}
 
-				td_remote_cache::extend(__CLASS__, $cache_key, self::$caching_time);
-				return 'api_fail_cache';
+			// The array of keys that have been checked
+			$avoid_keys = array();
+
+			// The flag marks we need a 'today' check
+			$atts['w_type'] = 'today';
+
+			$response = self::get_weather_data_method($atts, $cache_key, true, $weather_data, $avoid_keys);
+
+			if (isset($response)) {
+				return $response;
+			}
+
+			$remaining_keys = array_diff(self::$owm_api_keys, $avoid_keys);
+
+			// The flag marks we need a 'forecast' check
+			$atts['w_type'] = 'forecast';
+
+			if (empty($remaining_keys)) {
+
+				// It means that just one key was available, so now, we give a try, using again the entire set of keys
+				$response = self::get_weather_data_method($atts, $cache_key, true, $weather_data);
+
+				if (isset($response)) {
+					return $response;
+				}
+			} else {
+
+				// - First, try to get keys from the $remaining_keys array, and when we finish, get the already used $avoid_keys to reuse them
+				// - The cache is not checked, because we'll do it when we check again using the previously avoided keys
+
+				self::get_weather_data_method($atts, $cache_key, false, $weather_data, $avoid_keys);
+
+				if ($weather_data['api_key'] === null) {
+
+					// It means that the $remaining_keys array was exhausted, so, as we said, get the already used $avoid_keys to reuse them
+					$response_using_avoided_keys = self::get_weather_data_method($atts, $cache_key, true, $weather_data, $remaining_keys);
+					if (isset($response_using_avoided_keys)) {
+						return $response_using_avoided_keys;
+					}
+				}
 			}
 
 			td_remote_cache::set(__CLASS__, $cache_key, $weather_data, self::$caching_time); //we have a reply and we set it
@@ -310,10 +329,55 @@ class td_weather
 		} else {
 			// cache is valid
 			$weather_data = td_remote_cache::get(__CLASS__, $cache_key);
-			return 'cache';
+
+			if ( $weather_data === false ) {
+
+				// It means an error has happened at the getting weather data, so an non expired cache value has been set for this $cache_key
+				return '';
+			} else {
+				return 'cache';
+			}
+		}
+	}
+
+
+	private static function get_weather_data_method($atts, $cache_key, $check_the_cache, &$weather_data, &$avoid_keys = array()) {
+
+		// The method used is given by the $atts['w_type'] attribute
+		switch ($atts['w_type']) {
+			case 'today': $method = 'owm_get_today_data'; break;
+			case 'forecast': $method = 'owm_get_five_days_data'; break;
 		}
 
+		$weather_data['api_key'] = self::get_a_owm_key($avoid_keys);
+		$api_data = self::$method($atts, $weather_data);
+
+		while ( $api_data !== true && $weather_data['api_key'] !== null) {
+			$avoid_keys[] = $weather_data['api_key'];
+			$weather_data['api_key'] = self::get_a_owm_key($avoid_keys);
+			$api_data = self::$method($atts, $weather_data);
+		}
+
+		// - Check will be done only when we didn't get api data and we can check the cache
+		// - We do not allow cache checking when the weather data is obtained using a subset of the available keys
+		// (the cache checking allowed only when all keys were used)
+		if ($api_data !== true && $check_the_cache) {
+
+			$weather_data = td_remote_cache::get(__CLASS__, $cache_key);
+			if ($weather_data === false) {
+
+				// - If we allow cache checking (all api weather keys have been used) and there's nothing in cache, we set non expiring cache time
+				// - Important! This will not allow any further api weather checks for this $cache_key (which represents a location)
+				td_remote_cache::set(__CLASS__, $cache_key, false, self::$caching_overtime);
+
+				return self::error('Weather API error: ' . $api_data);
+			}
+
+			td_remote_cache::extend(__CLASS__, $cache_key, self::$caching_time);
+			return 'api_fail_cache';
+		}
 	}
+
 
 
 	/**
@@ -325,9 +389,8 @@ class td_weather
 	 *   - true: if everything is ok
 	 *   - string: the error message, if there was an error
 	 */
-	private static function owm_get_today_data($atts, &$weather_data)
-	{
-		$today_weather_url = 'https://api.openweathermap.org/data/2.5/weather?q=' . urlencode($atts['w_location']) . '&lang=' . $atts['w_language'] . '&units=metric&appid=' . $weather_data['api_key'];
+	private static function owm_get_today_data($atts, &$weather_data) {
+		$today_weather_url = 'http://api.openweathermap.org/data/2.5/weather?q=' . urlencode($atts['w_location']) . '&lang=' . $atts['w_language'] . '&units=metric&appid=' . $weather_data['api_key'];
 
 		//print("<pre>".print_r($today_weather_url,true)."</pre>");
 
@@ -338,14 +401,14 @@ class td_weather
 
 		// fail
 		if ($json_api_response === false) {
-			td_log::log(__FILE__, __FUNCTION__, 'Api call failed', $today_weather_url);
+            td_log::log(__FILE__, __FUNCTION__, 'Api call failed', $today_weather_url);
 			return 'Error getting remote data for today forecast. Please check your server configuration';
 		}
 
 		// try to decode the json
 		$api_response = @json_decode($json_api_response, true);
 		if ($api_response === null and json_last_error() !== JSON_ERROR_NONE) {
-			td_log::log(__FILE__, __FUNCTION__, 'Error decoding the json', $api_response);
+            td_log::log(__FILE__, __FUNCTION__, 'Error decoding the json', $api_response);
 			return 'Error decoding the json from OpenWeatherMap';
 		}
 
@@ -360,6 +423,7 @@ class td_weather
 		}
 
 		//print_r($api_response);
+
 
 
 		// set the language of the api
@@ -407,7 +471,7 @@ class td_weather
 
 		// icon
 		if (isset($api_response['weather'][0]['icon'])) {
-			$icons = array(
+			$icons = array (
 				// day
 				'01d' => 'clear-sky-d',
 				'02d' => 'few-clouds-d',
@@ -439,7 +503,9 @@ class td_weather
 
 		return true;  // return true if ~everything is ok
 	}
-	
+
+
+
 	/**
 	 * adds to the &$weather_data the information for the next 5 days
 	 * @param $atts - the shortcode atts
@@ -449,10 +515,9 @@ class td_weather
 	 *   - true: if everything is ok
 	 *   - string: the error message, if there was an error
 	 */
-	private static function owm_get_five_days_data($atts, &$weather_data)
-	{
+	private static function owm_get_five_days_data ($atts, &$weather_data) {
 		// request 7 days because the current day may be today in a different timezone
-		$today_weather_url = 'https://api.openweathermap.org/data/2.5/forecast?q=' . urlencode($atts['w_location']) . '&lang=' . $atts['w_language'] . '&units=metric&cnt=35&appid=' . $weather_data['api_key'];
+		$today_weather_url = 'http://api.openweathermap.org/data/2.5/forecast/daily?q=' . urlencode($atts['w_location']) . '&lang=' . $atts['w_language'] . '&units=metric&cnt=7&appid=' . $weather_data['api_key'];
 
 		//print("<pre>".print_r($today_weather_url,true)."</pre>");
 
@@ -463,59 +528,54 @@ class td_weather
 
 		// fail
 		if ($json_api_response === false) {
-			td_log::log(__FILE__, __FUNCTION__, 'Api call failed', $today_weather_url);
+            td_log::log(__FILE__, __FUNCTION__, 'Api call failed', $today_weather_url);
 			return 'Error getting remote data for 5 days forecast. Please check your server configuration';
 		}
 
 		// try to decode the json
 		$api_response = @json_decode($json_api_response, true);
 		if ($api_response === null and json_last_error() !== JSON_ERROR_NONE) {
-			td_log::log(__FILE__, __FUNCTION__, 'Error decoding the json', $api_response);
+            td_log::log(__FILE__, __FUNCTION__, 'Error decoding the json', $api_response);
 			return 'Error decoding the json from OpenWeatherMap';
 		}
-		
+
+
 		// today in format like: 20150210
-		//$today_date = date('Y-m-d', current_time('timestamp', 0));
-		
+		$today_date = date( 'Ymd', current_time( 'timestamp', 0 ) );
+
+
 		if (!empty($api_response['list']) and is_array($api_response['list'])) {
-			$tmp_temps = array();
+			$cnt = 0;
 
 			foreach ($api_response['list'] as $index => $day_forecast) {
 
 				if (
 					!empty($day_forecast['dt'])
-					and !empty($day_forecast['main']['temp'])
-				) {// because the api return UTC time and we may have different timezones on the server. Avoid showing the same day twice
-					
-					$current_day = date('j', $day_forecast['dt']);
-					
-					if (!isset($tmp_temps[$current_day])) {
-						$tmp_temps[$current_day]= array (
-							'timestamp' => $day_forecast['dt'],
-							'day_name' => date_i18n('D', $day_forecast['dt']),
-							'day_temp' => array(
-								round($day_forecast['main']['temp_max']),                              // metric
-								round(self::celsius_to_fahrenheit($day_forecast['main']['temp_max']))  //imperial
-							),
-							'owm_day_index' => $index, // used in js to update only the displayed days when we do api calls from JS
-						);
-					} else {
-						
-						if ($tmp_temps[$current_day]['day_temp'][0] < round($day_forecast['main']['temp_max'])) {
-
-							$tmp_temps[$current_day]['day_temp'][0] = round($day_forecast['main']['temp_max']);                               // metric
-							$tmp_temps[$current_day]['day_temp'][1] = round(self::celsius_to_fahrenheit($day_forecast['main']['temp_max']));  //imperial
-						}
+					and !empty($day_forecast['temp']['day'])
+					and $today_date < date('Ymd', $day_forecast['dt'])  // compare today with the forecast date in the format 20150210, today must be smaller. We have to do this hack
+				) {                                                     // because the api return UTC time and we may have different timezones on the server. Avoid showing the same day twice
+					if ($cnt > 4) { // show only 5
+						break;
 					}
+					$weather_data['forecast'][] = array (
+						'timestamp' => $day_forecast['dt'],
+						//'timestamp_readable' => date('Ymd', $day_forecast['dt']),
+						'day_temp' => array (
+							round($day_forecast['temp']['day']), // metric
+							round(self::celsius_to_fahrenheit($day_forecast['temp']['day']))  //imperial
+						),
+						'day_name' => date_i18n('D', $day_forecast['dt']),
+						'owm_day_index' => $index // used in js to update only the displayed days when we do api calls from JS
+					);
+					$cnt++;
 				}
 
 			}
-
-			$weather_data['forecast'] = array_values($tmp_temps);
 			return true;
 		}
 		return false; // return true if ~everything is ok
 	}
+
 
 
 	/**
@@ -523,8 +583,7 @@ class td_weather
 	 * @param $celsius_degrees
 	 * @return float
 	 */
-	private static function celsius_to_fahrenheit($celsius_degrees)
-	{
+	private static function celsius_to_fahrenheit ($celsius_degrees) {
 		$f_degrees = $celsius_degrees * 9 / 5 + 32;
 
 		$rounded_val = round($f_degrees, 1);
@@ -536,15 +595,16 @@ class td_weather
 	}
 
 
+
 	/**
 	 * rounding to .1
 	 * @param $kmph
 	 * @return float
 	 */
-	private static function kmph_to_mph($kmph)
-	{
+	private static function kmph_to_mph ($kmph) {
 		return round($kmph * 0.621371192, 1);
 	}
+
 
 
 	/**
@@ -552,8 +612,7 @@ class td_weather
 	 * @param $msg
 	 * @return string
 	 */
-	private static function error($msg)
-	{
+	private static function error($msg) {
 		if (is_user_logged_in()) {
 			return $msg;
 		}
@@ -561,4 +620,19 @@ class td_weather
 	}
 
 
+
+	private static function get_a_owm_key( $avoid_keys = array() ) {
+
+		if (empty($avoid_keys)) {
+			return self::$owm_api_keys[rand(0, count(self::$owm_api_keys) - 1)];
+		}
+
+		$available_keys = array_values(array_diff(self::$owm_api_keys, $avoid_keys));
+
+		if (empty($available_keys)) {
+			return null;
+		}
+
+		return $available_keys[rand(0, count($available_keys) - 1)];
+	}
 }

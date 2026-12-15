@@ -3988,7 +3988,7 @@ var tdUtil = {};
             jQuery("html, body").stop();
 
 
-            var destination = domElement.find( 'img' ).offset().top;
+            var destination = domElement.offset().top;
             destination = destination - 150;
 
             var distance = Math.abs( jQuery(window).scrollTop() - destination );
@@ -4242,11 +4242,6 @@ var tdAffix = {};
 
                 // overwrite the tdAffix.menu_affix_height variable with the real affix height
                 tdAffix.menu_affix_height = jQuery(tdAffix.menu_selector).height();
-
-                // Fix used to solve 'Sticky Menu - Smart snap'
-                if ( 'smart_snap_always' === tdAffix.tds_snap_menu ) {
-                    tdAffix.top_offset = tdAffix.menu_affix_height;
-                }
             }
             return tdAffix.menu_affix_height;
         },
@@ -4628,9 +4623,6 @@ jQuery().ready(function jQuery_ready() {
     // prevents comments form submission without filing the required form fields
     td_comments_form_validation();
 
-    // bind events to scroll to css class elements
-    td_scroll_to_class();
-
 }); //end on load
 
 
@@ -4882,21 +4874,6 @@ function td_mobile_menu_toogle() {
             jQuery( 'body' ).addClass( 'td-menu-mob-open-menu' );
         }
     });
-
-    jQuery(document).mouseup(function(e) 
-    {
-        var container = jQuery('#td-mobile-nav');
-
-        if ( jQuery( 'body' ).hasClass( 'td-menu-mob-open-menu' ) ) {
-            if (!container.is(e.target) && container.has(e.target).length === 0) 
-            {
-                jQuery( 'body' ).removeClass( 'td-menu-mob-open-menu' );
-            }
-        }
-        
-    });
-
-
 
 
     //handles open/close mobile menu
@@ -5270,59 +5247,6 @@ function td_smart_lists_magnific_popup() {
             }
         }
     });
-
-
-    // Add video magnific popup to 'data-mpf-src' elements
-    jQuery('[data-mfp-src]').magnificPopup({
-
-        preloader: true,
-        tLoading: "Loading url #%curr%...",
-        type: "iframe",
-        markup: '<div class="mfp-iframe-scaler">'+
-                '<div class="mfp-close"></div>'+
-                '<iframe class="mfp-iframe" frameborder="0" allowfullscreen></iframe>'+
-            '</div>', // HTML markup of popup, `mfp-close` will be replaced by the close button
-        iframe: {
-            patterns: {
-                youtube: {
-
-                    index: 'youtube.com/', // String that detects type of video (in this case YouTube). Simply via url.indexOf(index).
-
-                    //id: 'v=', // String that splits URL in a two parts, second part should be %id%
-                    // Or null - full URL will be returned
-                    // Or a function that should return %id%, for example:
-                    // id: function(url) { return 'parsed id'; }
-
-                    id: function( url ) {
-                        var regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]{11,11}).*/;
-                        var match = url.match(regExp);
-                        if (match && match.length >= 2 ) {
-                            return match[2];
-                        }
-                        return null;
-                    },
-
-                    src: '//www.youtube.com/embed/%id%?autoplay=1' // URL that will be set as a source for iframe.
-                },
-                vimeo: {
-
-                    index: 'vimeo.com/', // String that detects type of video (in this case YouTube). Simply via url.indexOf(index).
-
-                    id: '/',
-
-                    src: '//player.vimeo.com/video/%id%?autoplay=1' // URL that will be set as a source for iframe.
-                }
-            },
-            srcAction: 'iframe_src' // Templating object key. First part defines CSS selector, second attribute. "iframe_src" means: find "iframe" and set attribute "src".
-        }
-    });
-
-
-    jQuery('[data-mfp-src]').on('click', function(event) {
-        event.preventDefault();
-
-        jQuery(this).magnificPopup( 'open' );
-    });
 }
 
 
@@ -5475,100 +5399,8 @@ function td_comments_form_validation() {
                 current_input_field.css('border', '1px solid #e1e1e1');
             }
         });
-    });
+    })
 }
-
-
-function td_scroll_to_class() {
-    jQuery('[data-scroll-to-class]').on('click', function(event) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-
-        var $this = jQuery( this),
-            offsetThis = $this.offset(),
-            dataScrollToClass = $this.data( 'scroll-to-class' ),
-            dataScrollOffset = $this.data( 'scroll-offset' ),
-            dataScrollTarget = $this.data( 'scroll-target' );
-
-        if ( 'undefined' === typeof dataScrollOffset || '' === dataScrollOffset ) {
-            dataScrollOffset = 0;
-        }
-
-        if ( 'undefined' !== typeof dataScrollToClass && '' !== dataScrollToClass ) {
-            var $toScrollElement = jQuery( '.' + dataScrollToClass );
-            if ( $toScrollElement.length ) {
-                var offsetElement = $toScrollElement.offset(),
-                    duration = Math.floor( Math.abs( offsetThis.top - offsetElement.top) / 100 ) * 400;
-
-                if ( duration > 1500 ) {
-                    duration = 1500;
-                } else if ( duration < 500 ) {
-                    duration = 500;
-                }
-
-                //console.log(Math.abs( offsetThis.top - offsetElement.top));
-                //console.log(duration);
-                tdUtil.scrollToPosition( offsetElement.top + dataScrollOffset, duration ) ;
-
-                var $li = $this.parent().parent( 'li.menu-item' );
-                if ( $li.length ) {
-                    $li.siblings( '.current-menu-item' ).removeClass( 'current-menu-item' );
-                    $li.addClass( 'current-menu-item' );
-                }
-                jQuery( 'body').removeClass( 'td-menu-mob-open-menu' );
-
-            } else if ( 'undefined' !== typeof dataScrollTarget && '' !== dataScrollTarget ) {
-                td_set_cookies_life(['td-cookie-scroll-to-class', dataScrollToClass, 86400000]);//86400000 is the number of milliseconds in a day
-                td_set_cookies_life(['td-cookie-scroll-offset', dataScrollOffset, 86400000]);//86400000 is the number of milliseconds in a day
-
-                jQuery( 'body').removeClass( 'td-menu-mob-open-menu' );
-                window.location = dataScrollTarget;
-            }
-        }
-    });
-}
-
-jQuery(window).load(function(){
-
-    //read the cookie
-    var td_cookie_scroll_to_class = td_read_site_cookie( 'td-cookie-scroll-to-class' ),
-        td_cookie_scroll_offset = td_read_site_cookie( 'td-cookie-scroll-offset' );
-
-    if ( 'undefined' !== typeof td_cookie_scroll_to_class && null !== td_cookie_scroll_to_class ) {
-
-        // Delete cookies
-        td_set_cookies_life(['td-cookie-scroll-to-class', '', 1]);
-        td_set_cookies_life(['td-cookie-scroll-offset', '', 1]);
-
-        var $toScrollElement = jQuery( '.' + td_cookie_scroll_to_class );
-
-        if ( $toScrollElement.length ) {
-            var offsetElement = $toScrollElement.offset(),
-                duration = Math.floor(Math.abs(offsetElement.top) / 100) * 400;
-
-            if (duration > 1500) {
-                duration = 1500;
-            } else if (duration < 500) {
-                duration = 500;
-            }
-
-            var scrollOffset = 0;
-            if ( 'undefined' !== typeof td_cookie_scroll_offset && null !== td_cookie_scroll_offset ) {
-                scrollOffset = parseInt( td_cookie_scroll_offset );
-            }
-            tdUtil.scrollToPosition(offsetElement.top + scrollOffset, duration);
-
-            var $currentItem = jQuery('[data-scroll-to-class="' + td_cookie_scroll_to_class + '"]');
-            if ( $currentItem.length ) {
-                var $li = $currentItem.parent().parent('li.menu-item');
-                if ($li.length) {
-                    $li.siblings('.current-menu-item').removeClass('current-menu-item');
-                    $li.addClass('current-menu-item');
-                }
-            }
-        }
-    }
-});
 /* global jQuery:false */
 /* global tdUtil:false */
 
@@ -6256,64 +6088,6 @@ function tdModalImage() {
         }
     });
 
-    //popup on modal images in .td-main-content-wrap
-    jQuery( '.td-main-content-wrap' ).magnificPopup({
-        type: 'image',
-        delegate: ".td-modal-image",
-        gallery: {
-            enabled: true,
-            tPrev: tdUtil.getBackendVar( 'td_magnific_popup_translation_tPrev' ), // Alt text on left arrow
-            tNext: tdUtil.getBackendVar( 'td_magnific_popup_translation_tNext' ), // Alt text on right arrow
-            tCounter: tdUtil.getBackendVar( 'td_magnific_popup_translation_tCounter' ) // Markup for "1 of 7" counter
-        },
-        ajax: {
-            tError: tdUtil.getBackendVar( 'td_magnific_popup_translation_ajax_tError' )
-        },
-        image: {
-            tError: tdUtil.getBackendVar( 'td_magnific_popup_translation_image_tError' ),
-            titleSrc: function( item ) {//console.log(item.el);
-                //alert(jQuery(item.el).data("caption"));
-                var td_current_caption = jQuery( item.el ).data( 'caption' );
-                if ( 'undefined' !== typeof td_current_caption ) {
-                    return td_current_caption;
-                } else {
-                    return '';
-                }
-            }
-        },
-        zoom: {
-            enabled: true,
-            duration: 300,
-            opener: function( element ) {
-                return element.find( 'img' );
-            }
-        },
-        callbacks: {
-            change: function( item ) {
-                tdModalImageLastEl = item.el;
-                //setTimeout(function(){
-                tdUtil.scrollIntoView( item.el );
-                //}, 100);
-            },
-            beforeClose: function() {
-                tdAffix.allow_scroll = false;
-
-                tdUtil.scrollIntoView( tdModalImageLastEl );
-
-                var interval_td_affix_scroll = setInterval(function() {
-
-                    if ( ! tdIsScrollingAnimation ) {
-                        clearInterval( interval_td_affix_scroll );
-                        setTimeout(function() {
-                            tdAffix.allow_scroll = true;
-                            //tdAffix.td_events_scroll(td_events.scroll_window_scrollTop);
-                        }, 100 );
-                    }
-                }, 100 );
-            }
-        }
-    });
-
 
 
 
@@ -6482,7 +6256,6 @@ var tdBlocks = {};
             event.preventDefault();
 
             var currentBlockObj = tdBlocks.tdGetBlockObjById(jQuery(this).data('td_block_id'));
-            console.log(currentBlockObj);
 
             if ( jQuery(this).hasClass('ajax-page-disabled') || true === currentBlockObj.is_ajax_running ) {
                 return;
@@ -6923,7 +6696,7 @@ var tdBlocks = {};
 
             //get the element
             var elCurTdBlockInner = jQuery('#' + current_block_obj.id);
-console.log(current_block_obj);
+
             //remove any remaining loaders
             jQuery('.td-loader-gif').remove();
 
@@ -6935,7 +6708,7 @@ console.log(current_block_obj);
             var tdTmpBlockHeight = elCurTdBlockInner.height();
             elCurTdBlockInner.css('height', tdTmpBlockHeight);
 
-td_user_action = "infinite_load";
+
             //show the loader only if we have a cache MISS
             if ( false === cache_hit ) {
                 if ( 'load_more' === td_user_action) {
@@ -7984,6 +7757,26 @@ var tdDemoMenu;
         // document - vertical mouse position
         mousePosY: 0,
 
+        // The timer waiting to start de interval
+        startTimeout: undefined,
+
+        // The interval that decreases the padding-left css value and increases the left css value of the screen demo (previewer of the demo)
+        startInterval: undefined,
+
+
+
+        // Flag marks that it's possible to move the mouse to the original demo
+        _extendedDemo: false,
+
+        // The current demo element (for which the counters have been applied)
+        _currentElement: undefined,
+
+        // The timer waiting to start the interval for extended demo
+        _startExtendedTimeout: undefined,
+
+        // The interval that decreases the width css value of the extended element
+        _startExtendedInterval: undefined,
+
 
 
 
@@ -8005,7 +7798,18 @@ var tdDemoMenu;
             // cloase the preview on mouse leave
             jQuery(document).mouseleave(function (event) {
 
+                // Any existing timeout is cleard to stop any further css settings
+                if (undefined !== tdDemoMenu.startTimeout) {
+                    window.clearTimeout(tdDemoMenu.startTimeout);
+                }
+
+                // Any existing interval is cleard to stop any further css settings
+                if (undefined !== tdDemoMenu.startInterval) {
+                    window.clearInterval(tdDemoMenu.startInterval);
+                }
+
                 jQuery('.td-screen-demo:first').css('visibility', 'hidden');
+                jQuery('.td-screen-demo-extend:first').hide();
             });
 
             // Show/hide the arrow skin scroll element
@@ -8039,6 +7843,15 @@ var tdDemoMenu;
                         easing: 'easeInOutQuart'
                     });
             }).mouseenter(function (event) {
+                // Any existing timeout is cleard to stop any further css settings
+                if (undefined !== tdDemoMenu.startTimeout) {
+                    window.clearTimeout(tdDemoMenu.startTimeout);
+                }
+
+                // Any existing interval is cleard to stop any further css settings
+                if (undefined !== tdDemoMenu.startInterval) {
+                    window.clearInterval(tdDemoMenu.startInterval);
+                }
 
                 //jQuery( '#td-theme-settings' ).find( '.td-screen-demo:first' ).hide();
                 jQuery('#td-theme-settings').find('.td-screen-demo:first').css('visibility', 'hidden');
@@ -8053,6 +7866,16 @@ var tdDemoMenu;
                 function (event) {
 
                 //console.log( 'in MAIN ' + contor++);
+
+                    // Any existing timeout is cleard to stop any further css settings
+                    if (undefined !== tdDemoMenu.startTimeout) {
+                        window.clearTimeout(tdDemoMenu.startTimeout);
+                    }
+
+                    // Any existing interval is cleard to stop any further css settings
+                    if (undefined !== tdDemoMenu.startInterval) {
+                        window.clearInterval(tdDemoMenu.startInterval);
+                    }
 
                     var
                     // The css class of the container element
@@ -8092,8 +7915,7 @@ var tdDemoMenu;
                         dataImgUrl = $this.data('img-url');
 
                     if (imgElement.length) {
-                        imgElement.replaceWith( '<img src="' + dataImgUrl + '"/>' );
-                        //imgElement.attr('src', dataImgUrl);
+                        imgElement.attr('src', dataImgUrl);
                     } else {
                         jQueryDisplayEl.html('<img src="' + dataImgUrl + '"/>');
                     }
@@ -8167,16 +7989,284 @@ var tdDemoMenu;
 
                     //console.log('out MAIN ');
 
+                    jQuery('.td-screen-demo-extend:first').hide();
+
                     var
                     // The jquery object of the previewer demo element
-                        jQueryDisplayEl = jQuery('.td-screen-demo:first');
+                        jQueryDisplayEl = jQuery('.td-screen-demo:first'),
 
-                    //jQueryDisplayEl.hide();
-                    jQueryDisplayEl.css('visibility', 'hidden');
+                    // The css right value
+                        existingRightValue = jQueryDisplayEl.css('right'),
+
+                    // The css padding-right value
+                        existingExtraRightValue = jQueryDisplayEl.css('padding-right'),
+
+                    // The css width value
+                        existingWidthValue = jQueryDisplayEl.css('width'),
+
+                    // The integer css right value
+                        newRightValue = parseInt(existingRightValue.replace('px', '')),
+
+                    // The integer css padding-right value
+                        newExtraRightValue = parseInt(existingExtraRightValue.replace('px', '')),
+
+                    // The step value used to decrease the padding-left css value and to increase the left css value
+                        step = 10,
+
+                    // The waiting time (ms) for the timeout
+                        startTimeoutWait = 50,
+
+                    // The time (ms) for the interval
+                    //startIntervalWait = 15,
+                    startIntervalWait = 15,
+
+                        newWidthValue = parseInt(existingWidthValue.replace('px', ''));
+
+
+                    var $this = jQuery(this);
+                    tdDemoMenu._currentElement = $this;
+
+                    var tdThemeSettingsWidth = parseInt(jQuery('#td-theme-settings').css('width').replace('px', ''));
+
+                    if (newExtraRightValue > 0) {
+
+                        // Clear any timeout if there's one, because a new one will be created
+                        if (undefined !== tdDemoMenu.startTimeout) {
+                            window.clearTimeout(tdDemoMenu.startTimeout);
+                            tdDemoMenu.startTimeout = undefined;
+                        }
+
+                        // Clear any interval if there's one, because a new one will be created
+                        if (undefined !== tdDemoMenu.startInterval) {
+                            window.clearInterval(tdDemoMenu.startInterval);
+                            tdDemoMenu.startInterval = undefined;
+                        }
+
+                        tdDemoMenu.startTimeout = setTimeout(function () {
+
+
+                            // Extended demo is eligible to be shown (true)
+                            // The flag is set to false when the mouse is found in wrong position (mouse position is reached)
+                            // The flag is set to true when the counters (the timer and the interval) finish, there the extended demo element being shown
+                            tdDemoMenu._extendedDemo = true;
+
+                            tdDemoMenu.startInterval = setInterval(function () {
+
+                                    var dataWidthPreview = jQueryDisplayEl.data('width-preview');
+
+                                    newRightValue += step;
+                                    newExtraRightValue -= step;
+                                    newWidthValue -= step;
+
+                                    var mousePositionFound = false;
+
+                                    if (newExtraRightValue <= 0 ||
+                                        newWidthValue < dataWidthPreview ||
+                                        tdDemoMenu.mousePosX <= jQuery(window).width() - tdThemeSettingsWidth ||
+                                        tdDemoMenu.mousePosX >= jQuery(window).width() - newRightValue) {
+
+                                        // Clear any timeout, and we should have one, because we finished
+                                        if (undefined !== tdDemoMenu.startTimeout) {
+                                            window.clearTimeout(tdDemoMenu.startTimeout);
+                                            tdDemoMenu.startTimeout = undefined;
+                                        }
+
+                                        // Clear any interval, and we should have one, because we finished
+                                        if (undefined !== tdDemoMenu.startInterval) {
+                                            window.clearInterval(tdDemoMenu.startInterval);
+                                            tdDemoMenu.startInterval = undefined;
+                                        }
+
+                                        newExtraRightValue = 0;
+                                        newRightValue = jQueryDisplayEl.data('right-value');
+                                        newWidthValue = dataWidthPreview;
+
+                                        if (tdDemoMenu.mousePosX >= jQuery(window).width() - newRightValue) {
+                                            mousePositionFound = true;
+                                        }
+                                    }
+
+                                    jQueryDisplayEl.css({
+                                        'right': newRightValue,
+                                        'padding-right': newExtraRightValue,
+                                        'width': newWidthValue
+                                    });
+
+                                    // The timeout started and the interval are stopped (The mouse was reached or the css computation is done)
+                                    if (mousePositionFound) {
+                                        tdDemoMenu._extendedDemo = false;
+                                        tdDemoMenu._checkMousePosition();
+                                    } else if (undefined === tdDemoMenu.startTimeout && undefined === tdDemoMenu.startInterval) {
+                                        tdDemoMenu._extendedDemo = true;
+                                        tdDemoMenu._showExtendedScreenDemo();
+                                    }
+
+                                }, startIntervalWait
+                            );
+                        }, startTimeoutWait);
+
+                    } else {
+                        //jQueryDisplayEl.hide();
+                        jQueryDisplayEl.css('visibility', 'hidden');
+                    }
                 }
 
             ).mousemove(function(event) {
                 tdDemoMenu._moveScreenDemo( event );
+            });
+
+            //jQuery('.td-screen-demo').hover(
+            //    function (event) {
+            //        //jQuery(this).show();
+            //        jQuery(this).css('visibility', 'visible');
+            //
+            //        tdDemoMenu._resetTdScreeDemoExtendWidth();
+            //    },
+            //    function (event) {
+            //
+            //        // We are on mouseleave event, and because of this, if the main counters (the timer and the interval) are not finished, it means we
+            //        // don't have any extended demo element, so it's okay to set its flag to false and hide the extended demo element and the previewer demo element (this element)
+            //
+            //        // The main counters (the timer and the interval) are cleared immediately, because their final step can make extend demo visible
+            //
+            //        // Clear any timeout, and we should have one, because we finished
+            //        if (undefined !== tdDemoMenu.startTimeout) {
+            //            window.clearTimeout(tdDemoMenu.startTimeout);
+            //            tdDemoMenu.startTimeout = undefined;
+            //        }
+            //
+            //        // Clear any interval, and we should have one, because we finished
+            //        if (undefined !== tdDemoMenu.startInterval) {
+            //            window.clearInterval(tdDemoMenu.startInterval);
+            //            tdDemoMenu.startInterval = undefined;
+            //        }
+            //
+            //        //jQuery(this).hide();
+            //        jQuery(this).css('visibility', 'hidden');
+            //        jQuery('.td-screen-demo-extend:first').hide();
+            //    }
+            //
+            //).mousemove(function(event) {
+            //    //tdDemoMenu._moveScreenDemo( event );
+            //});
+
+            jQuery('.td-screen-demo-extend').hover(
+                function (event) {
+
+                if ( tdDemoMenu._extendedDemo ) {
+
+                    // Set the flag to false to not execute this routine twice on mouseenter event
+                    tdDemoMenu._extendedDemo = false;
+
+                    var
+
+                    // The jquery current element
+                        $this = jQuery(this),
+
+                    // The jquery '.td-screen-demo' element
+                        $tdScreenDemo = jQuery('.td-screen-demo:first'),
+
+                    // The css width value
+                    //columnWidth = $this.data('width-column'),
+                        columnWidth = parseInt(jQuery('#td-theme-settings').css('width').replace('px', '')) / 2,
+
+                    // The step value used to decrease the padding-left css value and to increase the left css value
+                        step = 10,
+
+                    // The waiting time (ms) for the timeout
+                        startTimeoutWait = 50,
+
+                    // The time (ms) for the interval
+                    //startIntervalWait = 15,
+                        startIntervalWait = 15,
+
+                            newWidthValue = columnWidth;
+
+                        $this.css({
+                            'width': columnWidth + 'px',
+                            'top': $tdScreenDemo.css('top')
+                        });
+
+                        $this.show();
+                        //$tdScreenDemo.show();
+                        $tdScreenDemo.css('visibility', 'visible');
+
+
+                        tdDemoMenu._startExtendedTimeout = setTimeout(function () {
+
+                            tdDemoMenu._startExtendedInterval = setInterval(function () {
+
+                                newWidthValue -= step;
+
+                                var mousePositionFound = false;
+
+                                if (newWidthValue < 0 ||
+                                    tdDemoMenu.mousePosX <= jQuery(window).width() - columnWidth - newWidthValue) {
+
+                                    // Clear any timeout, and we should have one, because we finished
+                                    if (undefined !== tdDemoMenu._startExtendedTimeout) {
+                                        window.clearTimeout(tdDemoMenu._startExtendedTimeout);
+                                        tdDemoMenu._startExtendedTimeout = undefined;
+                                    }
+
+                                    // Clear any interval, and we should have one, because we finished
+                                    if (undefined !== tdDemoMenu._startExtendedInterval) {
+                                        window.clearInterval(tdDemoMenu._startExtendedInterval);
+                                        tdDemoMenu._startExtendedInterval = undefined;
+                                    }
+
+                                    if (tdDemoMenu.mousePosX <= jQuery(window).width() - columnWidth - newWidthValue) {
+                                        mousePositionFound = true;
+                                    }
+
+                                    newWidthValue = columnWidth;
+
+                                    $this.hide();
+                                }
+
+                                $this.css({
+                                    'width': newWidthValue,
+                                    'top': $tdScreenDemo.css('top')
+                                });
+
+                                if (mousePositionFound) {
+                                    tdDemoMenu._checkMousePosition();
+                                }
+                            }, startIntervalWait);
+                        }, startTimeoutWait);
+                    }
+                },
+                function (event) {
+
+                    /**
+                     * 1. clear any extended timer/interval
+                     * 2. hide the element
+                     * 3. adjust its width to the initial value
+                     * 4. hide the previewer element (this will be shown by the a mouseenter event if it's the case)
+                     */
+
+                    // Clear any timeout, and we should have one, because we finished
+                    if (undefined !== tdDemoMenu._startExtendedTimeout) {
+                        window.clearTimeout(tdDemoMenu._startExtendedTimeout);
+                        tdDemoMenu._startExtendedTimeout = undefined;
+                    }
+
+                    // Clear any interval, and we should have one, because we finished
+                    if (undefined !== tdDemoMenu._startExtendedInterval) {
+                        window.clearInterval(tdDemoMenu._startExtendedInterval);
+                        tdDemoMenu._startExtendedInterval = undefined;
+                    }
+
+                    tdDemoMenu._resetTdScreeDemoExtendWidth();
+
+                    jQuery(this).hide();
+
+                    //jQuery( '.td-screen-demo:first').hide();
+                    jQuery('.td-screen-demo:first').css('visibility', 'hidden');
+                }
+
+            ).mousemove(function(event) {
+                //tdDemoMenu._moveScreenDemo( event );
             });
         },
 
@@ -8226,7 +8316,29 @@ var tdDemoMenu;
 
 
 
+        /**
+         * Used when the width of the demo menu has changed (the width of the extended screen also changes)
+         * @private
+         */
+        _resetTdScreeDemoExtendWidth: function () {
 
+            var widthColumn = parseInt(jQuery('#td-theme-settings').css('width').replace('px', '')) / 2;
+
+            jQuery('.td-screen-demo-extend:first').css({
+                'width': widthColumn + 'px'
+            });
+        },
+
+        _showExtendedScreenDemo: function () {
+
+            if (tdDemoMenu._extendedDemo) {
+
+                jQuery('.td-screen-demo-extend:first').css({
+                    top: jQuery('.td-screen-demo:first').css('top')
+                }).show();
+
+            }
+        },
 
         _checkMousePosition: function () {
 
@@ -13936,7 +14048,7 @@ var tdWeather = {};
             if (tdLocalCache.exist(tdWeather._currentPositionCacheKey)) {
                 tdWeather._owmGetFiveDaysData(tdLocalCache.get(tdWeather._currentPositionCacheKey));
             } else {
-                var weather = 'http://api.openweathermap.org/data/2.5/forecast?lat=' + tdWeather._currentLatitude + '&lon=' + tdWeather._currentLongitude + '&units=metric&lang=' + tdWeather._currentItem.api_language + '&appid=' + tdWeather._currentItem.api_key;
+                var weather = 'http://api.openweathermap.org/data/2.5/forecast/daily?lat=' + tdWeather._currentLatitude + '&lon=' + tdWeather._currentLongitude + '&units=metric&lang=' + tdWeather._currentItem.api_language + '&appid=' + tdWeather._currentItem.api_key;
                 //console.log('forecast: ' + weather);
                 jQuery.ajax({
                     dataType: "jsonp",
@@ -13960,12 +14072,8 @@ var tdWeather = {};
 
             // process the data
             for (var item_index = 0; item_index < tdWeather._currentItem.forecast.length ; item_index++) {
-                //limit forecast to 5 days - api brings 35 x 3 hour intervals and at the end of the day you get 6 days forecast
-                if (item_index === 5) {
-                    break;
-                }
                 var current_forecast = tdWeather._currentItem.forecast[item_index];
-                current_forecast.day_temp[0] = tdUtil.round(data.list[current_forecast.owm_day_index].main.temp_max);   //celsius
+                current_forecast.day_temp[0] = tdUtil.round(data.list[current_forecast.owm_day_index].temp.day);        //celsius
                 current_forecast.day_temp[1] = tdWeather._celsiusToFahrenheit(current_forecast.day_temp[0]);            //imperial
             }
             tdWeather._renderCurrentItem();
@@ -14039,7 +14147,6 @@ var tdWeather = {};
 
             // full list of items! - just the temperature
             for (var item_index = 0; item_index < tdWeather._currentItem.forecast.length ; item_index++) {
-                blockInner.find('.td-day-' + item_index).html(tdWeather._currentItem.forecast[item_index].day_name);
                 blockInner.find('.td-degrees-' + item_index).html(tdWeather._currentItem.forecast[item_index].day_temp[currentTempUnit]);
             }
 
@@ -14170,7 +14277,7 @@ var tdWeather = {};
             } else {
 
                 //console.log('city weather api request!');
-                var weather = 'https://api.openweathermap.org/data/2.5/weather?q=' + encodeURIComponent(location) + '&lang=' + tdWeather._currentItem.api_language + '&units=metric&appid=' + tdWeather._currentItem.api_key;
+                var weather = 'http://api.openweathermap.org/data/2.5/weather?q=' + encodeURIComponent(location) + '&lang=' + tdWeather._currentItem.api_language + '&units=metric&appid=' + tdWeather._currentItem.api_key;
 
                 //console.log('city api request url: ' + weather);
 
@@ -14219,7 +14326,7 @@ var tdWeather = {};
 
                 //console.log('api forecast request!');
 
-                var weather = 'https://api.openweathermap.org/data/2.5/forecast?q=' + tdWeather._currentItem.api_location + '&lang=' + tdWeather._currentItem.api_language + '&units=metric&cnt=35&appid=' + tdWeather._currentItem.api_key;
+                var weather = 'http://api.openweathermap.org/data/2.5/forecast/daily?q=' + tdWeather._currentItem.api_location + '&lang=' + tdWeather._currentItem.api_language + '&units=metric&cnt=7&appid=' + tdWeather._currentItem.api_key;
 
                 //console.log('city forecast api request url: ' + weather);
 
@@ -14244,51 +14351,62 @@ var tdWeather = {};
             // save the data to localCache
             tdLocalCache.set(tdWeather._currentLocationCacheKey, data);
 
-            var newForecast = {},
-                newForecastIsEmpty = true,
-                ObjProto = Object.prototype,
-                hasOwnProperty = ObjProto.hasOwnProperty; //safe reference to the hasOwnProperty function, in case it's been overridden accidentally
-
+            /**
+             * ---------------------------------------------------------------------------------------------------
+             * go through the api data list and increment the counter when we find a past day or the same as today
+             * ---------------------------------------------------------------------------------------------------
+             */
+            var counter = 0;
             for (var list_item_index = 0; list_item_index <  data.list.length ; list_item_index++) {
-                if (hasOwnProperty.call(data.list[list_item_index], 'dt')) {
 
-                    var timestamp = data.list[list_item_index].dt,
-                        currentDay = td_date_i18n('Ymd', timestamp);
+                var timestamp = data.list[list_item_index].dt;
+                //console.log(timestamp);
 
-                    if (hasOwnProperty.call(newForecast, currentDay) === false) {
-                        newForecast[currentDay] = {
-                            timestamp: timestamp,
-                            day_name: td_date_i18n('D', timestamp),
-                            day_temp: [
-                                tdUtil.round(data.list[list_item_index].main.temp_max),
-                                tdUtil.round(tdWeather._celsiusToFahrenheit(data.list[list_item_index].main.temp_max))
-                            ],
-                            owm_day_index: list_item_index
-                        }
-                    } else {
-                        if (newForecast[currentDay].day_temp[0] < tdUtil.round(data.list[list_item_index].main.temp_max)) {
+                //the forecast day in a 'easy to read' format - for testing purposes
+                var forecast_day_format = td_date_i18n('Y m d, H:i a, T', timestamp);
+                //console.log(forecast_day_format);
 
-                            newForecast[currentDay].day_temp[0] = tdUtil.round(data.list[list_item_index].main.temp_max);
-                            newForecast[currentDay].day_temp[1] = tdUtil.round(tdWeather._celsiusToFahrenheit(data.list[list_item_index].main.temp_max));
-                        }
-                    }
+                var today_date = td_date_i18n('Ymd');
+                var forecast_day = td_date_i18n('Ymd', timestamp);
 
-                    newForecastIsEmpty = false;
+                // compare today with the forecast date in the format 20150210, today must be smaller
+                if (today_date >= forecast_day){
+                    counter = counter + 1;
                 }
+
             }
 
+            /**
+             * --------------------------------------------------------------------------------------------------
+             * check the data and set the current forecast day index accordingly
+             * --------------------------------------------------------------------------------------------------
+             */
+            for (var item_index = 0; item_index < tdWeather._currentItem.forecast.length ; item_index++) {
+                var current_forecast = tdWeather._currentItem.forecast[item_index];
 
-            if (newForecastIsEmpty === false) {
-                tdWeather._currentItem.forecast = [];
-                for (var key in newForecast) {
-                    //limit forecast to 5 days - api brings 35 x 3 hour intervals and at the end of the day you get 6 days forecast
-                    if (tdWeather._currentItem.forecast.length === 5) {
-                        break;
-                    }
-                    tdWeather._currentItem.forecast[tdWeather._currentItem.forecast.length] = newForecast[key];
+                //daca indexul ii pe 1 si trebuie trecut pe 2
+                if (item_index === 0 && counter > 1 && current_forecast.owm_day_index < 2){
+                    var current_forecast_owm_day_index_update_status_2 = true;
                 }
-            }
 
+                //daca trebuie setat pe 2 actulizeaza indexul curent
+                if (current_forecast_owm_day_index_update_status_2) {
+                    current_forecast.owm_day_index = current_forecast.owm_day_index + 1;
+                }
+
+                //daca e pe 2 si trebuie trecut pe 1
+                if (item_index === 0 && counter < 2 && current_forecast.owm_day_index > 1){
+                    var current_forecast_owm_day_index_update_status_1 = true;
+                }
+
+                //daca trebuie setat pe 1 actulizeaza indexul curent
+                if (current_forecast_owm_day_index_update_status_1) {
+                    current_forecast.owm_day_index = current_forecast.owm_day_index - 1;
+                }
+
+                current_forecast.day_temp[0] = tdUtil.round(data.list[current_forecast.owm_day_index].temp.day);        //celsius
+                current_forecast.day_temp[1] = tdWeather._celsiusToFahrenheit(current_forecast.day_temp[0]);            //imperial
+            }
             tdWeather._renderCurrentItem();
         }
 

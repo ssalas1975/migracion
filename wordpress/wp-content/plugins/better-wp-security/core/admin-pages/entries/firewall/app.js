@@ -51,7 +51,7 @@ export default function App( { history } ) {
 									component={ CreateRule }
 								/>
 								<Route
-									path="/rules/:id"
+									path={ '/rules/:id(\\d+)' }
 									component={ Rule }
 								/>
 								<Route

@@ -3,14 +3,39 @@
     <div class="td-mobile-container">
         <!-- mobile menu top section -->
         <div class="td-menu-socials-wrap">
-            
+            <!-- socials -->
+            <div class="td-menu-socials">
+                <?php
+                //get the socials that are set by user
+                $td_get_social_network = td_options::get_array('td_social_networks');
+
+                if(!empty($td_get_social_network)) {
+                    foreach($td_get_social_network as $social_id => $social_link) {
+                        if(!empty($social_link)) {
+                            echo td_social_icons::get_icon($social_link, $social_id, true);
+                        }
+                    }
+                }
+                ?>
+            </div>
             <!-- close button -->
-            <!--div class="td-mobile-close">
+            <div class="td-mobile-close">
                 <a href="#"><i class="td-icon-close-mobile"></i></a>
-            </div-->
+            </div>
         </div>
 
-        
+        <!-- login section -->
+        <?php if (td_util::get_option('tds_login_sign_in_widget') == 'show') { ?>
+            <div class="td-menu-login-section">
+                <?php
+                if ( is_user_logged_in() ) {
+                    locate_template('parts/logged.php', true);
+                } else {
+                    locate_template('parts/login.php', true);
+                }
+                ?>
+            </div>
+        <?php } ?>
 
         <!-- menu section -->
         <div class="td-mobile-content">

@@ -305,12 +305,6 @@ a.td-tooltip {
   border-right-color: #30749B;
 }
 /* --------- */
-/* NEWSMAG theme panel */
-/* --------- */
-.newsmag_page_td_theme_panel #wpcontent {
-  background-repeat: repeat;
-}
-/* --------- */
 /* NEWSPAPER theme panel */
 /* --------- */
 .newspaper_page_td_theme_panel #wpcontent {
@@ -325,8 +319,8 @@ a.td-tooltip {
 .ionmag_page_td_theme_panel .td-button-add-new-sidebar {
   background-color: #ec4d4d;
 }
-.ionmag_page_td_theme_panel .wp-picker-container input.button {
-  background-color: #ec4d4d;
+.ionmag_page_td_theme_panel .wp-picker-container .button {
+  background-color: #ec4d4d !important;
 }
 .ionmag_page_td_theme_panel .td-panel-save-button {
   background: none;
@@ -1328,44 +1322,40 @@ title one row controls
 .wp-picker-container input.wp-color-picker[type="text"] {
   height: 32px !important;
   box-shadow: none !important;
-  vertical-align: top;
 }
-.wp-picker-container input.button {
+.wp-picker-container .button {
   color: #FFFFFF;
   font-size: 13px;
   text-decoration: none;
-  padding: 0 11px 0 11px !important;
-  background-color: #4db2ec;
+  padding: 0px 11px 0px 11px !important;
+  background-color: #4db2ec !important;
   display: inline-block;
-  margin: 0 0 0 6px !important;
-  border: 0 !important;
+  margin: 0px 0px 0px 6px !important;
+  border: 0px !important;
   height: 32px !important;
-  border-radius: 0;
+  border-radius: 0px;
   box-shadow: none !important;
 }
-.wp-picker-container input.button:hover,
-.wp-picker-container input.button:focus,
-.wp-picker-container input.button:active,
-.wp-picker-container input.button:visited {
+.wp-picker-container .button:hover,
+.wp-picker-container .button:focus,
+.wp-picker-container .button:active,
+.wp-picker-container .button:visited {
   color: #FFFFFF;
   background-color: #4db2ec;
   border-radius: 0 !important;
   border: 0 !important;
   box-shadow: none !important;
-  -webkit-transform: none;
-  transform: none;
 }
 .wp-picker-container .wp-color-result {
   border-radius: 0;
   height: 32px;
   border: 0;
   padding-left: 35px;
-  -webkit-box-shadow: inset 1px 1px 6px -2px rgba(0, 0, 0, 0.4) !important;
-  -moz-box-shadow: inset 1px 1px 6px -2px rgba(0, 0, 0, 0.4) !important;
-  box-shadow: inset 1px 1px 6px -2px rgba(0, 0, 0, 0.4) !important;
+  -webkit-box-shadow: inset 1px 1px 6px -2px rgba(0, 0, 0, 0.4);
+  -moz-box-shadow: inset 1px 1px 6px -2px rgba(0, 0, 0, 0.4);
+  box-shadow: inset 1px 1px 6px -2px rgba(0, 0, 0, 0.4);
 }
-.wp-picker-container .wp-color-result:after,
-.wp-picker-container .wp-color-result .wp-color-result-text {
+.wp-picker-container .wp-color-result:after {
   border-radius: 0;
   display: inline-block;
   border: 0;
@@ -1378,16 +1368,6 @@ title one row controls
   margin-right: 3px;
   position: relative;
   top: 3px;
-}
-.wp-picker-container .wp-color-result .wp-color-result-text {
-  top: 0;
-}
-.wp-picker-container .wp-color-result.button {
-  height: 32px;
-  padding-left: 35px;
-}
-.wp-picker-container {
-  display: inline-block;
 }
 .wp-picker-container .iris-picker {
   margin-bottom: 64px;
@@ -1419,20 +1399,6 @@ title one row controls
   font-weight: bold;
   margin-bottom: 23px;
   text-decoration: underline;
-}
-.td-footer-page-container .td-select-style-overwrite {
-  display: inline-block;
-  margin-bottom: 0;
-  vertical-align: middle;
-  margin-right: 20px;
-}
-.td-view-footer-page {
-  display: inline-block;
-  background-color: #222;
-  color: #fff;
-  text-decoration: none;
-  padding: 7px 17px;
-  vertical-align: middle;
 }
 .td-panel-no-settings-found {
   background-color: white;
@@ -1832,21 +1798,6 @@ title one row controls
   font-weight: 700;
 }
 /*  ----------------------------------------------------------------------------
-    style new sidebar input fields
-*/
-.td-new-sidebar-field-error .td-panel-control-comment {
-  margin: 10px 0 0 10px;
-  color: #ff7a7a;
-  font-size: 11px;
-  font-style: italic;
-  line-height: 15px;
-}
-.td-new-sidebar-field-error .td-button-add-new-sidebar {
-  pointer-events: none;
-  cursor: pointer;
-  opacity: 0.7;
-}
-/*  ----------------------------------------------------------------------------
     style footer
 */
 #td-panel-footer .td-small-wrapper-o-separator {
@@ -2163,19 +2114,6 @@ title one row controls
 }
 #td-panel-footer .td_panel_box_footer_settings .td-small-wrapper-o-separator:nth-child(6n) {
   margin-right: 0;
-}
-#td-multipurpose-plugin .td-box .td-box {
-  margin-left: 0;
-  margin-right: 15px;
-}
-#td-multipurpose-plugin .td-box .td-box .td-panel-fonts-header {
-  margin-left: 132px;
-}
-#td-multipurpose-plugin .td-box .td-box .td-panel-font-typography .td-box-description {
-  width: 117px;
-}
-#td-multipurpose-plugin .td-box .td-box .td-panel-font-typography .td-box-control-full {
-  width: 658px;
 }
 /*  ----------------------------------------------------------------------------
     pagebuilder
@@ -4047,8 +3985,6 @@ title one row controls
   border: none !important;
   position: static !important;
   float: left;
-  -webkit-transform: none !important;
-  transform: none !important;
 }
 .td-demo-page-content .button-primary,
 .td-demo-page-content .button-secondary {
@@ -5244,9 +5180,6 @@ a:focus {
   -moz-box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1) !important;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1) !important;
 }
-.widget-content .wp-picker-container .wp-color-result-text {
-  visibility: hidden;
-}
 .tdc-tabs {
   padding: 0 12px;
 }
@@ -5421,28 +5354,6 @@ a:focus {
   font-size: 14px;
   padding: 0 36px;
   line-height: 23px;
-}
-.td-thickbox #TB_ajaxContent .td-confirm-info input {
-  background-color: transparent;
-  border-width: 0 0 1px 0;
-  -webkit-box-shadow: none;
-  -moz-box-shadow: none;
-  box-shadow: none;
-  border-color: rgba(255, 255, 255, 0.41);
-  padding: 8px;
-  margin-top: 10px;
-  text-align: center;
-  font-size: 16px;
-  line-height: 32px;
-  color: #fff;
-  width: 100%;
-}
-.td-thickbox #TB_ajaxContent .td-confirm-info label {
-  display: block;
-}
-.td-thickbox #TB_ajaxContent .td-confirm-info .info {
-  margin-top: 10px;
-  line-height: 19px;
 }
 .td-thickbox .td-confirm-buttons {
   text-align: center;

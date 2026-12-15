@@ -1,0 +1,661 @@
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+	require_once( ABSPATH . 'wp-admin/includes/file.php' );
+	require_once( 'wp-gpx-maps-utils-nggallery.php' );
+
+function wpgpxmaps_getAttachedImages( $dt, $lat, $lon, $dtoffset, &$error ) {
+	$result = array();
+
+	try {
+		$attachments = get_children( array(
+			'post_parent'    => get_the_ID(),
+			'post_type'      => 'attachment',
+			/* show all -1 */
+			'numberposts'    => -1,
+			'post_status'    => 'inherit',
+			'post_mime_type' => 'image',
+			'order'          => 'ASC',
+			'orderby'        => 'menu_order ASC',
+		) );
+
+		foreach ( $attachments as $attachment_id => $attachment ) {
+			$img_src      = wp_get_attachment_image_src( $attachment_id, 'full' );
+			$img_thmb     = wp_get_attachment_image_src( $attachment_id, 'thumbnail' );
+			$img_metadata = wp_get_attachment_metadata( $attachment_id );
+			$img_file     = get_attached_file( $attachment_id );
+
+			$item         = array();
+			$item['data'] = wp_get_attachment_link( $attachment_id, array( 105, 105 ) );
+			if ( false === strpos( $item['data'], 'alt=' ) ) {
+				if (!empty(get_the_excerpt($attachment_id))) {
+					$item['data'] = str_replace('src=','alt="' . esc_attr(get_the_excerpt($attachment_id)) . '" src=',$item['data']);
+				} elseif (!empty(get_the_title($attachment_id))) {
+					$item['data'] = str_replace('src=','alt="' . esc_attr(get_the_title($attachment_id)) . '" src=',$item['data']);
+				} else {
+					$item['data'] = str_replace('src=','alt="missing caption" src=',$item['data']);
+				}
+			}
+			
+			if ( is_callable( 'exif_read_data' ) ) {
+				try {
+					$exif = @exif_read_data( $img_file );
+				} catch (Exception $e) {
+					$exif = false;
+				}
+								
+				if ( is_array( $exif ) ) {
+					$item['lon'] = getExifGps( isset( $exif['GPSLongitude'] ) ? $exif['GPSLongitude'] : 0, isset( $exif['GPSLongitudeRef'] ) ? $exif['GPSLongitudeRef'] : '' );
+					$item['lat'] = getExifGps( isset( $exif['GPSLatitude'] ) ? $exif['GPSLatitude'] : 0, isset( $exif['GPSLatitudeRef'] ) ? $exif['GPSLatitudeRef'] : '' );
+					if ( ( $item['lat'] != 0 ) || ( $item['lon'] != 0 ) ) {
+						$result[] = $item;
+					} elseif ( isset( $exif['DateTimeOriginal'] ) ) {
+						$_dt   = strtotime( $exif['DateTimeOriginal'] ) + $dtoffset;
+						$_item = findItemCoordinate( $_dt, $dt, $lat, $lon );
+						if ( $_item != null ) {
+							$item['lat'] = $_item['lat'];
+							$item['lon'] = $_item['lon'];
+							$result[]    = $item;
+						}
+					}
+				}
+			} else {
+				$error .= "Sorry, <a href='http://php.net/manual/en/function.exif-read-data.php' target='_blank' >exif_read_data</a> function not found! check your hosting.<br />";
+			}
+		}
+	} catch ( Exception $e ) {
+		$error .= 'Error When Retrieving attached images: ' . esc_html($e->getMessage()) . '<br />';
+	}
+	return $result;
+}
+
+function wp_gpx_maps_sitePath() {
+	return substr( substr( __FILE__, 0, strrpos( __FILE__, 'wp-content' ) ), 0, -1 );
+	// return substr(get_home_path(), 0, -1);
+}
+
+/**
+ * GPX folder of the current user, relative to the uploads folder:
+ * administrators use /gpx, editors and authors their own /gpx/<username>.
+ */
+function wpgpxmaps_gpxUploadSubdir() {
+	if ( ! current_user_can( 'manage_options' ) && current_user_can( 'publish_posts' ) ) {
+		return '/gpx/' . sanitize_file_name( wp_get_current_user()->user_login );
+	}
+	return '/gpx';
+}
+
+function gpxFolderPath() {
+	$upload_dir = wp_upload_dir();
+	$ret        = $upload_dir['basedir'] . wpgpxmaps_gpxUploadSubdir();
+	return str_replace( array( '/', '\\' ), DIRECTORY_SEPARATOR, $ret );
+}
+
+function gpxCacheFolderPath() {
+	$upload_dir  = wp_upload_dir();
+	$uploadsPath = $upload_dir['basedir'];
+	$ret         = $uploadsPath . DIRECTORY_SEPARATOR . 'gpx' . DIRECTORY_SEPARATOR . '~cache';
+	return str_replace( array( '/', '\\' ), DIRECTORY_SEPARATOR, $ret );
+}
+
+function relativeGpxFolderPath() {
+	$sitePath    = wp_gpx_maps_sitePath();
+	$realGpxPath = gpxFolderPath();
+	$ret         = str_replace( $sitePath, '', $realGpxPath ) . DIRECTORY_SEPARATOR;
+	return str_replace( array( '/', '\\' ), DIRECTORY_SEPARATOR, $ret );
+}
+
+function relativeGpxCacheFolderPath() {
+	$sitePath         = wp_gpx_maps_sitePath();
+	$realGpxCachePath = gpxCacheFolderPath();
+	$ret              = str_replace( $sitePath, '', $realGpxCachePath ) . DIRECTORY_SEPARATOR;
+	return str_replace( array( '/', '\\' ), DIRECTORY_SEPARATOR, $ret );
+}
+
+function wpgpxmaps_recursive_remove_directory( $directory, $empty = false ) {
+	if ( substr( $directory, -1 ) == '/' ) {
+		$directory = substr( $directory, 0, -1 );
+	}
+	if ( ! file_exists( $directory ) || ! is_dir( $directory ) ) {
+		return false;
+	} elseif ( is_readable( $directory ) ) {
+		$handle = opendir( $directory );
+		while ( false !== ( $item = readdir( $handle ) ) ) {
+			if ( $item != '.' && $item != '..' ) {
+				$path = $directory . '/' . $item;
+				if ( is_dir( $path ) ) {
+					wpgpxmaps_recursive_remove_directory( $path );
+				} else {
+					wp_delete_file( $path );
+				}
+			}
+		}
+		closedir( $handle );
+		if ( false == $empty ) {
+			if ( ! rmdir( $directory ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- empty cache folder, WP_Filesystem not needed
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+function wpgpxmaps_getPoints( $gpxPath, $gpxOffset = 10, $donotreducegpx = false, $distancetype = 0, $maxPoints = 0 ) {
+
+	if ( is_string( $gpxPath ) && '' != $gpxPath && file_exists( $gpxPath ) ) {
+		$points = wpgpxmaps_parseXml( $gpxPath, $gpxOffset, $distancetype, $maxPoints );
+	} else {
+		$points        = wpgpxmaps_emptyPoints();
+		$points->error = __( 'file not found.', 'wp-gpx-maps' );
+	}
+
+	/* Reduce the points to around 200 to speedup */
+	if ( $donotreducegpx != true ) {
+		$count = count( $points->lat );
+		if ( $count > 200 ) {
+			$f = round( $count/200 );
+			if ( $f > 1 )
+				for ( $i = $count - 1; $i > 0;$i-- )
+			if ( $i % $f != 0 && isset( $points->lat[$i] ) ) {
+				unset( $points->dt[$i] );
+				unset( $points->lat[$i] );
+				unset( $points->lon[$i] );
+				unset( $points->ele[$i] );
+				unset( $points->dist[$i] );
+				unset( $points->speed[$i] );
+				unset( $points->hr[$i] );
+				unset( $points->atemp[$i] );
+				unset( $points->cad[$i] );
+				unset( $points->grade[$i] );
+			}
+		}
+	}
+	return $points;
+}
+
+/**
+ * Empty result of wpgpxmaps_parseXml(), used when the file can't be read or parsed.
+ */
+function wpgpxmaps_emptyPoints() {
+	$points = new stdClass;
+
+	$points->dt    = array();
+	$points->lat   = array();
+	$points->lon   = array();
+	$points->ele   = array();
+	$points->dist  = array();
+	$points->speed = array();
+	$points->hr    = array();
+	$points->atemp = array();
+	$points->cad   = array();
+	$points->grade = array();
+
+	$points->maxTime      = 0;
+	$points->minTime      = 0;
+	$points->maxEle       = 0;
+	$points->minEle       = 0;
+	$points->totalEleUp   = 0;
+	$points->totalEleDown = 0;
+	$points->avgSpeed     = 0;
+	$points->avgCad       = 0;
+	$points->avgHr        = 0;
+	$points->avgTemp      = 0;
+	$points->totalLength  = 0;
+
+	/* Why the file has no points, for the error message */
+	$points->error = '';
+
+	return $points;
+}
+
+/**
+ * Find a value in the decoded <extensions> of a track point, ignoring the namespace prefix
+ * (e.g. 'hr' matches ns3:hr, gpxtpx:hr and hr). Returns 0 when not found or not numeric.
+ */
+function wpgpxmaps_getExtensionValue( $data, $name ) {
+	if ( ! is_array( $data ) ) {
+		return 0;
+	}
+	foreach ( $data as $key => $value ) {
+		$parts = explode( ':', (string) $key );
+		if ( end( $parts ) === $name && is_numeric( $value ) ) {
+			return (float) $value;
+		}
+		if ( is_array( $value ) ) {
+			$found = wpgpxmaps_getExtensionValue( $value, $name );
+			if ( 0 != $found ) {
+				return $found;
+			}
+		}
+	}
+	return 0;
+}
+
+/**
+ * Load a GPX file without network access (no remote DTD or entities).
+ */
+function wpgpxmaps_loadXmlFile( $filePath ) {
+	return @simplexml_load_file( $filePath, 'SimpleXMLElement', LIBXML_NONET );
+}
+
+/**
+ * Points of a track file (GPX, TCX, KML / KMZ or FIT). $points->error is set when the file can't be read
+ * or has no track points.
+ */
+function wpgpxmaps_parseXml( $filePath, $gpxOffset, $distancetype, $maxPoints = 0 ) {
+
+	$tracks = wpgpxmaps_readTracks( $filePath );
+
+	if ( false === $tracks ) {
+		$points        = wpgpxmaps_emptyPoints();
+		$points->error = __( 'the file is not a valid GPX, TCX, KML or FIT file.', 'wp-gpx-maps' );
+		return $points;
+	}
+
+	$points = wpgpxmaps_buildPoints( $tracks, $gpxOffset, $distancetype, $maxPoints );
+	if ( ! $points->lat ) {
+		$points->error = __( 'the file has no track points.', 'wp-gpx-maps' );
+	}
+	return $points;
+}
+
+function wpgpxmaps_getWayPoints( $gpxPath ) {
+	if ( ! is_string( $gpxPath ) || '' == $gpxPath || ! file_exists( $gpxPath ) ) {
+		return array();
+	}
+
+	/* Not GPX: KML placemarks are waypoints, the other formats have none (unreadable files are reported by the track) */
+	$uri = wpgpxmaps_xmlUri( $gpxPath );
+	if ( false === $uri || ! class_exists( 'XMLReader' ) || 'gpx' !== wpgpxmaps_xmlRootName( $uri ) ) {
+		return wpgpxmaps_readKmlWaypoints( $gpxPath );
+	}
+
+	/* Read wpt by wpt, so a GPX with a very long track doesn't have to fit in memory */
+	$reader = new XMLReader();
+	if ( ! @$reader->open( $uri, null, LIBXML_NONET ) ) {
+		return array();
+	}
+	$previous   = libxml_use_internal_errors( true );
+	$namespaces = array( '', 'http://www.topografix.com/GPX/1/0', 'http://www.topografix.com/GPX/1/1' );
+	$points     = array();
+	$ok         = $reader->read();
+	global $wpdb;
+
+	while ( $ok ) {
+		if ( XMLReader::ELEMENT === $reader->nodeType && in_array( $reader->localName, array( 'trk', 'rte' ), true ) ) {
+			/* Tracks and routes have no waypoints: skip their points */
+			$ok = $reader->next();
+			continue;
+		}
+		if ( XMLReader::ELEMENT === $reader->nodeType && 'wpt' === $reader->localName && in_array( (string) $reader->namespaceURI, $namespaces, true ) ) {
+			$wpt = @$reader->expand();
+			if ( $wpt instanceof DOMElement ) {
+				/* Same values as SimpleXML gave before: first child with that name in the namespace of the wpt */
+				$v = array();
+				foreach ( $wpt->childNodes as $child ) {
+					if ( XML_ELEMENT_NODE === $child->nodeType && (string) $child->namespaceURI === (string) $wpt->namespaceURI && ! isset( $v[ $child->localName ] ) ) {
+						$text = '';
+						foreach ( $child->childNodes as $part ) {
+							if ( XML_TEXT_NODE === $part->nodeType || XML_CDATA_SECTION_NODE === $part->nodeType ) {
+								$text .= $part->nodeValue;
+							}
+						}
+						$v[ $child->localName ] = $text;
+					}
+				}
+				$sym = isset( $v['sym'] ) ? $v['sym'] : '';
+				$img = '';
+
+				if ( $sym ) {
+					$img_name = 'map-marker-' . $sym;
+					$img_id   = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_name = %s AND post_type = 'attachment'", $img_name ) );
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.DirectQuery
+					if ( ! is_null( $img_id ) ) {
+						$img = wp_get_attachment_url( $img_id );
+					}
+				}
+
+				$points[] = array(
+					'lat'  => (float) $wpt->getAttribute( 'lat' ),
+					'lon'  => (float) $wpt->getAttribute( 'lon' ),
+					'ele'  => (float) ( isset( $v['ele'] ) ? $v['ele'] : '' ),
+					'time' => isset( $v['time'] ) ? $v['time'] : '',
+					'name' => esc_html( isset( $v['name'] ) ? $v['name'] : '' ),
+					'desc' => esc_html( isset( $v['desc'] ) ? $v['desc'] : '' ),
+					'sym'  => esc_html( $sym ),
+					'type' => esc_html( isset( $v['type'] ) ? $v['type'] : '' ),
+					'img'  => esc_url( $img ),
+				);
+			}
+			$ok = $reader->next();
+			continue;
+		}
+		$ok = $reader->read();
+	}
+
+	$errors = libxml_get_errors();
+	libxml_clear_errors();
+	libxml_use_internal_errors( $previous );
+	$reader->close();
+
+	/* Not valid XML: no waypoints, as before (the track reports the error) */
+	foreach ( $errors as $error ) {
+		if ( LIBXML_ERR_FATAL === $error->level ) {
+			return array();
+		}
+	}
+	return $points;
+}
+
+/**
+ * Values used to color the track (attribute colorby), one per map point and in the same order as the map data
+ * (null where the tracks are separated). Returns an empty array when the GPX has no data for that value.
+ *
+ * grade: % slope averaged over about 2 x $grade_half meters (raw GPS points change slope at every meter)
+ * speed: in the speed unit of the chart; hr: bpm; elevation: m or ft as the chart.
+ */
+function wpgpxmaps_colorValues( $points, $colorby, $unit_of_measure, $unit_of_measure_speed, $grade_half = 50 ) {
+
+	if ( ! in_array( $colorby, array( 'grade', 'speed', 'hr', 'elevation' ), true ) || ! is_array( $points->lat ) ) {
+		return array();
+	}
+
+	$keys    = array_keys( $points->lat );
+	$values  = array();
+	$hasData = false;
+	$feet    = ( wpgpxmaps_FEET_MILES == $unit_of_measure || wpgpxmaps_FEET_NAUTICALMILES == $unit_of_measure );
+
+	foreach ( $keys as $n => $k ) {
+
+		if ( null === $points->lat[ $k ] ) {
+			$values[] = null;
+			continue;
+		}
+
+		$value = null;
+
+		if ( 'grade' == $colorby ) {
+			/* Points about $grade_half m before and after (at least the next point on each side), inside the same track */
+			$dist = (float) $points->dist[ $k ];
+			$from = $n;
+			$to   = $n;
+			while ( $from > 0 && null !== $points->lat[ $keys[ $from - 1 ] ] && ( $from == $n || $dist - (float) $points->dist[ $keys[ $from - 1 ] ] <= $grade_half ) ) {
+				$from--;
+			}
+			while ( $to < count( $keys ) - 1 && null !== $points->lat[ $keys[ $to + 1 ] ] && ( $to == $n || (float) $points->dist[ $keys[ $to + 1 ] ] - $dist <= $grade_half ) ) {
+				$to++;
+			}
+			$run  = (float) $points->dist[ $keys[ $to ] ] - (float) $points->dist[ $keys[ $from ] ];
+			$ele1 = (float) $points->ele[ $keys[ $from ] ];
+			$ele2 = (float) $points->ele[ $keys[ $to ] ];
+			if ( $run > 0 && 0 != $ele1 && 0 != $ele2 ) {
+				$value = ( $ele2 - $ele1 ) / $run * 100;
+			}
+		} elseif ( 'speed' == $colorby ) {
+			if ( (float) $points->speed[ $k ] > 0 ) {
+				$value = (float) convertSpeed( $points->speed[ $k ], $unit_of_measure_speed );
+			}
+		} elseif ( 'hr' == $colorby ) {
+			if ( (float) $points->hr[ $k ] > 0 ) {
+				$value = (float) $points->hr[ $k ];
+			}
+		} elseif ( 'elevation' == $colorby ) {
+			if ( 0 != (float) $points->ele[ $k ] ) {
+				$value = (float) $points->ele[ $k ] * ( $feet ? 3.2808399 : 1 );
+			}
+		}
+
+		if ( null !== $value ) {
+			$hasData = true;
+			$value   = round( $value, 1 );
+		}
+		/* Points without a value keep the color of the previous one: use the previous value */
+		$values[] = ( null === $value && $n > 0 ) ? end( $values ) : $value;
+	}
+
+	return $hasData ? $values : array();
+}
+
+/**
+ * Distance keeps growing across tracks: every track (after a null separator) starts from the distance
+ * reached by the previous one, so the chart does not restart from 0.
+ */
+function wpgpxmaps_cumulativeDistance( $points ) {
+	$offset = 0;
+	$last   = 0;
+	foreach ( array_keys( $points->lat ) as $k ) {
+		if ( null === $points->lat[ $k ] ) {
+			$offset = $last;
+			continue;
+		}
+		if ( null !== $points->dist[ $k ] ) {
+			$points->dist[ $k ] = round( (float) $points->dist[ $k ] + $offset, 2 );
+			$last               = $points->dist[ $k ];
+		}
+	}
+	if ( $last > 0 ) {
+		$points->totalLength = $last;
+	}
+	return $points;
+}
+
+/**
+ * Merge the points of several GPX files (attribute gpx="a.gpx,b.gpx") into one result,
+ * with a null separator between the files and the statistics of the whole route.
+ */
+function wpgpxmaps_mergePoints( $parts ) {
+
+	$parts = array_values( array_filter( $parts, 'is_object' ) );
+
+	if ( count( $parts ) == 1 ) {
+		return wpgpxmaps_cumulativeDistance( $parts[0] );
+	}
+
+	$merged = wpgpxmaps_emptyPoints();
+	$fields = array( 'dt', 'lat', 'lon', 'ele', 'dist', 'speed', 'hr', 'atemp', 'cad', 'grade' );
+
+	foreach ( $parts as $part ) {
+		if ( ! $part->lat ) {
+			continue;
+		}
+		if ( $merged->lat ) {
+			foreach ( $fields as $f ) {
+				$merged->{$f}[] = null;
+			}
+		}
+		foreach ( $fields as $f ) {
+			foreach ( array_values( $part->$f ) as $value ) {
+				$merged->{$f}[] = $value;
+			}
+		}
+
+		if ( 0 != $part->maxEle || 0 != $part->minEle ) {
+			$merged->maxEle = ( 0 == $merged->maxEle && 0 == $merged->minEle ) ? $part->maxEle : max( $merged->maxEle, $part->maxEle );
+			$merged->minEle = ( 0 == $merged->minEle ) ? $part->minEle : min( $merged->minEle, $part->minEle );
+		}
+		$merged->totalEleUp   += (float) $part->totalEleUp;
+		$merged->totalEleDown += (float) $part->totalEleDown;
+		if ( $part->maxTime ) {
+			$merged->maxTime = max( (int) $merged->maxTime, (int) $part->maxTime );
+		}
+		if ( $part->minTime ) {
+			$merged->minTime = $merged->minTime ? min( (int) $merged->minTime, (int) $part->minTime ) : (int) $part->minTime;
+		}
+	}
+
+	/* Averages of the whole route */
+	$averages = array(
+		'avgSpeed' => array( 'speed', null ),
+		'avgCad'   => array( 'cad', 0 ),
+		'avgHr'    => array( 'hr', 0 ),
+		'avgTemp'  => array( 'atemp', 1 ),
+	);
+	foreach ( $averages as $stat => $def ) {
+		$values = array_filter( $merged->{$def[0]} );
+		if ( $values ) {
+			$avg              = array_sum( $values ) / count( $values );
+			$merged->$stat = null === $def[1] ? $avg : (float) round( $avg, $def[1] );
+		} else {
+			$merged->$stat = null;
+		}
+	}
+
+	return wpgpxmaps_cumulativeDistance( $merged );
+}
+
+/**
+ * Extra statistics from the parsed points (after the merge of several GPX files):
+ * movingTime (seconds, pauses excluded), maxSpeed (m/s, 99th percentile of the smoothed speed),
+ * maxGrade and minGrade (%, averaged over about 200 m: over shorter stretches a small elevation error of the GPS or
+ * of a terrain model gives grades like 70%).
+ */
+function wpgpxmaps_extraStats( $points ) {
+
+	$stats = array(
+		'movingTime' => 0,
+		'maxSpeed'   => 0,
+		'maxGrade'   => null,
+		'minGrade'   => null,
+	);
+
+	if ( ! is_array( $points->lat ) ) {
+		return $stats;
+	}
+
+	$keys   = array_keys( $points->lat );
+	$speeds = array();
+
+	foreach ( $keys as $n => $k ) {
+		if ( $n == 0 || null === $points->lat[ $k ] || null === $points->lat[ $keys[ $n - 1 ] ] ) {
+			continue;
+		}
+		$t1    = isset( $points->dt[ $keys[ $n - 1 ] ] ) ? (int) $points->dt[ $keys[ $n - 1 ] ] : 0;
+		$t2    = isset( $points->dt[ $k ] ) ? (int) $points->dt[ $k ] : 0;
+		$speed = (float) $points->speed[ $k ];
+		if ( $speed > 0 ) {
+			$speeds[] = $speed;
+		}
+		/* Moving: faster than 0.5 m/s (1.8 km/h); long stops between two points are excluded */
+		if ( $t1 > 0 && $t2 > $t1 && $speed >= 0.5 ) {
+			$stats['movingTime'] += $t2 - $t1;
+		}
+	}
+
+	/* Max speed on the smoothed speed (median of 5 points), like the chart: single GPS spikes do not count */
+	$speeds = array_values( array_filter( wpgpxmaps_smoothSpeed( $points ), function ( $v ) {
+		return $v > 0;
+	} ) );
+	if ( $speeds ) {
+		sort( $speeds );
+		$stats['maxSpeed'] = $speeds[ (int) floor( ( count( $speeds ) - 1 ) * 0.99 ) ];
+	}
+
+	$grades = array_filter( wpgpxmaps_colorValues( $points, 'grade', '0', '0', 100 ), 'is_numeric' );
+	if ( $grades ) {
+		$stats['maxGrade'] = max( $grades );
+		$stats['minGrade'] = min( $grades );
+	}
+
+	return $stats;
+}
+
+/**
+ * Values in the order of the map points (as returned by wpgpxmaps_colorValues) keyed like $points->lat.
+ */
+function wpgpxmaps_valuesByKey( $points, $values ) {
+	$keys = array_keys( $points->lat );
+	return count( $keys ) === count( $values ) ? array_combine( $keys, $values ) : array();
+}
+
+/**
+ * Speed for the chart: median of 5 neighbouring points inside the same track, which removes single GPS spikes.
+ * Keyed like $points->speed.
+ */
+function wpgpxmaps_smoothSpeed( $points ) {
+	$keys   = array_keys( $points->lat );
+	$result = array();
+	foreach ( $keys as $n => $k ) {
+		if ( null === $points->lat[ $k ] ) {
+			continue;
+		}
+		$window = array();
+		for ( $j = $n - 2; $j <= $n + 2; $j++ ) {
+			if ( $j < 0 || $j >= count( $keys ) || null === $points->lat[ $keys[ $j ] ] ) {
+				continue;
+			}
+			/* Stop at the separator between two tracks */
+			$between = $j < $n ? array_slice( $keys, $j, $n - $j ) : array_slice( $keys, $n, $j - $n + 1 );
+			foreach ( $between as $b ) {
+				if ( null === $points->lat[ $b ] ) {
+					continue 2;
+				}
+			}
+			$window[] = (float) $points->speed[ $keys[ $j ] ];
+		}
+		sort( $window );
+		$result[ $k ] = $window ? $window[ (int) floor( count( $window ) / 2 ) ] : (float) $points->speed[ $k ];
+	}
+	return $result;
+}
+
+/**
+ * Seconds as h:mm:ss (hours are not limited to 24).
+ */
+function wpgpxmaps_formatDuration( $seconds ) {
+	$seconds = (int) $seconds;
+	return sprintf( '%02d:%02d:%02d', intdiv( $seconds, 3600 ), intdiv( $seconds % 3600, 60 ), $seconds % 60 );
+}
+
+function toRadians( $degrees ) {
+	return (float) ( $degrees * 3.1415926535897932385 / 180 );
+}
+
+function calculateDistance( $lat1, $lon1, $ele1, $lat2, $lon2, $ele2, $distancetype ) {
+	/* Distance typ: Climb */
+	if ( '2' == $distancetype ) {
+		return (float) $ele1 - (float) $ele2;
+
+		/* Distance typ: Flat */
+	} elseif ( '1' == $distancetype ) {
+		$alpha = (float) sin( (float) toRadians( (float) $lat2 - (float) $lat1 ) / 2 );
+		$beta  = (float) sin( (float) toRadians( (float) $lon2 - (float) $lon1 ) / 2 );
+		/* Distance in meters */
+		$a    = (float) ( (float) $alpha * (float) $alpha ) + (float) ( (float) cos( (float) toRadians( $lat1 ) ) * (float) cos( (float) toRadians( $lat2 ) ) * (float) $beta * (float) $beta );
+		$dist = 2 * 6369628.75 * (float) atan2( (float) sqrt( (float) $a ), (float) sqrt( 1 - (float) $a ) );
+		return (float) sqrt( (float) pow( (float) $dist, 2 ) + pow( (float) $lat1 - (float) $lat2, 2 ) );
+
+		/* Distance typ: Normal */
+	} else {
+		$alpha = (float) sin( (float) toRadians( (float) $lat2 - (float) $lat1 ) / 2 );
+		$beta  = (float) sin( (float) toRadians( (float) $lon2 - (float) $lon1 ) / 2 );
+		/* Distance in meters */
+		$a    = (float) ( (float) $alpha * (float) $alpha ) + (float) ( (float) cos( (float) toRadians( $lat1 ) ) * (float) cos( (float) toRadians( $lat2 ) ) * (float) $beta * (float) $beta );
+		$dist = 2 * 6369628.75 * (float) atan2( (float) sqrt( (float) $a ), (float) sqrt( 1 - (float) $a ) );
+		$d    = (float) sqrt( (float) pow( (float) $dist, 2 ) + pow( (float) $lat1 - (float) $lat2, 2 ) );
+		return sqrt( (float) pow( (float) $ele1 - (float) $ele2, 2 ) + (float) pow( (float) $d, 2 ) );
+	}
+}
+
+function my_date_diff( $old_date, $new_date ) {
+	$t1 = strtotime( $new_date );
+	$t2 = strtotime( $old_date );
+
+	/* Fix for milliceconds */
+	$t1 += date_getDecimals( $new_date );
+	$t2 += date_getDecimals( $old_date );
+
+	$offset = (float) ( $t1 - $t2 );
+
+	return $offset;
+}
+
+function date_getDecimals( $date ) {
+	if ( preg_match( '(\.([0-9]{2})Z?)', $date, $matches ) ) {
+		return (float) ( (float) $matches[1] / 100 );
+	} else {
+		return 0;
+	}
+}

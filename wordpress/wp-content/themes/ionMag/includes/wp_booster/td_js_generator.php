@@ -1,8 +1,5 @@
 <?php
 function td_js_generator() {
-	if (is_admin()) {
-		td_js_buffer::add_variable( 'td_admin_url', admin_url() );
-	}
     td_js_buffer::add_variable('td_ajax_url', admin_url('admin-ajax.php?td_theme_name=' . TD_THEME_NAME . '&v=' . TD_THEME_VERSION));
     td_js_buffer::add_variable('td_get_template_directory_uri', get_template_directory_uri());
     td_js_buffer::add_variable('tds_snap_menu', td_util::get_option('tds_snap_menu'));
@@ -59,20 +56,21 @@ function td_js_generator() {
             $td_date_i18n_format = 'l, F j, Y';
         }
         td_js_buffer::add_variable('tdsDateFormat', $td_date_i18n_format);
-    }
 
-	// global used by tdDatei18n.js
-	global $wp_locale;
-	$monthNames = array_map(array($wp_locale, 'get_month'), range(1, 12));
-	$monthNamesShort = array_map(array($wp_locale, 'get_month_abbrev'), $monthNames);
-	$dayNames = array_map(array($wp_locale, 'get_weekday'), range(0, 6));
-	$dayNamesShort = array_map(array($wp_locale, 'get_weekday_abbrev'), $dayNames);
-	td_js_buffer::add_variable('tdDateNamesI18n', array(
-		"month_names" => $monthNames,
-		"month_names_short" => $monthNamesShort,
-		"day_names" => $dayNames,
-		"day_names_short" => $dayNamesShort
-	));
+        // get months and days
+        global $wp_locale;
+        $monthNames = array_map(array($wp_locale, 'get_month'), range(1, 12));
+        $monthNamesShort = array_map(array($wp_locale, 'get_month_abbrev'), $monthNames);
+        $dayNames = array_map(array($wp_locale, 'get_weekday'), range(0, 6));
+        $dayNamesShort = array_map(array($wp_locale, 'get_weekday_abbrev'), $dayNames);
+
+        td_js_buffer::add_variable('tdDateNamesI18n', array(
+            "month_names" => $monthNames,
+            "month_names_short" => $monthNamesShort,
+            "day_names" => $dayNames,
+            "day_names_short" => $dayNamesShort
+        ));
+    }
 
     //tinymce video playlits shortcodes
     if (td_api_features::is_enabled('video_playlists') === false){

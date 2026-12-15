@@ -1,0 +1,1223 @@
+# Translation of Plugins - WP Bulk Delete - Stable (latest release) in Spanish (Spain)
+# This file is distributed under the same license as the Plugins - WP Bulk Delete - Stable (latest release) package.
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2026-11-16 22:22:09+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: GlotPress/4.1.0\n"
+"Language: es\n"
+"Project-Id-Version: Plugins - WP Bulk Delete - Stable (latest release)\n"
+
+#: includes/delele-posts-form-functions.php:941
+msgid "Recommended for large data — deletes all matching items in safe batches without server timeout"
+msgstr "Recomendado para datos grandes — elimina todos los elementos coincidentes en lotes seguros sin tiempo de espera del servidor"
+
+#: includes/delele-posts-form-functions.php:940
+msgid "Delete in background"
+msgstr "Borrar de fondo"
+
+#: includes/common-functions.php:247
+msgid "Background delete started successfully."
+msgstr "Borrado de fondo comenzó correctamente."
+
+#: includes/common-functions.php:203
+msgid "Background Delete - "
+msgstr "Borrado de fondo - "
+
+#: includes/ajax-delete-handler.php:176
+msgid "Session expired or no remaining items found. Please refresh and try again."
+msgstr "La sesión caducó o no se encontraron los elementos restantes. Refresca e inténtalo de nuevo."
+
+#: includes/admin/posts/wp-bulk-delete-posts.php:72
+#: includes/admin/posts/wp-bulk-delete-posts.php:79
+msgid "Export to XML"
+msgstr "Exportar a XML"
+
+#: includes/admin/posts/wp-bulk-delete-posts.php:71
+#: includes/admin/posts/wp-bulk-delete-posts.php:75
+#: includes/admin/users/display-delete-users.php:143
+#: includes/admin/users/display-delete-users.php:146
+msgid "Export to CSV"
+msgstr "Exportar a CSV"
+
+#: includes/admin/admin-pages.php:160
+msgid "WooCommerce General"
+msgstr "General de WooCommerce"
+
+#: includes/admin/admin-pages.php:157
+msgid "WooCommerce Orders"
+msgstr "Pedidos de WooCommerce"
+
+#: includes/admin/admin-pages.php:154
+msgid "WooCommerce Products"
+msgstr "Productos de WooCommerce"
+
+#: includes/admin/admin-pages.php:151
+msgid "WooCommerce Users"
+msgstr "Usuarios de WooCommerce"
+
+#: includes/delele-posts-form-functions.php:784
+msgid "Inactive"
+msgstr "Inactivo"
+
+#: includes/delele-posts-form-functions.php:888
+msgid "Choose Post Types for Auto Drafts:"
+msgstr "Elige los tipos de contenido para los borradores automáticos:"
+
+#: includes/delele-posts-form-functions.php:859
+msgid "Choose Post Types for Trash:"
+msgstr "Elige los tipos de contenido para la papelera:"
+
+#: includes/delele-posts-form-functions.php:830
+msgid "Choose Post Types for Revisions:"
+msgstr "Elige los tipos de contenido para las revisiones:"
+
+#: includes/delele-meta-form-functions.php:59
+#: includes/delele-posts-form-functions.php:833
+#: includes/delele-posts-form-functions.php:862
+#: includes/delele-posts-form-functions.php:891
+msgid "Clear All"
+msgstr "Vaciar todo"
+
+#: includes/delele-meta-form-functions.php:56
+msgid "Choose Post Types for Metadata Cleanup (Applies to Duplicate Post and Comment Meta):"
+msgstr "Seleccione los tipos de contenido para la limpieza de metadatos (se aplica a los metadatos de entradas y comentarios duplicados):"
+
+#: includes/ajax-delete-handler.php:53
+msgid "Could not determine delete type."
+msgstr "No se pudo determinar el tipo de borrado."
+
+#: includes/ajax-delete-handler.php:33 includes/ajax-delete-handler.php:229
+#: includes/common-functions.php:142
+msgid "You do not have permission to perform this action."
+msgstr "No tienes permiso para ejecutar esta acción."
+
+#: includes/delele-terms-form-functions.php:142
+msgid "meta value"
+msgstr "valor meta"
+
+#: includes/delele-terms-form-functions.php:133
+msgid "Select Term Meta Key"
+msgstr "Seleccionar clave meta del término"
+
+#: includes/delele-terms-form-functions.php:131
+msgid "Term Meta Key"
+msgstr "Clave meta del término"
+
+#: includes/delele-terms-form-functions.php:105
+msgid "Taxonomy Meta Filter "
+msgstr "Filtro meta de taxonomía "
+
+#: includes/delele-users-form-functions.php:397
+msgid "User Login "
+msgstr "Acceso del usuario "
+
+#: includes/delele-users-form-functions.php:372
+msgid "User Display Name "
+msgstr "Nombre visible del usuario "
+
+#: includes/delele-users-form-functions.php:347
+msgid "User Nicename "
+msgstr "Slug de usuario "
+
+#: includes/delele-comments-form-functions.php:610
+msgid "Comment Author Email "
+msgstr "Correo electrónico del autor del comentario "
+
+#: includes/delele-comments-form-functions.php:465
+msgid "Comment Meta Key"
+msgstr "Clave meta del comentario"
+
+#: includes/delele-comments-form-functions.php:462
+msgid "Comment Meta Key "
+msgstr "Clave meta del comentario "
+
+#: includes/delele-comments-form-functions.php:423
+msgid "Comment Meta Filter "
+msgstr "Filtro meta del comentario "
+
+#: includes/delele-comments-form-functions.php:226
+#: includes/delele-comments-form-functions.php:630
+msgid "Comment Description "
+msgstr "Descripción del comentario "
+
+#: includes/delele-posts-form-functions.php:1331
+msgid "Quick Delete Filter "
+msgstr "Filtro de borrado rápido "
+
+#: includes/delele-posts-form-functions.php:324
+msgid "Delete posts from Quick Delete "
+msgstr "Borrar entradas desde borrado rápido "
+
+#: includes/delele-posts-form-functions.php:443
+msgid " Modified "
+msgstr " Modificado "
+
+#: includes/delele-posts-form-functions.php:360
+msgid " Date "
+msgstr " Fecha "
+
+#: includes/delele-posts-form-functions.php:217
+msgid " Taxonomy "
+msgstr " Taxonomía "
+
+#. translators: %d: Number of posts.
+#: includes/delele-posts-form-functions.php:137
+msgid " (%d)"
+msgstr " (%d)"
+
+#. translators: %s: meta text.
+#: includes/delele-meta-form-functions.php:47
+msgid " %s"
+msgstr " %s"
+
+#. translators: %s: Plugin slug used in image alt text.
+#: includes/admin/support-page.php:136
+msgid "%s Image"
+msgstr "%s imagen"
+
+#: includes/delele-posts-form-functions.php:589
+msgid "Post IDs "
+msgstr "ID de las entradas "
+
+#: includes/delele-comments-form-functions.php:659
+msgid "Select Comment Type"
+msgstr "Selecciona el tipo de comentario"
+
+#: includes/delele-comments-form-functions.php:177
+#: includes/delele-comments-form-functions.php:654
+msgid "Comment Type "
+msgstr "Tipo de comentario "
+
+#: includes/admin/admin-pages.php:89 includes/admin/admin-pages.php:90
+#: includes/admin/admin-pages.php:116
+#: includes/admin/posts/display-delete-posts.php:78
+#: includes/admin/posts/display-delete-posts.php:80
+msgid "WooCommerce"
+msgstr "WooCommerce"
+
+#: includes/delele-posts-form-functions.php:1251
+msgid "Duplicate Posts Filter "
+msgstr "Filtro de entradas duplicadas "
+
+#: includes/delele-posts-form-functions.php:1213
+msgid "Post IDs Filter "
+msgstr "Filtro de IDs de entrada "
+
+#: includes/delele-posts-form-functions.php:739
+msgid "It enables removing duplicate posts/pages/custom post types. This option filters out duplicate posts by post titles."
+msgstr "Activa eliminar entradas, páginas o tipos de contenido personalizado duplicados. Esta opción filtra las entradas duplicadas basándose en sus títulos."
+
+#: includes/delele-posts-form-functions.php:729
+msgid "Duplicate Posts "
+msgstr "Entradas duplicadas "
+
+#: includes/class-wpbd-plugin-deactivation.php:278
+msgid "* By submitting this form, you will also be sending us your email address &amp; website URL."
+msgstr "* Al enviar este formulario, también nos enviarás tu dirección de correo electrónico &amp; la URL de tu sitio web."
+
+#: includes/class-wpbd-plugin-deactivation.php:261
+msgid "Could you please share why you are deactivating WP Bulk Delete plugin ?"
+msgstr "¿Podrías por favor compartir por qué estás desactivando el plugin WP Bulk Delete?"
+
+#: includes/class-wpbd-plugin-deactivation.php:257
+msgid "Quick Feedback"
+msgstr "Comentario rápido"
+
+#: includes/delele-meta-form-functions.php:43
+msgid "Check all metadata to delete cleanup including options are given below."
+msgstr "Marca todos los metadatos para borrar en la limpieza incluidas las opciones indicadas a continuación."
+
+#: includes/delele-meta-form-functions.php:34
+msgid "Clear All Metadata Cleanup"
+msgstr "Limpieza completa de metadatos"
+
+#. translators: %s: Number Of Orphan and Duplicate Meta Cleaned up.
+#: includes/class-delete-api.php:514
+msgid "%s Orphan and Duplicate Meta Cleaned up"
+msgstr "%s metadatos huérfanos y duplicados limpiados"
+
+#: includes/delele-posts-form-functions.php:297
+msgid "Post Status "
+msgstr "Estado de la entrada "
+
+#: includes/common-functions.php:380
+msgid "Dashboard"
+msgstr "Escritorio"
+
+#: includes/common-functions.php:297
+msgid "Free Plugins"
+msgstr "Plugins gratuitos"
+
+#: includes/common-functions.php:295
+msgid "Docs"
+msgstr "Documentación"
+
+#: includes/common-functions.php:293
+msgid "Support"
+msgstr "Soporte"
+
+#: includes/admin/users/display-delete-users.php:118
+#: includes/delele-comments-form-functions.php:542
+#: includes/delele-posts-form-functions.php:1352
+msgid "Action "
+msgstr "Acción "
+
+#: includes/admin/support-page.php:148
+msgid "Status : "
+msgstr "Estado: "
+
+#: includes/admin/support-page.php:61
+msgid "Report to GitHub"
+msgstr "Informar a GitHub"
+
+#: includes/admin/support-page.php:56 includes/admin/support-page.php:59
+msgid "Found Any Bugs?"
+msgstr "¿Has encontrado algún fallo?"
+
+#: includes/admin/support-page.php:50
+msgid "Contact Support"
+msgstr "Ponerse en contacto con soporte"
+
+#: includes/admin/support-page.php:49
+msgid "Our EXPERT Support Team is always ready to help you out."
+msgstr "Nuestro equipo de soporte EXPERTO está siempre dispuesto a ayudarte."
+
+#: includes/admin/support-page.php:45 includes/admin/support-page.php:48
+msgid "Need Any Assistance?"
+msgstr "¿Necesitas ayuda?"
+
+#: includes/admin/support-page.php:39
+msgid "Plugin Documentation"
+msgstr "Documentación del plugin"
+
+#: includes/admin/support-page.php:38
+msgid "We have documentation of how to delete data in bulk."
+msgstr "Tenemos documentación sobre cómo borrar datos por lotes."
+
+#: includes/admin/support-page.php:34 includes/admin/support-page.php:37
+msgid "Looking for Something?"
+msgstr "¿Buscas algo?"
+
+#: includes/admin/admin-pages.php:46
+#: includes/admin/posts/display-delete-posts.php:109
+msgid "License"
+msgstr "Licencia"
+
+#: includes/admin/admin-pages.php:29 includes/admin/admin-pages.php:132
+#: includes/admin/posts/display-delete-posts.php:97
+msgid "Delete Category"
+msgstr "Borrar la categoría"
+
+#: includes/delele-posts-form-functions.php:338
+msgid "Enable this option to delete posts based on custom queries. Note that this option is only effective when using the \"Delete Permanently\" feature."
+msgstr "Activa esta opción para borrar entradas basadas en consultas personalizadas. Ten en cuenta que esta opción solo surte efecto al utilizar la característica «eliminar permanentemente»."
+
+#: includes/delele-posts-form-functions.php:330
+msgid "With Custom Query"
+msgstr "Con consulta personalizada"
+
+#: includes/delele-posts-form-functions.php:250
+msgid "Delete %s From Selected Category Only"
+msgstr "Borrar %s solo desde la categoría seleccionada"
+
+#: includes/delele-posts-form-functions.php:177
+msgid "Select Post type "
+msgstr "Seleccionar tipo de contenido "
+
+#: includes/delele-posts-form-functions.php:120
+msgid "Select post type of items to delete "
+msgstr "Seleccionar tipo de contenido de los elementos a borrar "
+
+#: includes/delele-comments-form-functions.php:492
+msgid "Post Filter "
+msgstr "Filtro de la entrada "
+
+#: includes/delele-comments-form-functions.php:368
+#: includes/delele-posts-form-functions.php:1093
+msgid "Author Filter "
+msgstr "Filtro de autor "
+
+#: includes/delele-comments-form-functions.php:101
+#: includes/delele-posts-form-functions.php:1048
+msgid "Basic Filter "
+msgstr "Filtro básico "
+
+#: includes/common-functions.php:291
+msgid "Made with ♥ by the Xylus Themes"
+msgstr "Hecho con ♥ por el equipo de Xylus Themes"
+
+#: includes/class-delete-api.php:1533
+msgid "WP Smart Import : Import any XML File to WordPress"
+msgstr "WP Smart Import : Importa cualquier archivo XML de WordPress."
+
+#: includes/class-delete-api.php:1529
+msgid "Import Social Events"
+msgstr "Import Social Events"
+
+#: includes/admin/users/display-delete-users.php:80
+msgid "Advance Users Filter "
+msgstr "Filtro de usuarios avanzados "
+
+#: includes/admin/users/display-delete-users.php:59
+#: includes/delele-comments-form-functions.php:275
+msgid "Date Filter "
+msgstr "Filtro por fecha "
+
+#: includes/admin/users/display-delete-users.php:38
+msgid "Users Filter "
+msgstr "Filtro de usuarios "
+
+#: includes/delele-users-form-functions.php:181
+msgid "User Email "
+msgstr "Correo electrónico del usuario "
+
+#: includes/delele-posts-form-functions.php:1289
+msgid "Advanced Filter "
+msgstr "Filtro avanzado "
+
+#: includes/delele-posts-form-functions.php:1175
+msgid "Custom Field Filter "
+msgstr "Filtro de campo personalizado "
+
+#: includes/delele-posts-form-functions.php:1136
+msgid "Delete Post Feature Image Filter "
+msgstr "Borrar filtro de imagen destacada de entrada "
+
+#: includes/delele-posts-form-functions.php:1071
+msgid "Advanced Category Filter "
+msgstr "Filtro avanzado de categoría "
+
+#: includes/delele-posts-form-functions.php:1114
+msgid "Advanced Date Filter "
+msgstr "Filtro avanzado de fecha "
+
+#: includes/delele-meta-form-functions.php:58
+#: includes/delele-posts-form-functions.php:807
+#: includes/delele-posts-form-functions.php:832
+#: includes/delele-posts-form-functions.php:861
+#: includes/delele-posts-form-functions.php:890
+msgid "Select All"
+msgstr "Seleccionar todo"
+
+#: includes/delele-posts-form-functions.php:801
+msgid "Select all Cleanups "
+msgstr "Seleccionar todos las limpiezas "
+
+#: includes/delele-posts-form-functions.php:533
+msgid "Word Limit"
+msgstr "Límite de palabras"
+
+#: includes/delele-posts-form-functions.php:524
+msgid "Post Content Word Count "
+msgstr "Recuento de palabras del contenido de la entrada "
+
+#: includes/admin/support-page.php:83
+msgid "Review Us on WP.org"
+msgstr "Valóranos en WP.org"
+
+#: includes/admin/support-page.php:82
+msgid "Your Review is very important to us as it helps us to grow more."
+msgstr "Tu reseña es muy importante para nosotros ya que nos ayuda a crecer más."
+
+#: includes/admin/support-page.php:78 includes/admin/support-page.php:81
+msgid "Like The Plugin?"
+msgstr "¿Te gusta el plugin?"
+
+#: includes/admin/support-page.php:72
+msgid "Connect Our Service"
+msgstr "Conecta a nuestro servicio"
+
+#: includes/admin/support-page.php:71
+msgid "We would love to hear your Integration and Customization Ideas."
+msgstr "Nos encantaría escuchar tus ideas de integración y personalización."
+
+#: includes/admin/support-page.php:67 includes/admin/support-page.php:70
+msgid "Require Customization?"
+msgstr "¿Necesitas personalización?"
+
+#: includes/admin/support-page.php:60
+msgid "Report any Bug that you Discovered, and get Instant Solutions."
+msgstr "Informa de cualquier fallo que descubras y obtén soluciones instantáneas."
+
+#: includes/admin/admin-pages.php:136
+#: includes/admin/posts/display-delete-posts.php:101
+msgid "Schedule Delete"
+msgstr "Programar borrado"
+
+#: includes/admin/admin-pages.php:44
+msgid "Scheduled Delete"
+msgstr "Borrado programado"
+
+#: includes/delele-posts-form-functions.php:978
+msgid "Scheduled deletions use cron jobs and background processes, making them ideal for handling large volumes of records or performing repetitive deletions"
+msgstr "Los borrados programados utilizan tareas cron y procesos en segundo plano, lo que las hace ideales para gestionar grandes volúmenes de registros o realizar borrados repetitivos."
+
+#: includes/delele-posts-form-functions.php:683
+msgid "Set a limit on the number of posts to delete. Only the first set of posts up to this limit will be deleted. This option is useful if you have a large number of posts to delete and want to avoid script timeouts."
+msgstr "Establece un límite para el número de entradas que se borrarán. Solo se eliminará el primer conjunto de entradas hasta que dicho límite sea borrado. Esta opción resulta útil si tiene una gran número de entradas que eliminar y desea evitar que el script agote el tiempo de espera."
+
+#: includes/delele-posts-form-functions.php:266
+msgid "By selecting this option, only the selected category %1$s will be deleted, but if the %1$s has another category with the selected category, that %1$s will not be deleted (which means %1$s that have multiple categories will not be deleted)"
+msgstr "Al seleccionar esta opción, solo se borrará la categoría seleccionada %1$s, sin embargo, si el %1$s tiene otra categoría además de la seleccionada, ese %1$s no se borrará (es decir, no se borrarán aquellos elementos %1$s que tengan múltiples categorías)."
+
+#: includes/delele-posts-form-functions.php:1426
+msgid "Delete Post Featured image "
+msgstr "Eliminar la imagen destacada de entrada "
+
+#: includes/delele-posts-form-functions.php:1404
+msgid "Post Links "
+msgstr "Enlaces de entrada "
+
+#: includes/delele-posts-form-functions.php:1437
+msgid "It enables the removal of the featured image of the post, if the image is a featured image of multiple posts, it will not be removed. and If the image is being used in a place other than the featured image, it will be deleted."
+msgstr "Activa la eliminación de la imagen destacada de la entrada, si la imagen es la imagen destacada de múltiples entradas, no se eliminará. Y si la imagen se está utilizando en otro lugar que la imagen destacada, se eliminará."
+
+#: includes/delele-posts-form-functions.php:507
+msgid "Character Limit"
+msgstr "Límite de caracteres"
+
+#: includes/delele-posts-form-functions.php:501
+#: includes/delele-posts-form-functions.php:527
+msgid "Delete Post with Content Count Limit"
+msgstr "Borrar entrada con limite de contador de contenido"
+
+#: includes/delele-posts-form-functions.php:498
+msgid "Post Content Count "
+msgstr "Contador de contenido de entrada "
+
+#: includes/delele-posts-form-functions.php:504
+#: includes/delele-posts-form-functions.php:530
+msgid "Greater Then."
+msgstr "Mayor que."
+
+#: includes/delele-posts-form-functions.php:503
+#: includes/delele-posts-form-functions.php:529
+msgid "Less Than."
+msgstr "Menor que."
+
+#: includes/delele-users-form-functions.php:184
+msgid "User Email"
+msgstr "Correo electrónico del usuario"
+
+#: includes/delele-posts-form-functions.php:1007
+msgid "30 Minutes"
+msgstr "30 minutos"
+
+#: includes/delele-posts-form-functions.php:1004
+msgid "10 Minutes"
+msgstr "10 minutos"
+
+#: includes/delele-comments-form-functions.php:300
+#: includes/delele-posts-form-functions.php:371
+#: includes/delele-users-form-functions.php:215
+msgid "2 Years"
+msgstr "2 años"
+
+#: includes/delele-comments-form-functions.php:299
+#: includes/delele-posts-form-functions.php:370
+#: includes/delele-users-form-functions.php:214
+msgid "1 Year"
+msgstr "1 año"
+
+#: includes/delele-comments-form-functions.php:298
+#: includes/delele-posts-form-functions.php:369
+#: includes/delele-users-form-functions.php:213
+msgid "6 Months"
+msgstr "6 meses"
+
+#: includes/delele-comments-form-functions.php:297
+#: includes/delele-posts-form-functions.php:368
+#: includes/delele-users-form-functions.php:212
+msgid "1 Month"
+msgstr "1 mes"
+
+#: includes/common-functions.php:129
+msgid "Attention: The server PHP timeout limit is set to "
+msgstr "Atención: El límite de tiempo de PHP del servidor está establecido en "
+
+#: includes/common-functions.php:122
+msgid "Attention: The server PHP memory limit is set to "
+msgstr "Atención: El límite de memoria del servidor PHP está establecido en "
+
+#: includes/delele-posts-form-functions.php:466
+msgid "Set the modified date interval for items to delete, or leave these fields blank to select all %1$s. The dates must be specified in the following format: %2$s"
+msgstr "Establece el intervalo de fechas de modificación de los elementos a borrar, o deja estos campos en blanco para seleccionar todos los %1$s. Las fechas deben especificarse en el siguiente formato: %2$s"
+
+#: includes/delele-posts-form-functions.php:416
+msgid "This option will work well with Scheduled Delete, which will help to delete %s of the selected option from the scheduled run date."
+msgstr "Esta opción funcionará bien con el borrado programado, lo cual ayudará a eliminar %s de la opción seleccionada a partir de la fecha de ejecución programada."
+
+#: includes/delele-comments-form-functions.php:340
+msgid "This option will work well with Scheduled Delete, which will help to delete comments of the selected option from the scheduled run date."
+msgstr "Esta opción funcionará bien con el borrado programado, lo cual ayudará a borrar los comentarios correspondientes a la opción seleccionada desde la fecha de ejecución programada."
+
+#: includes/delele-users-form-functions.php:255
+msgid "This option will work well with Scheduled Delete, which will help to delete users of the selected option from the scheduled run date."
+msgstr "Esta opción funcionará bien con el borrado programado, la cual ayudará a eliminar a los usuarios de la opción seleccionada a partir de la fecha de ejecución programada."
+
+#: includes/delele-posts-form-functions.php:373
+msgid "posted between custom"
+msgstr "publicado entre fechas"
+
+#: includes/delele-comments-form-functions.php:302
+msgid "submitted between custom"
+msgstr "enviado entre fechas"
+
+#: includes/delele-users-form-functions.php:217
+msgid "registered between custom"
+msgstr "registrado entre fechas"
+
+#: includes/class-wpbd-plugin-deactivation.php:54
+msgid "Other reasons"
+msgstr "Otras razones"
+
+#: includes/class-wpbd-plugin-deactivation.php:48
+msgid "I found a better plugin"
+msgstr "He encontrado un plugin mejor"
+
+#: includes/class-wpbd-plugin-deactivation.php:47
+msgid "I couldn't understand how to make it work"
+msgstr "No he podido entender cómo hacerlo funcionar"
+
+#: includes/class-wpbd-plugin-deactivation.php:230
+#: includes/class-wpbd-plugin-deactivation.php:274
+msgid "Write your query here"
+msgstr "Escribe aquí tu consulta"
+
+#: includes/class-wpbd-plugin-deactivation.php:227
+msgid "Can you please let us know more about your requirement"
+msgstr "¿Podrías por favor darnos más detalles sobre tus necesidades?"
+
+#: includes/class-wpbd-plugin-deactivation.php:224
+msgid "Can you please let us know more about the feature you want"
+msgstr "¿Podría por favor darnos más información sobre la característica que quieres?"
+
+#: includes/class-wpbd-plugin-deactivation.php:221
+msgid "Can you please let us know which plugin you found helpful"
+msgstr "Podrías por favor decirnos qué plugin te resultó útil"
+
+#: includes/class-wpbd-plugin-deactivation.php:218
+msgid "Can you please let us know about the bug/issue in detail?"
+msgstr "¿Podrías informarnos detalladamente sobre el fallo/problema?"
+
+#: includes/class-wpbd-plugin-deactivation.php:214
+msgid "Can you let us know the reason for deactivation (Required)"
+msgstr "Puedes decirnos la razón de la desactivación (requerido)"
+
+#: includes/class-wpbd-plugin-deactivation.php:211
+msgid "Finding it confusing? let us know so that we can improve the interface"
+msgstr "¿Te resulta confuso? Avísanos para que podamos mejorar la interfaz."
+
+#: includes/class-wpbd-plugin-deactivation.php:51
+msgid "It's not what I was looking for"
+msgstr "No es lo que estaba buscando"
+
+#: includes/class-wpbd-plugin-deactivation.php:50
+msgid "Plugin has bugs and it's not working"
+msgstr "El plugin tiene fallos y no funciona"
+
+#: includes/class-wpbd-plugin-deactivation.php:49
+msgid "The plugin is great, but I need a specific feature that you don't support"
+msgstr "El plugin es genial, pero necesito una característica específica que no soporta"
+
+#: includes/class-wpbd-plugin-deactivation.php:53
+msgid "It's temporary deactivation, for debugging an issue"
+msgstr "Es una desactivación temporal, para depurar un problema"
+
+#: includes/class-wpbd-plugin-deactivation.php:52
+msgid "Plugin didn't work as expected"
+msgstr "El plugin no funcionó como se esperaba"
+
+#: includes/common-functions.php:255
+msgid "Error in scheduled delete."
+msgstr "Error en el borrado programado."
+
+#: includes/delele-users-form-functions.php:207
+msgid "Delete Users which are"
+msgstr "Borrar los usuarios que son"
+
+#: includes/delele-comments-form-functions.php:292
+msgid "Delete Comments which are"
+msgstr "Borrar los comentarios que sean"
+
+#: includes/common-functions.php:247
+msgid "Delete scheduled successfully."
+msgstr "Borrado correctamente programado."
+
+#: includes/common-functions.php:216 includes/common-functions.php:239
+msgid "Something went wrong when saving scheduled delete."
+msgstr "Algo salió mal mientras al guardar el borrado programado."
+
+#: includes/common-functions.php:203
+msgid "Scheduled Delete - "
+msgstr "Borrado programado - "
+
+#: includes/delele-terms-form-functions.php:89
+msgid "Select the post taxonomy whose terms you want to delete."
+msgstr "Selecciona la taxonomía de entrada cuyos términos quieres borrar."
+
+#: includes/delele-posts-form-functions.php:1027
+msgid "eg: Daily Post Delete"
+msgstr "ej. Borrado diario de entrada."
+
+#: includes/delele-posts-form-functions.php:1026
+msgid "Save it as "
+msgstr "Guárdalo como "
+
+#: includes/delele-posts-form-functions.php:1022
+msgid "Once a Month"
+msgstr "Una vez al mes"
+
+#: includes/delele-posts-form-functions.php:1019
+msgid "Once Weekly"
+msgstr "Una vez a la semana"
+
+#: includes/delele-posts-form-functions.php:1016
+msgid "Once Daily"
+msgstr "Diariamente"
+
+#: includes/delele-posts-form-functions.php:1013
+msgid "Twice Daily"
+msgstr "Dos veces al día"
+
+#: includes/delele-posts-form-functions.php:1010
+msgid "Once Hourly"
+msgstr "Cada hora"
+
+#: includes/delele-posts-form-functions.php:1001
+msgid "Don't repeat"
+msgstr "No repetir"
+
+#: includes/delele-posts-form-functions.php:971
+msgid "Timezone: (%s)"
+msgstr "Zona horaria: (%s)"
+
+#: includes/delele-posts-form-functions.php:951
+msgid "Schedule delete at"
+msgstr "Programar la eliminación para"
+
+#: includes/delele-posts-form-functions.php:933
+msgid "Delete now"
+msgstr "Borrar ahora"
+
+#: includes/delele-posts-form-functions.php:927
+msgid "Delete Time"
+msgstr "Hora de borrado "
+
+#: includes/delele-posts-form-functions.php:450
+msgid "posted between"
+msgstr "publicados entre"
+
+#: includes/delele-comments-form-functions.php:305
+#: includes/delele-posts-form-functions.php:376
+#: includes/delele-posts-form-functions.php:453
+#: includes/delele-users-form-functions.php:220
+msgid "days"
+msgstr "días"
+
+#: includes/delele-comments-form-functions.php:294
+#: includes/delele-posts-form-functions.php:365
+#: includes/delele-posts-form-functions.php:448
+#: includes/delele-users-form-functions.php:209
+msgid "older than"
+msgstr "más antiguo que"
+
+#: includes/delele-posts-form-functions.php:962
+msgid "repeat"
+msgstr "repetir"
+
+#: includes/delele-comments-form-functions.php:295
+msgid "submitted within last"
+msgstr "enviados los últimos"
+
+#: includes/delele-users-form-functions.php:210
+msgid "registered within last"
+msgstr "registrados los últimos"
+
+#: includes/delele-posts-form-functions.php:366
+#: includes/delele-posts-form-functions.php:449
+msgid "posted within last"
+msgstr "publicados los últimos"
+
+#: includes/delele-posts-form-functions.php:363
+#: includes/delele-posts-form-functions.php:446
+msgid "Delete %s which are"
+msgstr "Borrar los %s que son"
+
+#: includes/admin/admin-pages.php:49 includes/admin/admin-pages.php:139
+#: includes/admin/posts/display-delete-posts.php:116
+msgid "Support & Help"
+msgstr "Soporte y ayuda"
+
+#: includes/admin/support-page.php:94
+msgid "Plugins you should try"
+msgstr "Plugins que deberías probar"
+
+#: includes/class-delete-api.php:1531
+msgid "Import Meetup Events"
+msgstr "Importar eventos de Meetup"
+
+#: includes/class-delete-api.php:1530
+msgid "Import Eventbrite Events"
+msgstr "Importar eventos de Eventbrite"
+
+#: includes/class-delete-api.php:1528
+msgid "WP Event Aggregator"
+msgstr "WP Event Aggregator"
+
+#: includes/class-delete-api.php:1532
+msgid "Event Schema / Structured Data"
+msgstr "Schema de evento / Dato estructurado"
+
+#: includes/delele-users-form-functions.php:326
+msgid "Select the user to whom you want to assign the deleted user's data."
+msgstr "Selecciona el usuario al que deseas asignar los datos del usuario borrado."
+
+#: includes/delele-users-form-functions.php:311
+#: includes/delele-users-form-functions.php:315
+msgid "Select User"
+msgstr "Selecciona usuario"
+
+#: includes/delele-users-form-functions.php:306
+msgid "Assign deleted user's data to "
+msgstr "Asignar los datos del usuario borrado a "
+
+#: includes/delele-users-form-functions.php:204
+msgid "User Registration Date "
+msgstr "Fecha de registro del usuario "
+
+#: includes/delele-users-form-functions.php:159
+msgid "User Meta Key"
+msgstr "Clave meta del usuario"
+
+#: includes/delele-users-form-functions.php:114
+msgid "Select the user roles from which you want to delete users."
+msgstr "Selecciona los perfiles de usuario de los que quieres borrar usuarios."
+
+#. translators: %d: Number of Users deleted.
+#: includes/delele-users-form-functions.php:75
+msgid "%d User(s) deleted successfully."
+msgstr "%d usuarios borrados correctamente."
+
+#: includes/delele-users-form-functions.php:41
+msgid "Please select user role or add user meta key and value."
+msgstr "Por favor selecciona un perfil de usuario o añade una clave de un valor meta de usuario."
+
+#. translators: %d: Number of terms deleted.
+#: includes/delele-terms-form-functions.php:54
+msgid "%d Term(s) deleted successfully."
+msgstr "%d términos borrados correctamente."
+
+#: includes/delele-posts-form-functions.php:883
+msgid "Auto Drafts (%d Auto Drafts)"
+msgstr "Borradores automáticos (%d borradores automáticos)"
+
+#: includes/delele-posts-form-functions.php:854
+msgid "Trash (Deleted Posts) (%d Trash)"
+msgstr "Papelera (entradas borradas) (%d papelera)"
+
+#: includes/delele-posts-form-functions.php:825
+msgid "Revisions (%d Revisions)"
+msgstr "Revisiones (%d Revisiones)"
+
+#: includes/delele-comments-form-functions.php:288
+msgid "Comment Date "
+msgstr "Fecha del comentario "
+
+#: includes/delele-comments-form-functions.php:121
+msgid "Select the comment statuses that you want to delete."
+msgstr "Selecciona los estados de comentarios que quieres borrar."
+
+#: includes/delele-comments-form-functions.php:148
+msgid "( %s Comment(s) )"
+msgstr "( %s commentario(s) )"
+
+#: includes/delele-comments-form-functions.php:114
+msgid "Comment Status "
+msgstr "Estado del comentario "
+
+#: includes/delele-comments-form-functions.php:92
+msgid "Approved Comments"
+msgstr "Comentarios aprobados"
+
+#: includes/delele-comments-form-functions.php:91
+msgid "Trash Comments"
+msgstr "Comentarios en la papelera"
+
+#: includes/delele-comments-form-functions.php:90
+msgid "Spam Comments"
+msgstr "Comentarios de spam"
+
+#: includes/delele-comments-form-functions.php:89
+msgid "Pending Comments"
+msgstr "Comentarios pendientes"
+
+#. translators: %d = number of comments deleted
+#: includes/delele-comments-form-functions.php:59
+msgid "%d comment(s) deleted successfully."
+msgstr "%d comentario(s) borrados correctamente."
+
+#: includes/admin/admin-pages.php:173
+#: includes/admin/posts/display-delete-posts.php:161
+#: includes/admin/users/display-delete-users.php:102
+#: includes/common-functions.php:102
+#: includes/delele-comments-form-functions.php:201
+#: includes/delele-comments-form-functions.php:250
+#: includes/delele-comments-form-functions.php:398
+#: includes/delele-comments-form-functions.php:447
+#: includes/delele-comments-form-functions.php:516
+#: includes/delele-posts-form-functions.php:1160
+#: includes/delele-posts-form-functions.php:1197
+#: includes/delele-posts-form-functions.php:1235
+#: includes/delele-posts-form-functions.php:1273
+#: includes/delele-posts-form-functions.php:1313
+msgid "Buy Now"
+msgstr "Compra ahora"
+
+#: includes/admin/admin-pages.php:173
+#: includes/admin/posts/display-delete-posts.php:161
+#: includes/admin/users/display-delete-users.php:102
+#: includes/common-functions.php:101
+#: includes/delele-comments-form-functions.php:201
+#: includes/delele-comments-form-functions.php:250
+#: includes/delele-comments-form-functions.php:398
+#: includes/delele-comments-form-functions.php:447
+#: includes/delele-comments-form-functions.php:516
+#: includes/delele-posts-form-functions.php:1160
+#: includes/delele-posts-form-functions.php:1197
+#: includes/delele-posts-form-functions.php:1235
+#: includes/delele-posts-form-functions.php:1273
+#: includes/delele-posts-form-functions.php:1313
+msgid "Available in Pro version."
+msgstr "Disponible en la versión Pro."
+
+#: includes/ajax-functions.php:351 includes/delele-terms-form-functions.php:33
+msgid "Please select required fields for proceed delete operation."
+msgstr "Por favor selecciona los campos requeridos para proceder con la operación de borrado."
+
+#: includes/ajax-functions.php:272 includes/ajax-functions.php:277
+#: includes/ajax-functions.php:283
+msgid "Please select all required fields."
+msgstr "Por favor selecciona todos los campos requeridos."
+
+#: includes/ajax-functions.php:364 includes/delele-terms-form-functions.php:46
+msgid "Something went wrong please try again!!"
+msgstr "¡Algo ha salido mal por favor inténtalo de nuevo!"
+
+#: includes/delele-comments-form-functions.php:674
+msgid "Comment Posts "
+msgstr "Entradas de comentarios "
+
+#: includes/delele-comments-form-functions.php:596
+msgid "Select author"
+msgstr "Selecciona el autor"
+
+#: includes/delele-comments-form-functions.php:591
+msgid "Comment Author "
+msgstr "Autor del comentario "
+
+#: includes/ajax-functions.php:214
+#: includes/delele-comments-form-functions.php:39
+msgid "Please select Comment status for proceed delete operation."
+msgstr "Por favor selecciona el estado del comentario para proceder con la operación de borrado."
+
+#: includes/delele-users-form-functions.php:156
+msgid "User Meta "
+msgstr "Meta de usuario "
+
+#: includes/admin/cleanup/cleanup-form.php:45
+msgid "Nothing to cleanup!!"
+msgstr "¡¡Nada que limpiar!!"
+
+#: includes/admin/admin-pages.php:52
+msgid "Upgrade to Pro"
+msgstr "Actualizar a Pro"
+
+#: includes/admin/terms/display-delete-terms.php:40
+msgid "Delete Terms"
+msgstr "Borrar los términos"
+
+#: includes/delele-posts-form-functions.php:819
+msgid "Cleanup Posts "
+msgstr "Limpiar entradas "
+
+#. translators: %s: Number of Users
+#: includes/delele-users-form-functions.php:131
+msgid "( %s Users )"
+msgstr "( %s usuarios )"
+
+#: includes/delele-users-form-functions.php:107
+msgid "User roles "
+msgstr "Perfiles de usuario "
+
+#: includes/delele-comments-form-functions.php:310
+#: includes/delele-posts-form-functions.php:381
+#: includes/delele-posts-form-functions.php:458
+#: includes/delele-users-form-functions.php:225
+msgid "End Date"
+msgstr "Fecha final"
+
+#: includes/delele-comments-form-functions.php:308
+#: includes/delele-posts-form-functions.php:379
+#: includes/delele-posts-form-functions.php:456
+#: includes/delele-users-form-functions.php:223
+msgid "Start Date"
+msgstr "Fecha de inicio"
+
+#: includes/delele-comments-form-functions.php:636
+#: includes/delele-posts-form-functions.php:1409
+#: includes/delele-terms-form-functions.php:137
+#: includes/delele-users-form-functions.php:352
+#: includes/delele-users-form-functions.php:377
+#: includes/delele-users-form-functions.php:402
+msgid "not equal to ( string )"
+msgstr "no igual a ( cadena )"
+
+#: includes/delele-meta-form-functions.php:28
+msgid "Cleanup Meta "
+msgstr "Limpiar meta "
+
+#: includes/delele-comments-form-functions.php:679
+msgid "Select post"
+msgstr "Selecciona entrada"
+
+#: includes/delele-comments-form-functions.php:638
+#: includes/delele-terms-form-functions.php:139
+#: includes/delele-users-form-functions.php:354
+#: includes/delele-users-form-functions.php:379
+#: includes/delele-users-form-functions.php:404
+msgid "not like ( string )"
+msgstr "no como ( cadena )"
+
+#: includes/delele-comments-form-functions.php:637
+#: includes/delele-terms-form-functions.php:138
+#: includes/delele-users-form-functions.php:353
+#: includes/delele-users-form-functions.php:378
+#: includes/delele-users-form-functions.php:403
+msgid "like ( string )"
+msgstr "como ( cadena )"
+
+#: includes/delele-users-form-functions.php:286
+msgid "Set the limit over user delete. It will delete only the first limited users. This option will help you in case you have lots of users to delete and script timeout."
+msgstr "Establece un límite de eliminación de usuarios. Solo se eliminará el primer número de usuarios. Esta opción te ayudará en caso de que tengas una gran cantidad de usuarios que borrar y se produce un tiempo de espera agotado en el script."
+
+#. translators: %s: Date format (e.g., YYYY-MM-DD).
+#: includes/delele-users-form-functions.php:235
+msgid "Set the reigration date interval for users to delete ( only delete users registered between these dates ) or leave these fields blank to select all users. The dates must be specified in the following format: %s"
+msgstr "Establece el intervalo de fechas de registro de los usuarios a borrar ( solo se borrarán los usuarios registrados entre estas fechas ) o deja estos campos en blanco para seleccionar a todos los usuarios. Las fechas deben especificarse en el siguiente formato: %s"
+
+#. translators: %s: date format.
+#: includes/delele-comments-form-functions.php:319
+msgid "Set the date interval for comments to delete ( only delete comments between these dates ) or leave these fields blank to select all comments. The dates must be specified in the following format: %s"
+msgstr "Establece el intervalo de fechas de los comentarios a borrar (solo se borrarán los comentarios entre esas fechas) o deja estos campos en blanco para seleccionar todos los comentarios. Las fechas deben especificarse con el siguiente formato: %s"
+
+#. Author URI of the plugin
+#: wp-bulk-delete.php
+msgid "http://xylusthemes.com"
+msgstr "http://xylusthemes.com"
+
+#. Author of the plugin
+#: wp-bulk-delete.php
+msgid "Xylus Themes"
+msgstr "Xylus Themes"
+
+#. Description of the plugin
+#: wp-bulk-delete.php
+msgid "Bulk delete and cleanup anything like posts, comments, users, meta fields, taxonomy terms. with powerful filter options."
+msgstr "Elimina y limpia por lotes elementos como entradas, comentarios, usuarios, campos meta,  términos de taxonomía, con potentes opciones de filtrado."
+
+#. Plugin URI of the plugin
+#: wp-bulk-delete.php
+msgid "http://xylusthemes.com/plugins/wp-bulk-delete/"
+msgstr "http://xylusthemes.com/plugins/wp-bulk-delete/"
+
+#: wp-bulk-delete.php:72 wp-bulk-delete.php:79
+msgid "Cheatin&#8217; huh?"
+msgstr "¿Haciendo trampas&#8217; huh?"
+
+#: includes/delele-comments-form-functions.php:470
+#: includes/delele-posts-form-functions.php:711
+#: includes/delele-terms-form-functions.php:141
+#: includes/delele-users-form-functions.php:164
+msgid "Value"
+msgstr "Valor"
+
+#: includes/delele-terms-form-functions.php:82
+msgid "Post Taxonomy "
+msgstr "Taxonomía de la entrada "
+
+#: includes/delele-posts-form-functions.php:147
+#: includes/delele-posts-form-functions.php:198
+msgid "No post types are there, WP Bulk Delete will not work."
+msgstr "No hay tipos de contenido, WP Bulk Delete no funcionará."
+
+#. translators: %s: post types.
+#: includes/delele-posts-form-functions.php:190
+#: includes/delele-posts-form-functions.php:650
+msgid "%s"
+msgstr "%s"
+
+#. translators: %d: Number of Record deleted.
+#: includes/delele-posts-form-functions.php:77
+msgid "%d Record deleted successfully."
+msgstr "%d registro eliminado correctamente."
+
+#. translators: %s: Number Of Posts Cleaned up.
+#: includes/class-delete-api.php:380
+msgid "%s Trashed Posts Cleaned up"
+msgstr "%s entradas da papelera limpiadas"
+
+#. translators: %s: Number Of Auto Drafts Cleaned up.
+#: includes/class-delete-api.php:355
+msgid "%s Auto Drafts Cleaned up"
+msgstr "%s borradores automáticos limpiados"
+
+#. translators: %s: Number Of Revisions Cleaned up.
+#: includes/class-delete-api.php:330
+msgid "%s Revisions Cleaned up"
+msgstr "%s revisiones limpiadas"
+
+#: includes/ajax-functions.php:45 includes/ajax-functions.php:174
+#: includes/ajax-functions.php:231 includes/ajax-functions.php:310
+#: includes/ajax-functions.php:376
+#: includes/delele-comments-form-functions.php:64
+#: includes/delele-posts-form-functions.php:82
+#: includes/delele-terms-form-functions.php:59
+#: includes/delele-users-form-functions.php:80
+msgid "Nothing to delete!!"
+msgstr "¡¡Nada que borrar!!"
+
+#: includes/admin/cleanup/cleanup-form.php:120 includes/ajax-functions.php:57
+#: includes/ajax-functions.php:186 includes/ajax-functions.php:243
+#: includes/ajax-functions.php:322 includes/ajax-functions.php:388
+#: includes/delele-comments-form-functions.php:76
+#: includes/delele-posts-form-functions.php:94
+#: includes/delele-terms-form-functions.php:37
+#: includes/delele-users-form-functions.php:92
+msgid "Sorry, Your nonce did not verify."
+msgstr "Lo siento, tu nonce no se verificó."
+
+#: includes/admin/cleanup/cleanup-form.php:99 includes/ajax-functions.php:27
+#: includes/ajax-functions.php:157 includes/ajax-functions.php:210
+#: includes/ajax-functions.php:268 includes/ajax-functions.php:347
+#: includes/delele-comments-form-functions.php:36
+#: includes/delele-posts-form-functions.php:52
+#: includes/delele-terms-form-functions.php:30
+#: includes/delele-users-form-functions.php:38
+msgid "You don't have enough permission for this operation."
+msgstr "No tienes permiso suficiente para esta operación."
+
+#: includes/admin/admin-pages.php:25 includes/admin/admin-pages.php:120
+#: includes/admin/posts/display-delete-posts.php:85
+msgid "Cleanup"
+msgstr "Limpieza"
+
+#: includes/admin/posts/display-delete-posts.php:50
+msgid "WARNING: Before you delete any data, please take a backup; and the deletion operation is irreversible. Please use it with caution!"
+msgstr "ADVERTENCIA: antes de borrar cualquier dato, por favor haz una copia de seguridad, la operación de borrado es irreversible. ¡Por favor, usa esto con precaución!"
+
+#: includes/admin/admin-pages.php:27 includes/admin/admin-pages.php:126
+#: includes/admin/comments/display-delete-comments.php:44
+#: includes/admin/posts/display-delete-posts.php:91
+msgid "Delete Comments"
+msgstr "Borrar los comentarios"
+
+#: includes/admin/admin-pages.php:28 includes/admin/admin-pages.php:129
+#: includes/admin/posts/display-delete-posts.php:94
+#: includes/admin/users/display-delete-users.php:141
+msgid "Delete Users"
+msgstr "Borrar los usuarios"
+
+#: includes/delele-posts-form-functions.php:706
+msgid "Custom Fields Key"
+msgstr "Clave de campos personalizados"
+
+#: includes/delele-posts-form-functions.php:703
+msgid "Custom fields settings "
+msgstr "Ajustes de campos personalizados "
+
+#: includes/delele-comments-form-functions.php:566
+msgid "Set the limit over comments delete. It will delete only the first limit comments. This option will help you in case you have lots of comments to delete and script timeout."
+msgstr "Establece el límite de comentarios a borrar. Se eliminarán solo los primeros comentarios de ese límite. Esta opción te ayudará en el caso de tener muchos comentarios a borrar y tiempo de espera del script."
+
+#: includes/delele-comments-form-functions.php:555
+#: includes/delele-posts-form-functions.php:673
+#: includes/delele-users-form-functions.php:276
+msgid "Limit "
+msgstr "Límite "
+
+#: includes/delele-posts-form-functions.php:636
+msgid "Authors "
+msgstr "Autores "
+
+#: includes/delele-posts-form-functions.php:620
+msgid "Delete permanently"
+msgstr "Borrar permanentemente"
+
+#: includes/delele-posts-form-functions.php:618
+msgid "Move to Trash"
+msgstr "Mover a la papelera"
+
+#: includes/delele-posts-form-functions.php:614
+msgid "Post Delete Type "
+msgstr "Tipo de borrado de entrada "
+
+#: includes/delele-posts-form-functions.php:564
+msgid "If Post Content Contains "
+msgstr "Si el contenido de la entrada contiene "
+
+#: includes/delele-posts-form-functions.php:557
+#: includes/delele-posts-form-functions.php:571
+#: includes/delele-posts-form-functions.php:596
+msgid "Don't delete It."
+msgstr "No borrarlo."
+
+#: includes/delele-posts-form-functions.php:556
+#: includes/delele-posts-form-functions.php:570
+#: includes/delele-posts-form-functions.php:595
+msgid "Delete It."
+msgstr "Bórralo."
+
+#: includes/delele-posts-form-functions.php:554
+#: includes/delele-posts-form-functions.php:568
+#: includes/delele-posts-form-functions.php:593
+msgid "Then"
+msgstr "Entonces"
+
+#: includes/delele-posts-form-functions.php:550
+msgid "If Post Title Contains "
+msgstr "Si el título de la entrada contiene "
+
+#: includes/admin/admin-pages.php:26 includes/admin/admin-pages.php:123
+#: includes/admin/posts/display-delete-posts.php:88
+#: includes/admin/posts/wp-bulk-delete-posts.php:69
+msgid "Delete Posts"
+msgstr "Borrar entradas"
+
+#: includes/delele-comments-form-functions.php:468
+#: includes/delele-comments-form-functions.php:614
+#: includes/delele-comments-form-functions.php:635
+#: includes/delele-posts-form-functions.php:709
+#: includes/delele-posts-form-functions.php:1408
+#: includes/delele-terms-form-functions.php:136
+#: includes/delele-users-form-functions.php:162
+#: includes/delele-users-form-functions.php:186
+#: includes/delele-users-form-functions.php:351
+#: includes/delele-users-form-functions.php:376
+#: includes/delele-users-form-functions.php:401
+msgid "equal to ( string )"
+msgstr "igual a ( cadena )"
+
+#. Plugin Name of the plugin
+#: wp-bulk-delete.php includes/admin/admin-pages.php:23
+#: includes/class-wpbd-plugin-deactivation.php:107
+msgid "WP Bulk Delete"
+msgstr "WP Bulk Delete"
+
+#: includes/delele-posts-form-functions.php:389
+msgid "Set the date interval for items to delete, or leave these fields blank to select all %1$s. The dates must be specified in the following format: %2$s"
+msgstr "Establece el intervalo de fechas de los elementos a borrar o deja estos campos en blanco para seleccionar todos los %1$s. Las fechas deben especificarse en el siguiente formato: %2$s"

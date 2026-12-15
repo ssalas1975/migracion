@@ -4,7 +4,7 @@
  */
 
 define("TD_THEME_NAME", "ionMag");
-define("TD_THEME_VERSION", "2.1");
+define("TD_THEME_VERSION", "2.0.1");
 define("TD_THEME_DEMO_URL", "http://demo.wpion.com/" . strtolower(TD_THEME_NAME));
 define("TD_THEME_DEMO_DOC_URL", 'https://www.wpion.com/members/installing-demo/');  //the url to the demo documentation
 define("TD_FEATURED_CAT", "Featured"); //featured cat name
@@ -2224,17 +2224,7 @@ class td_config {
                 'file' => td_global::$get_template_directory . '/includes/shortcodes/td_block_weather.php',
                 "params" => array_merge(
                     self::get_map_block_general_array(),
-                    array(					
-						array(
-                            "param_name" => "w_key",
-                            "type" => "textfield",
-                            "value" => '',
-                            "heading" => "Api key",
-                            "description" => '<a href="https://www.wpion.com/members/weather-widget/" target="_blank">How to get an api key</a>',
-                            "holder" => "div",
-                            "class" => "",
-                            'group' => 'Weather'
-                        ),
+                    array(
                         array(
                             "param_name" => "w_location",
                             "type" => "textfield",

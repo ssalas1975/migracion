@@ -9,6 +9,7 @@ import UriTemplate from 'uri-templates';
  */
 import { addQueryArgs } from '@wordpress/url';
 import { controls } from '@wordpress/data';
+import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
@@ -16,6 +17,18 @@ import { controls } from '@wordpress/data';
 import { getSchemaLink } from '@ithemes/security-utils';
 import { apiFetchBatch } from '@ithemes/security.packages.data';
 import { apiFetch } from './controls';
+import { groupPath, isGroupId } from './constant';
+
+/**
+ * Creates the error returned when a user group id is not valid.
+ *
+ * @since 9.0.13
+ *
+ * @return {Error} The error.
+ */
+function invalidGroupId() {
+	return new Error( __( 'Invalid user group id.', 'better-wp-security' ) );
+}
 
 export const path = '/ithemes-security/v1/user-groups';
 
@@ -184,13 +197,17 @@ export function* createGroup( group ) {
  * @return {IterableIterator<*>} Iterator
  */
 export function* updateGroup( id, group ) {
+	if ( ! isGroupId( id ) ) {
+		return invalidGroupId();
+	}
+
 	yield startUpdateGroup( id, group );
 
 	let response;
 
 	try {
 		response = yield apiFetch( {
-			path: path + '/' + id,
+			path: groupPath( path, id ),
 			method: 'PUT',
 			data: group,
 		} );
@@ -212,11 +229,15 @@ export function* updateGroup( id, group ) {
  * @return {IterableIterator<*>} Iterator
  */
 export function* deleteGroup( id ) {
+	if ( ! isGroupId( id ) ) {
+		return invalidGroupId();
+	}
+
 	yield startDeleteGroup( id );
 
 	try {
 		yield apiFetch( {
-			path: `${ path }/${ id }`,
+			path: groupPath( path, id ),
 			method: 'DELETE',
 		} );
 	} catch ( e ) {
@@ -240,12 +261,16 @@ export function* saveGroups( {
 	update = [],
 	delete: toDelete = [],
 } ) {
+	if ( ! [ ...update.map( ( group ) => group?.id ), ...toDelete ].every( isGroupId ) ) {
+		return invalidGroupId();
+	}
+
 	const requests = [];
 
 	for ( const group of update ) {
 		requests.push( {
 			method: 'PUT',
-			path: `${ path }/${ group.id }`,
+			path: groupPath( path, group.id ),
 			body: group,
 		} );
 		yield startUpdateGroup( group.id );
@@ -263,7 +288,7 @@ export function* saveGroups( {
 	for ( const group of toDelete ) {
 		requests.push( {
 			method: 'DELETE',
-			path: `${ path }/${ group }`,
+			path: groupPath( path, group ),
 		} );
 		yield startDeleteGroup( group );
 	}
@@ -333,13 +358,17 @@ export function* saveGroups( {
  * @return {IterableIterator<*>} Iterator
  */
 export function* updateGroupSettings( id, settings ) {
+	if ( ! isGroupId( id ) ) {
+		return invalidGroupId();
+	}
+
 	yield startUpdateGroupSettings( id, settings );
 
 	let response;
 
 	try {
 		response = yield apiFetch( {
-			path: `ithemes-security/v1/user-matchable-settings/${ id }`,
+			path: groupPath( 'ithemes-security/v1/user-matchable-settings', id ),
 			method: 'PUT',
 			data: settings,
 		} );
@@ -364,10 +393,14 @@ export function* saveGroupSettingsAsBatch( groupedSettings ) {
 	const requests = [];
 	const ids = Object.keys( groupedSettings );
 
+	if ( ! ids.every( isGroupId ) ) {
+		return invalidGroupId();
+	}
+
 	for ( const groupId of ids ) {
 		requests.push( {
 			method: 'PUT',
-			path: `/ithemes-security/v1/user-matchable-settings/${ groupId }`,
+			path: groupPath( '/ithemes-security/v1/user-matchable-settings', groupId ),
 			body: groupedSettings[ groupId ],
 		} );
 		yield startUpdateGroupSettings( groupId, groupedSettings[ groupId ] );

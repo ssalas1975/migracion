@@ -99,7 +99,6 @@ class td_remote_cache {
 	 */
 	static function set($group, $item_id, $item_value, $expires) {
 		self::read_cache_meta();
-		self::$cache = array();
 		self::$cache[$group][$item_id] = array (
 			'value' => $item_value,
 			'expires' => $expires,

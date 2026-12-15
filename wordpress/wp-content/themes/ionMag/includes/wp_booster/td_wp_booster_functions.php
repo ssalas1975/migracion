@@ -372,8 +372,7 @@ function load_front_js() {
             $last_js_file_id = $js_file_id;
         }
     } else {
-		//wp_enqueue_script('td-site-min', td_global::$get_template_directory_uri . '/js/tagdiv_theme.min.js', array('jquery'), TD_THEME_VERSION, true);
-		wp_enqueue_script('td-site-min', td_global::$get_template_directory_uri . '/js/tagdiv_theme.js', array('jquery'), TD_THEME_VERSION, true);
+        wp_enqueue_script('td-site-min', td_global::$get_template_directory_uri . '/js/tagdiv_theme.min.js', array('jquery'), TD_THEME_VERSION, true);
     }
 
 
@@ -474,7 +473,7 @@ function load_wp_admin_js() {
  */
 add_action('admin_print_footer_scripts', 'check_if_media_uploads_is_loaded', 9999);
 function check_if_media_uploads_is_loaded() {
-	$wp_scripts = wp_scripts();
+    $wp_scripts = wp_scripts();
     $media_upload = $wp_scripts->query('media-upload', 'done');
     if ($media_upload === true) {
         //td_js_buffer::add_to_wp_admin_footer('var td_media_upload_loaded = true;');
@@ -552,7 +551,7 @@ function td_on_wp_head_canonical(){
 				$count_items = count($list_items['list_items']);
 				foreach ($list_items['list_items'] as $list_item) {
 					if ($td_page == $list_item['current_item_number']) {
-						echo '<!--p>comment2</p--><link rel="canonical" href="' . $td_smart_list_obj->_wp_link_page($td_page) . '"/>';
+						echo '<link rel="canonical" href="' . $td_smart_list_obj->_wp_link_page($td_page) . '"/>';
 						if ($td_page > 1) {
 							echo '<link rel="prev" href="' . $td_smart_list_obj->_wp_link_page($td_page - 1) . '"/>';
 						}
@@ -596,7 +595,7 @@ function td_on_wp_head_canonical(){
 			remove_action( 'wpseo_head', array( WPSEO_Frontend::get_instance(), 'canonical' ), 20 );
 		}
 
-		echo '<!--p>coment</p--><link rel="canonical" href="' . get_pagenum_link($paged) . '"/>';
+		echo '<link rel="canonical" href="' . get_pagenum_link($paged) . '"/>';
 
 		if ($paged > 1) {
 			echo '<link rel="prev" href="' . get_pagenum_link($paged - 1) . '"/>';
@@ -2284,15 +2283,6 @@ function td_init_booster() {
 		'after_title' => '</span></div>'
 	));
 
-	register_sidebar(array(
-		'name'=>'Footer 4',
-		'id' => 'td-footer-4',
-		'before_widget' => '<aside class="widget %2$s">',
-		'after_widget' => '</aside>',
-		'before_title' => '<div class="block-title"><span>',
-		'after_title' => '</span></div>'
-	));
-
 	//get our custom dynamic sidebars
 	$currentSidebars = td_options::get_array('sidebars');
 
@@ -2474,16 +2464,14 @@ function td_template_include_filter( $wordpress_template_path ) {
 			try {
 				$single_template_path = td_api_single_template::get_key($single_template_id, 'file');
 			} catch (ErrorException $ex) {
-				td_util::error( __FILE__, "The template $single_template_id isn't set. Did you disable a tagDiv plugin?" ); // this does not stop execution
-				td_util::set_check_installed_plugins();
+				td_util::error(__FILE__, "The template $single_template_id isn't set. Did you disable a tagDiv plugin?"); // this does not stop execution
 			}
 
 			// we have the file in the API, now we make sure that the file exists on disk
 			if (!empty($single_template_path) and file_exists($single_template_path)) {
 				$wordpress_template_path = $single_template_path;
 			} else {
-				td_util::error( __FILE__, "The path $single_template_path of the $single_template_id template not found. Did you disable a tagDiv plugin?" );  // this does not stop execution
-				td_util::set_check_installed_plugins();
+				td_util::error(__FILE__, "The path $single_template_path of the $single_template_id template not found. Did you disable a tagDiv plugin?");  // this does not stop execution
 			}
 		}
 

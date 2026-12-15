@@ -15,7 +15,7 @@ export function* getUsers() {
 
 export function* getUserById( id ) {
 	const user = yield apiFetch( {
-		path: `${ path }/${ id }?context=edit`,
+		path: `${ path }/${ encodeURIComponent( id ) }?context=edit`,
 	} );
 	yield receiveUser( user );
 

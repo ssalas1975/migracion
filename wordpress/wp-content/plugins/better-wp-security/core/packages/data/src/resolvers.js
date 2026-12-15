@@ -53,7 +53,7 @@ export const getUser = {
 	*fulfill( id ) {
 		const currentUserId = yield controls.select( 'ithemes-security/core', 'getCurrentUserId' );
 		const user = yield apiFetch( {
-			path: `/wp/v2/users/${ id === currentUserId ? 'me' : id }?context=edit`,
+			path: `/wp/v2/users/${ id === currentUserId ? 'me' : encodeURIComponent( id ) }?context=edit`,
 		} );
 
 		yield receiveUser( user );

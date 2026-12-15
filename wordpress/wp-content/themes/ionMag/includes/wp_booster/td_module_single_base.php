@@ -777,7 +777,7 @@ class td_module_single_base extends td_module {
          */
         if (!empty($terms_ui_array)) {
             $buffy .= '<ul class="td-tags td-post-small-box clearfix">';
-            $buffy .= '<li><span>Etiquetas:</span></li>';
+            $buffy .= '<li><span>' . $tags_spot_text . '</span></li>';
             foreach ($terms_ui_array as $term_name => $term_params) {
                 $buffy .=  '<li><a href="' . $term_params['url'] . '">' . $term_name . '</a></li>';
             }
@@ -810,8 +810,8 @@ class td_module_single_base extends td_module {
             $buffy .= '<div class="td-block-row td-post-next-prev">';
             if (!empty($prev_post)) {
                 $buffy .= '<div class="td-block-span6 td-post-prev-post">';
-                $buffy .= '<div class="td-post-next-prev-content"><a href="' . esc_url(get_permalink($prev_post->ID)) . '"><span class="td_ajax_load_more">' .__td('Artículo anterior', TD_THEME_NAME) . '</span></a>';
-                //$buffy .= '<a href="' . esc_url(get_permalink($prev_post->ID)) . '">' . get_the_title( $prev_post->ID ) . '</a>';
+                $buffy .= '<div class="td-post-next-prev-content"><span>' .__td('Previous article', TD_THEME_NAME) . '</span>';
+                $buffy .= '<a href="' . esc_url(get_permalink($prev_post->ID)) . '">' . get_the_title( $prev_post->ID ) . '</a>';
                 $buffy .= '</div>';
                 $buffy .= '</div>';
             } else {
@@ -821,8 +821,8 @@ class td_module_single_base extends td_module {
             $buffy .= '<div class="td-next-prev-separator"></div>';
             if (!empty($next_post)) {
                 $buffy .= '<div class="td-block-span6 td-post-next-post">';
-                $buffy .= '<div class="td-post-next-prev-content"><a href="' . esc_url(get_permalink($next_post->ID)) . '"><span class="td_ajax_load_more">' .__td('Artículo siguiente', TD_THEME_NAME) . '</span></a>';
-                //$buffy .= '<a href="' . esc_url(get_permalink($next_post->ID)) . '">' . get_the_title( $next_post->ID ) . '</a>';
+                $buffy .= '<div class="td-post-next-prev-content"><span>' .__td('Next article', TD_THEME_NAME) . '</span>';
+                $buffy .= '<a href="' . esc_url(get_permalink($next_post->ID)) . '">' . get_the_title( $next_post->ID ) . '</a>';
                 $buffy .= '</div>';
                 $buffy .= '</div>';
             }

@@ -1,11 +1,10 @@
 <?php
 /*
-    Load the speed booster framework + theme specific files
+	Load the speed booster framework + theme specific files
 */
 
 // load the deploy mode
 require_once('td_deploy_mode.php');
-require_once('ImportMagentoData.php');
 
 // load the config
 require_once('includes/td_config.php');
@@ -60,7 +59,7 @@ function td_wc_loop_shop_columns($number_columns)
 }
 
 // Number of product per page 8
-add_filter('loop_shop_per_page', function($cols) {
+add_filter('loop_shop_per_page', function ($cols) {
     return 8;
 });
 
@@ -96,10 +95,10 @@ if (TD_DEBUG_LIVE_THEME_STYLE) {
                             $td_demo_names = array();
 
                             foreach (td_global::$demo_list as $demo_id => $stack_params) {
-                                $td_demo_names[$stack_params['text']] = $demo_id; ?>
+                                $td_demo_names[$stack_params['text']] = $demo_id;
+                            ?>
                                 <div class="td-set-theme-style"><a href="<?php echo td_global::$demo_list[$demo_id]['demo_url'] ?>" class="td-set-theme-style-link td-popup td-popup-<?php echo $td_demo_names[$stack_params['text']] ?>" data-img-url="<?php echo td_global::$get_template_directory_uri ?>/demos_popup/large/<?php echo $demo_id; ?>.jpg"><span></span></a></div>
-                            <?php
-                            } ?>
+                            <?php } ?>
                             <div class="td-set-theme-style-empty"><a href="#" class="td-popup td-popup-empty1"></a></div>
                             <div class="td-set-theme-style-empty"><a href="#" class="td-popup td-popup-empty5"></a></div>
                             <div class="td-set-theme-style-empty"><a href="#" class="td-popup td-popup-empty2"></a></div>
@@ -119,124 +118,84 @@ if (TD_DEBUG_LIVE_THEME_STYLE) {
             <div class="td-screen-demo" data-width-preview="380"></div>
             <div class="td-screen-demo-extend"></div>
         </div>
-    <?php
+<?php
     }
 }
 
 //td_demo_state::update_state("blog_baby", 'full');
 
-/* permitir subir archivos con extensión svg*/
-add_filter('upload_mimes', 'custom_upload_mimes');
-function custom_upload_mimes($existing_mimes = array())
+/**
+ * Funciones para realizar las redirecciones de dominio
+ */
+//añade al path el dominio para la redirección
+function CF_replace_domain($content)
 {
-    // Add the file extension to the array
-    $existing_mimes['svg'] = 'image/svg+xml';
-    $existing_mimes['svgz'] = 'image/svg+xml';
-    return $existing_mimes;
-}
 
-function custom_excerpt_length($length)
-{
-    return 18;
-}
-add_filter('excerpt_length', 'custom_excerpt_length', 999);
+    if (is_single() || is_page() || is_home() || is_404() && !is_admin()) {
 
-add_action('add_meta_boxes', 'stick_metabox');
-function stick_metabox()
-{
-    add_meta_box('stick-post', 'Post Destacado', 'stick_post_metabox', 'post', 'side', 'high');
-}
-
-function stick_post_metabox($post)
-{
-    $values = get_post_custom($post->ID);
-    $check = isset($values['my_sticky_box_check']) ? esc_attr($values['my_sticky_box_check'][0]) : '';
-    wp_nonce_field('my_sticky_box_nonce', 'sticky_box_nonce'); ?>
-    <p>
-        <input type="checkbox" id="my_sticky_box_check" name="my_sticky_box_check" <?php checked($check, 'on'); ?> />
-        <label for="my_sticky_box_check">Marcar este post como destacado</label>
-    </p>
-<?php
-}
-
-add_action('save_post', 'sticky_meta_box_save');
-function sticky_meta_box_save($post_id)
-{
-    // Bail if we're doing an auto save
-    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
-        return;
-    }
-
-    // if our nonce isn't there, or we can't verify it, bail
-    if (!isset($_POST['sticky_box_nonce']) || !wp_verify_nonce($_POST['sticky_box_nonce'], 'my_sticky_box_nonce')) {
-        return;
-    }
-
-    // if our current user can't edit this post, bail
-    if (!current_user_can('edit_post')) {
-        return;
-    }
-
-    $check = isset($_POST['my_sticky_box_check']) && $_POST['my_sticky_box_check'] ? 'on' : 'off';
-
-
-    /*var_dump($post_id);
-    die('0000');*/
-
-    if ($check == 'on') {
-        $second_loop = get_posts(array(
-            'meta_key'   => 'my_sticky_box_check',
-            'meta_value' => 'on',
-        ));
-
-        if (empty($second_loop)) {
-            update_post_meta($post_id, 'my_sticky_box_check', $check);
-        } else {
-            if ($post_id != $second_loop[0]->ID) {
-                update_post_meta($post_id, 'my_sticky_box_check', $check);
-                update_post_meta($second_loop[0]->ID, 'my_sticky_box_check', 'off');
-            } else {
-                update_post_meta($post_id, 'my_sticky_box_check', $check);
-            }
-        }
-    } else {
-        update_post_meta($post_id, 'my_sticky_box_check', $check);
-    }
-}
-
-function pidecita_replace_domain($content)
-{
-    if (!is_admin()) {
         $urlpars = parse_url($content);
 
-        if (is_admin()) {
-            $content = str_replace('/.', '', $content);
+        $url = $_SERVER['REQUEST_URI'];
+
+        if (strpos($url, "td_action") > 0) {
             return $content;
         }
 
-        if (strpos($content, 'blog.pidecita.com') > 0) {
-            $content = str_replace('/.', '', $urlpars["path"]);
-            if (($_ENV["ENVIRON"] == "DES") || ($_ENV["ENVIRON"] == "PRE")) {
-                return "https://pre.pidecita.com" . $content;
+        if (is_admin()) {
+            return $content;
+        }
+
+
+
+
+        if (strpos($content, 'www.elcomercio.es/carreras-asturias') <= 0) {
+
+            if (strpos($urlpars["path"], "carreras-asturias") <= 0) {
+                if ($urlpars["path"] == "/maps/api/js")
+                    return "//maps.googleapis.com/maps/api/js";
+
+                if ($urlpars["path"] == "/3.0.10/highcharts.js")
+                    return "//code.highcharts.com/3.0.10/highcharts.js";
+
+                return "https://www.elcomercio.es/carreras-asturias" . $urlpars["path"];
             } else {
-                return "https://www.pidecita.com" . $content;
+                if ($urlpars["path"] == "/maps/api/js")
+                    return "//maps.googleapis.com/maps/api/js";
+
+                if ($urlpars["path"] == "/3.0.10/highcharts.js")
+                    return "//code.highcharts.com/3.0.10/highcharts.js";
+
+                return "https://www.elcomercio.es" . $urlpars["path"];
             }
         } else {
             return $content;
         }
     } else {
-        $content = str_replace('/.', '', $content);
         return $content;
     }
 }
 
-function pidecita_replace_domain2($content)
+function CF_replace_domain2($content)
 {
+
     $urlpars = parse_url($content);
-    if (($_ENV["ENVIRON"] == "DES") || ($_ENV["ENVIRON"] == "PRE")) {
-        return "https://pre.pidecita.com" . $urlpars["path"];
+
+    if (strpos($urlpars["path"], "carreras-asturias") <= 0) {
+        if ($urlpars["path"] == "/maps/api/js")
+            return "//maps.googleapis.com/maps/api/js";
+
+        if ($urlpars["path"] == "3.0.10/highcharts.js")
+            return "//code.highcharts.com/3.0.10/highcharts.js";
+
+        return "https://www.elcomercio.es/carreras-asturias" . $urlpars["path"];
     } else {
-        return "https://www.pidecita.com" . $urlpars["path"];
+        if ($urlpars["path"] == "/maps/api/js")
+            return "//maps.googleapis.com/maps/api/js";
+
+        if ($urlpars["path"] == "/3.0.10/highcharts.js")
+            return "//code.highcharts.com/3.0.10/highcharts.js";
+
+        return "https://www.elcomercio.es" . $urlpars["path"];
     }
 }
 
@@ -244,68 +203,85 @@ add_filter('nav_menu_link_attributes', 'filter_function_name', 10, 3);
 
 function filter_function_name($atts, $item, $args)
 {
-    $slug = $atts['href'];
-    if (($_ENV["ENVIRON"] == "DES") || ($_ENV["ENVIRON"] == "PRE")) {
-        $atts['href'] = str_replace("blog.pidecita.com", "pre.pidecita.com", $slug);
-    } else {
-        $atts['href'] = str_replace("blog.pidecita.com", "www.pidecita.com", $slug);
-    }
+    $slug = $item->title;
+    $slug = cleanString($slug);
+    $slug = strtolower(str_replace(" ", "-", $slug));
+
+    $slug = "https://www.elcomercio.es/carreras-asturias/" . $slug . '/';
+    $atts['href'] = $slug;
 
     return $atts;
 }
 
-// add_filter('script_uri', 'pidecita_replace_domain');
-// add_filter('stylesheet_uri', 'pidecita_replace_domain');
-// add_filter('bloginfo_url', 'pidecita_replace_domain');
-// add_filter('bloginfo', 'pidecita_replace_domain');
-// add_filter('post_link', 'pidecita_replace_domain');
-// add_filter('category_link', 'pidecita_replace_domain');
-// add_filter('category_feed_link', 'pidecita_replace_domain');
-// add_filter('wp_get_attachment_url', 'pidecita_replace_domain2');
-// add_filter('wp_get_attachment_thumb_url', 'pidecita_replace_domain2');
-// add_filter('post_comments_feed_link', 'pidecita_replace_domain');
-// add_filter('author_link', 'pidecita_replace_domain');
-// add_filter('author_feed_link', 'pidecita_replace_domain');
-// add_filter('plugins_url', 'pidecita_replace_domain');
-// add_filter('bloginfo_rss', 'pidecita_replace_domain');
-// add_filter('home_url', 'pidecita_replace_domain');
-// add_filter('script_loader_src', 'pidecita_replace_domain');
-// add_filter('style_loader_src', 'pidecita_replace_domain');
-// add_filter('stylesheet_directory_uri', 'pidecita_replace_domain');
-// add_filter('site_url', 'pidecita_replace_domain');
-// add_filter('template_directory_uri', 'pidecita_replace_domain');
-// add_filter('esc_url', 'pidecita_replace_domain');
-
-
-function my_the_content_filter($content)
+function cleanString($text)
 {
-    $content = do_shortcode($content);
-    $content = str_replace('blog.pidecita.com', 'www.pidecita.com', $content);
-    $content = str_replace("blog.pidecita.com", "www.pidecita.com", $content);
-    $content = str_replace("/.", "", $content);
-    return $content;
-}
-add_filter('the_content', 'my_the_content_filter');
-
-add_filter('script_loader_tag', 'add_id_to_script', 10, 3);
-function add_id_to_script($tag, $handle, $src)
-{
-    // The handles of the enqueued scripts we want to defer
-    $defer_scripts = array(
-        'ajax-load-more'
+    $utf8 = array(
+        '/[áàâãªä]/u'   =>   'a',
+        '/[ÁÀÂÃÄ]/u'    =>   'A',
+        '/[ÍÌÎÏ]/u'     =>   'I',
+        '/[íìîï]/u'     =>   'i',
+        '/[éèêë]/u'     =>   'e',
+        '/[ÉÈÊË]/u'     =>   'E',
+        '/[óòôõºö]/u'   =>   'o',
+        '/[ÓÒÔÕÖ]/u'    =>   'O',
+        '/[úùûü]/u'     =>   'u',
+        '/[ÚÙÛÜ]/u'     =>   'U',
+        '/ç/'           =>   'c',
+        '/Ç/'           =>   'C',
+        '/ñ/'           =>   'n',
+        '/Ñ/'           =>   'N',
+        '/:/'           =>   '',
+        '/_/'           =>   '-', // UTF-8 hyphen to "normal" hyphen
+        '/[’‘‹›‚]/u'    =>   ' ', // Literally a single quote
+        '/[“”«»„]/u'    =>   ' ', // Double quote
+        '/ /'           =>   ' ', // nonbreaking space (equiv. to 0x160)
     );
-
-    /*
-    $src = str_replace( $_SERVER[HTTP_HOST], "//www.abc.es/familia/supersanos/concurso/", $src );
-        return '<script src="' . $src . '" defer="defer" type="text/javascript"></script>' . "\n";*/
-
-    if (in_array($handle, $defer_scripts)) {
-        $src = str_replace($_SERVER[HTTP_HOST], "//www.pidecita.com/", $src);
-        return '<script src="' . $src . '" defer="defer" type="text/javascript"></script>' . "\n";
-    }
-
-    return $tag;
+    return preg_replace(array_keys($utf8), array_values($utf8), $text);
 }
+
+
+add_filter('script_uri', 'CF_replace_domain');
+add_filter('stylesheet_uri', 'CF_replace_domain');
+add_filter('bloginfo_url', 'CF_replace_domain');
+add_filter('bloginfo', 'CF_replace_domain');
+add_filter('post_link', 'CF_replace_domain');
+add_filter('category_link', 'CF_replace_domain');
+add_filter('category_feed_link', 'CF_replace_domain');
+add_filter('wp_get_attachment_url', 'CF_replace_domain2');
+add_filter('wp_get_attachment_thumb_url', 'CF_replace_domain2');
+add_filter('post_comments_feed_link', 'CF_replace_domain');
+add_filter('author_link', 'CF_replace_domain');
+add_filter('author_feed_link', 'CF_replace_domain');
+add_filter('plugins_url', 'CF_replace_domain');
+add_filter('bloginfo_rss', 'CF_replace_domain');
+add_filter('home_url', 'CF_replace_domain');
+add_filter('script_loader_src', 'CF_replace_domain');
+add_filter('style_loader_src', 'CF_replace_domain');
+add_filter('stylesheet_directory_uri', 'CF_replace_domain');
+add_filter('site_url', 'CF_replace_domain');
+add_filter('template_directory_uri', 'CF_replace_domain');
+add_filter('esc_url', 'CF_replace_domain');
+//add_filter('vcbc_video_host', 'cambiaURLBrightcove');
+add_filter('get_pagenum_link', 'CF_replace_domain2');
+
+
+//remove_filter( 'the_content', 'wp_make_content_images_responsive' );
+add_filter('wp_calculate_image_srcset', '__return_false');
+
+
+function wp_comment_redirect($location)
+{
+    if (isset($_POST['my_redirect_to']))
+        $location = $_POST['my_redirect_to'];
+
+    $redirect = str_replace("https://carrerasasturias.elcomercio.es", "/carreras-asturias", $location);
+
+    wp_safe_redirect($redirect);
+    exit();
+}
+
+add_filter('comment_post_redirect', 'wp_comment_redirect');
+
 add_action('admin_init', function () {
     // Redirect any user trying to access comments page
     global $pagenow;

@@ -174,7 +174,7 @@ abstract class td_category_template {
         );
 
         //create the drop-down filter on category pages
-        //return $this->generate_category_pull_down($td_category_big_grid_drop_down_filter_options, $filter_by);
+        return $this->generate_category_pull_down($td_category_big_grid_drop_down_filter_options, $filter_by);
     }
 
 
@@ -191,7 +191,7 @@ abstract class td_category_template {
 
     protected function get_description() {
         if (!empty($this->current_category_obj->description)) { // is needed?
-            return '<div class="td-category-description"><h2 class="h2-category-description">' . $this->current_category_obj->description . '</h2></div>';
+            return '<div class="td-category-description"><p>' . $this->current_category_obj->description . '</p></div>';
         }
     }
 

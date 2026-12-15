@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - WooCommerce - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-12-04 12:22:52+0000\n"
+"PO-Revision-Date: 2026-12-10 18:49:50+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -28,7 +28,7 @@ msgstr "Tu pedido todavía se está procesando por otra solicitud. Inténtalo de
 msgid "ids is required."
 msgstr "se necesitan los ids."
 
-#: src/StoreApi/Routes/V1/Checkout.php:1257
+#: src/StoreApi/Routes/V1/Checkout.php:1263
 msgid "Your cart changed during checkout. Please review it and try again."
 msgstr "Tu carrito cambió durante el proceso de pago. Revísalo y vuelve a intentarlo."
 
@@ -1950,7 +1950,7 @@ msgid "Thanks for your order. We’ve received it, and it’s currently on hold 
 msgstr "Gracias por tu pedido. Lo hemos recibido y actualmente está en espera mientras completamos el siguiente paso necesario, como confirmar, liquidar o finalizar el pago."
 
 #. translators: %1$s: total the shopper confirmed, %2$s: updated, higher total
-#: src/StoreApi/Routes/V1/Checkout.php:1233
+#: src/StoreApi/Routes/V1/Checkout.php:1239
 msgid "The order total changed from %1$s to %2$s while you were checking out. Please review the updated total and place your order again."
 msgstr "El total del pedido cambió de %1$s a %2$s mientras realizabas el pago. Revisa el total actualizado y realiza tu pedido de nuevo."
 
@@ -13383,12 +13383,12 @@ msgid "&ldquo;%s&rdquo; has been removed from your cart"
 msgstr "«%s» se ha quitado de tu carrito"
 
 #. translators: %s: is the field error message
-#: src/StoreApi/Routes/V1/Checkout.php:331
+#: src/StoreApi/Routes/V1/Checkout.php:337
 msgid "There was a problem with the provided shipping address: %s"
 msgstr "Se ha producido un problema con la dirección de envío proporcionada: %s"
 
 #. translators: %s: is the field error message
-#: src/StoreApi/Routes/V1/Checkout.php:334
+#: src/StoreApi/Routes/V1/Checkout.php:340
 msgid "There was a problem with the provided billing address: %s"
 msgstr "Se ha producido un problema con la dirección de facturación facilitada: %s"
 
@@ -16883,7 +16883,7 @@ msgid "Whether or not plugins step in core profiler was skipped."
 msgstr "Si se ha omitido o no el paso de plugins en el perfilador del núcleo."
 
 #. Translators: %s Payment method ID.
-#: src/StoreApi/Routes/V1/Checkout.php:1108
+#: src/StoreApi/Routes/V1/Checkout.php:1114
 msgid "%s is not available for this order—please choose a different payment method"
 msgstr "%s no está disponible para este pedido – Por favor, elige un método de pago diferente"
 
@@ -17625,8 +17625,8 @@ msgstr "Te faltan argumentos obligatorios de la pestaña ProductForm de WooComme
 
 #. translators: %s: List of invalid parameters.
 #: src/StoreApi/Routes/V1/CartUpdateCustomer.php:112
-#: src/StoreApi/Routes/V1/Checkout.php:383
-#: src/StoreApi/Routes/V1/Checkout.php:1057
+#: src/StoreApi/Routes/V1/Checkout.php:389
+#: src/StoreApi/Routes/V1/Checkout.php:1063
 msgid "Invalid parameter(s): %s"
 msgstr "Parámetro(s) no válido(s): %s"
 
@@ -22344,7 +22344,7 @@ msgstr "La dirección de correo electrónico proporcionada no es válida"
 #. translators: %s: is the field label
 #. translators: %s Field label.
 #: src/Blocks/Domain/Services/CheckoutFieldsFrontend.php:335
-#: src/StoreApi/Routes/V1/Checkout.php:328
+#: src/StoreApi/Routes/V1/Checkout.php:334
 #: src/StoreApi/Utilities/OrderController.php:885
 msgid "%s is required"
 msgstr "%s es obligatorio"
@@ -22752,7 +22752,7 @@ msgstr "El tipo de descuento del cupón (p.ej.: porcentaje o cantidad fija)"
 msgid "The coupon's unique code."
 msgstr "El código único del cupón."
 
-#: src/StoreApi/Routes/V1/Checkout.php:912
+#: src/StoreApi/Routes/V1/Checkout.php:918
 #: src/StoreApi/Utilities/CheckoutTrait.php:56
 msgid "Unable to create order"
 msgstr "No se ha podido crear el pedido"
@@ -42951,7 +42951,7 @@ msgid "Your order"
 msgstr "Tu pedido"
 
 #: includes/class-wc-checkout.php:1515 includes/class-wc-checkout.php:1516
-#: src/StoreApi/Routes/V1/Checkout.php:1309
+#: src/StoreApi/Routes/V1/Checkout.php:1324
 #: templates/checkout/form-checkout.php:26
 #: assets/client/blocks/checkout-frontend.js:5
 msgid "You must be logged in to checkout."

@@ -13,7 +13,7 @@ export function* getLogs() {
 
 export function* getLogById( id ) {
 	const log = yield apiFetch( {
-		path: `${ path }/${ id }`,
+		path: `${ path }/${ encodeURIComponent( id ) }`,
 	} );
 	yield receiveLog( id );
 

@@ -28,14 +28,14 @@ if (td_util::get_option('tds_logo_on_sticky') == 'show') {
 // mobile logo here
 if (!empty($td_mobile_customLogoR)) { // if retina
 	?>
-		<a class="td-mobile-logo <?php echo $td_sticky_option?>" href="https://www.pidecita.com/">
-			<img class="td-retina-data" data-retina="<?php echo esc_attr($td_mobile_customLogoR) ?>" src="https://www.pidecita.com/" alt="<?php echo $td_logo_alt ?>"<?php echo $td_logo_title ?>/>
+		<a class="td-mobile-logo <?php echo $td_sticky_option?>" href="<?php echo esc_url(home_url( '/' )); ?>">
+			<img class="td-retina-data" data-retina="<?php echo esc_attr($td_mobile_customLogoR) ?>" src="<?php echo $td_mobile_customLogo?>" alt="<?php echo $td_logo_alt ?>"<?php echo $td_logo_title ?>/>
 		</a>
 	<?php
 } else { // not retina
 	if (!empty($td_mobile_customLogo)) {
 	?>
-		<a class="td-mobile-logo <?php echo $td_sticky_option?>" href="https://www.pidecita.com/">
+		<a class="td-mobile-logo <?php echo $td_sticky_option?>" href="<?php echo esc_url(home_url( '/' )); ?>">
 			<img src="<?php echo $td_mobile_customLogo?>" alt="<?php echo $td_logo_alt ?>"<?php echo $td_logo_title ?>/>
 		</a>
 	<?php
@@ -45,14 +45,14 @@ if (!empty($td_mobile_customLogoR)) { // if retina
 // header logo here
 if (!empty($td_header_logoR)) { // if retina
 	?>
-		<a class="td-header-logo <?php echo $td_sticky_option?>" href="https://www.pidecita.com/">
+		<a class="td-header-logo <?php echo $td_sticky_option?>" href="<?php echo esc_url(home_url( '/' )); ?>">
 			<img class="td-retina-data" data-retina="<?php echo esc_attr($td_header_logoR) ?>" src="<?php echo $td_header_logo?>" alt="<?php echo $td_logo_alt ?>"<?php echo $td_logo_title ?>/>
 		</a>
 	<?php
 } else { // not retina
 	if (!empty($td_header_logo)) {
 	?>
-		<a class="td-header-logo <?php echo $td_sticky_option?>" href="https://www.pidecita.com/">
+		<a class="td-header-logo <?php echo $td_sticky_option?>" href="<?php echo esc_url(home_url( '/' )); ?>">
 			<img src="<?php echo $td_header_logo?>" alt="<?php echo $td_logo_alt ?>"<?php echo $td_logo_title ?>/>
 		</a>
 	<?php

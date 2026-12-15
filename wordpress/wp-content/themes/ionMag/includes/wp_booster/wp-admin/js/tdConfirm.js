@@ -50,7 +50,7 @@ var tdConfirm;
          */
         modal: function( args ) {
 
-            // caption, htmlInfoContent, callbackYes, objectContext, url, textYes, hideNo, textNo
+            // caption, htmlInfoContent, callbackYes, objectContext, url, textYes, hideNo
 
             tdConfirm.init();
 
@@ -66,7 +66,7 @@ var tdConfirm;
                 args.htmlInfoContent = '';
             }
 
-            // Change OK text
+            // Change Yes to OK
             if ( 'undefined' === typeof args.textYes ) {
                 tdConfirm._$confirmYes.html('Ok');
             } else {
@@ -85,13 +85,6 @@ var tdConfirm;
                     tb_remove();
                     return false;
                 });
-
-                // Change Yes to OK
-                if ( 'undefined' === typeof args.textNo ) {
-                    tdConfirm._$confirmNo.html('No');
-                } else {
-                    tdConfirm._$confirmNo.html( args.textNo );
-                }
             }
 
             //Yes callback
@@ -101,8 +94,8 @@ var tdConfirm;
                     return true;
                 });
             } else {
-                tdConfirm._$confirmYes.off('click');
                 tdConfirm._$confirmYes.click( function() {
+                    tdConfirm._$confirmYes.off('click');
                     args.callbackYes.apply(args.objectContext, args.argsYes);
                     return true;
                 });

@@ -234,10 +234,6 @@
                 'values' => array(
                     array('text' => 'No stretch' , 'val' => ''),
                     array('text' => 'Stretch container' , 'val' => 'td_stretch_container'), // .td_stretch_container
-                    array('text' => 'Stretch container and 1200px content' , 'val' => 'td_stretch_container td_stretch_content_1200'),
-                    array('text' => 'Stretch container and 1400px content' , 'val' => 'td_stretch_container td_stretch_content_1400'),
-                    array('text' => 'Stretch container and 1600px content' , 'val' => 'td_stretch_container td_stretch_content_1600'),
-                    array('text' => 'Stretch container and 1800px content' , 'val' => 'td_stretch_container td_stretch_content_1800'),
                     array('text' => 'Stretch container and content' , 'val' => 'td_stretch_content') // .td_stretch_content
                 )
             ));
@@ -256,10 +252,6 @@
                 'values' => array(
                     array('text' => 'No stretch' , 'val' => ''),
                     array('text' => 'Stretch container' , 'val' => 'td_stretch_container'), // stretch_container
-                    array('text' => 'Stretch container and 1200px content' , 'val' => 'td_stretch_container td_stretch_content_1200'),
-                    array('text' => 'Stretch container and 1400px content' , 'val' => 'td_stretch_container td_stretch_content_1400'),
-                    array('text' => 'Stretch container and 1600px content' , 'val' => 'td_stretch_container td_stretch_content_1600'),
-                    array('text' => 'Stretch container and 1800px content' , 'val' => 'td_stretch_container td_stretch_content_1800'),
                     array('text' => 'Stretch container and content' , 'val' => 'td_stretch_content') // stretch_content
                 )
             ));
@@ -278,10 +270,6 @@
                 'values' => array(
                     array('text' => 'No stretch' , 'val' => ''),
                     array('text' => 'Stretch container' , 'val' => 'td_stretch_container'), // stretch_container
-                    array('text' => 'Stretch container and 1200px content' , 'val' => 'td_stretch_container td_stretch_content_1200'),
-                    array('text' => 'Stretch container and 1400px content' , 'val' => 'td_stretch_container td_stretch_content_1400'),
-                    array('text' => 'Stretch container and 1600px content' , 'val' => 'td_stretch_container td_stretch_content_1600'),
-                    array('text' => 'Stretch container and 1800px content' , 'val' => 'td_stretch_container td_stretch_content_1800'),
                     array('text' => 'Stretch container and content' , 'val' => 'td_stretch_content') // stretch_content
                 )
             ));
@@ -316,10 +304,6 @@
                 'option_id' => 'td_full_footer_instagram',
                 'values' => array(
                     array('text' => 'No stretch' , 'val' => ''),
-                    array('text' => 'Stretch container and 1200px content' , 'val' => 'td_stretch_container td_stretch_content_1200'),
-                    array('text' => 'Stretch container and 1400px content' , 'val' => 'td_stretch_container td_stretch_content_1400'),
-                    array('text' => 'Stretch container and 1600px content' , 'val' => 'td_stretch_container td_stretch_content_1600'),
-                    array('text' => 'Stretch container and 1800px content' , 'val' => 'td_stretch_container td_stretch_content_1800'),
                     array('text' => 'Stretch container and content' , 'val' => 'td_stretch_content') // stretch_content
                 )
             ));
@@ -337,12 +321,7 @@
                 'option_id' => 'td_full_footer',
                 'values' => array(
                     array('text' => 'No stretch' , 'val' => ''),
-                    array('text' => 'Stretch container' , 'val' => 'td_stretch_container'), // stretch_container
-                    array('text' => 'Stretch container and 1200px content' , 'val' => 'td_stretch_container td_stretch_content_1200'),
-                    array('text' => 'Stretch container and 1400px content' , 'val' => 'td_stretch_container td_stretch_content_1400'),
-                    array('text' => 'Stretch container and 1600px content' , 'val' => 'td_stretch_container td_stretch_content_1600'),
-                    array('text' => 'Stretch container and 1800px content' , 'val' => 'td_stretch_container td_stretch_content_1800'),
-                    array('text' => 'Stretch container and content' , 'val' => 'td_stretch_content') // stretch_content
+                    array('text' => 'Stretch container' , 'val' => 'td_stretch_container') // stretch_container
                 )
             ));
             ?>

@@ -61,37 +61,12 @@
 
     </div>
 </div><!--close td-outer-wrap-->
+
 <?php wp_footer(); ?>
-<style>
-button.alm-load-more-btn.more.td_ajax_load_more {
-    display: inline-block;
-  padding: 15px 25px 15px;
-  font-family: Arial,sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  color: #c81346;
-  text-transform: uppercase;
-  line-height: 1;
-  text-align: center;
-  vertical-align: middle;
-  -webkit-box-shadow: inset 1px 1px 0 0 rgba(0, 0, 0, 0.06);
-  -moz-box-shadow: inset 1px 1px 0 0 rgba(0, 0, 0, 0.06);
-  box-shadow: inset 1px 1px 0 0 rgba(0, 0, 0, 0.06);
-background-color: #fff;
-    border-style: solid;
-    border-width: 1px;
-    border-color:#c81346;
-}
-button.alm-load-more-btn.more.td_ajax_load_more:hover{
-    background: #fff;
-}
-.ajax-load-more-wrap.grey .alm-load-more-btn:hover, .ajax-load-more-wrap.grey .alm-load-more-btn.done{
-    background: #fff;
-}
-</style>
 
 <script>
 	Voonto.ready.then(function(app) {
+		window.googletag.pubads().setRequestNonPersonalizedAds(1);
 		app.when('consent:advertising').then(function(result) {
 			window.googletag.pubads().setRequestNonPersonalizedAds(result ? 0 : 1);
 		});
@@ -100,5 +75,6 @@ button.alm-load-more-btn.more.td_ajax_load_more:hover{
 		});
 	});
 </script>
+
 </body>
 </html>

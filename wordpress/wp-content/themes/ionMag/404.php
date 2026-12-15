@@ -12,36 +12,57 @@ global $loop_module_id, $loop_sidebar_position;
 $loop_sidebar_position = 'no_sidebar';
 $loop_module_id = td_util::get_option('tds_' . $template_id . '_page_layout', 1); //module 1 is default
 
+
+
+
 get_header();
 
 ?>
     <div class="td-main-content-wrap td-container-wrap">
         <div class="td-container">
-        <div class="td-crumb-container">
-                <?php echo td_page_generator::get_archive_breadcrumbs(); // get the breadcrumbs - /includes/wp_booster/td_page_generator.php ?>
-            </div>
             <div class="td-pb-span12">
                 <div class="td-404-head">
                     <div class="td-404-title">
-                        <img src="<?php echo get_template_directory_uri(); ?>/images/404/404error.png">
+                        <?php _etd('404', TD_THEME_NAME); ?>
                     </div>
 
                     <div class="td-404-sub-title">
-                        WHOOOOOPS!
+                        <?php _etd('Ooops... Error 404', TD_THEME_NAME); ?>
                     </div>
 
                     <div class="td-404-sub-sub-title">
-                        Lo sentimos, ¡esa página no existe!
+                        <?php _etd('Sorry, but the page you are looking for doesn_t exist.', TD_THEME_NAME); ?>
                     </div>
 
-                    <div class="td-404-sub-404">
-                        404
+                    <div class="search-page-wrap">
+                        <form method="get" class="td-search-form-widget" action="<?php echo esc_url(home_url( '/' )); ?>">
+                            <div role="search">
+                                <input class="td-widget-search-input" type="text" value="<?php echo get_search_query(); ?>" name="s" id="s" />
+                                <input class="wpb_button wpb_btn-inverse btn" type="submit" id="searchsubmit" value="<?php _etd('Search', TD_THEME_NAME)?>" />
+                            </div>
+                        </form>
                     </div>
-
-                    <a href="<?php echo get_home_url(); ?>" class="btn btn-primary btn-block error-button">Volver</a>
-
                 </div>
 
+                <?php
+
+
+                $args = array(
+                    'post_type'=> 'post',
+                    'showposts' => 3
+                );
+                query_posts($args);
+
+
+                $td_loop_block_module = td_util::get_option('tds_404_page_layout');
+                //$td_loop_block_module
+
+
+                locate_template('loop.php', true);
+                //get_template_part('category', 'slider');
+                wp_reset_query();
+
+                ?>
             </div>
         </div> <!-- /.td-container -->
     </div> <!-- /.td-main-content-wrap -->

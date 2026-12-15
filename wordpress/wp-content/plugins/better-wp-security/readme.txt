@@ -2,8 +2,8 @@
 Contributors: ithemes, timothyblynjacobs, lisacee, solidwp
 Tags: security, malware, two factor authentication, brute force protection, password protection
 Requires at least: 6.5
-Tested up to: 7.1
-Stable tag: 10.0.8
+Tested up to: 7.2
+Stable tag: 10.0.9
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -184,6 +184,9 @@ Manage more than one WordPress site? Release lockouts and keep your themes, plug
 8. Automated vulnerability patching with Patchstack (Pro)
 
 == Changelog ==
+
+= 10.0.9 =
+* Security: Hardened request handling on admin pages.
 
 = 10.0.8 =
 * Bug Fix: Site Scanner now re-registers a site whose URL changed after a migration, so scans and emails show the current domain.

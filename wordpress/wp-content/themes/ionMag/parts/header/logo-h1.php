@@ -42,16 +42,16 @@ if (is_home()) {
 
 if (!empty($td_customLogoR)) { // if retina
     if($td_use_h1_logo === true) {
-        echo '<h1 class="td-logo">';
+        //echo '<h1 class="td-logo">';
     };
     ?>
-        <a class="td-main-logo" href="https://www.pidecita.com/">
+        <a class="td-main-logo" href="<?php echo esc_url(home_url( '/' )); ?>">
             <img class="td-retina-data" data-retina="<?php echo esc_attr($td_customLogoR) ?>" src="<?php echo $td_customLogo?>" alt="<?php echo $td_logo_alt ?>"<?php echo $td_logo_title ?>/>
-            <span class="td-visual-hidden"><?php bloginfo('name'); ?></span>
+            <span class="td-visual-hidden"><?php wp_title(); ?></span>
         </a>
     <?php
     if($td_use_h1_logo === true) {
-        echo '</h1>';
+        //echo '</h1>';
     };
 } else { // not retina
     if (!empty($td_customLogo)) {
@@ -59,9 +59,9 @@ if (!empty($td_customLogoR)) { // if retina
             echo '<h1 class="td-logo">';
         };
         ?>
-            <a class="td-main-logo" href="https://www.pidecita.com/">
+            <a class="td-main-logo" href="<?php echo esc_url(home_url( '/' )); ?>">
                 <img src="<?php echo $td_customLogo?>" alt="<?php echo $td_logo_alt ?>"<?php echo $td_logo_title ?>/>
-                <span class="td-visual-hidden"><?php bloginfo('name'); ?></span>
+                <span class="td-visual-hidden"><?php wp_title(); ?></span>
             </a>
         <?php
         if($td_use_h1_logo === true) {

@@ -2,7 +2,6 @@
 	<?php
 	// show the weather if needed
 	if (td_util::get_option('tds_weather_top_menu') == 'show') {
-		$atts['w_key'] = td_util::get_option('tds_weather_key_top_menu');
 		$atts['w_location'] = td_util::get_option('tds_weather_location_top_menu');
 		$atts['w_units'] = td_util::get_option('tds_weather_units_top_menu');
 		// render the weather

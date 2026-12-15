@@ -4,10 +4,6 @@ class td_util {
 
     private static $authors_array_cache = ''; //cache the results from  create_array_authors
 
-	private static $shortcodes_with_icons = null; //shortcodes with icon type params
-
-	private static $check_installed_plugins = false;
-
     public static $e_keys = array('dGRfMDEx' => '', 'dGRfMDExXw==' => 2);
 
     //returns the $class if the variable is not empty or false
@@ -27,27 +23,6 @@ class td_util {
             return '';
         }
     }
-
-	static function get_shortcodes_with_icons() {
-		if ( is_null( self::$shortcodes_with_icons ) ) {
-			self::$shortcodes_with_icons = array();
-
-			if ( td_util::tdc_is_installed() ) {
-				$mapped_shortcodes = tdc_mapper::get_mapped_shortcodes();
-					foreach ( $mapped_shortcodes as $mapped_shortcode ) {
-					if ( isset( $mapped_shortcode['params'] ) && isset( $mapped_shortcode['base'] ) ) {
-						foreach ( $mapped_shortcode['params'] as $shortcode_param ) {
-							if ( isset( $shortcode_param['type'] ) && 'icon' === $shortcode_param['type'] ) {
-								self::$shortcodes_with_icons[$mapped_shortcode['base']] = $mapped_shortcode['params'];
-								break;
-							}
-						}
-					}
-				}
-			}
-		}
-		return self::$shortcodes_with_icons;
-	}
 
 
     /**
@@ -877,40 +852,18 @@ class td_util {
      * @param $message
      */
     static function error($file, $message, $more_data = '') {
-	    ob_start();
-
-	    echo '<br><br>wp booster error:<br>';
+        echo '<br><br>wp booster error:<br>';
         echo $message;
-
-        echo '<br>' . $file;
-        if (!empty($more_data)) {
-            echo '<br><br><pre>';
-            echo 'more data:' . PHP_EOL;
-            print_r($more_data);
-            echo '</pre>';
-        }
-
-	    $buffer = ob_get_clean();
-
         if (is_user_logged_in() and current_user_can('switch_themes')){
-	        echo $buffer;
-        } else {
-	        echo '
-		    <!--
-		        Error: ' . $buffer . ' (rara-error)
-		    -->
-		    ';
-        }
+            echo '<br>' . $file;
+            if (!empty($more_data)) {
+                echo '<br><br><pre>';
+                echo 'more data:' . PHP_EOL;
+                print_r($more_data);
+                echo '</pre>';
+            }
+        };
     }
-
-
-	static function set_check_installed_plugins() {
-		self::$check_installed_plugins = true;
-	}
-
-	static function get_check_installed_plugins() {
-		return self::$check_installed_plugins;
-	}
 
 
     static function get_block_error($block_name, $message) {

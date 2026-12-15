@@ -24,31 +24,105 @@ if($loop_sidebar_position == 'sidebar_left') {
 
 $current_tag_name = single_tag_title( '', false );
 ?>
-<?php td_api_category_template::_helper_show_category_template() ?>
-<?php td_api_category_top_posts_style::_helper_show_category_top_posts_style() ?>
-
 <div class="td-main-content-wrap td-container-wrap">
     <div class="td-container <?php echo $td_sidebar_position; ?>">
         <div class="td-crumb-container">
-            <?php //echo td_page_generator::get_tag_breadcrumbs($current_tag_name);?>
-            <?php echo str_replace("blog.pidecita.com", "www.pidecita.com", td_page_generator::get_tag_breadcrumbs($current_tag_name) ); ?>
+            <?php echo td_page_generator::get_tag_breadcrumbs($current_tag_name);?>
         </div>
         <div class="td-pb-row">
-        <div class="td-pb-span12 td-main-content">
-            <div class="td-ss-main-content">
-                <div class="td-page-header">
-                    <h1 class="entry-title td-page-title">
-                        <span>Etiqueta:<?php echo $current_tag_name ?></span>
-                    </h1>
-                </div>
-                <?php
-                locate_template('loop-tag.php', true);
-                ?>
-            </div>
-        </div>
+            <?php
+            switch ($loop_sidebar_position) {
+                default:
+                    ?>
+                        <div class="td-pb-span8 td-main-content">
+                            <div class="td-ss-main-content">
+                                <div class="td-page-header">
+                                    <h1 class="entry-title td-page-title">
+                                        <span><?php echo __td('Tag', TD_THEME_NAME);?>: <?php echo $current_tag_name ?></span>
+                                    </h1>
+                                </div>
+                                <?php
+                                $td_tag_description = tag_description();
+                                if (!empty($td_tag_description)) {
+                                    echo '<div class="entry-content">';
+                                    echo $td_tag_description;
+                                    echo '</div>';
+                                }
+                                locate_template('loop.php', true);
+
+                                echo td_page_generator::get_pagination();
+                                ?>
+                            </div>
+                        </div>
+                        <div class="td-pb-span4 td-main-sidebar">
+                            <div class="td-ss-main-sidebar">
+                                <?php get_sidebar(); ?>
+                            </div>
+                        </div>
+                    <?php
+                    break;
+
+                case 'sidebar_left':
+                    ?>
+                    <div class="td-pb-span8 td-main-content <?php echo $td_sidebar_position; ?>-content">
+                        <div class="td-ss-main-content">
+                            <div class="td-page-header">
+                                <h1 class="entry-title td-page-title">
+                                    <?php /*<a itemprop="url" href="<?php echo get_tag_link(get_query_var('tag_id'));?>" rel="bookmark" title="<?php echo __td('Posts in ') . $current_tag_name?>">Tag: <?php echo $current_tag_name ?></a>*/?>
+                                    <span><?php echo __td('Tag', TD_THEME_NAME);?>: <?php echo $current_tag_name ?></span>
+                                </h1>
+                            </div>
+
+                            <?php
+                            $td_tag_description = tag_description();
+                            if (!empty($td_tag_description)) {
+                                echo '<div class="entry-content">';
+                                echo $td_tag_description;
+                                echo '</div>';
+                            }
+                            locate_template('loop.php', true);
+
+                            echo td_page_generator::get_pagination();
+                            ?>
+                        </div>
+                    </div>
+	                <div class="td-pb-span4 td-main-sidebar">
+		                <div class="td-ss-main-sidebar">
+			                <?php get_sidebar(); ?>
+		                </div>
+	                </div>
+                    <?php
+                    break;
+
+                case 'no_sidebar':
+                    ?>
+                    <div class="td-pb-span12 td-main-content">
+                        <div class="td-ss-main-content">
+                            <div class="td-page-header">
+                                <h1 class="entry-title td-page-title">
+                                    <span><?php echo $current_tag_name ?></span>
+                                </h1>
+                            </div>
+                            <?php
+                            $td_tag_description = tag_description();
+                            if (!empty($td_tag_description)) {
+                                echo '<div class="entry-content">';
+                                echo $td_tag_description;
+                                echo '</div>';
+                            }
+                            locate_template('loop.php', true);
+
+                            echo td_page_generator::get_pagination();
+                            ?>
+                        </div>
+                    </div>
+                    <?php
+                    break;
+            }
+            ?>
         </div> <!-- /.td-pb-row -->
     </div> <!-- /.td-container -->
-</div-> <!-- /.td-main-content-wrap -->
+</div> <!-- /.td-main-content-wrap -->
 
 <?php
 get_footer();

@@ -22,7 +22,7 @@ export default function SiteType() {
 	return (
 		<RiveGraphicProvider preload={ graphics }>
 			<Switch>
-				<Route path={ `${ path }/:siteType` }>
+				<Route path={ `${ path }/:siteType([\\w-]+)` }>
 					<Questions />
 				</Route>
 

@@ -149,10 +149,6 @@ class td_ajax {
 
 	}
 
-    private static function self_check($id, $ec, $ad) {
-        return (md5($id . $ec) == $ad);
-    }
-
 	static function on_ajax_loop() {
 
 		$loopState = td_util::get_http_post_val('loopState');
@@ -209,7 +205,7 @@ class td_ajax {
 
 		//the search string
 		if (!empty($_POST['td_string'])) {
-			$td_string = esc_html($_POST['td_string']);
+			$td_string = $_POST['td_string'];
 		} else {
 			$td_string = '';
 		}
@@ -248,8 +244,7 @@ class td_ajax {
 			'td_data' => $buffy,
 			'td_total_results' => 2,
 			'td_total_in_list' => count($td_query->posts),
-			'td_search_query'=> $td_string,
-			//'td_search_query'=> strip_tags ($td_string)
+			'td_search_query'=> $td_string
 		);
 
 		// Return the String
@@ -923,7 +918,8 @@ class td_ajax {
             'theme_activated' => false
         );
 
-        if (self::self_check($id, $ec, $ad) === true) {
+        if (self::td_validate_data($id, $ec, $ad) === true) {
+            //code is valid
             td_util::ajax_handle($ec);
             $buffy['theme_activated'] = true;
         }

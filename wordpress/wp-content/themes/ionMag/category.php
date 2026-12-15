@@ -29,7 +29,6 @@ $template_id = 'category';
 $loop_module_id = td_util::get_option('tds_' . $template_id . '_page_layout', 1); //module 1 is default
 $loop_sidebar_position = td_util::get_option('tds_' . $template_id . '_sidebar_pos'); //sidebar right is default (empty)
 
-
 //override the category global template with the category specific settings
 if (!empty($tdc_layout)) {
     $loop_module_id = $tdc_layout;
@@ -55,21 +54,67 @@ td_js_buffer::add_to_footer (
 
 ?>
 
+
+
 <?php td_api_category_template::_helper_show_category_template() ?>
 <?php td_api_category_top_posts_style::_helper_show_category_top_posts_style() ?>
 
 <div class="td-main-content-wrap td-container-wrap">
     <div class="td-container">
-    
+
         <!-- content -->
         <div class="td-pb-row">
+            <?php
+                switch ($loop_sidebar_position) {
 
-        <div class="td-pb-span12 td-main-content">
+                    default: //default: sidebar right
+                        ?>
+                            <div class="td-pb-span8 td-main-content">
+                                <div class="td-ss-main-content">
+                                    <?php locate_template('loop.php', true);?>
+                                    <?php td_page_generator::get_pagination(); ?>
+                                </div>
+                            </div>
+
+                            <div class="td-pb-span4 td-main-sidebar">
+                                <div class="td-ss-main-sidebar">
+                                    <?php get_sidebar(); ?>
+                                </div>
+                            </div>
+                        <?php
+                        break;
+
+
+                    case 'sidebar_left':
+                        ?>
+                        <div class="td-pb-span8 td-main-content <?php echo $td_sidebar_position; ?>-content">
                             <div class="td-ss-main-content">
-                                <?php include(locate_template('loop.php')); ?>
-                                <?php //td_page_generator::get_pagination(); ?>
+                                <?php locate_template('loop.php', true);?>
+                                <?php td_page_generator::get_pagination(); ?>
                             </div>
                         </div>
+	                    <div class="td-pb-span4 td-main-sidebar">
+		                    <div class="td-ss-main-sidebar">
+			                    <?php get_sidebar(); ?>
+		                    </div>
+	                    </div>
+                        <?php
+
+                        break;
+
+
+                    case 'no_sidebar':
+                        ?>
+                        <div class="td-pb-span12 td-main-content">
+                            <div class="td-ss-main-content">
+                                <?php locate_template('loop.php', true);?>
+                                <?php td_page_generator::get_pagination(); ?>
+                            </div>
+                        </div>
+                        <?php
+                        break;
+                }
+            ?>
         </div> <!-- /.td-pb-row -->
     </div> <!-- /.td-container -->
 </div> <!-- /.td-main-content-wrap -->

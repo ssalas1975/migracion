@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - Kadence Security – Password, Two Factor Authentication, and Brute Force Protection - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-10-15 07:59:59+0000\n"
+"PO-Revision-Date: 2026-12-15 09:34:35+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -3911,31 +3911,31 @@ msgstr "Ver informe"
 msgid "Site Scan for %s"
 msgstr "Exploración sitio para %s"
 
-#: core/modules/site-scanner/api.php:452
+#: core/modules/site-scanner/api.php:497
 msgid "Invalid JSON: %s."
 msgstr "JSON no válido: %s."
 
-#: core/modules/site-scanner/api.php:420
+#: core/modules/site-scanner/api.php:465
 msgid "Unknown Error"
 msgstr "Error desconocido"
 
-#: core/modules/site-scanner/api.php:415
+#: core/modules/site-scanner/api.php:460
 msgid "Invalid JSON."
 msgstr "JSON no válido."
 
-#: core/modules/site-scanner/api.php:372
+#: core/modules/site-scanner/api.php:417
 msgid "Failed to calculate hmac."
 msgstr "Fallo al calcular hmac."
 
-#: core/modules/site-scanner/api.php:351 core/modules/site-scanner/api.php:378
+#: core/modules/site-scanner/api.php:396 core/modules/site-scanner/api.php:423
 msgid "Kadence Security Pro is not activated."
 msgstr "Kadence Security Pro no está activado."
 
-#: core/modules/site-scanner/api.php:342
+#: core/modules/site-scanner/api.php:387
 msgid "Could not find the Kadence updater."
 msgstr "No se pudo encontrar el actualizador de Kadence."
 
-#: core/modules/site-scanner/api.php:338
+#: core/modules/site-scanner/api.php:383
 msgid "Not a Kadence Security Pro install."
 msgstr "No es una instalación de Kadence Security Pro."
 
@@ -4343,8 +4343,8 @@ msgstr "No se ha encontrado ningún grupo de usuario."
 #: core/modules/user-groups/Module/Module.php:220
 #: core/modules/user-groups/Module/Module.php:233 module-strings.php:373
 #: core/modules/user-groups/entries/settings/app.js:24
-#: core/modules/user-groups/entries/settings/components/layout/index.js:119
-#: core/modules/user-groups/entries/settings/components/layout/index.js:154
+#: core/modules/user-groups/entries/settings/components/layout/index.js:121
+#: core/modules/user-groups/entries/settings/components/layout/index.js:156
 #: core/modules/user-groups/entries/settings/components/multi-group-selector/index.js:44
 #: core/modules/user-groups/entries/settings/components/onboard-chooser/index.js:40
 #: core/modules/user-groups/entries/settings/utils.js:278
@@ -4445,7 +4445,7 @@ msgid "Invalid json response."
 msgstr "Respuesta JSON no válida."
 
 #: core/lib/class-itsec-lib-remote-messages.php:92
-#: core/modules/site-scanner/api.php:445
+#: core/modules/site-scanner/api.php:490
 msgid "Empty response body."
 msgstr "El cuerpo de la respuesta está vacío."
 
@@ -4983,8 +4983,8 @@ msgstr "Modificar ajustes"
 #: core/modules/user-groups/entries/settings/components/save-group/index.js:60
 #: core/modules/user-groups/entries/settings/components/save-multiple-groups/index.js:55
 #: core/packages/schema-form/src/index.js:107 dist/core/ban-hosts.js:1
-#: dist/pages/firewall.js:2 dist/pages/settings.js:1 dist/pages/settings.js:4
-#: dist/pages/tools.js:1 dist/user-groups/settings.js:2
+#: dist/pages/firewall.js:2 dist/pages/settings.js:4 dist/pages/tools.js:1
+#: dist/user-groups/settings.js:2
 msgid "Save"
 msgstr "Guardar"
 
@@ -6823,7 +6823,7 @@ msgstr "El argumento ip no está disponible."
 #: core/modules/two-factor/includes/template.php:248
 #: core/modules/core/entries/ban-hosts/components/actions/index.js:38
 #: core/packages/schema-form/src/index.js:110 dist/6843.js:2
-#: dist/core/ban-hosts.js:1 dist/pages/settings.js:1 dist/pages/tools.js:1
+#: dist/core/ban-hosts.js:1 dist/pages/settings.js:4 dist/pages/tools.js:1
 msgid "Cancel"
 msgstr "Cancelar"
 

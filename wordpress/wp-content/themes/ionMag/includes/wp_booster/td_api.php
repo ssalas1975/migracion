@@ -601,8 +601,7 @@ class td_api_category_template extends td_api_base {
             $td_category_template = new $template_id();
             $td_category_template->render();
         } else {
-	        td_util::error( __FILE__, "The category template $template_id doesn't exist. Did you disable a tagDiv plugin?" );
-	        td_util::set_check_installed_plugins();
+            td_util::error(__FILE__, "The category template $template_id doesn't exist. Did you disable a tagDiv plugin?");
         }
     }
 
@@ -766,8 +765,7 @@ class td_api_category_top_posts_style extends td_api_base {
             $td_category_template = new $template_id();
             $td_category_template->show_top_posts();
         } else {
-	        td_util::error( __FILE__, "The category template $template_id doesn't exist. Did you disable a tagDiv plugin?" );
-	        td_util::set_check_installed_plugins();
+            td_util::error(__FILE__, "The category template $template_id doesn't exist. Did you disable a tagDiv plugin?");
         }
 
     }
@@ -878,15 +876,14 @@ class td_api_footer_template extends td_api_base {
         try {
             $template_path = self::get_key($template_id, 'file');
         } catch (ErrorException $ex) {
-	        td_util::error( __FILE__, "td_api_footer_template::_helper_show_footer : $template_id isn't set. Did you disable a tagDiv plugin?" );  //does not stop execution
-	        td_util::set_check_installed_plugins();
+            td_util::error(__FILE__, "td_api_footer_template::_helper_show_footer : $template_id isn't set. Did you disable a tagDiv plugin?");  //does not stop execution
         }
 
         // load the template
         if (!empty($template_path) and file_exists($template_path)) {
             load_template($template_path);
         } else {
-	        td_util::error( __FILE__, "The path $template_path of the template id: $template_id not found." );   //shoud be fatal?
+            td_util::error(__FILE__, "The path $template_path of the template id: $template_id not found.");   //shoud be fatal?
         }
 
     }
@@ -960,15 +957,14 @@ class td_api_sub_footer_template extends td_api_base {
         try {
             $template_path = self::get_key($template_id, 'file');
         } catch (ErrorException $ex) {
-	        td_util::error( __FILE__, "td_api_sub_footer_template::_helper_show_sub_footer : $template_id isn't set. Did you disable a tagDiv plugin?" );  //does not stop execution
-	        td_util::set_check_installed_plugins();
+            td_util::error(__FILE__, "td_api_sub_footer_template::_helper_show_sub_footer : $template_id isn't set. Did you disable a tagDiv plugin?");  //does not stop execution
         }
 
         // load the template
         if (!empty($template_path) and file_exists($template_path)) {
             load_template($template_path);
         } else {
-	        td_util::error( __FILE__, "The path $template_path of the template id: $template_id not found." );   //shoud be fatal?
+            td_util::error(__FILE__, "The path $template_path of the template id: $template_id not found.");   //shoud be fatal?
         }
 
     }
@@ -1151,8 +1147,7 @@ class td_api_header_style extends td_api_base {
         try {
             $template_path = self::get_key($tds_header_style, 'file');
         } catch (ErrorException $ex) {
-	        td_util::error( __FILE__, "The header style: $tds_header_style isn't set. Did you disable a tagDiv plugin?" );  //does not stop execution
-	        td_util::set_check_installed_plugins();
+            td_util::error(__FILE__, "The header style: $tds_header_style isn't set. Did you disable a tagDiv plugin?");  //does not stop execution
         }
 
 
@@ -1160,8 +1155,7 @@ class td_api_header_style extends td_api_base {
         if (!empty($template_path) and file_exists($template_path)) {
             load_template($template_path);
         } else {
-	        td_util::error( __FILE__, "The path $template_path of the $tds_header_style header style not found. Did you disable a tagDiv plugin?" );
-	        td_util::set_check_installed_plugins();
+            td_util::error(__FILE__, "The path $template_path of the $tds_header_style header style not found. Did you disable a tagDiv plugin?");
         }
     }
 
@@ -1499,8 +1493,7 @@ class td_api_single_template extends td_api_base {
         try {
             $template_path = self::get_key($template_id, 'file');
         } catch (ErrorException $ex) {
-            td_util::error( __FILE__, "The template $template_id isn't set. Did you disable a tagDiv plugin?" ); // this does not stop execution
-	        td_util::set_check_installed_plugins();
+            td_util::error(__FILE__, "The template $template_id isn't set. Did you disable a tagDiv plugin?"); // this does not stop execution
         }
 
 
@@ -1508,9 +1501,10 @@ class td_api_single_template extends td_api_base {
         if (!empty($template_path) and file_exists($template_path)) {
             load_template($template_path);
         } else {
-	        td_util::error( __FILE__, "The path $template_path of the $template_id template not found. Did you disable a tagDiv plugin?" );  // this does not stop execution
-	        td_util::set_check_installed_plugins();
+            td_util::error(__FILE__, "The path $template_path of the $template_id template not found. Did you disable a tagDiv plugin?");  // this does not stop execution
         }
+
+
     }
 }
 
@@ -1679,15 +1673,14 @@ class td_api_top_bar_template extends td_api_base {
         try {
             $template_path = self::get_key($template_id, 'file');
         } catch (ErrorException $ex) {
-	        td_util::error( __FILE__, "td_api_top_bar_template::_helper_show_top_bar : $template_id isn't set. Did you disable a tagDiv plugin?" );  //does not stop execution
-	        td_util::set_check_installed_plugins();
+            td_util::error(__FILE__, "td_api_top_bar_template::_helper_show_top_bar : $template_id isn't set. Did you disable a tagDiv plugin?");  //does not stop execution
         }
 
         // load the template
         if (!empty($template_path) and file_exists($template_path)) {
             load_template($template_path);
         } else {
-	        td_util::error( __FILE__, "The path $template_path of the template id: $template_id not found." );   //shoud be fatal?
+            td_util::error(__FILE__, "The path $template_path of the template id: $template_id not found.");   //shoud be fatal?
         }
 
     }
@@ -1696,7 +1689,7 @@ class td_api_top_bar_template extends td_api_base {
         // add the rest
         foreach (self::get_all() as $id => $config) {
             $buffy_array[] = array(
-                'text' => $config['text'],
+                'text' => '',
                 'title' => '',
                 'val' => $id,
                 'img' => $config['img']
@@ -1739,7 +1732,7 @@ class td_api_tinymce_formats extends td_api_base {
 
 
     static function add($tinymce_format_id, $params_array = '') {
-	    parent::add_component(__CLASS__, $tinymce_format_id, $params_array);
+        parent::add_component(__CLASS__, $tinymce_format_id, $params_array);
     }
 
 

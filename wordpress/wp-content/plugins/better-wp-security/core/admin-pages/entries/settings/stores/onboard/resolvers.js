@@ -9,6 +9,7 @@ import { controls } from '@wordpress/data';
 import { apiFetch } from '../controls';
 import { receiveSiteTypes, receiveSiteType } from './actions';
 import { STORE_NAME } from './';
+import { siteTypePath } from './site-type-path';
 
 export const getSiteTypes = {
 	*fulfill() {
@@ -39,7 +40,7 @@ export const getNextQuestion = {
 		);
 		const response = yield apiFetch( {
 			method: 'PUT',
-			path: `/ithemes-security/v1/site-types/${ request.id }`,
+			path: siteTypePath( request.id ),
 			data: request,
 		} );
 		yield receiveSiteType( response );

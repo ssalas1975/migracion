@@ -6,6 +6,22 @@ import { parse, stringify } from 'query-string';
 import { omit } from 'lodash';
 
 /**
+ * Checks that a router path from the page URL only holds route characters.
+ *
+ * @since 9.0.13
+ *
+ * @param {*} path The router path.
+ * @return {boolean} True if the path can be used as a route.
+ */
+export function isSafePath( path ) {
+	return (
+		typeof path === 'string' &&
+		/^\/[\w\-/:.]*$/.test( path ) &&
+		! /(^|\/)\.\.?(\/|$)/.test( path )
+	);
+}
+
+/**
  * Recreate `history` to coerce React Router into accepting path arguments found in query
  * parameter `path`, allowing a url hash to be avoided. Since hash portions of the url are
  * not sent server side, full route information can be detected by the server.
@@ -50,7 +66,7 @@ export function createHistory( initialLocation, fixedQuery ) {
 			const query = parse(
 				browserHistory.location.search.substring( 1 )
 			);
-			const pathname = query.path || '/';
+			const pathname = isSafePath( query.path ) ? query.path : '/';
 
 			return {
 				...browserHistory.location,

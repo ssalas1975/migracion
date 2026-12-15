@@ -45,7 +45,7 @@ export default function App( { history } ) {
 									component={ Database }
 								/>
 								<Route
-									path="/vulnerability/:id"
+									path={ '/vulnerability/:id([\\w-]+)' }
 									component={ Vulnerability }
 								/>
 								<Route

@@ -19,6 +19,10 @@ class td_js {
             return;
         }
 
+        if (TD_THEME_NAME != 'Newspaper' && TD_THEME_NAME != 'Newsmag') {
+            return;
+        }
+
         $td_js_status_time = td_util::get_option_('td_cake_status_time');    // last time the status changed
         $td_js_status = td_util::get_option_('td_cake_status');              // the current status time
         $td_js_lp_status = td_util::get_option_('td_cake_lp_status');

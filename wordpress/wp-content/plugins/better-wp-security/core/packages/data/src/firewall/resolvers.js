@@ -24,8 +24,12 @@ export const getEditedItem = {
 
 export const getItemById = {
 	fulfill: ( id ) => async ( { dispatch } ) => {
+		if ( ! /^\d+$/.test( String( id ) ) ) {
+			throw new Error( 'Invalid firewall rule id.' );
+		}
+
 		const response = await apiFetch( {
-			path: `${ path }/${ id }?context=edit`,
+			path: `${ path }/${ encodeURIComponent( id ) }?context=edit`,
 		} );
 		dispatch( { type: 'RECEIVE_ITEM', item: response } );
 	},
