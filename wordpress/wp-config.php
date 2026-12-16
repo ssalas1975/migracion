@@ -150,4 +150,37 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Sets up WordPress vars and included files. */
+
+// Force all frameworks into lightweight mode
+if (!defined('TD_DEPLOY_MODE')) {
+    define('TD_DEPLOY_MODE', 'deploy');  // TagDiv: single file
+}
+if (!defined('DIVI_DEPLOY_MODE')) {
+    define('DIVI_DEPLOY_MODE', 'demo');   // Divi: should use demo mode
+}
+if (!defined('DIVI_DEPLOY_MODE_2')) {
+    define('DIVI_DEPLOY_MODE_2', 'demo'); // Extra guard
+}
+
+// Prevent Divi from loading the heavy ET Builder (line 356 of builder/functions.php)
+// This is the main culprit: it loads 10+ scripts in chain
+if (!defined('ET_CORE_BUILD')) {
+    define('ET_CORE_BUILD', false);
+}
+
+// Enable SCRIPT_DEBUG to see the exact script chain at the point of failure
+define('SCRIPT_DEBUG', true);
+
+// Suppress TDC/Divi deprecation warnings (they're not the root cause)
+error_reporting(E_ALL & ~E_DEPRECATED);
+
 require_once ABSPATH . 'wp-settings.php';
+
+// After WordPress is loaded, remove heavy scripts (after wp-settings.php loads everything)
+remove_action('wp_enqueue_scripts', 'search_filter_enqueue_scripts');
+remove_action('wp_enqueue_scripts', 'et_divi_load_scripts_styles');
+remove_action('wp_enqueue_scripts', 'et_divi_customize_preview_js_context');
+remove_action('wp_enqueue_scripts', 'et_enqueue_smoothscroll');
+
+// ALSO: Remove Search Filter Pro heavy scripts
+// Line 68 of class-search-filter.php: add_action('init', 'get_results', 2000)
