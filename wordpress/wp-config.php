@@ -1,41 +1,9 @@
 <?php
 
-// Force all frameworks into lightweight mode (MUST be first)
-if (!defined('TD_DEPLOY_MODE')) {
-    define('TD_DEPLOY_MODE', 'deploy');  // TagDiv: single file
-}
-if (!defined('DIVI_DEPLOY_MODE')) {
-    define('DIVI_DEPLOY_MODE', 'demo');   // Divi: should use demo mode
-}
-if (!defined('DIVI_DEPLOY_MODE_2')) {
-    define('DIVI_DEPLOY_MODE_2', 'demo'); // Extra guard
-}
-
-// Prevent Divi from loading the heavy ET Builder (line 356 of builder/functions.php)
-// This is the main culprit: it loads 10+ scripts in chain
-if (!defined('ET_CORE_BUILD')) {
-    define('ET_CORE_BUILD', false);
-}
-
-// Force Divi to use lightweight mode by adding a filter
-add_action('init', function() {
-    // This forces Divi to skip the heavy ET Builder integration
-    remove_action('wp_enqueue_scripts', 'et_divi_load_scripts_styles');
-});
-
-// Enable SCRIPT_DEBUG to see the exact script chain at the point of failure
-define('SCRIPT_DEBUG', true);
-
-// Suppress TDC/Divi deprecation warnings (they're not the root cause)
-error_reporting(E_ALL & ~E_DEPRECATED);
-
 // BEGIN Kadence Security - Do not modify or remove this line
 // Kadence Security Config Details: 2
-define( 'DISALLOW_FILE_EDIT', true );
-define( 'WP_MEMORY_LIMIT', '768M' );
-define( 'TD_DEPLOY_MODE', 'demo' );
-
-
+define( 'DISALLOW_FILE_EDIT', true ); // Disable File Editor - Security > Settings > WordPress Tweaks > File Editor
+// END Kadence Security - Do not modify or remove this line
 
 /**
  * The base configuration for WordPress
@@ -152,7 +120,6 @@ $table_prefix = getenv_docker('WORDPRESS_TABLE_PREFIX', 'wp_');
  * @link https://developer.wordpress.org/advanced-administration/debug/debug-wordpress/
  */
 define( 'WP_DEBUG', true );
-
 
 /* Add any custom values between this line and the "stop editing" line. */
 
