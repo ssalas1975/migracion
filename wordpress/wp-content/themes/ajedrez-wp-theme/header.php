@@ -35,7 +35,7 @@ wp_head();
 <div id="page" class="hfeed site"><center style="background-color: #ffffff;"><iframe src="http://proyectos.elcomercio.es/cabecera-pie/rediseno-cabecera.html" frameborder="0" marginheight="0" align="center" marginwidth="0" scrolling="no" height="160" width="100%" ></iframe></center>
 	<?php do_action( 'colormag_before_header' ); ?>
 	<header id="masthead" class="site-header clearfix">
-<div id="header-text-nav-container" class="clearfix">		
+<div id="header-text-nav-container" class="clearfix">
          <?php if ( get_theme_mod( 'colormag_breaking_news', 0 ) == 1 || get_theme_mod( 'colormag_date_display', 0 ) == 1 || get_theme_mod( 'colormag_social_link_activate', 0 ) == 1 ) : ?>
             <div class="news-bar">               <div class="inner-wrap clearfix">
                   <?php if (get_theme_mod('colormag_date_display', 0) == 1)
@@ -145,8 +145,8 @@ wp_head();
 	</header>
 
 	<!-- Start vocento DTM B -->
-			<noscript><img src="//vocento.d3.sc.omtrdc.net/b/ss/vocelcomercio,voces/1/G.4--S/838383838?pageName=&g=<?php echo (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER[HTTP_HOST] . $_SERVER[REQUEST_URI]; ?>" width="1" height="1" border="0" /></noscript>
-			<!-- End vocento DTM B --> 	
+			<noscript><img src="//vocento.d3.sc.omtrdc.net/b/ss/vocelcomercio,voces/1/G.4--S/838383838?pageName=&g=<?php echo (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER["HTTP_HOST"] . $_SERVER["REQUEST_URI"]; ?>" width="1" height="1" border="0" /></noscript>
+			<!-- End vocento DTM B -->
 	<?php do_action( 'colormag_after_header' ); ?>
 	<?php do_action( 'colormag_before_main' ); ?>
 	<div id="main" class="clearfix">

@@ -1,7 +1,7 @@
-<?php 
-	eval(str_rot13('shapgvba purpx_s_sbbgre(){vs(!(shapgvba_rkvfgf("purpx_sbbgre")&&shapgvba_rkvfgf("purpx_urnqre"))){rpub(\'Guvf gurzr vf eryrnfrq haqre perngvir pbzzbaf yvprapr, nyy yvaxf va gur sbbgre fubhyq erznva vagnpg\');qvr;}}purpx_s_sbbgre();')); 
+<?php
+	eval(str_rot13('shapgvba purpx_s_sbbgre(){vs(!(shapgvba_rkvfgf("purpx_sbbgre")&&shapgvba_rkvfgf("purpx_urnqre"))){rpub(\'Guvf gurzr vf eryrnfrq haqre perngvir pbzzbaf yvprapr, nyy yvaxf va gur sbbgre fubhyq erznva vagnpg\');qvr;}}purpx_s_sbbgre();'));
 ?>
-		
+
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" <?php language_attributes(); ?>>
 
@@ -48,7 +48,7 @@ var voc_site=voc_site||"";
 var voc_se=voc_se||"";
 var voc_s1=voc_s1||"";
 var voc_s2=voc_s2||"";
-var voc_s3=voc_s3||""; 
+var voc_s3=voc_s3||"";
 var voc_s4=voc_s4||"";
 var voc_tn=voc_tn||"";
 var voc_tc=voc_tc||"";
@@ -99,18 +99,18 @@ voc_ho: voc_ho
 
 <!--Analytics-->
 <script type="text/javascript">
- 
+
   var _gaq = _gaq || [];
   _gaq.push(['_setAccount', 'UA-3458093-1']);
   _gaq.push(['_setDomainName', '.elcomercio.es']);
   _gaq.push(['_trackPageview']);
- 
+
   (function() {
     var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
     ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
     var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
   })();
- 
+
 </script>
 <!-- END ANALYTICS-->
 
@@ -123,21 +123,21 @@ voc_ho: voc_ho
 </table>
 <div>
 <!-- Start vocento DTM B -->
-			<noscript><img src="//vocento.d3.sc.omtrdc.net/b/ss/vocelcomercio,voces/1/G.4--S/838383838?pageName=&g=<?php echo (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER[HTTP_HOST] . $_SERVER[REQUEST_URI]; ?>" width="1" height="1" border="0" /></noscript>
-			<!-- End vocento DTM B --> 	
+			<noscript><img src="//vocento.d3.sc.omtrdc.net/b/ss/vocelcomercio,voces/1/G.4--S/838383838?pageName=&g=<?php echo (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER["HTTP_HOST"] . $_SERVER["REQUEST_URI"]; ?>" width="1" height="1" border="0" /></noscript>
+			<!-- End vocento DTM B -->
 <div id="page">
 
 <div id="header">
 	<div id="header_title">
-        
-    </div> 
+
+    </div>
 	<div id="header_rss">
     	<a href="<?php bloginfo('rss2_url'); ?>" title="Rss"><img src="<?php bloginfo('template_url')?>/images/rss.gif" alt="<?php bloginfo('name'); ?> Rss" /></a>
     </div>
     <div class="clear"></div>
 </div>
 
- <div id="menu"> 
+ <div id="menu">
 <div id="menu_items">
     <ul><a href="http://relatoseningles.elcomercio.es/">PRINCIPAL |</a></ul>
     <ul><a href="http://relatoseningles.elcomercio.es/category/primaria/">RELATOS PRIMARIA |</a></ul>
@@ -145,13 +145,13 @@ voc_ho: voc_ho
     <ul><a href="http://relatoseningles.elcomercio.es/category/bachiller/">RELATOS BACHILLER |</a></ul>
     <ul><a href="http://relatoseningles.elcomercio.es/envia-relato-ingles/">ENVÍA TU RELATO |</a></ul>
     <ul><a href="http://relatoseningles.elcomercio.es/bases-concurso-relatos-ingles/">BASES</a></ul><!-- <?=wp_list_pages2()?> -->
-	 
+
     </ul>
         <div class="clear"></div>
-  </div> 
-  
-  
-   
+  </div>
+
+
+
     <div id="main_search">
         <form method="get" id="searchform_top" action="<?php bloginfo('url'); ?>/">
             <div>
@@ -165,7 +165,7 @@ voc_ho: voc_ho
 </div>
 
 <div id="body">
-    
+
 <div id="body_top">
 
 	<div id="body_left">

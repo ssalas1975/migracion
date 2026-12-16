@@ -997,11 +997,34 @@ AND `group_id` = %d
 		 * @since 3.8.3 Made $claim_id and $hooks available.
 		 * @since 3.4.0
 		 */
-		$order       = apply_filters( 'action_scheduler_claim_actions_order_by', 'ORDER BY priority ASC, attempts ASC, scheduled_date_gmt ASC, action_id ASC', $claim_id, $hooks );
+		$order       = apply_filters( 'action_scheduler_claim_actions_order_by', 'priority ASC, attempts ASC, scheduled_date_gmt ASC, action_id ASC', $claim_id, $hooks );
+
+		// Normalize order string in case filter returns malformed SQL
+		$order = trim( $order );
+		
+		// Handle various formats that the filter might return
+		if ( empty( $order ) ) {
+			$order = 'action_id';
+		} elseif ( ! strpos( $order, 'ORDER BY' ) ) {
+			// Filter returned just columns, wrap in ORDER BY
+			$order = 'ORDER BY ' . $order;
+		} elseif ( ! strpos( $order, 'priority' ) && ! strpos( $order, 'action_id' ) ) {
+			// Filter returned ORDER BY without priority or action_id, just use action_id
+			$order = 'ORDER BY action_id';
+		} else {
+			// Ensure it's properly formatted as ORDER BY columns
+			if ( strpos( $order, 'ORDER BY' ) === 0 ) {
+				// Format: "ORDER BY priority ASC, attempts ASC..."
+				$order = substr( $order, 8 );
+			}
+		}
 		$skip_locked = $this->db_supports_skip_locked() ? ' SKIP LOCKED' : '';
 
 		// Selecting the action_ids that we plan to claim, while skipping any locked rows to avoid deadlocking.
-		$select_sql = $wpdb->prepare( "SELECT action_id from {$wpdb->actionscheduler_actions} {$where} {$order} LIMIT %d FOR UPDATE{$skip_locked}", array_merge( $where_params, array( $limit ) ) );
+		$select_sql = $wpdb->prepare( 
+			"SELECT action_id from {$wpdb->actionscheduler_actions} {$where} {$order} LIMIT %d FOR UPDATE{$skip_locked}", 
+			array_merge( $where_params, array( $limit ) ) 
+		);
 
 		// Now place it into an UPDATE statement by joining the result sets, allowing for the SKIP LOCKED behavior to take effect.
 		$update_sql    = "UPDATE {$wpdb->actionscheduler_actions} t1 JOIN ( $select_sql ) t2 ON t1.action_id = t2.action_id SET claim_id=%d, last_attempt_gmt=%s, last_attempt_local=%s";

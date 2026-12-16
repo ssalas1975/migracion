@@ -139,10 +139,10 @@ function comscore_tag() {
 		</script>
 		<script>
 		COMSCORE.beacon({
-		c1:2, c2:"<?=$comscore_settings[C2]?>", c3:"", c4:"", c5:"", c6:"", c15:""
+		c1:2, c2:"<?=$comscore_settings['C2']?>", c3:"", c4:"", c5:"", c6:"", c15:""
 		}); </script>
 		<noscript>
-		<img src="//b.scorecardresearch.com/p?c1=2&c2=<?=$comscore_settings[C2]?>&c3=&c4=&c5=&c6=&c15=&cj=1" />
+		<img src="//b.scorecardresearch.com/p?c1=2&c2=<?=$comscore_settings['C2']?>&c3=&c4=&c5=&c6=&c15=&cj=1" />
 		</noscript>
 		<!-- End comScore Tag -->
 		
