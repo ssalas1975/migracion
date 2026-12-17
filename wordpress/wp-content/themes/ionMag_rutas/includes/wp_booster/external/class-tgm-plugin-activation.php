@@ -548,6 +548,13 @@ if ( ! class_exists( 'TGM_Plugin_Activation' ) ) {
                 // Prefix a default path to pre-packaged plugins.
                 $source = ( 'upload' === $type ) ? $this->default_path . $plugin['source'] : $plugin['source'];
 
+                // Ensure all variables are defined before compact()
+                $type     = isset( $type )   ? $type   : 'web';
+                $title    = isset( $title )  ? $title  : 'Installing plugin';
+                $url      = isset( $url )    ? $url    : 'update.php?action=install-plugin&plugin=' . urlencode( $plugin['slug'] );
+                $nonce    = isset( $nonce )  ? $nonce  : 'install-plugin_' . $plugin['slug'];
+                $api      = isset( $api )    ? $api    : (object) array();
+
                 // Create a new instance of Plugin_Upgrader.
                 $upgrader = new Plugin_Upgrader( $skin = new Plugin_Installer_Skin( compact( 'type', 'title', 'url', 'nonce', 'plugin', 'api' ) ) );
 
@@ -1706,8 +1713,13 @@ if ( ! class_exists( 'TGMPA_List_Table' ) ) {
 
                 // Finally, all the data is prepared to be sent to the installer.
                 $url   = esc_url_raw( add_query_arg( array( 'page' => $this->tgmpa->menu ), self_admin_url( $this->admin_page_base ) ) );
-                $nonce = 'bulk-plugins';
-                $names = $plugin_names;
+                $nonce = isset( $nonce )  ? $nonce  : 'bulk-plugins';
+                $names = isset( $names )  ? $names  : $plugin_names;
+
+                // Ensure all variables are defined before compact()
+                $url     = isset( $url )    ? $url    : 'update.php?action=install-plugin&plugin=' . urlencode( $plugin['slug'] );
+                $nonce   = isset( $nonce )  ? $nonce  : 'bulk-plugins';
+                $names   = isset( $names )  ? $names  : $plugin_names;
 
                 // Create a new instance of TGM_Bulk_Installer.
                 $installer = new TGM_Bulk_Installer( $skin = new TGM_Bulk_Installer_Skin( compact( 'url', 'nonce', 'names' ) ) );

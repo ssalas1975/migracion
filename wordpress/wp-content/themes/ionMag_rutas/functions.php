@@ -8,6 +8,9 @@ require_once('td_deploy_mode.php');
 
 // load the config
 require_once('includes/td_config.php');
+
+// load TEC KVC fix
+require_once('includes/td_kvc_fix.php');
 add_action('td_global_after', array('td_config', 'on_td_global_after_config'), 9); //we run on 9 priority to allow plugins to updage_key our apis while using the default priority of 10
 
 
